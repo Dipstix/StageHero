@@ -1,4 +1,3 @@
-using System.Text;
 using StageHero.Play;
 
 namespace StageHero.Setlists;
@@ -77,8 +76,8 @@ public sealed class SetlistEditor
         {
             case MenuButton.Up: _place = Steps.Move(_place, -1, Songs.Count, isPress); break;
             case MenuButton.Down: _place = Steps.Move(_place, 1, Songs.Count, isPress); break;
-            case MenuButton.JumpUp: _place = StartOfGroup(_place - 1); break;
-            case MenuButton.JumpDown: _place = StartOfNextGroup(); break;
+            case MenuButton.JumpUp: _place = Steps.StartOfGroup(_place - 1, i => GroupOf(Songs[i])); break;
+            case MenuButton.JumpDown: _place = Steps.StartOfNextGroup(_place, Songs.Count, i => GroupOf(Songs[i])); break;
             case MenuButton.JumpStart: _place = 0; break;
             case MenuButton.JumpEnd: _place = Songs.Count - 1; break;
             case MenuButton.Blue when isPress:
@@ -99,20 +98,6 @@ public sealed class SetlistEditor
         _ => song.Rating(_level) is { } rating ? $"{(int)rating}" : "-",
     };
 
-    private int StartOfGroup(int place)
-    {
-        if (place < 0) return 0;
-        while (place > 0 && GroupOf(Songs[place - 1]) == GroupOf(Songs[place])) place--;
-        return place;
-    }
-
-    private int StartOfNextGroup()
-    {
-        var place = _place;
-        while (place < Songs.Count - 1 && GroupOf(Songs[place]) == GroupOf(Song)) place++;
-        return place;
-    }
-
     private IReadOnlyList<Song> Sorted()
     {
         var byTitle = InOrder(_all, song => song.Title);
@@ -130,12 +115,7 @@ public sealed class SetlistEditor
             .ThenBy(song => Bare(text(song)), StringComparer.InvariantCultureIgnoreCase);
     }
 
-    /// <summary>The first letter without its accents, or "#" if it is something else.</summary>
-    private static string Letter(string text)
-    {
-        var first = Bare(text).FirstOrDefault();
-        return char.IsLetter(first) ? char.ToUpperInvariant(first.ToString().Normalize(NormalizationForm.FormKD)[0]).ToString() : "#";
-    }
+    private static string Letter(string text) => Steps.Letter(Bare(text));
 
     /// <summary>"The" does not count, as in a record shop.</summary>
     private static string Bare(string text) => text.StartsWith("The ", StringComparison.OrdinalIgnoreCase) ? text[4..] : text;
