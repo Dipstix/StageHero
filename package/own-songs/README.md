@@ -36,6 +36,7 @@ A black window opens with the game. **Leave it open.** The first start can take 
 - **Not in the menu?** Press **F9**. **F8** tests your guitar.
 - **Stuck on loading?** Restart the game. Its sound sometimes fails to start, also without mods.
 - **Found a bug?** [Tell me on GitHub](https://github.com/Dipstix/StageHero/issues) and add `BepInEx\LogOutput.log` from your mod manager's profile folder, but never songs. Read it first: it can have your Windows user name in it.
+- **Making a modpack?** Please don't add Stage Hero without asking. [Ask me first](https://github.com/Dipstix/StageHero/issues), I don't bite.
 
 ---
 
