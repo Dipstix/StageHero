@@ -160,6 +160,6 @@ internal sealed class SetlistView
             return;
         }
 
-        _sheet.Text(new Rect(left + 8f, PageParts.Bottom + 10f, PageParts.ContentWidth - 16f, 54f), SetTexts.About(menu, venuesAreOff), Typeface.Body, 28, Colors.Text);
+        PageParts.Hint(_sheet, left, SetTexts.About(menu, venuesAreOff));
     }
 }

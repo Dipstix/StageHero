@@ -3,6 +3,7 @@ using RebirthClient.Common.Menu;
 using RebirthClient.Common.Menu.Dialogs;
 using RebirthClient.Common.Menu.Pages;
 using StageHero.Careers;
+using StageHero.Characters;
 using StageHero.Play;
 using StageHero.Setlists;
 using StageHero.Songs;
@@ -15,7 +16,7 @@ namespace StageHero;
 /// Opens and closes the mod's pages, and passes them the menu buttons while they are open. On the first one, with
 /// <see cref="CampaignMenu"/> and <see cref="CampaignMenuView"/>, the player chooses a campaign or the setlists. On the page of
 /// a campaign <see cref="SongPicker"/> decides what each button does, and <see cref="SongListView"/> draws it. The setlists
-/// are in <see cref="SetlistPages"/>.
+/// are in <see cref="SetlistPages"/>, and who plays in a campaign in <see cref="CharacterPanel"/>.
 /// </summary>
 internal sealed class SongListPanel
 {
@@ -35,6 +36,7 @@ internal sealed class SongListPanel
     private readonly CampaignMenuView _menuView = new();
     private readonly MenuEntry _entry = new();
     private readonly StoryPanel _story;
+    private readonly CharacterPanel _characters;
     private readonly SetlistView _setlistView = new();
     private readonly SetlistEditorView _editorView = new();
 
@@ -65,6 +67,7 @@ internal sealed class SongListPanel
         _saves = saves;
         _keepsNotes = keepsNotes;
         _story = new StoryPanel(_green, showsScenes);
+        _characters = new CharacterPanel(player, saves, notice);
         GameHooks.MenuInput = OnMenuInput;
         GameHooks.SongFailed = () =>
         {
@@ -134,8 +137,10 @@ internal sealed class SongListPanel
         var greenWorks = !_green.IsUp(now);
         if (_state.IsOpen && _page == ModPage.Setlists) TrySetlists(setlists => Show(setlists, greenWorks, now));
         else HideSetlists();
-        if (_state.IsOpen && _page == ModPage.Start) _menuView.Show(_menu!, _pickers, _notice, greenWorks, now);
+        if (_state.IsOpen && _page == ModPage.Start) _menuView.Show(_menu!, _pickers, _menu!.IsOnSetlists ? null : _characters.OnStage(_allCareers[_menu.Selected].Campaign), _notice, greenWorks, now);
         else _menuView.Hide();
+        if (!_state.IsOpen || _page != ModPage.Characters) _characters.Hide();
+        else if (!_characters.Show(_venuesAreOff, greenWorks, now)) LeaveCharacters(now);
         _story.Update(IsInSongs, now);
         if (IsInSongs && !_story.IsOn) _view.Show(Picker, _venuesAreOff, _notice, greenWorks, Careers.IsSaved, now);
         else _view.Hide();
@@ -153,6 +158,7 @@ internal sealed class SongListPanel
         _view.Hide();
         _menuView.Hide();
         HideSetlists();
+        _characters.Hide();
         _story.Forget();
         _entry.Remove();
     }
@@ -167,6 +173,7 @@ internal sealed class SongListPanel
         }
 
         if (HasProblem()) return;
+        _characters.Refresh(); // the player may have unlocked someone since
 
         if (_allCareers.Count == 0)
         {
@@ -195,6 +202,7 @@ internal sealed class SongListPanel
         }
 
         _setlists?.ForgetHeldButtons();
+        _characters.ForgetHeldButtons();
         _venuesAreOff = SongPlayer.VenuesAreOff;
         _state.Open();
         if (_page == ModPage.Campaign) ShowCampaign();
@@ -301,6 +309,20 @@ internal sealed class SongListPanel
             case MenuStep.MoveInSongs:
                 MoveInSongs(button, phase);
                 break;
+            case MenuStep.PickCharacter:
+                if (!_green.Allows(Time.unscaledTimeAsDouble)) break;
+                Sounds?.PlaySubmitSound();
+                _characters.Pick();
+                LeaveCharacters(Time.unscaledTimeAsDouble);
+                break;
+            case MenuStep.KeepCharacter:
+                Sounds?.PlayBackSound();
+                _characters.Keep();
+                LeaveCharacters(Time.unscaledTimeAsDouble);
+                break;
+            case MenuStep.MoveInCharacters:
+                if (_characters.Press(button, phase)) Sounds?.PlayNavigateSound();
+                break;
             case MenuStep.PlaySet:
                 PlaySet(Time.unscaledTimeAsDouble);
                 break;
@@ -368,6 +390,7 @@ internal sealed class SongListPanel
         // The pages do not hear about those that are let go during the test.
         foreach (var picker in _pickers) picker.ForgetHeldButtons();
         _setlists?.ForgetHeldButtons();
+        _characters.ForgetHeldButtons();
     }
 
     private void Choose(MenuButton button, MenuPhase phase, double now)
@@ -381,16 +404,45 @@ internal sealed class SongListPanel
             else
             {
                 _campaign = _menu.Selected;
-                ShowCampaign();
+                if (_characters.MustAsk(Careers.Campaign)) ShowCharacters(isOnTheWay: true);
+                else
+                {
+                    ShowCampaign();
+                    if (_notice.Text == "" && _characters.WhyMissing(Careers.Campaign) is { } reason) _notice.Show(reason, Tone.Plain, 12);
+                }
             }
 
             _green.Raise(now); // a second tap must not start a song
             return;
         }
 
+        if (button == MenuButton.Yellow && phase == MenuPhase.Press && !_menu!.IsOnSetlists && _characters.Works)
+        {
+            Sounds?.PlaySubmitSound();
+            _campaign = _menu.Selected;
+            ShowCharacters(isOnTheWay: false);
+            _green.Raise(now); // a second tap must not pick someone
+            return;
+        }
+
         var before = _menu!.Selected;
         _menu.Press(button, phase);
         if (before != _menu.Selected) Sounds?.PlayNavigateSound();
+    }
+
+    /// <param name="isOnTheWay">The player goes on to the campaign from there.</param>
+    private void ShowCharacters(bool isOnTheWay)
+    {
+        _notice.Clear();
+        _characters.Open(Careers.Campaign, isOnTheWay);
+        _page = ModPage.Characters;
+    }
+
+    private void LeaveCharacters(double now)
+    {
+        if (_characters.IsOnTheWay) ShowCampaign();
+        else _page = ModPage.Start;
+        _green.Raise(now); // a second tap must not start a song
     }
 
     private void Play(double now)
@@ -420,7 +472,7 @@ internal sealed class SongListPanel
     private void Start(SongChoice choice)
     {
         if (HasProblem()) return; // it may have come up during a scene
-        _player.Start(choice, Time.unscaledTimeAsDouble);
+        _player.Start(choice, Time.unscaledTimeAsDouble, _characters.CastFor(Careers.Campaign));
         _state.Close();
     }
 

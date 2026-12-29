@@ -23,9 +23,10 @@ internal sealed class CampaignMenuView
     }
 
     /// <summary>Shows the page. Like the campaign page it is only worked out again if it changed, or once a second.</summary>
-    public void Show(CampaignMenu menu, IReadOnlyList<SongPicker> pickers, Notice notice, bool greenWorks, double now)
+    /// <param name="onStage">Who plays in the selected campaign, or null if the player cannot pick that.</param>
+    public void Show(CampaignMenu menu, IReadOnlyList<SongPicker> pickers, string? onStage, Notice notice, bool greenWorks, double now)
     {
-        var wanted = (menu.Selected, notice.Read(), greenWorks, Screen.width, Screen.height, (long)now);
+        var wanted = (menu.Selected, onStage, notice.Read(), greenWorks, Screen.width, Screen.height, (long)now);
         if (wanted.Equals(_drawn)) return;
         _drawn = wanted;
 
@@ -37,7 +38,10 @@ internal sealed class CampaignMenuView
         for (var i = 0; i < pickers.Count; i++) DrawCard(pickers[i].Career, new Rect(left + i * (width + Gap), Top, width, CardBottom - Top), i == menu.Selected);
         DrawSetlists(new Rect(left, PageParts.Bottom - StripHeight, PageParts.ContentWidth, StripHeight), menu.IsOnSetlists);
         if (notice.Text != "") PageParts.Message(_sheet, left, notice.Text, Notice.Look(notice.Tone));
-        PageParts.Buttons(_sheet, left, ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), ("Select", greenWorks, new[] { Icon.Green }), ("Back", true, new[] { Icon.Red }));
+        else if (onStage is not null) PageParts.Hint(_sheet, left, onStage);
+        var buttons = new List<(string, bool, Icon[])> { ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), ("Select", greenWorks, new[] { Icon.Green }), ("Back", true, new[] { Icon.Red }) };
+        if (onStage is not null) buttons.Add(("Character", true, new[] { Icon.Yellow }));
+        PageParts.Buttons(_sheet, left, buttons.ToArray());
         _sheet.End();
     }
 

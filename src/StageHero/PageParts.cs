@@ -43,6 +43,9 @@ internal static class PageParts
         sheet.Text(new Rect(box.x + 66f, box.y, box.width - 82f, box.height), text, Typeface.Body, 28, Color.white);
     }
 
+    /// <summary>One line in the same place, for when there is no message.</summary>
+    public static void Hint(Sheet sheet, float left, string text) => sheet.Text(new Rect(left + 8f, Bottom + 10f, ContentWidth - 16f, 54f), text, Typeface.Body, 28, Colors.Text);
+
     /// <summary>The difficulties, next to the button that changes them.</summary>
     /// <param name="note">What there is to know about them.</param>
     /// <param name="below">A second line for each of them.</param>

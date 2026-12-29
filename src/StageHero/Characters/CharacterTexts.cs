@@ -47,7 +47,7 @@ public static class CharacterTexts
     {
         if (venuesAreOff) return "Venues are off in the game's settings, so you do not see anyone on stage.";
         if (page.Count == 1) return "You have no other characters in Stage Tour yet.";
-        if (page.IsFirstTime) return "You can change this at any time: go back to the first page and press yellow.";
+        if (page.IsOnTheWay) return "You can change this at any time: go back to the first page and press yellow.";
         return page.Person is not null && page.GuitarCount > 1 ? "Hold orange and press yellow to go to the next kind of guitar." : "";
     }
 

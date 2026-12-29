@@ -73,7 +73,6 @@ public class CharacterPageTests
     public void It_starts_with_the_players_own_character_and_then_everyone_by_name()
     {
         var page = Open(null);
-        Assert.True(page.IsFirstTime);
         Assert.Equal(new[] { null, "Ada", "Émile", "Eve", "Zed" }, Enumerable.Range(0, page.Count).Select(row => page.PersonAt(row)?.Name));
         Assert.Equal((0, 0), (page.Selected, page.Current));
         Assert.Equal(new Pick(null, null), page.Pick);
@@ -84,7 +83,6 @@ public class CharacterPageTests
     public void It_opens_on_who_plays_now()
     {
         var page = Open(new Pick("Émile2", "Blue V"));
-        Assert.False(page.IsFirstTime);
         Assert.Equal((2, 2), (page.Selected, page.Current));
         Assert.Equal((2, "Blue V"), (page.LookNumber, page.Guitar!.Id));
         Assert.Equal(new Pick("Émile2", "Blue V"), page.Pick);
@@ -94,7 +92,6 @@ public class CharacterPageTests
     public void A_character_that_is_gone_is_not_the_one_who_plays()
     {
         var page = Open(new Pick("Gone1", "Blue V"));
-        Assert.False(page.IsFirstTime);
         Assert.Equal((0, 0), (page.Selected, page.Current));
         Assert.Equal(new Pick(null, null), page.Pick);
     }
@@ -189,7 +186,7 @@ public class CharacterPageTests
     [InlineData(1)]
     public void Every_button_works_with_hardly_anyone_to_pick_from(int people)
     {
-        var page = new CharacterPage(Campaign.TheLastSignal, new Closet(Closet.People.Take(people).ToList(), Array.Empty<OwnedGuitar>(), "Me", "Mine"), null);
+        var page = new CharacterPage(Campaign.TheLastSignal, new Closet(Closet.People.Take(people).ToList(), Array.Empty<OwnedGuitar>(), "Me", "Mine"), null, isOnTheWay: true);
         for (var row = 0; row <= people; row++)
         {
             foreach (var button in Enum.GetValues<MenuButton>())
@@ -204,7 +201,7 @@ public class CharacterPageTests
         }
     }
 
-    private static CharacterPage Open(Pick? now) => new(Campaign.TheLastSignal, Closet, now);
+    private static CharacterPage Open(Pick? now) => new(Campaign.TheLastSignal, Closet, now, isOnTheWay: false);
 
     private static bool Press(CharacterPage page, MenuButton button) => page.Press(button, MenuPhase.Press);
 
@@ -266,17 +263,17 @@ public class CharacterTextsTests
     [Fact]
     public void The_page_says_what_matters_most()
     {
-        var first = new CharacterPage(Campaign.TheLastSignal, Closet, null);
+        var first = new CharacterPage(Campaign.TheLastSignal, Closet, null, isOnTheWay: true);
         Assert.Contains("change this at any time", CharacterTexts.Hint(first, venuesAreOff: false));
         Assert.Contains("Venues are off", CharacterTexts.Hint(first, venuesAreOff: true));
         Assert.Contains("If you change them in Stage Tour", CharacterTexts.About(first));
 
-        var later = new CharacterPage(Campaign.TheLastSignal, Closet, new Pick("f1", null));
+        var later = new CharacterPage(Campaign.TheLastSignal, Closet, new Pick("f1", null), isOnTheWay: false);
         Assert.Contains("next kind of guitar", CharacterTexts.Hint(later, venuesAreOff: false));
         Assert.Equal("About Fraser.", CharacterTexts.About(later));
         Assert.Equal("This is who plays in every stage of The Last Signal, on every difficulty.", CharacterTexts.Follows(later));
 
-        var alone = new CharacterPage(Campaign.TheLastSignal, Closet with { People = Array.Empty<Person>() }, null);
+        var alone = new CharacterPage(Campaign.TheLastSignal, Closet with { People = Array.Empty<Person>() }, null, isOnTheWay: false);
         Assert.Contains("no other characters", CharacterTexts.Hint(alone, venuesAreOff: false));
     }
 

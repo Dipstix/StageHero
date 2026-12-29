@@ -18,10 +18,11 @@ public sealed class CharacterPage
     private bool _orangeIsDown;
 
     /// <param name="now">What the player picked before, or null if they were never asked.</param>
-    public CharacterPage(Campaign campaign, Closet closet, Pick? now)
+    /// <param name="isOnTheWay">The player has just chosen the campaign, and goes on to it from here.</param>
+    public CharacterPage(Campaign campaign, Closet closet, Pick? now, bool isOnTheWay)
     {
         Campaign = campaign;
-        IsFirstTime = now is null;
+        IsOnTheWay = isOnTheWay;
         _closet = closet;
         _people = closet.People.OrderBy(person => person.Name, StringComparer.InvariantCultureIgnoreCase).ToList();
         _guitars = closet.Guitars.OrderBy(guitar => guitar.Kind, StringComparer.InvariantCultureIgnoreCase).ThenBy(guitar => guitar.Name, StringComparer.InvariantCultureIgnoreCase).ToList();
@@ -35,8 +36,8 @@ public sealed class CharacterPage
 
     public Campaign Campaign { get; }
 
-    /// <summary>The player has just chosen the campaign, and has never been asked who plays in it.</summary>
-    public bool IsFirstTime { get; }
+    /// <summary>The player goes on to the campaign from here, because they have never been asked who plays in it. Otherwise they came here to change it.</summary>
+    public bool IsOnTheWay { get; }
 
     /// <summary>How many rows there are.</summary>
     public int Count => _people.Count + 1;
@@ -62,6 +63,9 @@ public sealed class CharacterPage
     public int GuitarNumber => _guitar + 1;
 
     public int GuitarCount => _guitars.Count + 1;
+
+    /// <summary>The name of the character that the player has in Stage Tour.</summary>
+    public string UsualCharacter => _closet.UsualCharacter;
 
     /// <summary>What the look and the guitar are called.</summary>
     public (string Look, string Guitar) Names => (Look?.Name ?? _closet.UsualCharacter, Guitar?.Name ?? _closet.UsualGuitar);

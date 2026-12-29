@@ -255,7 +255,7 @@ public class MenuGateTests
 
 public class MenuPageTests
 {
-    private static readonly MenuPage Songs = new(IsOpen: true, ModPage.Campaign), Start = Songs with { Page = ModPage.Start }, Setlists = Songs with { Page = ModPage.Setlists }, AllSongs = Songs with { Page = ModPage.AllSongs };
+    private static readonly MenuPage Songs = new(IsOpen: true, ModPage.Campaign), Start = Songs with { Page = ModPage.Start }, Setlists = Songs with { Page = ModPage.Setlists }, AllSongs = Songs with { Page = ModPage.AllSongs }, Characters = Songs with { Page = ModPage.Characters };
 
     [Fact]
     public void Red_goes_back_one_page()
@@ -283,6 +283,16 @@ public class MenuPageTests
         Assert.Equal(MenuStep.MoveInAllSongs, AllSongs.StepFor(0, MenuButton.Green, MenuPhase.Repeat));
         Assert.Equal(MenuStep.MoveInSetlists, Press(Setlists, MenuButton.Yellow));
         Assert.Equal(MenuStep.MoveInAllSongs, Press(AllSongs, MenuButton.Down));
+    }
+
+    [Fact]
+    public void Green_picks_a_character_and_red_keeps_the_one_there_is()
+    {
+        Assert.Equal(MenuStep.PickCharacter, Press(Characters, MenuButton.Green));
+        Assert.Equal(MenuStep.KeepCharacter, Press(Characters, MenuButton.Red));
+        Assert.Equal(MenuStep.GuitarTest, Press(Characters, MenuButton.Start));
+        Assert.Equal(MenuStep.MoveInCharacters, Press(Characters, MenuButton.Blue));
+        Assert.Equal(MenuStep.MoveInCharacters, Characters.StepFor(0, MenuButton.Green, MenuPhase.Hold));
     }
 
     [Theory]
