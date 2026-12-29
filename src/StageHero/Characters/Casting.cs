@@ -27,11 +27,14 @@ public sealed class Casting
     }
 
     /// <param name="profile">That of whoever is coming, or null if it is someone the game has made up.</param>
-    /// <param name="person">Who that would be. The same person in another look is still the same person.</param>
+    public bool IsPlayer(IntPtr? profile) => profile == _player;
+
+    /// <param name="profile">As in <see cref="IsPlayer"/>.</param>
+    /// <param name="person">Who that would be. The same person in another outfit is still the same person.</param>
     /// <param name="picked">The person that the player picked.</param>
     public Role RoleOf(IntPtr? profile, string person, string picked)
     {
-        if (profile == _player) return Role.Picked;
+        if (IsPlayer(profile)) return Role.Picked;
         return person != picked && _onStage.Add(person) ? Role.AsAlways : Role.StandIn;
     }
 

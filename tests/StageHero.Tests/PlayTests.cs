@@ -286,10 +286,10 @@ public class MenuPageTests
     }
 
     [Fact]
-    public void Green_picks_a_character_and_red_keeps_the_one_there_is()
+    public void Green_picks_a_character_and_red_goes_back_as_on_the_other_pages()
     {
         Assert.Equal(MenuStep.PickCharacter, Press(Characters, MenuButton.Green));
-        Assert.Equal(MenuStep.KeepCharacter, Press(Characters, MenuButton.Red));
+        Assert.Equal(MenuStep.BackToStart, Press(Characters, MenuButton.Red));
         Assert.Equal(MenuStep.GuitarTest, Press(Characters, MenuButton.Start));
         Assert.Equal(MenuStep.MoveInCharacters, Press(Characters, MenuButton.Blue));
         Assert.Equal(MenuStep.MoveInCharacters, Characters.StepFor(0, MenuButton.Green, MenuPhase.Hold));

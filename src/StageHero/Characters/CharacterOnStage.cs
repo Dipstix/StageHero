@@ -21,8 +21,9 @@ internal static class CharacterOnStage
     /// <summary>Throws if the game no longer has what this needs.</summary>
     public static void Apply(SongPlayer player)
     {
-        foreach (var type in new[] { typeof(CharacterOnStage), typeof(Wardrobe) })
-        foreach (var method in AccessTools.GetDeclaredMethods(type).Where(method => !method.ContainsGenericParameters)) RuntimeHelpers.PrepareMethod(method.MethodHandle); // what the hook calls has to fit the game too
+        // Goes through the methods that the hook needs, so that a game update shows here and not during a song.
+        foreach (var type in new[] { typeof(CharacterOnStage), typeof(CharacterReader) })
+        foreach (var method in AccessTools.GetDeclaredMethods(type)) RuntimeHelpers.PrepareMethod(method.MethodHandle);
 
         Hooking.HookAll($"{Plugin.Id}.characters", typeof(CharacterOnStage), hook => hook(typeof(PerformerSpawner), "Spawn", nameof(BeforeSpawn), null));
         _player = player;
@@ -35,26 +36,25 @@ internal static class CharacterOnStage
         if (_player is not { Active: true, Casting: { } casting, Cast: { Pick.Character: { } id } cast }) return;
         try
         {
-            var picked = Wardrobe.Character(id);
-            var isPlayer = profile is not null && profile.Pointer == _player.Profile?.Pointer;
+            var picked = CharacterReader.Character(id);
             if (picked is null)
             {
-                if (isPlayer) Plugin.Logger.LogWarning($"The character for {cast.Campaign}, '{id}', is not unlocked in Stage Tour now, so the usual one plays.");
+                if (casting.IsPlayer(profile?.Pointer)) Plugin.Logger.LogWarning($"The character for {cast.Campaign}, '{id}', is no longer unlocked in Stage Tour, so the usual one plays.");
                 return;
             }
 
-            var who = characterCosmetic == null ? "" : Wardrobe.GroupOf(characterCosmetic);
-            switch (casting.RoleOf(profile?.Pointer, who, Wardrobe.GroupOf(picked)))
+            var who = characterCosmetic == null ? "" : CharacterReader.GroupOf(characterCosmetic);
+            switch (casting.RoleOf(profile?.Pointer, who, CharacterReader.GroupOf(picked)))
             {
                 case Role.Picked:
-                    var guitar = instrument == PersonaInstrument.Guitarist && cast.Pick.Guitar is { } wanted ? Wardrobe.Guitar(wanted) : null;
+                    var guitar = instrument == PersonaInstrument.Guitarist && cast.Pick.Guitar is { } wanted ? CharacterReader.Guitar(wanted) : null;
                     Plugin.Logger.LogInfo($"On stage in {cast.Campaign}: '{picked.Id}' in place of '{IdOf(characterCosmetic)}', with {(guitar is null ? $"the usual '{IdOf(instrumentCosmetic)}'" : $"'{guitar.Id}' in place of '{IdOf(instrumentCosmetic)}'")}.");
                     characterCosmetic = picked;
                     if (guitar is not null) instrumentCosmetic = guitar;
                     break;
                 case Role.StandIn when characterCosmetic != null:
-                    var people = Wardrobe.Characters.Prepend(_player.Profile!.Persona.Character).ToList();
-                    if (casting.StandIn(people.Select(Wardrobe.GroupOf).ToList(), Wardrobe.GroupOf(picked), Chance.NextDouble()) is not { } place) break;
+                    var people = CharacterReader.Characters.Prepend(_player.Profile!.Persona.Character).ToList();
+                    if (casting.StandIn(people.Select(CharacterReader.GroupOf).ToList(), CharacterReader.GroupOf(picked), Chance.NextDouble()) is not { } place) break;
                     Plugin.Logger.LogInfo($"In the band in {cast.Campaign}: '{people[place].Id}' in place of '{characterCosmetic.Id}', who is on stage already.");
                     characterCosmetic = people[place];
                     break;

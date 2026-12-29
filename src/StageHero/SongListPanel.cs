@@ -16,7 +16,7 @@ namespace StageHero;
 /// Opens and closes the mod's pages, and passes them the menu buttons while they are open. On the first one, with
 /// <see cref="CampaignMenu"/> and <see cref="CampaignMenuView"/>, the player chooses a campaign or the setlists. On the page of
 /// a campaign <see cref="SongPicker"/> decides what each button does, and <see cref="SongListView"/> draws it. The setlists
-/// are in <see cref="SetlistPages"/>, and who plays in a campaign in <see cref="CharacterPanel"/>.
+/// are in <see cref="SetlistPages"/>, and who plays in a campaign in <see cref="CharacterPicker"/>.
 /// </summary>
 internal sealed class SongListPanel
 {
@@ -36,7 +36,8 @@ internal sealed class SongListPanel
     private readonly CampaignMenuView _menuView = new();
     private readonly MenuEntry _entry = new();
     private readonly StoryPanel _story;
-    private readonly CharacterPanel _characters;
+    private readonly CharacterPicker _characters;
+    private readonly CharacterView _characterView = new();
     private readonly SetlistView _setlistView = new();
     private readonly SetlistEditorView _editorView = new();
 
@@ -67,7 +68,7 @@ internal sealed class SongListPanel
         _saves = saves;
         _keepsNotes = keepsNotes;
         _story = new StoryPanel(_green, showsScenes);
-        _characters = new CharacterPanel(player, saves, notice);
+        _characters = new CharacterPicker(CharacterReader.Read, CharacterReader.NameOf, saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
         GameHooks.MenuInput = OnMenuInput;
         GameHooks.SongFailed = () =>
         {
@@ -139,8 +140,13 @@ internal sealed class SongListPanel
         else HideSetlists();
         if (_state.IsOpen && _page == ModPage.Start) _menuView.Show(_menu!, _pickers, _menu!.IsOnSetlists ? null : _characters.OnStage(_allCareers[_menu.Selected].Campaign), _notice, greenWorks, now);
         else _menuView.Hide();
-        if (!_state.IsOpen || _page != ModPage.Characters) _characters.Hide();
-        else if (!_characters.Show(_venuesAreOff, greenWorks, now)) LeaveCharacters(now);
+        if (_state.IsOpen && _page == ModPage.Characters)
+        {
+            var next = _characters.Show(_venuesAreOff, (page, hint) => _characterView.Show(page, hint, _notice, greenWorks, now));
+            if (next != ModPage.Characters) GoTo(next, now);
+        }
+
+        if (!_state.IsOpen || _page != ModPage.Characters) _characterView.Hide();
         _story.Update(IsInSongs, now);
         if (IsInSongs && !_story.IsOn) _view.Show(Picker, _venuesAreOff, _notice, greenWorks, Careers.IsSaved, now);
         else _view.Hide();
@@ -158,7 +164,7 @@ internal sealed class SongListPanel
         _view.Hide();
         _menuView.Hide();
         HideSetlists();
-        _characters.Hide();
+        _characterView.Hide();
         _story.Forget();
         _entry.Remove();
     }
@@ -173,7 +179,7 @@ internal sealed class SongListPanel
         }
 
         if (HasProblem()) return;
-        _characters.Refresh(); // the player may have unlocked someone since
+        if (_player.Casting is not null) _characters.Refresh(); // the player may have unlocked someone since
 
         if (_allCareers.Count == 0)
         {
@@ -226,6 +232,7 @@ internal sealed class SongListPanel
     private void Close()
     {
         _story.Close();
+        _characters.Close();
         _state.Close();
         _notice.Clear(); // it would go on over the game's own pages
         _entry.Select();
@@ -293,6 +300,7 @@ internal sealed class SongListPanel
                 break;
             case MenuStep.BackToStart:
                 Sounds?.PlayBackSound();
+                _characters.Close();
                 _page = ModPage.Start;
                 _notice.Clear(); // it was about the page that was open
                 break;
@@ -312,13 +320,7 @@ internal sealed class SongListPanel
             case MenuStep.PickCharacter:
                 if (!_green.Allows(Time.unscaledTimeAsDouble)) break;
                 Sounds?.PlaySubmitSound();
-                _characters.Pick();
-                LeaveCharacters(Time.unscaledTimeAsDouble);
-                break;
-            case MenuStep.KeepCharacter:
-                Sounds?.PlayBackSound();
-                _characters.Keep();
-                LeaveCharacters(Time.unscaledTimeAsDouble);
+                GoTo(_characters.Take(), Time.unscaledTimeAsDouble);
                 break;
             case MenuStep.MoveInCharacters:
                 if (_characters.Press(button, phase)) Sounds?.PlayNavigateSound();
@@ -400,19 +402,15 @@ internal sealed class SongListPanel
             if (!_green.Allows(now)) return;
             Sounds?.PlaySubmitSound();
             _notice.Clear();
-            if (_menu!.IsOnSetlists) ShowSetlists();
-            else
+            if (_menu!.IsOnSetlists)
             {
-                _campaign = _menu.Selected;
-                if (_characters.MustAsk(Careers.Campaign)) ShowCharacters(isOnTheWay: true);
-                else
-                {
-                    ShowCampaign();
-                    if (_notice.Text == "" && _characters.WhyMissing(Careers.Campaign) is { } reason) _notice.Show(reason, Tone.Plain, 12);
-                }
+                ShowSetlists();
+                _green.Raise(now); // a second tap must not start a song
+                return;
             }
 
-            _green.Raise(now); // a second tap must not start a song
+            _campaign = _menu.Selected;
+            GoTo(_characters.Enter(Careers.Campaign), now);
             return;
         }
 
@@ -420,8 +418,7 @@ internal sealed class SongListPanel
         {
             Sounds?.PlaySubmitSound();
             _campaign = _menu.Selected;
-            ShowCharacters(isOnTheWay: false);
-            _green.Raise(now); // a second tap must not pick someone
+            GoTo(_characters.Change(Careers.Campaign), now);
             return;
         }
 
@@ -430,19 +427,11 @@ internal sealed class SongListPanel
         if (before != _menu.Selected) Sounds?.PlayNavigateSound();
     }
 
-    /// <param name="isOnTheWay">The player goes on to the campaign from there.</param>
-    private void ShowCharacters(bool isOnTheWay)
+    private void GoTo(ModPage page, double now)
     {
-        _notice.Clear();
-        _characters.Open(Careers.Campaign, isOnTheWay);
-        _page = ModPage.Characters;
-    }
-
-    private void LeaveCharacters(double now)
-    {
-        if (_characters.IsOnTheWay) ShowCampaign();
-        else _page = ModPage.Start;
-        _green.Raise(now); // a second tap must not start a song
+        if (page == ModPage.Campaign) ShowCampaign();
+        else _page = page;
+        _green.Raise(now); // a second tap must not pick someone or start a song
     }
 
     private void Play(double now)

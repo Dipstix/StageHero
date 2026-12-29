@@ -7,12 +7,14 @@ public static class CharacterTexts
 {
     public const string AsInStageTour = "Same as in Stage Tour";
 
-    /// <summary>The game calls a look "Name - Look", and the first look of each person only by their name.</summary>
-    public static string LookName(string person, string name)
+    private const int ManyGuitars = 12;
+
+    /// <summary>The game calls an outfit "Name - Outfit", and the first one of each person only by their name.</summary>
+    public static string OutfitName(string person, string name)
     {
         if (!name.StartsWith(person, StringComparison.OrdinalIgnoreCase)) return name;
-        var look = name[person.Length..].Trim(' ', '-', ',', ':');
-        return look == "" ? "Original look" : look;
+        var outfit = name[person.Length..].Trim(' ', '-', ',', ':');
+        return outfit == "" ? "Original outfit" : outfit;
     }
 
     /// <summary>Who plays in this campaign, for the page where the player chooses one.</summary>
@@ -21,34 +23,42 @@ public static class CharacterTexts
     {
         var where = $"On stage in {campaign.Name}: ";
         if (pick?.Character is not { } id) return $"{where}your usual character.";
-        if (closet.Find(id) is not { } found) return $"{where}your usual character, because {nameOf(id) ?? "your pick"} is not unlocked now.";
-        var look = found.Person.Looks.Count > 1 ? $", {found.Look.Name}" : "";
-        return $"{where}{found.Person.Name}{look}{(HasGuitar(pick, closet) ? "" : ", with your usual guitar, because your pick is not unlocked now")}.";
+        if (closet.Find(id) is not var (person, place)) return $"{where}your usual character, because {nameOf(id) ?? "your pick"} is no longer unlocked.";
+        var outfit = person.Outfits.Count > 1 ? $", {person.Outfits[place].Name}" : "";
+        return $"{where}{person.Name}{outfit}{(HasGuitar(pick, closet) ? "" : ", with your usual guitar, because your pick is no longer unlocked")}.";
     }
 
-    /// <summary>What to tell a player whose pick cannot play, or null if everything is fine.</summary>
+    /// <summary>What to tell a player who goes to a campaign where their pick cannot play, or null if everything is fine.</summary>
     /// <param name="nameOf">As in <see cref="OnStage"/>.</param>
-    public static string? Missing(Pick? pick, Closet closet, Func<string, string?> nameOf)
-    {
-        const string howToChange = "Go back and press yellow to pick another.";
-        if (pick?.Character is not { } id) return null;
-        if (closet.Find(id) is null) return $"{nameOf(id) ?? "The character you picked"} is not unlocked now, so your usual character plays. {howToChange}";
-        return HasGuitar(pick, closet) ? null : $"The guitar you picked is not unlocked now, so you play your usual one. {howToChange}";
-    }
+    public static string? Missing(Pick? pick, Closet closet, Func<string, string?> nameOf) =>
+        Gone(pick, closet, nameOf) is var (name, what) ? $"{name} is no longer unlocked, so you have your usual {what}. Go back and press yellow to change it." : null;
+
+    /// <summary>The same for the page where they can pick another.</summary>
+    /// <param name="nameOf">As in <see cref="OnStage"/>.</param>
+    public static string? Kept(Pick? pick, Closet closet, Func<string, string?> nameOf) =>
+        Gone(pick, closet, nameOf) is var (name, _) ? $"{name} is no longer unlocked. Your pick is kept until you choose another." : null;
 
     /// <summary>What the page says about the selected row.</summary>
-    public static string About(CharacterPage page) => page.Person?.About ?? "Your usual character and guitar. If you change them in Stage Tour, they change here too.";
+    public static string About(CharacterPage page) => page.Outfit?.About ?? "Your usual character and guitar. If you change them in Stage Tour, they change here too.";
 
     /// <summary>Where the pick counts.</summary>
     public static string Follows(CharacterPage page) => $"This is who plays in every {page.Campaign.Word} of {page.Campaign.Name}, on every difficulty.";
 
-    /// <summary>The line below the page.</summary>
-    public static string Hint(CharacterPage page, bool venuesAreOff)
+    /// <summary>The line below the page, with what matters most.</summary>
+    /// <param name="kept">What <see cref="Kept"/> gave.</param>
+    public static string Hint(CharacterPage page, string? kept, bool venuesAreOff)
     {
+        if (kept is not null) return kept;
         if (venuesAreOff) return "Venues are off in the game's settings, so you do not see anyone on stage.";
-        if (page.Count == 1) return "You have no other characters in Stage Tour yet.";
-        if (page.IsOnTheWay) return "You can change this at any time: go back to the first page and press yellow.";
-        return page.Person is not null && page.GuitarCount > 1 ? "Hold orange and press yellow to go to the next kind of guitar." : "";
+        if (page.IsFirstTime) return "You can change this at any time: press yellow on the first page.";
+        return page.Person is not null && page.GuitarCount > ManyGuitars + 1 ? "Hold orange and press yellow to go to the next kind of guitar." : ""; // one is for the player's own
+    }
+
+    private static (string Name, string What)? Gone(Pick? pick, Closet closet, Func<string, string?> nameOf)
+    {
+        if (pick?.Character is not { } id) return null;
+        if (closet.Find(id) is null) return (nameOf(id) ?? "The character you picked", "character");
+        return HasGuitar(pick, closet) ? null : ("The guitar you picked", "guitar");
     }
 
     private static bool HasGuitar(Pick pick, Closet closet) => pick.Guitar is null || closet.FindGuitar(pick.Guitar) is not null;

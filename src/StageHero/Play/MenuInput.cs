@@ -58,7 +58,7 @@ public sealed class GreenGuard
 }
 
 /// <summary>What a button that belongs to the mod does.</summary>
-public enum MenuStep { Nothing, GuitarTest, Close, BackToStart, BackToSetlists, Choose, PlaySong, MoveInSongs, PlaySet, MoveInSetlists, ChangeSet, MoveInAllSongs, PickCharacter, KeepCharacter, MoveInCharacters }
+public enum MenuStep { Nothing, GuitarTest, Close, BackToStart, BackToSetlists, Choose, PlaySong, MoveInSongs, PlaySet, MoveInSetlists, ChangeSet, MoveInAllSongs, PickCharacter, MoveInCharacters }
 
 /// <summary>The first page with the campaigns, the songs of one of them, the setlists, all songs to put in a setlist, or everyone who can play in a campaign.</summary>
 public enum ModPage { Start, Campaign, Setlists, AllSongs, Characters }
@@ -74,7 +74,7 @@ public readonly record struct MenuPage(bool IsOpen, ModPage Page, bool GuitarTes
         var isPress = phase == MenuPhase.Press;
         if (GuitarTest) return isPress && button == MenuButton.Start ? MenuStep.GuitarTest : MenuStep.Nothing;
         if (!IsOpen || Starting || player < 0) return MenuStep.Nothing;
-        if (isPress && button == MenuButton.Red) return Page switch { ModPage.Start => MenuStep.Close, ModPage.AllSongs => MenuStep.BackToSetlists, ModPage.Characters => MenuStep.KeepCharacter, _ => MenuStep.BackToStart };
+        if (isPress && button == MenuButton.Red) return Page switch { ModPage.Start => MenuStep.Close, ModPage.AllSongs => MenuStep.BackToSetlists, _ => MenuStep.BackToStart };
         if (isPress && button == MenuButton.Start) return MenuStep.GuitarTest;
         var isGreen = isPress && button == MenuButton.Green;
         return Page switch
