@@ -1,0 +1,34 @@
+# Everything is ignored unless it is listed here, so saves, game files, extracted game code and songs cannot be
+# committed by accident. Add new top-level files and file types on purpose.
+*
+!*/
+
+!/.editorconfig
+!/.gitattributes
+!/.gitignore
+!/Directory.Build.props
+!/README.md
+!/LICENSE
+!/docs/**/*.md
+!/docs/images/*.png
+!/docs/images/*.jpg
+!/package/*.md
+!/package/manifest.json
+!/package/icon.png
+!/src/**/*.cs
+!/src/**/*.csproj
+!/src/StageHero/Loader/LICENSE-song-loader.txt
+!/tests/**/*.cs
+!/tests/**/*.csproj
+!/tools/**/*.ps1
+!/tools/**/*.psm1
+!/tools/characters/*.py
+!/tools/characters/README.md
+!/src/StageHero/Figures/Models/**/*.figure
+!/src/StageHero/Figures/Models/**/*.jpg
+!/src/StageHero/Figures/Models/**/*.png
+!/tools/bepinex-pack-files.txt
+
+bin/
+obj/
+/.claude/

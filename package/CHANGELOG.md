@@ -1,0 +1,14 @@
+# Changelog
+
+## 0.9.0
+
+The first public beta.
+
+- The Last Signal: a career of seven stages for lead guitar
+- Seven boss battles: each boss is introduced on stage, then plays against you on a second highway for one shared crowd
+- Attacks: Stage Power phrases load yours, and each tilt sends one. The bosses attack too, with a warning
+- Every boss has a trick, a guitar and scenery of their own
+- Song previews: stay on a song to hear part of it
+- A guitar test
+- Optional, in a download of its own: the careers of Guitar Hero I, II and III, for your own copies of the songs
+- Tweaks: skip the intro videos, and frets that stay lit while you hold them

@@ -1,0 +1,70 @@
+# Full guide
+
+Back to [Stage Hero](../README.md)
+
+## Play the career
+
+1. On the title screen, press **green** on your guitar.
+2. In the main menu, strum down to **Stage Hero**, just below Play, and press **green**.
+3. Strum to scroll, and hold **orange** while you strum to jump from stage to stage. **Yellow** changes the venue, **blue** the difficulty, **Start** opens the guitar test, and **red** goes back.
+4. Press **green** to play. After your last note, the stage says how it went. Then come the game's results, and then the Stage Hero page again, which says what you unlocked and moves on to your next song.
+
+**How stages open**
+
+- You pass a song by playing it to the end without failing, however many stars you get. If you fail and carry on, it does not count, and neither does practice.
+- Pass 9 of a stage's 12 songs to open its boss song. The panel at the top right shows how many you have. Pass the boss song to open the next stage.
+- The boss plays on stage with you, unless venues are off in the game's settings.
+- Every boss has a trick, such as cutting the lights. On the career page, the panel at the top right says what it is. The boss's introduction before the song says it too, and so does the pause menu. During the song, the highway glows when something happens, or only the meter that it is about: orange for trouble, blue for good news.
+- Four stages also have a secret song. It opens when you have passed all 12.
+- Stay on a song to hear part of it. Secret songs stay silent until they open. To turn this off, set `PlayPreviews` to `false` in `BepInEx\config\com.stagehero.mod.cfg` in the game folder.
+- Locked songs are grey with a padlock. You can look at them, and the line below the list says what opens them. In the strip at the top, a tick marks a stage whose boss you have beaten.
+- Each difficulty is a career of its own, with its own order by the game's rating of the lead guitar part. The page starts on the difficulty set in the game, then keeps the one you choose until you close the game.
+
+**How boss battles work**
+
+- The boss is introduced before the song. Press **green** to skip that. If you try again after losing, the song starts at once.
+- You both play the lead part, each on your own highway. The boss makes mistakes too, and each battle is a little harder than the one before.
+- The bar at the top is the crowd. It starts in the middle. Every note that you or the boss miss moves it to the other side. The more of it you have, the harder the rest is to win, unless you use your attacks. Stray strums cost you a little as well. On Easy and Medium you cannot be put out early in the song.
+- Have more than half of the crowd at the last note, and you win. Lose all of it, and the battle is over at once. Losing costs nothing: try again as often as you like.
+- **You attack with Stage Power.** Each phrase you finish loads an attack, which waits above your highway. There is room for three, and a fourth takes the place of the newest. Tilt the guitar or press the Stage Power button to send one, the newest first. You can do that from the first one on, and each brings a few seconds of Stage Power, in which the boss also misses more often. So wait for a part with many notes.
+  - **Dead frets**: the boss hits nothing for 4 seconds.
+  - **Broken string**: every note on one fret is missed for 8 seconds.
+  - **Lefty flip**: the highway is turned around for 6 seconds, and more than half of the notes go wrong.
+- **The boss attacks you too**, about every 25 seconds. A sign says what is coming two seconds before. A dead fret works again when you have tapped it often enough. When all frets are dead, push the whammy bar, or wait two seconds if yours does not work (less than one second after the first time). Flickering notes and a flipped highway pass by themselves. A boss who is under attack cannot send one, so yours are also a defence.
+- A boss who is far behind fights back: they make fewer mistakes and attack more often. So a big lead grows slowly without attacks of your own.
+- Did you lose? Try again. The boss gets tired and misses more each time, most of all on Easy and Medium, until you close the game.
+- Your highway lights up blue when you take the lead, and orange when the boss does.
+- In the last 30 seconds every mistake counts triple, yours and theirs. But what the boss only misses because of your attacks counts once, as always, so do not save them all up.
+- Your stars are for your own playing, as in every other song.
+
+**Good to know**
+
+- A song counts from the moment the stage says so. Quitting after that does not lose it.
+- Songs are played at their stage's venue. Another venue you pick with yellow stays until you go to another stage.
+- Songs started from the Stage Hero page do not count in Stage Tour: no scores, XP, unlocks, achievements or leaderboards. Songs you start from the game's own menus count there as usual, but not in the career.
+- Your career is saved in `%APPDATA%\StageHero\career.json`, away from the game's saves. It stays there if you remove the mod or the game. To start this career again, close the game and delete both `career.json` and `career.json.bak`.
+- A backup is kept next to it as `career.json.bak`, and Stage Hero uses that by itself if the save is lost or damaged. If neither can be read, it says so and saves nothing, so that nothing is overwritten.
+- Songs that a game update adds join the stage they fit as secret songs. The other songs stay in their stages, and a song you passed keeps counting if an update removes it.
+- It is for one player on lead guitar, outside online parties. If something is in the way, a message on the screen says what to do.
+- **F9** on the keyboard also opens and closes the page. To use another key, change `OpenKey` in `BepInEx\config\com.stagehero.mod.cfg` in the game folder.
+- **No Stage Hero in the main menu?** Try F9. If that does nothing either, the mod may not fit the game any more, for example after a game update. `BepInEx\LogOutput.log` in the game folder says what went wrong. The game itself still works.
+
+## Tweaks to the game itself
+
+These work in every song, also outside the careers. To turn one off, set it to `false` under `[Tweaks]` in `BepInEx\config\com.stagehero.mod.cfg` in the game folder.
+
+- `SkipIntroVideos`: the game goes straight to its title screen.
+- `SteadyFrets`: a fret that you hold stays down and lit until you let it go. Without it the game moves it at every hit and strum, and its glow blinks.
+
+## Test your guitar
+
+Open Stage Hero in the main menu and press **Start** on your guitar, or press **F8** on the keyboard at any time. The test covers nine controls: the five frets, strum up, strum down, whammy and tilt. Each one lights up while you use it, and keeps a tick once it has worked.
+
+- In the menus nothing else reacts to the guitar while the test is open. **Start** or **F8** closes it.
+- It also closes 8 seconds after everything has worked, after a minute without progress, or when a song starts.
+- To see it every time the game starts, set `ShowAtStart = true` in `BepInEx\config\com.stagehero.mod.cfg` in the game folder. The key is there too.
+
+**Guitar not found, or a control not working?** Look in `BepInEx\LogOutput.log` in the game folder. It lists the input devices connected to your PC and whether the game uses them, each control as it first works, and what was still missing when the test closed.
+
+**Stuck on the loading screen?** The first start with the mod, and the first one after a game update, takes a few minutes. At any other time, if nothing happens for a minute, close the game (use Task Manager if it does not respond) and start it again. Sometimes Stage Tour's sound system fails to start. This is a fault in the game: it also happens with the mod loader removed.
+

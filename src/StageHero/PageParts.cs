@@ -1,0 +1,68 @@
+using StageHero.Look;
+using UnityEngine;
+
+namespace StageHero;
+
+/// <summary>What the mod's full-screen pages have in common, laid out like the game's own pages.</summary>
+internal static class PageParts
+{
+    public const float ContentWidth = 1728f;
+    public const float Bottom = 928f;
+
+    public static void Background(Sheet sheet)
+    {
+        sheet.Fill(new Rect(0f, 0f, sheet.Width, sheet.Height), new Color(0.006f, 0.007f, 0.015f));
+        if (GameLook.Background() is { } background) sheet.Picture(new Rect(0f, 0f, sheet.Width, sheet.Height), background, new Color(0.55f, 0.55f, 0.55f));
+    }
+
+    /// <summary>The page's title and a line at the right, with the signal in the room between them.</summary>
+    /// <param name="isComplete">The signal is all gold.</param>
+    public static void Heading(Sheet sheet, float left, string title, string text, Color textColor, bool isComplete)
+    {
+        const float middle = 72f;
+        const int titleSize = 92, textSize = 30;
+        const float pitch = 13f;
+        title = title.ToUpperInvariant();
+        sheet.Text(new Rect(left, middle - 50f, 900f, 104f), title, Typeface.Title, titleSize, Color.white);
+        sheet.Text(new Rect(left + 700f, middle - 30f, ContentWidth - 700f, 60f), text, Typeface.Body, textSize, textColor, TextAnchor.MiddleRight);
+
+        var from = left + sheet.Measure(title, Typeface.Title, titleSize).x + 28f;
+        var bars = Math.Clamp((int)((left + ContentWidth - sheet.Measure(text, Typeface.Body, textSize).x - 48f - from) / pitch), 0, 48);
+        if (bars > 0) Signal.Draw(sheet, new Rect(from, middle - 42f, bars * pitch, 84f), bars, 4f, (_, place) => Faded(isComplete ? Colors.Orange : Signal.ColorAt(place), isComplete ? 0.85f : 0.45f));
+    }
+
+    public static Color Faded(Color color, float strength) => new(color.r, color.g, color.b, color.a * strength);
+
+    /// <summary>One line in a box below the content.</summary>
+    public static void Message(Sheet sheet, float left, string text, (Color Fill, Color Edge, Icon Icon) look)
+    {
+        var box = new Rect(left, Bottom + 10f, ContentWidth, 54f);
+        sheet.Box(box, look.Fill, look.Edge);
+        sheet.Icon(box.x + 16f, box.y + 10f, 34f, look.Icon);
+        sheet.Text(new Rect(box.x + 66f, box.y, box.width - 82f, box.height), text, Typeface.Body, 28, Color.white);
+    }
+
+    /// <summary>The same row of buttons as at the bottom of the game's own pages. Start, which tests the guitar, is always the last.</summary>
+    public static void Buttons(Sheet sheet, float left, params (string Text, bool Works, Icon[] Icons)[] buttons)
+    {
+        var x = left;
+        foreach (var (text, works, icons) in buttons)
+        {
+            var tint = new Color(1f, 1f, 1f, works ? 1f : 0.3f);
+            foreach (var icon in icons)
+            {
+                sheet.Icon(x + 6f, 1010f, 40f, icon, tint);
+                x += 46f;
+            }
+
+            var width = sheet.Measure(text, Typeface.Hint, 26).x + 8f;
+            sheet.Text(new Rect(x + 12f, 1005f, width, 50f), text, Typeface.Hint, 26, Colors.Text * tint);
+            x += width + 28f;
+        }
+
+        var start = new Rect(x + 4f, 1012f, 86f, 38f);
+        sheet.Box(start, Colors.Row, Colors.Dim);
+        sheet.Text(start, "START", Typeface.Hint, 20, Colors.Text, TextAnchor.MiddleCenter);
+        sheet.Text(new Rect(start.xMax + 12f, 1005f, 200f, 50f), "Test guitar", Typeface.Hint, 26, Colors.Text);
+    }
+}

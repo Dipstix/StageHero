@@ -1,0 +1,371 @@
+using System.Text;
+using StageHero.Careers;
+using StageHero.Loader;
+using StageHero.Songs;
+using Xunit;
+
+namespace StageHero.Tests;
+
+/// <summary>The songs are written here as MIDI files with 480 ticks to a beat and, unless it changes, half a second to a beat.</summary>
+public sealed class LoaderTests : IDisposable
+{
+    private const int Expert = 96;
+    private const int Beat = 480;
+
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), $"StageHero-{Guid.NewGuid():N}");
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_folder)) Directory.Delete(_folder, true);
+    }
+
+    [Fact]
+    public void Too_many_beats_are_refused_and_do_not_fill_the_memory()
+    {
+        var beats = Track("BEAT", Enumerable.Range(0, 20_050).Select(i => Key(i, 13, 1)).ToArray());
+        Assert.Throws<InvalidDataException>(() => new SongChart(Midi(beats, Track("PART GUITAR", Key(2_000 * Beat, Expert, 10))), new SongIni("")));
+    }
+
+    [Fact]
+    public void Many_marks_are_read_fast()
+    {
+        const int count = 60_000;
+        var events = Enumerable.Range(0, count).SelectMany(i => new[] { Key(i * 4, Expert, 2), Key(i * 4, 104, 2) }).ToArray();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var chart = new SongChart(Midi(Track("PART GUITAR", events)), new SongIni(""));
+        Assert.All(chart.Lead!.Levels[3], note => Assert.Equal(NoteStyle.Tap, note.Style));
+        Assert.True(clock.Elapsed.TotalSeconds < 5, $"It took {clock.Elapsed.TotalSeconds:0.0} seconds.");
+    }
+
+    [Fact]
+    public void A_file_that_is_far_too_large_is_refused()
+    {
+        Directory.CreateDirectory(_folder);
+        var file = Path.Combine(_folder, "song.ini");
+        using (var stream = File.Create(file)) stream.SetLength(1024 * 1024 + 1);
+        Assert.Throws<IOException>(() => SongFile.Text(file));
+    }
+
+    [Fact]
+    public void Song_ini_gives_texts_and_numbers()
+    {
+        var ini = new SongIni("[song]\r\nname = <color=#ffa500>A = B</color>\r\n; year = 1\r\nDelay=-20\r\nlength = 1.5e3\r\nempty =\r\npro = True\r\n");
+
+        Assert.Equal(("A = B", "", ""), (ini.Text("NAME"), ini.Text("empty"), ini.Text("year")));
+        Assert.Equal((-20L, 1500L, null, null), (ini.Number("delay"), ini.Number("length"), ini.Number("name"), ini.Number("empty")));
+        Assert.True(ini.IsOn("pro") && !ini.IsOn("name"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("This is not a song at all")]
+    public void Something_else_is_not_a_song(string text) => Assert.Throws<InvalidDataException>(() => new MidiFile(Encoding.ASCII.GetBytes(text)));
+
+    [Fact]
+    public void A_file_that_is_cut_off_gives_what_is_there_or_a_clear_error()
+    {
+        var whole = Midi(Track("PART GUITAR", Enumerable.Range(0, 20).Select(i => Key(i * Beat, Expert, 100)).ToArray()));
+        for (var length = 0; length < whole.Length; length++)
+        {
+            try { _ = new SongChart(whole[..length], new SongIni("")); }
+            catch (InvalidDataException) { }
+        }
+    }
+
+    [Fact]
+    public void A_damaged_file_does_not_make_a_song_of_hours_or_millions_of_beats()
+    {
+        var late = Midi(Track("PART GUITAR", Key(4000 * Beat, Expert, 100), Key(8000 * Beat, Expert, 100)));
+        Assert.Throws<InvalidDataException>(() => new SongChart(late, new SongIni("")));
+
+        // With a tempo of a millionth of a second to a beat a short song has very many of them.
+        var random = new Random(1);
+        var whole = Midi(Track("PART GUITAR", Enumerable.Range(0, 200).Select(i => Key(i * Beat, Expert, 100)).ToArray()));
+        for (var i = 0; i < 2000; i++)
+        {
+            var bytes = (byte[])whole.Clone();
+            for (var n = 0; n < 4; n++) bytes[random.Next(bytes.Length)] = (byte)random.Next(256);
+            try { Assert.InRange(new SongChart(bytes, new SongIni("")).Beats.Count, 0, 20_000); }
+            catch (InvalidDataException) { }
+        }
+    }
+
+    [Fact]
+    public void Notes_have_their_lanes_and_times()
+    {
+        var chart = Chart("", Key(0, Expert, 10), Key(Beat, Expert + 1, 10), Key(Beat, Expert + 4, 10), Key(2 * Beat, 60, 10));
+
+        Assert.Equal(new[] { (0L, 0L, 2), (Beat, 500_000L, 4 + 32) }, chart.Lead!.Levels[3].Select(note => (note.Tick, note.Time, note.Lanes)));
+        Assert.Equal(new[] { 1, 0, 0, 2 }, chart.Lead.Levels.Select(level => level.Count));
+        Assert.Null(chart.Second);
+    }
+
+    [Fact]
+    public void A_change_of_tempo_moves_everything_after_it()
+    {
+        var chart = new SongChart(Midi(Track("", Tempo(0, 500_000), Tempo(2 * Beat, 250_000)), Track("PART GUITAR", Key(2 * Beat, Expert, 10), Key(4 * Beat, Expert, 10))), new SongIni("delay = 100"));
+
+        Assert.Equal(new[] { 1_100_000L, 1_600_000L }, chart.Lead!.Levels[3].Select(note => note.Time));
+    }
+
+    [Theory]
+    [InlineData("", 160, 0)]
+    [InlineData("", 161, 1)]
+    [InlineData("sustain_cutoff_threshold = 0", 1, 1)]
+    public void Only_long_notes_are_held(string ini, int length, int held) => Assert.Equal(held, Chart(ini, Key(0, Expert, length)).Lead!.Levels[3][0].Held.Count);
+
+    [Fact]
+    public void The_notes_of_a_chord_can_end_apart()
+    {
+        var held = Chart("", Key(0, Expert, Beat), Key(0, Expert + 1, 2 * Beat)).Lead!.Levels[3][0].Held;
+        Assert.Equal(new[] { new HeldNote(Beat, 500_000, 2), new HeldNote(2 * Beat, 1_000_000, 4) }, held);
+    }
+
+    [Theory]
+    [InlineData("", 162, NoteStyle.HammerOn)]
+    [InlineData("", 163, NoteStyle.Strum)]
+    [InlineData("hopo_frequency = 250", 250, NoteStyle.HammerOn)]
+    [InlineData("eighthnote_hopo = 1", 240, NoteStyle.HammerOn)]
+    public void Close_notes_are_hammer_ons(string ini, int distance, NoteStyle style) =>
+        Assert.Equal(style, Chart(ini, Key(0, Expert, 10), Key(distance, Expert + 1, 10)).Lead!.Levels[3][1].Style);
+
+    [Fact]
+    public void The_same_note_again_and_chords_are_strummed_and_marks_change_that()
+    {
+        Assert.Equal(NoteStyle.Strum, Second(Key(100, Expert, 10)));
+        Assert.Equal(NoteStyle.Strum, Second(Key(100, Expert + 1, 10), Key(100, Expert + 2, 10)));
+        Assert.Equal(NoteStyle.Strum, Second(Key(100, Expert + 1, 10), Key(90, Expert + 6, 50)));
+        Assert.Equal(NoteStyle.HammerOn, Second(Key(900, Expert + 1, 10), Key(890, Expert + 5, 50)));
+        Assert.Equal(NoteStyle.Tap, Second(Key(900, Expert + 1, 10), Key(890, 104, 50)));
+
+        static NoteStyle Second(params Event[] events) => Chart("", events.Prepend(Key(0, Expert, 10)).ToArray()).Lead!.Levels[3][1].Style;
+    }
+
+    [Fact]
+    public void Power_phrases_and_solos_are_told_apart()
+    {
+        var chart = Chart("", Key(0, Expert, 10), Key(0, 116, Beat), Key(Beat, 103, Beat));
+        Assert.Equal((0L, 500_000L), Assert.Single(chart.Lead!.Powers));
+        Assert.Equal((500_000L, 1_000_000L), Assert.Single(chart.Lead.Solos));
+
+        var old = Chart("multiplier_note = 103", Key(0, Expert, 10), Key(Beat, 103, Beat));
+        Assert.Equal((1, 0), (old.Lead!.Powers.Count, old.Lead.Solos.Count));
+    }
+
+    [Theory]
+    [InlineData("PART BASS", true)]
+    [InlineData("PART RHYTHM", false)]
+    public void The_other_guitar_is_the_bass_or_the_rhythm_guitar(string name, bool isBass)
+    {
+        var chart = new SongChart(Midi(Track("PART GUITAR", Key(0, Expert, 10)), Track(name, Key(0, Expert + 2, 10))), new SongIni(""));
+        Assert.Equal((8, isBass), (chart.Second!.Levels[3][0].Lanes, chart.SecondIsBass));
+    }
+
+    [Fact]
+    public void Sections_get_a_readable_name_and_the_song_ends_where_it_says()
+    {
+        var chart = new SongChart(Midi(Track("EVENTS", Text(0, "[section guitar_solo_1]"), Text(Beat, "[music_start]"), Text(8 * Beat, "[end]")), Track("PART GUITAR", Key(0, Expert, 10))), new SongIni(""));
+        Assert.Equal((0L, "Guitar solo 1"), Assert.Single(chart.Sections));
+        Assert.Equal((4_000_000L, 0L), (chart.End, chart.LastNote));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3 * Beat)]
+    [InlineData(4 * Beat)]
+    [InlineData(37 * Beat)]
+    public void There_is_a_bar_line_after_the_last_note(int last)
+    {
+        var chart = Chart("", Key(last, Expert, 10));
+        Assert.Contains(chart.Beats, beat => beat.IsBar && beat.Time > chart.LastNote);
+        Assert.All(chart.Beats.Select((beat, i) => (beat, i)), item => Assert.Equal(item.i % 4 == 0, item.beat.IsBar));
+        Assert.Equal(chart.Beats.OrderBy(beat => beat.Time), chart.Beats);
+    }
+
+    [Fact]
+    public void A_song_folder_has_a_file_for_each_recording()
+    {
+        Directory.CreateDirectory(_folder);
+        foreach (var file in new[] { "song.ogg", "guitar.MP3", "preview.ogg", "album.png", "notes.txt" }) File.WriteAllText(Path.Combine(_folder, file), "");
+        File.WriteAllText(Path.Combine(_folder, "song.ini"), "name = A\nyear = , 2007");
+        File.WriteAllBytes(Path.Combine(_folder, "notes.mid"), Midi(Track("PART GUITAR", Key(0, Expert, 10))));
+
+        var song = new SongFolder("id", _folder);
+
+        Assert.Equal(new[] { Recording.Backing, Recording.Guitar }, song.Recordings.Keys.OrderBy(recording => recording));
+        Assert.Equal(("A", "Unknown artist", 2007, Path.Combine(_folder, "album.png")), (song.Title, song.Artist, song.Year, song.Cover));
+        Assert.Equal(Path.Combine(_folder, "preview.ogg"), song.Preview);
+        Assert.Single(song.ReadChart().Lead!.Levels[3]);
+    }
+
+    [Theory]
+    [InlineData("preview.mp3", "36780", 0)] // the file is the preview
+    [InlineData(null, "36780", 36.78)]
+    [InlineData(null, "-1", 60)] // not known, so a third of the song
+    [InlineData(null, "", 60)]
+    public void A_preview_starts_where_the_song_says(string? preview, string start, double seconds)
+    {
+        Directory.CreateDirectory(_folder);
+        foreach (var file in new[] { "song.ogg", "notes.mid", preview }.OfType<string>()) File.WriteAllText(Path.Combine(_folder, file), "");
+        File.WriteAllText(Path.Combine(_folder, "song.ini"), $"name = A\npreview_start_time = {start}");
+        Assert.Equal(seconds, new SongFolder("id", _folder).PreviewStart(180), 3);
+    }
+
+    [Theory]
+    [InlineData("Guitar Battle vs. Someone Real", "Guitar Battle vs. Jon Protello")]
+    [InlineData("Someone Real Guitar Battle", "Guitar Battle vs. Jon Protello")]
+    [InlineData("The Devil Went Down to Georgia", "The Devil Went Down to Georgia")]
+    public void A_guitar_battle_is_named_after_our_boss(string name, string title)
+    {
+        Directory.CreateDirectory(_folder);
+        foreach (var file in new[] { "song.ogg", "notes.mid" }) File.WriteAllText(Path.Combine(_folder, file), "");
+        File.WriteAllText(Path.Combine(_folder, "song.ini"), $"name = {name}\nloading_phrase = Someone Real wants to battle!");
+        var (ours, theirs) = (new SongFolder("id", _folder, "Jon Protello"), new SongFolder("id", _folder));
+        Assert.Equal((title, title == name), (ours.Title, ours.LoadingPhrase.Length > 0));
+        Assert.Equal((name, "Someone Real wants to battle!"), (theirs.Title, theirs.LoadingPhrase));
+    }
+
+    [Theory]
+    [InlineData("Slow Ride", "Foghat", 250.975, true)]
+    [InlineData("SLOW  <b>Ride</b> ", "foghat", 252.5, true)] // written or measured in another way
+    [InlineData("Slow Ride", "Foghat", null, true)]
+    [InlineData("Slow Ride", "Foghat", 240.0, false)] // another version
+    [InlineData("Slow Ride (Co-op)", "Foghat", 250.975, false)]
+    [InlineData("Slow Ride", "Someone else", 250.975, false)]
+    public void A_song_is_a_double_if_another_mod_adds_the_same_one(string title, string artist, double? seconds, bool isDouble)
+    {
+        var ours = new ListedSong[] { new("ours", "Slow Ride", "Foghat", 250.975), new("alone", "Barracuda", "Heart", 260) };
+
+        Assert.Equal(isDouble ? new[] { "ours" } : Array.Empty<string>(), SongDoubles.Find(ours, new ListedSong[] { new("theirs", title, artist, seconds) }));
+    }
+
+    [Fact]
+    public void Without_a_length_in_song_ini_the_title_and_artist_are_enough()
+    {
+        var ours = new ListedSong[] { new("ours", "Infected", "Bad Religion", null) };
+
+        Assert.Equal(new[] { "ours" }, SongDoubles.Find(ours, new ListedSong[] { new("theirs", "Infected", "Bad Religion", 250) }));
+        Assert.Empty(SongDoubles.Find(ours, Array.Empty<ListedSong>()));
+    }
+
+    [Fact]
+    public void One_version_that_is_as_long_is_enough_and_each_of_ours_is_looked_at()
+    {
+        var ours = new ListedSong[] { new("a", "Stellar", "Incubus", 212.28), new("b", "Stellar", "Incubus", 205.801), new("c", "Stellar", "Incubus", 100) };
+        var others = new ListedSong[] { new("x", "Stellar", "Incubus", 205.801), new("y", "Stellar", "Incubus", 212.28) };
+
+        Assert.Equal(new[] { "a", "b" }, SongDoubles.Find(ours, others).OrderBy(id => id));
+    }
+
+    [Fact]
+    public void A_guitar_battle_is_compared_by_the_name_in_its_folder()
+    {
+        Directory.CreateDirectory(_folder);
+        foreach (var file in new[] { "song.ogg", "notes.mid" }) File.WriteAllText(Path.Combine(_folder, file), "");
+        File.WriteAllText(Path.Combine(_folder, "song.ini"), "name = Guitar Battle vs. Someone Real\nartist = Someone Real\nsong_length = 180500");
+
+        Assert.Equal(new ListedSong("id", "Guitar Battle vs. Someone Real", "Someone Real", 180.5), ListedSong.Of(new SongFolder("id", _folder, "Jon Protello")));
+    }
+
+    [Fact]
+    public void A_song_without_sound_is_refused()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, "song.ini"), "name = A");
+        File.WriteAllBytes(Path.Combine(_folder, "notes.mid"), Midi());
+        Assert.Throws<InvalidDataException>(() => new SongFolder("id", _folder));
+    }
+
+    [Fact]
+    public void Songs_are_called_after_their_place_in_the_career()
+    {
+        var tiers = Gh3Songs.Tiers.Select(GhSetlists.Gh3.IdsOf).ToList();
+
+        Assert.Equal(new[] { "stagehero_gh3_2.1", "stagehero_gh3_2.2", "stagehero_gh3_2.3", "stagehero_gh3_2.4", "stagehero_gh3_2boss", "stagehero_gh3_2enc" }, tiers[1].All);
+        Assert.Equal(Gh3Songs.Tiers.Select(tier => tier.All.Count()), tiers.Select(tier => tier.All.Count()));
+        Assert.Equal(GhSetlists.Gh3.SongCount, tiers.SelectMany(tier => tier.All).Distinct().Count());
+        Assert.All(tiers.SelectMany(tier => tier.All), id => Assert.True(Song.IsCustom(id)));
+    }
+
+    private sealed record Event(int Tick, byte[] Data);
+
+    private static SongChart Chart(string ini, params Event[] events) => new(Midi(Track("PART GUITAR", events)), new SongIni(ini));
+
+    private static Event Key(int tick, int key, int length) => new(tick, new[] { (byte)key, (byte)(length >> 8), (byte)length });
+
+    private static Event Text(int tick, string text) => new(tick, new byte[] { 0xFF, 1, (byte)text.Length }.Concat(Encoding.ASCII.GetBytes(text)).ToArray());
+
+    private static Event Tempo(int tick, int perBeat) => new(tick, new byte[] { 0xFF, 0x51, 3, (byte)(perBeat >> 16), (byte)(perBeat >> 8), (byte)perBeat });
+
+    private static byte[] Track(string name, params Event[] events)
+    {
+        // A key is one event here, and going down and up in the file.
+        var all = events.SelectMany(item => item.Data[0] == 0xFF ? new[] { item } : new Event[]
+        {
+            new(item.Tick, new byte[] { 0x90, item.Data[0], 100 }), new(item.Tick + (item.Data[1] << 8) + item.Data[2], new byte[] { 0x90, item.Data[0], 0 }),
+        }).OrderBy(item => item.Tick).ToList();
+        var data = new List<byte> { 0, 0xFF, 3, (byte)name.Length };
+        data.AddRange(Encoding.ASCII.GetBytes(name));
+        var last = 0;
+        foreach (var item in all)
+        {
+            var wait = item.Tick - last;
+            data.AddRange(new[] { (byte)(0x80 | (wait >> 14)), (byte)(0x80 | ((wait >> 7) & 0x7F)), (byte)(wait & 0x7F) });
+            data.AddRange(item.Data);
+            last = item.Tick;
+        }
+
+        data.AddRange(new byte[] { 0, 0xFF, 0x2F, 0 });
+        return Encoding.ASCII.GetBytes("MTrk").Concat(new[] { (byte)(data.Count >> 24), (byte)(data.Count >> 16), (byte)(data.Count >> 8), (byte)data.Count }).Concat(data).ToArray();
+    }
+
+    private static byte[] Midi(params byte[][] tracks) =>
+        Encoding.ASCII.GetBytes("MThd").Concat(new byte[] { 0, 0, 0, 6, 0, 1, 0, (byte)tracks.Length, Beat >> 8, Beat & 0xFF }).Concat(tracks.SelectMany(track => track)).ToArray();
+
+    [Fact]
+    public void Songs_are_found_up_to_four_folders_deep()
+    {
+        using var files = new Folder();
+        files.Add("a", "[song]\nname = Slow Ride\nartist = Foghat", "notes.mid");
+        files.Add("1/2/3/4", "[song]\nname = Deep", "notes.mid");
+        files.Add("1/2/3/4/5", "[song]\nname = Too deep", "notes.mid");
+        files.Add("chart", "[song]\nname = Only a chart", "notes.chart");
+        files.Add("both", "[song]\nname = Both", "notes.mid", "notes.chart");
+        files.Add("nothing", "[song]\nname = No notes");
+
+        var (songs, onlyCharts) = SongSearch.In(files.Path, warning => Assert.Fail(warning));
+
+        Assert.Equal(new[] { "Both", "Deep", "Slow Ride" }, songs.Select(song => song.Title).OrderBy(title => title));
+        Assert.Equal("Foghat", songs.Single(song => song.Title == "Slow Ride").Artist);
+        Assert.Equal(1, onlyCharts);
+    }
+
+    [Fact]
+    public void A_song_that_cannot_be_read_is_left_out_with_a_warning()
+    {
+        using var files = new Folder();
+        files.Add("good", "[song]\nname = Good", "notes.mid");
+        files.Add("locked", "[song]\nname = Locked", "notes.mid");
+        var warnings = new List<string>();
+
+        using var locked = new FileStream(Path.Combine(files.Path, "locked", "song.ini"), FileMode.Open, FileAccess.Read, FileShare.None);
+        var (songs, _) = SongSearch.In(files.Path, warnings.Add);
+
+        Assert.Equal("Good", songs.Single().Title);
+        Assert.Contains("locked", warnings.Single());
+    }
+
+    private sealed class Folder : IDisposable
+    {
+        public string Path { get; } = Directory.CreateDirectory(System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"stagehero-test-{Guid.NewGuid():N}")).FullName;
+
+        public void Add(string name, string ini, params string[] files)
+        {
+            var folder = Directory.CreateDirectory(System.IO.Path.Combine(Path, name)).FullName;
+            File.WriteAllText(System.IO.Path.Combine(folder, "song.ini"), ini);
+            foreach (var file in files) File.WriteAllText(System.IO.Path.Combine(folder, file), "");
+        }
+
+        public void Dispose() => Directory.Delete(Path, recursive: true);
+    }
+}

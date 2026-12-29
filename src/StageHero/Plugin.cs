@@ -1,0 +1,87 @@
+using BepInEx;
+using BepInEx.Unity.IL2CPP;
+using StageHero.Careers;
+using StageHero.Play;
+using StageHero.Songs;
+using UnityEngine.InputSystem;
+
+namespace StageHero;
+
+[BepInPlugin(Id, "Stage Hero", BuildInfo.Version)]
+[BepInProcess("StageTour.exe")]
+public sealed class Plugin : BasePlugin
+{
+    public const string Id = "com.stagehero.mod";
+
+    internal static PlayerLog Logger { get; private set; } = null!;
+
+    public override void Load()
+    {
+        Logger = new PlayerLog(Log);
+
+        var listKey = new Hotkey(Config.Bind(
+            "Song list", "OpenKey", Key.F9,
+            "Keyboard key that opens or closes the Stage Hero page in the menus. None means no key.").Value);
+        var playPreviews = Config.Bind(
+            "Song list", "PlayPreviews", true,
+            "Play a part of the selected song on the Stage Hero page, as in the game's own song list.").Value;
+        var panelKey = new Hotkey(Config.Bind(
+            "Guitar panel", "ToggleKey", Key.F8,
+            "Keyboard key that shows or hides the guitar test. None means no key.").Value);
+        var showOnStart = Config.Bind(
+            "Guitar panel", "ShowAtStart", false,
+            "Show the guitar test when the game starts.").Value;
+        var skipIntro = Config.Bind(
+            "Tweaks", "SkipIntroVideos", true,
+            "Go straight to the title screen when the game starts.").Value;
+        var steadyFrets = Config.Bind(
+            "Tweaks", "SteadyFrets", true,
+            "Frets that are held down stay lit and down, instead of jumping up with each strum and hit.").Value;
+
+        // Away from the game folder, so that removing the mod or the game does not take the player's career with it.
+        var saves = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "StageHero");
+
+#if GUITAR_HERO
+        var library = new SongLibrary { Loader = StartLoader() };
+#else
+        var library = new SongLibrary();
+#endif
+        var guitarTest = new GuitarPanel(panelKey, showOnStart);
+        var notice = new Notice();
+        var parts = new ModParts(library, guitarTest, notice, Tweaks.Apply(skipIntro, steadyFrets));
+        AddComponent<ModHost>().Parts = parts;
+
+        try
+        {
+            var player = new SongPlayer();
+            GameHooks.Apply(player);
+            GameHooks.Keys = new[] { listKey, panelKey };
+            parts.AddCareers(player, new SongListPanel(library, player, listKey, guitarTest, notice, saves), playPreviews);
+        }
+        catch (Exception error)
+        {
+#if GUITAR_HERO
+            library.Loader!.Fail("The Stage Hero page is off.", "So its songs are not added.");
+#endif
+            Logger.LogError($"The in-game song list is off, because Stage Hero could not connect to the game. A game update may have changed it. {error}");
+            notice.Show("The Stage Hero song list is off, because it does not fit this version of Stage Tour. Look for a newer Stage Hero.", Careers.Tone.Problem, 15);
+        }
+
+        Logger.LogInfo($"Stage Hero {BuildInfo.Version} loaded.");
+    }
+
+#if GUITAR_HERO
+    private Loader.AddedSongs StartLoader()
+    {
+        var folder = Config.Bind(
+            "Guitar Hero", "SongsFolder", Loader.SongsNote.Folder,
+            "The folder with your own Guitar Hero songs, for example C:\\Music\\Guitar Hero. They can be up to four folders deep in it. A name without a drive is a folder next to StageTour.exe.").Value;
+        folder = folder.Trim().Trim('"');
+        var isOurs = folder.Equals(Loader.SongsNote.Folder, StringComparison.OrdinalIgnoreCase);
+        var songs = new Loader.AddedSongs(Path.Combine(Paths.GameRootPath, folder), isOurs);
+        try { Loader.LoaderHooks.Apply(songs); }
+        catch (Exception error) { songs.Fail("It does not fit this version of Stage Tour. Look for a newer Stage Hero.", error.ToString()); }
+        return songs;
+    }
+#endif
+}

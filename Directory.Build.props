@@ -1,0 +1,13 @@
+<Project>
+  <!-- Your Stage Tour folder: set STAGETOUR_DIR, or create a GameDir.props (ignored by git) that sets GameDir. -->
+  <Import Project="$(MSBuildThisFileDirectory)GameDir.props" Condition="Exists('$(MSBuildThisFileDirectory)GameDir.props')" />
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">$(STAGETOUR_DIR)</GameDir>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>10</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+</Project>

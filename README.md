@@ -1,0 +1,189 @@
+<p align="center"><img src="docs/images/banner.png" alt="Stage Hero: a career mode for Stage Tour"></p>
+
+<p align="center">
+<b>Seven stages. Seven bosses. One strange signal in your amp.</b><br>
+Stage Hero gives <b>Stage Tour</b> on PC the career mode it does not have.
+</p>
+
+<p align="center">
+<a href="https://github.com/Dipstix/StageHero/releases/latest"><b>⬇ Download</b></a> ·
+<a href="#install">Install</a> ·
+<a href="#play">Play</a> ·
+<a href="#your-guitar-hero-songs">Guitar Hero songs</a> ·
+<a href="#coming-next">Coming next</a> ·
+<a href="#help">Help</a>
+</p>
+
+![The Stage Hero career page: stage 3 is nearly done, and its boss, Last Call Lorraine, is waiting](docs/images/career.jpg)
+
+Tour deals you a new run every time. Stage Hero is a career you keep, with fixed stages, unlocks and saved progress.
+
+Start in a garage with the easiest songs. Pass enough of them, and the boss of the stage turns up with a trick of their own. Beat them to open the next stage, and find out who is sending that signal.
+
+- **The Last Signal**: a career of 95 songs, all from the game itself, from easy to hard over seven venues
+- **Seven boss battles**: each boss steps up on stage, says what they think of you, and plays the song against you on a highway of their own. You both send attacks, and there is one crowd: win it over
+- **A trick for every boss** that changes how you play their song, and their own guitars and scenery
+- **Four secret songs**, for passing all 12 songs in their stage
+- **Easy, Medium, Hard and Expert**, each with its own song order and progress
+- **Part of the game**: in the main menu, with a preview of each song, and played with your guitar from start to finish
+- **Safe**: career songs leave your scores, XP, achievements and the leaderboards alone
+- **Got your own Guitar Hero songs?** An [optional extra](#your-guitar-hero-songs) adds the careers of Guitar Hero I, II and III
+- **Two tweaks** for the whole game: no intro videos, and frets that stay lit while you hold them
+
+![Six of the bosses point at you from the stage: Noise-Complaint Keith, Kid Kickflip, Last Call Lorraine, The Foreman, The Choirmaster and Goldie Platinum](docs/images/bosses.jpg)
+
+*Six of the seven bosses. You meet the last one yourself.*
+
+| Meet the boss | Tilt to send your attacks |
+|---|---|
+| ![Noise-Complaint Keith points at you in front of his door. The words say: stage 1, turn it down! That's it. I'm pulling the plug! Short circuit: when the highway glows, the lights go out](docs/images/intro.jpg) | ![The Choirmaster stands between the two highways, in front of a stained glass window. All five frets of the boss are crossed out, and the sign above them says dead frets](docs/images/attack.jpg) |
+| **Watch out for their tricks: Keith cuts the lights** | **Win the crowd, and win the battle** |
+| ![The stage is dark, and the far end of both highways is black. Noise-Complaint Keith plays between them, in front of a green door. The words say: broken string loaded! Tilt or press Stage Power to send it!](docs/images/lights-out.jpg) | ![The crowd is yours! Kid Kickflip is on their knees between the two highways, in front of a sign about skating](docs/images/win.jpg) |
+
+> [!NOTE]
+> This is a **beta** for one player on lead guitar, outside online parties. It was made and tested on Windows with a five-fret guitar controller, and with versions 6.0.788 and 6.0.794 of the BepInEx pack.
+
+> [!WARNING]
+> **Flashing lights.** In some boss battles notes flicker, lightning strikes and the stage goes dark. Be careful if you are sensitive to flashing light.
+
+## Install
+
+You need Stage Tour on Steam for Windows.
+
+1. **Open your game folder.** In Steam, right-click Stage Tour and choose **Manage → Browse local files**.
+2. **Add BepInEx**, which loads mods. Get it from [BepInExPack IL2CPP](https://thunderstore.io/c/stage-tour/p/BepInEx/BepInExPack_IL2CPP/): press **Download**, open the folder `BepInExPack` in the zip, and drag **everything in it** into the game folder. *Already using mods? Skip this step.*
+3. **Add Stage Hero.** [Download it](https://github.com/Dipstix/StageHero/releases/latest): take the zip **without** `own-songs` in its name. Open it, and drag its `BepInEx` folder into the game folder too.
+4. **Start the game from Steam.** A black text window opens every time. **Leave it open**: closing it closes the game. The first start, and the first one after a game update, needs the internet and can take a few minutes.
+
+<details>
+<summary>What it should look like</summary>
+
+```
+STAGE TOUR
+├─ StageTour.exe
+├─ winhttp.dll
+└─ BepInEx
+   └─ plugins
+      └─ StageHero
+         ├─ LICENSE.txt
+         └─ StageHero.dll
+```
+</details>
+
+**Update:** do step 3 again with the new zip, and choose **Replace** if Windows asks. **Remove:** delete the folder `BepInEx\plugins\StageHero`. Your career is kept in both cases. To play without any mods, delete `winhttp.dll` as well.
+
+## Play
+
+On the title screen press **green**, strum down to **Stage Hero** just below Play, and press **green** again.
+
+<p align="center"><img src="docs/images/menu.jpg" width="560" alt="Stage Hero in the main menu of Stage Tour"></p>
+
+| Button | On the career page |
+|---|---|
+| Strum | Choose a song |
+| Green / Red | Play / Back |
+| Yellow | Another venue |
+| Blue | Another difficulty |
+| Orange + strum | Jump to another stage |
+| Start | Test your guitar |
+
+**Pass 9 of a stage's 12 songs** to open its boss, and beat the boss to open the next stage. You pass a song by getting to the end without failing.
+
+### Boss battles
+
+You and the boss play the same song, side by side, for one crowd. The bar at the top shows whose side it is on.
+
+- Every mistake sends a part of the crowd to the other side. **Have more than half of it at the last note, and you win.**
+- Every Stage Power phrase you finish **loads an attack**, up to three. Tilt, or press Stage Power, to send one whenever you like: dead frets, a broken string or a flipped highway for the boss.
+- Lose the whole crowd and you are out at once. There is no penalty: just try again.
+- **They attack you too**, about every 25 seconds: a flipped highway, flickering notes or dead frets. You get a warning first.
+- In the last 30 seconds every mistake counts triple, on both sides.
+
+| Stage | Boss | Their trick |
+|---|---|---|
+| 1. Turn It Down! | Noise-Complaint Keith | Cuts the lights, so you see the notes late |
+| 2. Dropping In | Kid Kickflip | No strumming: all taps, and yours come in fast |
+| 3. Last Orders | Last Call Lorraine | When her bell rings, send an attack, or lose half of your attacks and half of your Stage Power |
+| 4. Heavy Lifting | The Foreman | Strum every note. In overtime, every mistake costs double, also the boss's |
+| 5. Preaching to the Choir | The Choirmaster | Your notes come in twos and threes |
+| 6. Selling Out | Goldie Platinum | A paid crowd that boos until your streak wins it over |
+| 7. The Last Signal | The Headliner | Find out |
+
+More in the [full guide](docs/playing.md).
+
+## Your Guitar Hero songs
+
+*Optional. Stage Hero comes with no Guitar Hero songs, and the career above does not need any.*
+
+Do you have the songs of **Guitar Hero I, II or III** from your own discs, in the Clone Hero format? Then you can play those careers too, with their tiers, encores and the guitar battles of the third.
+
+1. **Download the other zip**, which ends with `-own-songs.zip`, and install it [like the normal one](#install). It has everything in it, so you need only one of the two.
+2. **Start the game once and close it.** There is now a folder `Guitar Hero Songs` next to `StageTour.exe`.
+3. **Copy your song folders into it.** A folder for each game, with others inside it, is fine.
+4. **Start the game and open Stage Hero.** Choose a career, and play.
+
+One game is enough: each career opens as soon as all its songs are there. If one is missing, the note in that folder lists the songs it could not find. The [Guitar Hero guide](docs/guitar-hero.md) has the details.
+
+## Coming next
+
+These are plans, not promises, and there are no dates yet.
+
+- **A shop**: earn money at your gigs, and spend it on gear and upgrades
+- **Old-school stages**, in the style of the plastic guitar games of the 2000s
+- **More song formats**: songs with a `notes.chart` for the Guitar Hero careers
+
+Stage Hero will never come with songs or files from another game.
+
+## Help
+
+<details>
+<summary><b>There is no Stage Hero in the main menu</b></summary>
+
+- Press **F9** on your keyboard. That opens the same page.
+- Nothing? Check that `StageHero.dll` is in `BepInEx\plugins\StageHero`, and that `winhttp.dll` is next to `StageTour.exe`.
+- Did it work before? A game update may have changed something. Look for a new version of Stage Hero.
+</details>
+
+<details>
+<summary><b>The game stays on the loading screen</b></summary>
+
+The first start, and the first one after a game update, takes a few minutes. At any other time, restart the game if nothing happens for a minute. Stage Tour's sound sometimes fails to start, also without mods. Stage Hero then tells you so on the screen.
+</details>
+
+<details>
+<summary><b>My guitar does not work as it should</b></summary>
+
+Press **F8**, or **Start** on the Stage Hero page. The test shows whether each fret, the strum bar, whammy and tilt reach the game.
+</details>
+
+<details>
+<summary><b>Can it damage my save, or change my scores?</b></summary>
+
+No. Stage Hero keeps its own progress in `%APPDATA%\StageHero`, and never writes to Stage Tour's saves. Songs you start from the game's own menus count as they always do.
+</details>
+
+<details>
+<summary><b>Can I use it with other mods?</b></summary>
+
+It should work next to most of them. If another mod uses F8 or F9 too, change the key in `BepInEx\config\com.stagehero.mod.cfg`. Songs added by other mods do not join The Last Signal.
+</details>
+
+<details>
+<summary><b>Where are my intro videos? And why do the frets look different?</b></summary>
+
+Stage Hero comes with two tweaks: it skips the intro videos, and a fret you hold stays lit. To turn one off, set `SkipIntroVideos` or `SteadyFrets` to `false` in `BepInEx\config\com.stagehero.mod.cfg`.
+</details>
+
+<details>
+<summary><b>I found a bug</b></summary>
+
+[Open an issue](https://github.com/Dipstix/StageHero/issues), say what happened, and add the file `BepInEx\LogOutput.log` from your game folder. It lists your mods and input devices, and other mods can write folder names in it, which may have your Windows user name in them. So have a look at it before you share it, and take out what you want to keep to yourself.
+</details>
+
+## About
+
+Stage Hero is a fan-made mod. It is not made, approved or supported by RedOctane Games. It comes with no songs and no files from the game.
+
+**Made with AI.** Most of the code and texts, and the 3D models of the bosses, were made by an AI (Claude), directed and playtested by the author.
+
+**For developers:** [build it yourself](docs/building.md) · [design](docs/design.md) · [MIT licence](LICENSE)

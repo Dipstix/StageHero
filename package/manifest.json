@@ -1,0 +1,9 @@
+{
+  "name": "Stage_Hero",
+  "version_number": "0.9.0",
+  "website_url": "https://github.com/Dipstix/StageHero",
+  "description": "A career mode for lead guitar: 7 stages, songs from easy to hard, 7 bosses with their own tricks, unlocks and a story.",
+  "dependencies": [
+    "BepInEx-BepInExPack_IL2CPP-6.0.788"
+  ]
+}

@@ -1,0 +1,87 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>StageHero</AssemblyName>
+    <RootNamespace>StageHero</RootNamespace>
+    <Version>0.9.0</Version>
+    <!-- Keeps the folders of the PC it was built on out of the mod. -->
+    <PathMap>$(MSBuildThisFileDirectory)=StageHero\</PathMap>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <BepInExDir>$(GameDir)\BepInEx</BepInExDir>
+    <DeployDir>$(BepInExDir)\plugins\StageHero</DeployDir>
+    <!-- dotnet build -p:GuitarHero=false makes the core mod: The Last Signal only, for a player with just the game's own songs. -->
+    <GuitarHero Condition="'$(GuitarHero)' == ''">true</GuitarHero>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GuitarHero)' == 'true'">
+    <DefineConstants>$(DefineConstants);GUITAR_HERO</DefineConstants>
+    <!-- For the loader, which writes the notes of added songs into the game's memory. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GuitarHero)' != 'true'">
+    <OutputPath>bin\Core\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>obj\Core\$(Configuration)\</IntermediateOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(GuitarHero)' != 'true'">
+    <Compile Remove="Songs\Gh*.cs;Careers\Gh*.cs;Loader\*.cs" />
+  </ItemGroup>
+
+  <!-- The bosses that we made ourselves, see tools/characters. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Figures\Models\**\*.figure;Figures\Models\**\*.jpg;Figures\Models\**\*.png" LogicalName="StageHero.Figures.%(Filename)%(Extension)" />
+    <EmbeddedResource Remove="Figures\Models\GuitarHero\**" Condition="'$(GuitarHero)' != 'true'" />
+  </ItemGroup>
+
+  <!-- BepInEx and the generated game libraries are referenced from the installed game, never copied into this repo. -->
+  <ItemGroup>
+    <Reference Include="BepInEx.Core" HintPath="$(BepInExDir)\core\BepInEx.Core.dll" Private="false" />
+    <Reference Include="BepInEx.Unity.IL2CPP" HintPath="$(BepInExDir)\core\BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(BepInExDir)\core\0Harmony.dll" Private="false" />
+    <Reference Include="Il2CppInterop.Runtime" HintPath="$(BepInExDir)\core\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="FMODUnity" HintPath="$(BepInExDir)\interop\FMODUnity.dll" Private="false" />
+    <Reference Include="Gilzoide.FlexUi" HintPath="$(BepInExDir)\interop\Gilzoide.FlexUi.dll" Private="false" />
+    <Reference Include="Il2CppSystem" HintPath="$(BepInExDir)\interop\Il2CppSystem.dll" Private="false" />
+    <Reference Include="Il2Cppmscorlib" HintPath="$(BepInExDir)\interop\Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="PlasticBand" HintPath="$(BepInExDir)\interop\PlasticBand.dll" Private="false" />
+    <Reference Include="RebirthClient.Common" HintPath="$(BepInExDir)\interop\RebirthClient.Common.dll" Private="false" />
+    <Reference Include="RebirthClient.Scenes" HintPath="$(BepInExDir)\interop\RebirthClient.Scenes.dll" Private="false" />
+    <Reference Include="RebirthClient.Venues" HintPath="$(BepInExDir)\interop\RebirthClient.Venues.dll" Private="false" />
+    <Reference Include="RebirthCommon.Package" HintPath="$(BepInExDir)\interop\RebirthCommon.Package.dll" Private="false" />
+    <Reference Include="UniTask" HintPath="$(BepInExDir)\interop\UniTask.dll" Private="false" />
+    <Reference Include="Unity.Cinemachine" HintPath="$(BepInExDir)\interop\Unity.Cinemachine.dll" Private="false" />
+    <Reference Include="Unity.InputSystem" HintPath="$(BepInExDir)\interop\Unity.InputSystem.dll" Private="false" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(BepInExDir)\interop\Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="UnityEngine.AnimationModule" HintPath="$(BepInExDir)\interop\UnityEngine.AnimationModule.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(BepInExDir)\interop\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.ParticleSystemModule" HintPath="$(BepInExDir)\interop\UnityEngine.ParticleSystemModule.dll" Private="false" />
+    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(BepInExDir)\interop\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(BepInExDir)\interop\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="UnityEngine.UIModule" HintPath="$(BepInExDir)\interop\UnityEngine.UIModule.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(GameDir)' == ''" Text="Set STAGETOUR_DIR to your Stage Tour folder (see docs\building.md)." />
+    <Error Condition="!Exists('$(BepInExDir)\core\BepInEx.Core.dll')" Text="BepInEx is not installed in '$(GameDir)'. Run tools\Install-BepInEx.ps1." />
+    <Error Condition="!Exists('$(BepInExDir)\interop\PlasticBand.dll')" Text="BepInEx has not generated its libraries yet. Start Stage Tour once, wait for the main menu, then close it." />
+  </Target>
+
+  <!-- Gives the plugin attribute the version above, so there is only one place to change it. -->
+  <Target Name="WriteBuildInfo" BeforeTargets="BeforeCompile;CoreCompile" DependsOnTargets="PrepareForBuild">
+    <PropertyGroup>
+      <BuildInfoFile>$(IntermediateOutputPath)BuildInfo.g.cs</BuildInfoFile>
+      <BuildInfoCode>namespace StageHero%3B internal static class BuildInfo { public const string Version = "$(Version)"%3B }</BuildInfoCode>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(BuildInfoFile)" Lines="$(BuildInfoCode)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(BuildInfoFile)" />
+      <FileWrites Include="$(BuildInfoFile)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- dotnet build -t:Deploy -->
+  <Target Name="Deploy" DependsOnTargets="Build">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DeployDir)" />
+    <Message Importance="high" Text="Deployed $(TargetFileName) $(Version) to $(DeployDir)" />
+  </Target>
+</Project>

@@ -1,0 +1,29 @@
+namespace StageHero.Careers;
+
+/// <summary>How much the end of a song means.</summary>
+public enum MomentSize { Song, Boss, Career }
+
+/// <summary>What the player sees on stage right after their last note.</summary>
+/// <param name="Title">The big words.</param>
+/// <param name="Detail">A smaller line under them.</param>
+public sealed record EndMoment(bool Passed, string Title, string Detail, MomentSize Size = MomentSize.Song)
+{
+    /// <summary>The title in one line, or for a boss in two that are about as long, so that the words can be bigger.</summary>
+    public IReadOnlyList<string> TitleLines
+    {
+        get
+        {
+            var words = Title.Split(' ');
+            if (Size != MomentSize.Boss || words.Length < 2) return new[] { Title };
+            return Enumerable.Range(1, words.Length - 1)
+                .Select(first => new[] { string.Join(' ', words.Take(first)), string.Join(' ', words.Skip(first)) })
+                .MinBy(lines => Math.Max(lines[0].Length, lines[1].Length))!;
+        }
+    }
+
+    /// <summary>How many seconds after the title the smaller line comes.</summary>
+    public static double DetailAfter(MomentSize size) => size switch { MomentSize.Career => 1.5, MomentSize.Boss => 0.8, _ => 0 };
+
+    /// <summary>How long it stays up.</summary>
+    public double Seconds => Size switch { MomentSize.Career => 8, MomentSize.Boss => 6, _ => 4 };
+}
