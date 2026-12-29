@@ -35,7 +35,7 @@ Open the zip and drag its BepInEx folder into your Stage Tour folder. Needs BepI
 
 1. `banner.png` as the header
 2. `career.jpg` as the main image
-3. `bosses.jpg`, `intro.jpg`, `attack.jpg`, `lights-out.jpg`, `win.jpg`, `menu.jpg`
+3. `bosses.jpg`, `gh-bosses.jpg`, `intro.jpg`, `attack.jpg`, `gh-battle.jpg`, `lights-out.jpg`, `win.jpg`, `gh-career.jpg`, `menu.jpg`
 
 Captions to paste with them:
 
@@ -45,6 +45,9 @@ Captions to paste with them:
 - `attack.jpg`: Load attacks with Stage Power phrases, and bring a boss to their knees
 - `lights-out.jpg`: Noise-Complaint Keith: cuts the lights while you play
 - `win.jpg`: Win the crowd, and win the battle
+- `gh-bosses.jpg`: The three bosses of the Guitar Hero III career, for players with their own songs (the version on GitHub)
+- `gh-battle.jpg`: Guitar battle against Hal Fyre
+- `gh-career.jpg`: The Guitar Hero III career, with your own songs
 - `menu.jpg`: Right in the main menu
 
 **Permissions**, to match the MIT licence: others may change it, use parts of it and upload it elsewhere, as long as they credit you and keep the licence.
@@ -73,6 +76,11 @@ Start in a garage with the easiest songs. Pass enough of them, and the boss of t
 [*][b]Two tweaks[/b] for the whole game: no intro videos, and frets that stay lit while you hold them. You can turn both off
 [/list]
 
+[size=5][b]Also: the careers of Guitar Hero I, II and III[/b][/size]
+Do you have those songs from your own discs, or as your own Clone Hero charts? Then play the original careers in Stage Tour, with their tiers, encores and stars. Guitar Hero III has its three guitar battles too, against [b]Jon Protello[/b], [b]Count Chopula[/b] and [b]Hal Fyre[/b]: win attacks, send them with a tilt, and empty their rock meter.
+These careers are in [b]another version of Stage Hero[/b], a free download on GitHub. It has The Last Signal too, so you need only one of the two. It comes with no Guitar Hero songs. The [url=https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md]Guitar Hero guide[/url] says how to set it up.
+[i]Guitar Hero is a trademark of its owner, who has nothing to do with this mod.[/i]
+
 [size=5][b]Your scores and saves are safe[/b][/size]
 Career songs do not touch your Stage Tour scores, XP, achievements or the leaderboards. Stage Hero keeps its own progress in its own folder, and never writes to the game's saves.
 
@@ -92,9 +100,6 @@ Career songs do not touch your Stage Tour scores, XP, achievements or the leader
 [*]Pick a song. [b]Yellow[/b] changes the venue, [b]blue[/b] the difficulty, and [b]orange with a strum[/b] jumps between stages
 [/list]
 Pass 9 of a stage's 12 songs to open its boss, and beat the boss to open the next stage. If a boss beats you, just try again. You lose nothing.
-
-[size=5][b]Your Guitar Hero songs[/b][/size]
-Do you have the songs of Guitar Hero I, II or III from your own discs, in the Clone Hero format? An optional version of Stage Hero adds those careers, with their encores and the guitar battles of the third. It comes with no songs. The [url=https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md]Guitar Hero guide[/url] on GitHub says how.
 
 [size=5][b]Coming next[/b][/size]
 These are plans, not promises.
