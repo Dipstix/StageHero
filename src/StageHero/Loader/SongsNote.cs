@@ -48,7 +48,7 @@ public static class SongsNote
             if (career.Missing.Count == career.Count) continue;
             foreach (var title in career.Missing) text.AppendLine($"   missing: {title}");
             foreach (var copy in career.Unreadable) text.AppendLine($"   cannot be read: {copy.Title}, in {copy}");
-            if (career.Good == career.Count && career.MissingForLonger.Count > 0) text.AppendLine($"   For all {career.LongerCount} songs, missing: {string.Join(", ", career.MissingForLonger)}");
+            if (career.Good == career.Count) foreach (var title in career.MissingForLonger) text.AppendLine($"   For all {career.LongerCount} songs, missing: {title}");
             foreach (var copy in career.UnreadableForLonger) text.AppendLine($"   For all {career.LongerCount} songs: {copy.Title} cannot be read, in {copy}");
         }
 
