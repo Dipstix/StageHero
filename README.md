@@ -13,7 +13,7 @@ and brings back the careers of <b>Guitar Hero I, II and III</b> for your own son
 <a href="#the-guitar-hero-careers">Guitar Hero careers</a> ·
 <a href="#coming-next">Coming next</a> ·
 <a href="#help">Help</a> ·
-<a href="https://discord.gg/5bPYzPdAkb"><b>Discord</b></a>
+<a href="https://discord.gg/nHmNpwCXbk"><b>Discord</b></a>
 </p>
 
 <p align="center">
@@ -174,7 +174,7 @@ Stage Hero will never come with songs or files from another game.
 
 ## Help
 
-Not solved by one of these? Ask in the help forum on [Discord](https://discord.gg/5bPYzPdAkb).
+Not solved by one of these? Ask in the help forum on [Discord](https://discord.gg/nHmNpwCXbk).
 
 <details>
 <summary><b>There is no Stage Hero in the main menu</b></summary>
