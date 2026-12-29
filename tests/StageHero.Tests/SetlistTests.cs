@@ -479,8 +479,10 @@ public class SetRunTests
         Update(300);
         _run.Fail();
         Assert.Equal(SetChange.FailedToStart, Update(301, inMenu: true));
+        Assert.Equal(Set.Songs[1].Title, _run.FailedSong);
 
         _run.Start(Set, 400); // the next one starts afresh
+        Assert.Null(_run.FailedSong);
         Update(401);
         Assert.Equal(SetChange.Over, Update(402, inMenu: true));
     }

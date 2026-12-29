@@ -101,7 +101,8 @@ internal sealed class SongListPanel
         if (GameHooks.MenuInputError is { } error) throw new InvalidOperationException("The guitar could not be read.", error);
 
         var setChange = _sets.Update(now);
-        if (change == RunChange.FailedToStart || setChange == SetChange.FailedToStart) _notice.Show("Stage Tour could not start that song.", Tone.Problem);
+        if (change == RunChange.FailedToStart) _notice.Show("Stage Tour could not start that song.", Tone.Problem);
+        if (setChange == SetChange.FailedToStart) _notice.Show($"Stage Tour could not start '{_sets.FailedSong}'.", Tone.Problem, 12);
         if (change == RunChange.Unprotected) _notice.Show("Stage Hero left that song, because it would have counted in Stage Tour.", Tone.Problem);
         if (setChange == SetChange.Over && _sets.Summary is { } summary) _notice.Show(summary, Tone.Good);
         ForgetSolvedProblem();

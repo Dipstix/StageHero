@@ -91,8 +91,9 @@ internal sealed class SetlistEditorView
         var inner = new Rect(box.x + 24f, box.y + 120f, box.width - 48f, box.height - 136f - room);
         if (room > 0f) _sheet.Text(new Rect(inner.x + 48f, inner.yMax, inner.width - 48f, room), gone, Typeface.Body, 25, Colors.Dim);
         const string how = "Press green to put the selected song in, and once more to take it out. The set is played in the order in which you pick the songs.";
-        const string remove = "\n\nThe songs that were in it are not in the game now. To remove this setlist, put any song in and take it out again.";
-        if (songs.Count == 0) _sheet.Text(inner, editor.Gone == 0 ? how : how + remove, Typeface.Body, 28, Colors.Text, TextAnchor.UpperLeft, wrap: true);
+        const string leftOver = "\n\nThe songs that were in it are not in the game now. ";
+        var remove = editor.Gone == 0 ? "" : leftOver + (editor.IsEmptied ? "When you go back, they are removed together with this setlist. Put a song in to keep them." : "To remove this setlist, put any song in and take it out again.");
+        if (songs.Count == 0) _sheet.Text(inner, how + remove, Typeface.Body, 28, Colors.Text, TextAnchor.UpperLeft, wrap: true);
         else SetlistView.DrawSongs(_sheet, inner, songs, showEnd: true);
     }
 }

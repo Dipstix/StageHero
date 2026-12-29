@@ -25,6 +25,9 @@ public sealed class SetRun
     /// <summary>How the last set went, for a set of more than one song that the player did not leave during the first one, or null.</summary>
     public string? Summary => _size < 2 || _played == 0 ? null : _played >= _size ? $"That was the whole set, all {_size} songs of it!" : $"You played {_played} of the {_size} songs.";
 
+    /// <summary>The title of the song that the game could not start, if that ended the last set.</summary>
+    public string? FailedSong { get; private set; }
+
     public void Start(SetToPlay set, double now)
     {
         Set = set;
@@ -32,6 +35,7 @@ public sealed class SetRun
         (_size, _played) = (set.Songs.Count, 0);
         _startedAt = now;
         _wasInResults = _hasFailed = false;
+        FailedSong = null;
     }
 
     /// <summary>The game could not load or set up a song of the set, and is on its way back to the menu.</summary>
@@ -55,6 +59,7 @@ public sealed class SetRun
 
     private SetChange End(SetChange how)
     {
+        if (how == SetChange.FailedToStart) FailedSong = Set!.Songs[Math.Min(_played, _size - 1)].Title;
         Set = null;
         Starting = false;
         return how;
