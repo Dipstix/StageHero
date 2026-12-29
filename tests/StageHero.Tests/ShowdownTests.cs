@@ -597,8 +597,8 @@ public sealed class ShowdownTests
         Assert.All(bosses, boss => Assert.NotEmpty(boss.Attacks!));
         foreach (var boss in bosses)
         {
-            Assert.True(boss.SlipsOn(Level.Easy) > boss.SlipsOn(Level.Hard) && boss.SlipsOn(Level.Hard) > boss.SlipsOn(Level.Expert));
-            Assert.InRange(boss.SlipsOn(Level.Easy) + Contender.RattledOn(Level.Easy), 0, 0.8); // they still play
+            Assert.True(boss.Slips[Level.Easy] > boss.Slips[Level.Hard] && boss.Slips[Level.Hard] > boss.Slips[Level.Expert]);
+            Assert.InRange(boss.Slips[Level.Easy] + Contender.RattledOn(Level.Easy), 0, 0.8); // they still play
         }
     }
 
@@ -729,32 +729,42 @@ public sealed class ShowdownTests
     [MemberData(nameof(Stages))]
     public void Nobody_is_stuck_at_a_boss_on_the_lower_difficulties(int stage)
     {
-        int Wins(Level level, double slips) => Enumerable.Range(0, 100).AsParallel().Count(seed => Play(Story.TheLastSignal[stage - 1], slips, seed, level, losses: 3).HasWon);
-        Assert.InRange(Wins(Level.Easy, 0.3), 65, 100);
-        Assert.InRange(Wins(Level.Medium, 0.2), 65, 100);
+        foreach (var story in new[] { Story.TheLastSignal[stage - 1], Story.TheLastSignal[stage - 1].KeepingNotes() })
+        {
+            int Wins(Level level, double slips) => Enumerable.Range(0, 100).AsParallel().Count(seed => Play(story, slips, seed, level, losses: 3).HasWon);
+            Assert.InRange(Wins(Level.Easy, 0.3), 65, 100);
+            Assert.InRange(Wins(Level.Medium, 0.2), 65, 100);
+        }
     }
 
     [Theory]
-    [InlineData(4, 0.27)]
-    [InlineData(5, 0.16)]
-    [InlineData(7, 0.10)]
-    public void Without_a_whammy_bar_that_works_every_boss_can_still_be_beaten(int stage, double atMostHarder)
+    [InlineData(4, false, 0.27)]
+    [InlineData(5, false, 0.16)]
+    [InlineData(6, true, 0.16)] // Goldie only has dead frets for players who keep their notes
+    [InlineData(7, false, 0.10)]
+    public void Without_a_whammy_bar_that_works_every_boss_can_still_be_beaten(int stage, bool keepsNotes, double atMostHarder)
     {
-        int Wins(double slips, bool hasWhammy) => Enumerable.Range(0, 200).AsParallel().Count(seed => Play(Story.TheLastSignal[stage - 1], slips, seed, hasWhammy: hasWhammy).HasWon);
+        var story = keepsNotes ? Story.TheLastSignal[stage - 1].KeepingNotes() : Story.TheLastSignal[stage - 1];
+        int Wins(double slips, bool hasWhammy) => Enumerable.Range(0, 200).AsParallel().Count(seed => Play(story, slips, seed, hasWhammy: hasWhammy).HasWon);
         Assert.InRange(Wins(0.1, hasWhammy: false), Wins(0.1, hasWhammy: true) - (int)(atMostHarder * 200), 200);
         Assert.InRange(Wins(0.05, hasWhammy: false), 190, 200);
     }
 
-    [Fact]
-    public void Bosses_who_keep_the_notes_are_about_as_hard_and_the_last_two_still_the_hardest()
+    /// <summary>What all taps, all strums or notes in twos and threes do to a real player is not in here, because nobody has measured that.</summary>
+    [Theory]
+    [InlineData(Level.Easy, 0.2)]
+    [InlineData(Level.Medium, 0.15)]
+    [InlineData(Level.Hard, 0.1)]
+    [InlineData(Level.Expert, 0.1)]
+    public void Bosses_who_keep_the_notes_are_about_as_hard_as_usual_on_every_difficulty(Level level, double slips)
     {
-        var stages = Campaign.TheLastSignal.KeepingNotes().Stages;
-        var wins = stages.Select(story => Enumerable.Range(0, 200).AsParallel().Count(seed => Wins(story, 0.1, seed))).ToList();
-        var usual = Story.TheLastSignal.Select(story => Enumerable.Range(0, 200).AsParallel().Count(seed => Wins(story, 0.1, seed))).ToList();
-        var words = $"{string.Join(" ", wins)}, and with changes {string.Join(" ", usual)}";
-        Assert.True(wins.Take(5).Min() > wins.Skip(5).Max() && wins.Zip(usual).All(pair => Math.Abs(pair.First - pair.Second) <= 30), words);
-        Assert.All(stages, story => Assert.InRange(Play(story, 0.08, 1).Attacks, 4, 14));
-        Assert.All(Enumerable.Range(0, 60), seed => Assert.False(Play(stages[4], 0.08, seed).WasBlinded));
+        double WinsOf(StageStory story) => Enumerable.Range(0, 300).AsParallel().Count(seed => Wins(story, slips, seed, level)) / 3.0;
+        var usual = Story.TheLastSignal.Select(WinsOf).ToList();
+        var kept = Story.TheLastSignal.Select((story, index) => story.ContenderKeepingNotes is null ? usual[index] : WinsOf(story.KeepingNotes())).ToList(); // the others play as usual
+        var words = $"{string.Join(" ", kept)}, and usually {string.Join(" ", usual)}";
+        Assert.True(kept.Zip(usual).All(pair => Math.Abs(pair.First - pair.Second) <= 8), words); // luck alone is good for about that much
+        Assert.True(kept.Take(6).Min() > kept[6], words);
+        if (level == Level.Hard) Assert.True(kept.Take(5).Min() > kept[5], words);
     }
 
     [Fact]
@@ -765,9 +775,11 @@ public sealed class ShowdownTests
         {
             Assert.NotEmpty(story.Contender!.Attacks!);
             Assert.DoesNotContain(story.Contender.Attacks!, each => Duel.ChangesNotes(each.Attack));
-            Assert.True(story.Gimmick!.KeepsNotes || story.Gimmick.Trick is not (Careers.Trick.FastTaps or Careers.Trick.AllStrums or Careers.Trick.ExtraNotes), story.BossName);
+            Assert.True(story.Gimmick!.Trick is not (Careers.Trick.FastTaps or Careers.Trick.AllStrums or Careers.Trick.ExtraNotes), story.BossName);
             Assert.DoesNotContain("strum", story.Gimmick.Rule, StringComparison.OrdinalIgnoreCase);
+            Assert.InRange(Play(story, 0.08, 1).Attacks, 4, 14);
         });
+        Assert.All(Enumerable.Range(0, 60), seed => Assert.False(Play(stages[4], 0.08, seed).WasBlinded));
         Assert.Equal(Story.TheLastSignal.Select(story => (story.Title, story.BossName, story.Figure)), stages.Select(story => (story.Title, story.BossName, story.Figure)));
     }
 

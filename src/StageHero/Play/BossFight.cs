@@ -187,7 +187,7 @@ public sealed class BossFight
             Trick.LastCall => RingBell(turn, time, round, player),
             Trick.PaidCrowd => PayCrowd(turn, time, round, elapsed, wins, player),
             Trick.Silence => GoSilent(turn, time, round, elapsed, wins, player),
-            Trick.AllStrums => CallShift(turn, time, round),
+            Trick.AllStrums or Trick.Overtime => CallShift(turn, time, round),
             _ => turn,
         };
         if (round.SecondsBetweenBlackouts > 0) turn = CutLights(turn, time, round);

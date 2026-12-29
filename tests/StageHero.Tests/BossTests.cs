@@ -43,7 +43,7 @@ public sealed class BossTests
 
     [Fact]
     public void Every_boss_has_a_trick_of_its_own() =>
-        Assert.Equal(Enum.GetValues<Trick>(), Story.TheLastSignal.Select(stage => stage.Gimmick!.Trick).Append(Story.LastStand.Trick).OrderBy(trick => trick));
+        Assert.Equal(Enum.GetValues<Trick>().Where(trick => trick is not (Trick.FastNotes or Trick.Overtime)), Story.TheLastSignal.Select(stage => stage.Gimmick!.Trick).Append(Story.LastStand.Trick).OrderBy(trick => trick)); // those two are only for players who keep their notes
 
     [Fact]
     public void A_boss_says_who_they_are_and_what_they_do_and_then_makes_way()
