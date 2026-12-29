@@ -9,18 +9,19 @@ public enum Recording { Backing = 0, Guitar = 1, Bass = 2, Rhythm = 3, Keys = 4,
 public sealed class SongFolder
 {
     private static readonly string[] SoundFiles = { ".ogg", ".mp3", ".wav", ".flac" };
-    private readonly bool _isText; // the notes are in a notes.chart
+    private readonly string _notesFile;
 
     /// <param name="id">What the game will know it by.</param>
     /// <param name="rival">Who is the boss in this song, or null. A song that is named after a guitar battle gets this name in it.</param>
-    public SongFolder(string id, string path, string? rival = null)
+    /// <param name="notes">Which of its files to read the notes from, or null for the best one.</param>
+    public SongFolder(string id, string path, string? rival = null, string? notes = null)
     {
         (Id, Ini) = (id, new SongIni(SongFile.Text(Path.Combine(path, "song.ini"))));
         Title = Ini.Text("name");
         LoadingPhrase = Ini.Text("loading_phrase");
         if (rival is not null && Title.Contains("Guitar Battle", StringComparison.OrdinalIgnoreCase)) (Title, LoadingPhrase) = ($"Guitar Battle vs. {rival}", "");
-        var notes = SongFile.NotesIn(path) ?? throw new InvalidDataException("It has no notes.mid or notes.chart.");
-        (_isText, Notes) = (Path.GetExtension(notes).Equals(".chart", StringComparison.OrdinalIgnoreCase), SongFile.Notes(notes));
+        _notesFile = notes ?? SongFile.NotesIn(path).FirstOrDefault() ?? throw new InvalidDataException("It has no notes.mid or notes.chart.");
+        Notes = SongFile.Notes(_notesFile);
 
         var files = Directory.GetFiles(path).OrderBy(file => file, StringComparer.OrdinalIgnoreCase).ToList();
         Recordings = files.Where(file => SoundFiles.Contains(Path.GetExtension(file).ToLowerInvariant()))
@@ -66,7 +67,11 @@ public sealed class SongFolder
     /// <summary>The picture of the album, or null.</summary>
     public string? Cover { get; }
 
-    public SongChart ReadChart() => new(_isText ? ChartFile.Read(Notes, Ini) : SongMidi.Read(Notes, Ini), Ini);
+    public SongChart ReadChart()
+    {
+        try { return new(SongFile.IsText(_notesFile) ? ChartFile.Read(Notes, Ini) : SongMidi.Read(Notes, Ini), Ini); }
+        catch (InvalidDataException error) { throw new InvalidDataException($"Its {Path.GetFileName(_notesFile)} cannot be read. {error.Message}", error); }
+    }
 
     private static Recording? RecordingOf(string name) => name.ToLowerInvariant() switch
     {

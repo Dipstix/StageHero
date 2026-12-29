@@ -28,7 +28,7 @@ Play the careers of **Guitar Hero**, **Guitar Hero II** and **Guitar Hero III** 
 
 Then they work here too, and you can skip the discs and go straight to [Set up](#set-up). It does not matter which program made them, as long as:
 
-- they are the songs of Guitar Hero I, II or III, and **all songs of at least one career** are there. Other songs do no harm, but do not get a career;
+- they are the songs of Guitar Hero I, II or III, and **all songs of at least one career** are there. Other songs do no harm, but do not get a career. More copies of a song do no harm either: Stage Hero takes one that has every difficulty;
 - each song is a folder with `song.ini`, `notes.mid` or `notes.chart`, and the sound. A `.sng` file, a zip or Opus sound cannot be read yet;
 - each song has notes for every difficulty. Many charts by fans only have Expert;
 - the titles and artists are the original ones.
@@ -83,7 +83,7 @@ These steps follow the manual of Onyx. We have not tried them with a disc oursel
 Open `READ ME - your songs.txt` in `Guitar Hero Songs`. Each time the game starts, Stage Hero writes in it what it found, and which songs are missing or cannot be read. If you use a folder of your own, look for the same in `BepInEx\LogOutput.log`.
 
 - **The songs are missing, but you do have them.** Stage Hero knows a song by its title and artist in `song.ini`, or by the `unlock_id` that some copies have. It should not matter which tool made them, but the title and artist have to be the original ones. For the bosses of Guitar Hero III the title is enough.
-- **A song has no guitar part for every difficulty.** Then its chart is not a whole one. Look for one with Easy, Medium, Hard and Expert.
+- **A song cannot be read, or has no guitar part for every difficulty.** Then its chart is damaged or not a whole one. Add a copy with Easy, Medium, Hard and Expert. The other one can stay.
 - **Nothing is found at all.** Check that each song is a folder and not a zip.
 
 ## Play

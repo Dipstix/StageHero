@@ -5,10 +5,12 @@ namespace StageHero.Tests;
 
 public class SongsNoteTests
 {
+    private static readonly BadCopy[] AllGood = Array.Empty<BadCopy>();
+
     [Fact]
     public void It_says_what_is_there_and_what_is_missing()
     {
-        var note = SongsNote.Write(new CareerSongs[] { new("Game I", 3, Array.Empty<string>()), new("Game II", 3, new[] { "One Song" }), new("Game III", 2, new[] { "A", "B" }) }, Array.Empty<string>());
+        var note = SongsNote.Write(new CareerSongs[] { new("Game I", 3, Array.Empty<string>(), AllGood), new("Game II", 3, new[] { "One Song" }, AllGood), new("Game III", 2, new[] { "A", "B" }, AllGood) });
 
         Assert.Contains("Game I: all 3 songs. Ready to play!", note);
         Assert.Contains("Game II: 2 of 3 songs", note);
@@ -20,8 +22,12 @@ public class SongsNoteTests
     [Fact]
     public void It_names_songs_that_cannot_be_read()
     {
-        var note = SongsNote.Write(new CareerSongs[] { new("Game I", 3, Array.Empty<string>()) }, new[] { @"C:\Songs\Broken: Its notes are damaged." });
+        var copies = new BadCopy[] { new("A Song", @"C:\Songs\Broken", "Its notes.mid cannot be read."), new("A Song", @"C:\Songs\Fan", "Its notes.chart cannot be read.") };
+        var note = SongsNote.Write(new CareerSongs[] { new("Game I", 3, new[] { "Another Song" }, copies) });
 
-        Assert.Contains(@"C:\Songs\Broken: Its notes are damaged.", note);
+        Assert.Contains("Game I: 1 of 3 songs", note); // two copies of one song
+        Assert.Contains(@"cannot be read: A Song, in C:\Songs\Broken: Its notes.mid cannot be read.", note);
+        Assert.Contains(@"cannot be read: A Song, in C:\Songs\Fan: Its notes.chart cannot be read.", note);
+        Assert.DoesNotContain("missing: A Song", note);
     }
 }

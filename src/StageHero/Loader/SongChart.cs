@@ -47,6 +47,7 @@ public sealed class SongChart
         End = texts.Where(text => text.Text.Equals("end", StringComparison.OrdinalIgnoreCase)).Select(text => (long?)TimeOf(text.Tick)).FirstOrDefault() ?? LastNote + TimeAfterLastNote;
         End = Math.Max(End, LastNote);
         if (End > LongestSong) throw Damaged();
+        Signatures = notes.Signatures.Where((signature, i) => i == 0 || TimeOf(signature.Tick) <= End).ToList();
         Beats = ReadBeats();
     }
 
@@ -54,7 +55,8 @@ public sealed class SongChart
 
     public IReadOnlyList<(long Tick, long PerQuarter, long Time)> Tempos => _tempos;
 
-    public IEnumerable<(long Tick, int Beats, int UnitPower)> Signatures => _notes.Signatures;
+    /// <summary>Those that begin in the song. One that is far behind its end can only be a mistake, and would need very many beats.</summary>
+    public IReadOnlyList<(long Tick, int Beats, int UnitPower)> Signatures { get; }
 
     public IReadOnlyList<(long Time, string Name)> Sections { get; }
 
@@ -69,11 +71,14 @@ public sealed class SongChart
 
     public bool SecondIsBass => _notes.SecondIsBass;
 
+    /// <summary>The lead guitar has notes on every difficulty, which a career needs.</summary>
+    public bool HasEveryLevel => Lead is not null && Lead.Levels.All(level => level.Count > 0);
+
     public long LastNote { get; }
 
     public long End { get; }
 
-    private static InvalidDataException Damaged() => new("Its notes are damaged.");
+    private static InvalidDataException Damaged() => new("It seems to be damaged.");
 
     private static string SectionName(string text)
     {
@@ -125,7 +130,7 @@ public sealed class SongChart
         var beats = _notes.Beats.OrderBy(beat => beat.Tick).ToList();
         if (beats.Count > MostBeats) throw Damaged();
 
-        var signatures = _notes.Signatures;
+        var signatures = Signatures;
         if (beats.Count == 0)
         {
             var last = TickOf(End);

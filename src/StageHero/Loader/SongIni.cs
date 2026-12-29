@@ -18,7 +18,7 @@ public sealed class SongIni
     }
 
     /// <summary>Without tags such as &lt;color=#fff&gt;. An empty text if it is not there.</summary>
-    public string Text(string key) => _values.TryGetValue(key, out var value) ? Regex.Replace(value, "<[^>]*>", "").Trim() : "";
+    public string Text(string key) => _values.TryGetValue(key, out var value) ? Regex.Replace(value, "<[^<>]*>", "").Trim() : "";
 
     public long? Number(string key) =>
         _values.TryGetValue(key, out var value) && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && Math.Abs(number) < 1e15 ? (long)number : null;
