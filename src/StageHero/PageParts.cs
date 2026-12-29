@@ -10,6 +10,14 @@ internal static class PageParts
     public const float ContentWidth = 1728f;
     public const float Bottom = 928f;
 
+    // A list on the left, and a box about the selected row on the right.
+    public const float ListTop = 136f;
+    public const float RowPitch = 88f;
+    public const float RowHeight = 82f;
+    public const int ListRows = 9;
+    public const float ListWidth = 1000f;
+    public const float SideWidth = 688f;
+
     public static void Background(Sheet sheet)
     {
         sheet.Fill(new Rect(0f, 0f, sheet.Width, sheet.Height), new Color(0.006f, 0.007f, 0.015f));
@@ -33,6 +41,36 @@ internal static class PageParts
     }
 
     public static Color Faded(Color color, float strength) => new(color.r, color.g, color.b, color.a * strength);
+
+    /// <summary>The first row to draw. The selected one stays in the middle where that is possible.</summary>
+    public static int FirstRow(int selected, int count, int rows) => Math.Clamp(selected - rows / 2, 0, Math.Max(0, count - rows));
+
+    public static void ScrollBar(Sheet sheet, float left, int first, int rows, int count)
+    {
+        if (count <= rows) return;
+        const float height = Bottom - ListTop;
+        var grip = Math.Max(24f, height * rows / count);
+        sheet.Fill(new Rect(left + ListWidth + 14f, ListTop, 6f, height), Colors.Line);
+        sheet.Fill(new Rect(left + ListWidth + 14f, ListTop + (height - grip) * first / (count - rows), 6f, grip), Colors.Dim);
+    }
+
+    /// <summary>The box of one row in the list.</summary>
+    public static void Row(Sheet sheet, Rect row, bool selected)
+    {
+        sheet.Box(row, Colors.Row, selected ? new Color(0f, 0f, 0f, 0f) : Colors.Line);
+        if (!selected) return;
+        sheet.Glow(row, Colors.Selected);
+        sheet.Box(row, new Color(0f, 0f, 0f, 0f), Color.white);
+    }
+
+    /// <summary>The box next to the list, with a title and a small line above that. The rest of it begins 120 below its top.</summary>
+    public static void Side(Sheet sheet, Rect box, string label, string title)
+    {
+        sheet.Box(box, Colors.Panel, Colors.Line);
+        sheet.Fill(new Rect(box.x + 24f, box.y + 20f, 8f, 76f), Colors.Blue);
+        sheet.Text(new Rect(box.x + 48f, box.y + 14f, box.width - 72f, 36f), label.ToUpperInvariant(), Typeface.Title, 30, Colors.Dim);
+        sheet.Text(new Rect(box.x + 48f, box.y + 44f, box.width - 72f, 58f), title.ToUpperInvariant(), Typeface.Title, 56, Color.white);
+    }
 
     /// <summary>One line in a box below the content.</summary>
     public static void Message(Sheet sheet, float left, string text, (Color Fill, Color Edge, Icon Icon) look)

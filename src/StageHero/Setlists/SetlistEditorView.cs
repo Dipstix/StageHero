@@ -8,7 +8,7 @@ namespace StageHero.Setlists;
 /// <summary>Draws the page where the player picks songs for a setlist: all songs on the left, and the setlist on the right.</summary>
 internal sealed class SetlistEditorView
 {
-    private const int Rows = SetlistView.Rows - 1; // the first one says how they are sorted
+    private const int Rows = PageParts.ListRows - 1; // the first one says how they are sorted
 
     private readonly Sheet _sheet = new("songs for a setlist", 30000);
     private object? _drawn;
@@ -30,12 +30,12 @@ internal sealed class SetlistEditorView
         var left = (_sheet.Width - PageParts.ContentWidth) / 2f;
         PageParts.Background(_sheet);
         PageParts.Heading(_sheet, left, editor.Setlist.Name, isSaved ? "Every change is saved at once" : "Your changes are not saved!", isSaved ? Colors.Text : Colors.Orange, isComplete: false);
-        DrawHeader(editor, new Rect(left, SetlistView.Top, SetlistView.ListWidth, SetlistView.RowHeight));
-        var first = SetlistView.FirstRow(editor.Selected, editor.Songs.Count, Rows);
+        DrawHeader(editor, new Rect(left, PageParts.ListTop, PageParts.ListWidth, PageParts.RowHeight));
+        var first = PageParts.FirstRow(editor.Selected, editor.Songs.Count, Rows);
         for (var i = 0; i < Math.Min(Rows, editor.Songs.Count); i++)
-            DrawSong(editor, first + i, new Rect(left, SetlistView.Top + (i + 1) * SetlistView.RowPitch, SetlistView.ListWidth, SetlistView.RowHeight));
-        SetlistView.DrawScrollBar(_sheet, left, first, Rows, editor.Songs.Count);
-        DrawSetlist(editor, new Rect(left + PageParts.ContentWidth - SetlistView.SideWidth, SetlistView.Top, SetlistView.SideWidth, PageParts.Bottom - SetlistView.Top));
+            DrawSong(editor, first + i, new Rect(left, PageParts.ListTop + (i + 1) * PageParts.RowPitch, PageParts.ListWidth, PageParts.RowHeight));
+        PageParts.ScrollBar(_sheet, left, first, Rows, editor.Songs.Count);
+        DrawSetlist(editor, new Rect(left + PageParts.ContentWidth - PageParts.SideWidth, PageParts.ListTop, PageParts.SideWidth, PageParts.Bottom - PageParts.ListTop));
         if (notice.Text != "") PageParts.Message(_sheet, left, notice.Text, Notice.Look(notice.Tone));
 
         var isIn = editor.PlaceOf(editor.Song) is not null;
@@ -57,7 +57,7 @@ internal sealed class SetlistEditorView
     private void DrawSong(SetlistEditor editor, int index, Rect row)
     {
         var song = editor.Songs[index];
-        SetlistView.DrawRow(_sheet, row, index == editor.Selected);
+        PageParts.Row(_sheet, row, index == editor.Selected);
 
         // The place in the setlist. Other songs show the letter or number that a jump goes to, where a new one begins.
         if (editor.PlaceOf(song) is { } place)
@@ -81,11 +81,8 @@ internal sealed class SetlistEditorView
 
     private void DrawSetlist(SetlistEditor editor, Rect box)
     {
-        _sheet.Box(box, Colors.Panel, Colors.Line);
         var songs = editor.Chosen;
-        _sheet.Fill(new Rect(box.x + 24f, box.y + 20f, 8f, 76f), Colors.Blue);
-        _sheet.Text(new Rect(box.x + 48f, box.y + 14f, box.width - 72f, 36f), "THE SET", Typeface.Title, 30, Colors.Dim);
-        _sheet.Text(new Rect(box.x + 48f, box.y + 44f, box.width - 72f, 58f), (songs.Count == 0 ? "No songs yet" : SetTexts.Size(songs)).ToUpperInvariant(), Typeface.Title, 56, Color.white);
+        PageParts.Side(_sheet, box, "The set", songs.Count == 0 ? "No songs yet" : SetTexts.Size(songs));
         var gone = editor.Gone switch { 0 => "", 1 => "One more song is not in the game now.", var count => $"{count} more songs are not in the game now." };
         var room = gone != "" && songs.Count > 0 ? 44f : 0f;
         var inner = new Rect(box.x + 24f, box.y + 120f, box.width - 48f, box.height - 136f - room);

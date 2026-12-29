@@ -1,5 +1,4 @@
 using StageHero.Look;
-using StageHero.Setlists;
 using UnityEngine;
 
 namespace StageHero.Characters;
@@ -29,11 +28,11 @@ internal sealed class CharacterView
         var left = (_sheet.Width - PageParts.ContentWidth) / 2f;
         PageParts.Background(_sheet);
         PageParts.Heading(_sheet, left, "Who is on stage?", page.Campaign.Name, Colors.Text, isComplete: false);
-        var first = SetlistView.FirstRow(page.Selected, page.Count, SetlistView.Rows);
-        for (var i = 0; i < Math.Min(SetlistView.Rows, page.Count); i++) DrawRow(page, first + i, new Rect(left, SetlistView.Top + i * SetlistView.RowPitch, SetlistView.ListWidth, SetlistView.RowHeight));
-        SetlistView.DrawScrollBar(_sheet, left, first, SetlistView.Rows, page.Count);
+        var first = PageParts.FirstRow(page.Selected, page.Count, PageParts.ListRows);
+        for (var i = 0; i < Math.Min(PageParts.ListRows, page.Count); i++) DrawRow(page, first + i, new Rect(left, PageParts.ListTop + i * PageParts.RowPitch, PageParts.ListWidth, PageParts.RowHeight));
+        PageParts.ScrollBar(_sheet, left, first, PageParts.ListRows, page.Count);
 
-        var side = new Rect(left + PageParts.ContentWidth - SetlistView.SideWidth, SetlistView.Top, SetlistView.SideWidth, PageParts.Bottom - SetlistView.Top - ChoicesHeight - 8f);
+        var side = new Rect(left + PageParts.ContentWidth - PageParts.SideWidth, PageParts.ListTop, PageParts.SideWidth, PageParts.Bottom - PageParts.ListTop - ChoicesHeight - 8f);
         DrawPerson(page, side);
         DrawChoices(page, new Rect(side.x, side.yMax + 8f, side.width, ChoicesHeight));
         if (notice.Text != "") PageParts.Message(_sheet, left, notice.Text, Notice.Look(notice.Tone));
@@ -44,7 +43,7 @@ internal sealed class CharacterView
             ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), ("Choose", greenWorks, new[] { Icon.Green }), (page.IsOnTheWay ? "Skip" : "Back", true, new[] { Icon.Red }),
             ("Guitar", page.Person is not null && page.GuitarCount > 1, new[] { Icon.Yellow }), ("Look", page.Person is { Looks.Count: > 1 }, new[] { Icon.Blue }),
         };
-        if (page.Count > SetlistView.Rows) buttons.Add(("Hold + strum: next letter", true, new[] { Icon.Orange }));
+        if (page.Count > PageParts.ListRows) buttons.Add(("Hold + strum: next letter", true, new[] { Icon.Orange }));
         PageParts.Buttons(_sheet, left, buttons.ToArray());
         _sheet.End();
     }
@@ -52,7 +51,7 @@ internal sealed class CharacterView
     private void DrawRow(CharacterPage page, int index, Rect row)
     {
         var selected = index == page.Selected;
-        SetlistView.DrawRow(_sheet, row, selected);
+        PageParts.Row(_sheet, row, selected);
 
         // Whoever plays now has a tick. The others show the letter that a jump goes to, where a new one begins.
         if (index == page.Current) _sheet.Icon(row.x + 29f, row.y + 23f, 36f, Icon.Tick);

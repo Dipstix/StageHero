@@ -8,13 +8,6 @@ namespace StageHero.Setlists;
 /// <summary>Draws the setlists page: what there is to play on the left, and the songs of the selected line and the difficulty on the right.</summary>
 internal sealed class SetlistView
 {
-    public const float Top = 136f;
-    public const float RowPitch = 88f;
-    public const float RowHeight = 82f;
-    public const int Rows = 9;
-    public const float ListWidth = 1000f;
-    public const float SideWidth = 688f;
-
     private readonly Sheet _sheet = new("setlists", 30000);
     private object? _drawn;
 
@@ -35,12 +28,12 @@ internal sealed class SetlistView
         var left = (_sheet.Width - PageParts.ContentWidth) / 2f;
         PageParts.Background(_sheet);
         PageParts.Heading(_sheet, left, "Setlists", "Songs in a row, without going back to the menu", Colors.Text, isComplete: false);
-        var first = FirstRow(menu.Selected, menu.Lines.Count, Rows);
-        for (var i = 0; i < Math.Min(Rows, menu.Lines.Count); i++) DrawLine(menu, menu.Lines[first + i], first + i == menu.Selected, new Rect(left, Top + i * RowPitch, ListWidth, RowHeight));
-        DrawScrollBar(_sheet, left, first, Rows, menu.Lines.Count);
+        var first = PageParts.FirstRow(menu.Selected, menu.Lines.Count, PageParts.ListRows);
+        for (var i = 0; i < Math.Min(PageParts.ListRows, menu.Lines.Count); i++) DrawLine(menu, menu.Lines[first + i], first + i == menu.Selected, new Rect(left, PageParts.ListTop + i * PageParts.RowPitch, PageParts.ListWidth, PageParts.RowHeight));
+        PageParts.ScrollBar(_sheet, left, first, PageParts.ListRows, menu.Lines.Count);
 
         const float levelsHeight = 112f;
-        var side = new Rect(left + PageParts.ContentWidth - SideWidth, Top, SideWidth, PageParts.Bottom - Top - levelsHeight - 8f);
+        var side = new Rect(left + PageParts.ContentWidth - PageParts.SideWidth, PageParts.ListTop, PageParts.SideWidth, PageParts.Bottom - PageParts.ListTop - levelsHeight - 8f);
         DrawSongs(menu, side);
         var levels = new Rect(side.x, side.yMax + 8f, side.width, levelsHeight);
         _sheet.Box(levels, Colors.Panel, Colors.Line);
@@ -57,26 +50,6 @@ internal sealed class SetlistView
         buttons.Add(("Difficulty", true, new[] { Icon.Blue }));
         PageParts.Buttons(_sheet, left, buttons.ToArray());
         _sheet.End();
-    }
-
-    /// <summary>The selected row stays in the middle where that is possible.</summary>
-    public static int FirstRow(int selected, int count, int rows) => Math.Clamp(selected - rows / 2, 0, Math.Max(0, count - rows));
-
-    public static void DrawScrollBar(Sheet sheet, float left, int first, int rows, int count)
-    {
-        if (count <= rows) return;
-        const float height = PageParts.Bottom - Top;
-        var grip = Math.Max(24f, height * rows / count);
-        sheet.Fill(new Rect(left + ListWidth + 14f, Top, 6f, height), Colors.Line);
-        sheet.Fill(new Rect(left + ListWidth + 14f, Top + (height - grip) * first / (count - rows), 6f, grip), Colors.Dim);
-    }
-
-    public static void DrawRow(Sheet sheet, Rect row, bool selected)
-    {
-        sheet.Box(row, Colors.Row, selected ? new Color(0f, 0f, 0f, 0f) : Colors.Line);
-        if (!selected) return;
-        sheet.Glow(row, Colors.Selected);
-        sheet.Box(row, new Color(0f, 0f, 0f, 0f), Color.white);
     }
 
     /// <summary>The songs in the order in which they are played.</summary>
@@ -107,7 +80,7 @@ internal sealed class SetlistView
 
     private void DrawLine(SetlistMenu menu, SetLine line, bool selected, Rect row)
     {
-        DrawRow(_sheet, row, selected);
+        PageParts.Row(_sheet, row, selected);
         var songs = menu.SongsOf(line);
         var (icon, title, about) = line.Kind switch
         {
@@ -126,7 +99,6 @@ internal sealed class SetlistView
 
     private void DrawSongs(SetlistMenu menu, Rect box)
     {
-        _sheet.Box(box, Colors.Panel, Colors.Line);
         var songs = menu.Songs;
         var (label, title) = menu.Line.Kind switch
         {
@@ -135,9 +107,7 @@ internal sealed class SetlistView
             SetKind.New => ("Your own", "A new setlist"),
             _ => (menu.Line.Setlist!.Name, SetTexts.Size(songs)),
         };
-        _sheet.Fill(new Rect(box.x + 24f, box.y + 20f, 8f, 76f), Colors.Blue);
-        _sheet.Text(new Rect(box.x + 48f, box.y + 14f, box.width - 72f, 36f), label.ToUpperInvariant(), Typeface.Title, 30, Colors.Dim);
-        _sheet.Text(new Rect(box.x + 48f, box.y + 44f, box.width - 72f, 58f), title.ToUpperInvariant(), Typeface.Title, 56, Color.white);
+        PageParts.Side(_sheet, box, label, title);
 
         var inner = new Rect(box.x + 24f, box.y + 120f, box.width - 48f, box.height - 136f);
         var about = menu.Line.Kind switch
