@@ -10,6 +10,13 @@ Back to [Stage Hero](../README.md)
 4. Strum to scroll, and hold **orange** while you strum to jump from stage to stage. **Yellow** changes the venue, **blue** the difficulty, **Start** opens the guitar test, and **red** goes back.
 5. Press **green** to play. After your last note, the stage says how it went. Then come the game's results, and then the Stage Hero page again, which says what you unlocked and moves on to your next song.
 
+**The story**
+
+- The Last Signal has a scene before your first song and after every boss: where the band is now, what has changed, and who is next. **Green** shows the rest of it at once and then goes on, and **red** skips it.
+- Each scene comes once on each difficulty. To read one again, go to its stage, hold **orange** and press **yellow**.
+- Have you already beaten bosses in an older version? Then the story goes on after the next one, and the earlier scenes are there to read.
+- To go straight to the songs, close the game and set `ShowScenes` to `false` under `[Story]` in `BepInEx\config\com.stagehero.mod.cfg` in the game folder.
+
 **How stages open**
 
 - You pass a song by playing it to the end without failing, however many stars you get. If you fail and carry on, it does not count, and neither does practice.
@@ -42,7 +49,7 @@ Back to [Stage Hero](../README.md)
 **Good to know**
 
 - A song counts from the moment the stage says so. Quitting after that does not lose it.
-- Songs are played at their stage's venue. Another venue you pick with yellow stays until you go to another stage.
+- Songs are played at their stage's venue. Another venue you pick with yellow (without orange) stays until you go to another stage.
 - Songs started from the Stage Hero page do not count in Stage Tour: no scores, XP, unlocks, achievements or leaderboards. Songs you start from the game's own menus count there as usual, but not in the career.
 - Your career is saved in `%APPDATA%\StageHero\career.json`, away from the game's saves. It stays there if you remove the mod or the game. To start this career again, close the game and delete both `career.json` and `career.json.bak`.
 - A backup is kept next to it as `career.json.bak`, and Stage Hero uses that by itself if the save is lost or damaged. If neither can be read, it says so and saves nothing, so that nothing is overwritten.

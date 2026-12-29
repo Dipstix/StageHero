@@ -4,7 +4,8 @@ namespace StageHero.Careers;
 
 /// <summary>The progress on one difficulty: which songs are in which stage, and the most stars of each song that was passed.</summary>
 /// <param name="Skipped">The songs of bosses that the player went past without beating them. Older files do not have this.</param>
-public sealed record SavedCareer(IReadOnlyList<StageSongs> Stages, Dictionary<string, int> Stars, IReadOnlyList<string>? Skipped = null);
+/// <param name="Told">How many scenes of the story the player has seen, counted from the start. Older files do not have this either.</param>
+public sealed record SavedCareer(IReadOnlyList<StageSongs> Stages, Dictionary<string, int> Stars, IReadOnlyList<string>? Skipped = null, int? Told = null);
 
 /// <summary>Keeps the player's progress in a campaign, in a <see cref="SaveFile{T}"/>.</summary>
 public sealed class CareerFile

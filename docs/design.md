@@ -56,6 +56,16 @@ At your first garage gig, your busted amp picks up a strange static that gets lo
 | 6 | Selling Out | Arena (Crestline Arena) | Goldie Platinum | Paid Crowd |
 | 7 | The Last Signal | Festival (Valleyglow Festival) | The Headliner | Final Broadcast |
 
+### The scenes
+
+The story is told in eight scenes: one before the first song, one after each boss, and the last of those is the end. Each has a title, where the band is now, four short lines, how the band is doing (fans, wheels, cash and the static), and who comes next. It is a road from rags to riches, with jokes that come back: the fans of the first stage are still in the number of the last one, and the van gets a word every time. The static tells the real story. It hums, finds a beat, plays the player's own song back, turns out to be a reply, and goes quiet on the last night.
+
+- A scene comes when the player is back on the campaign page, before the news about their song. The opening also comes when they press green on a difficulty that they have not begun, and then their song starts after it.
+- The lines come one by one, at 28 milliseconds a letter and a second extra for each. Green brings the rest at once, and then goes on. It has to be left alone for a moment first, as on the campaign page.
+- The career file says how many scenes were told. A file from before that has none, and counts as up to date, so nobody gets a pile of old scenes. If more than one is due, only the last is shown.
+- The lines fit on one line on the screen. People in the story have no pronouns. There are no real people, brands or quotes.
+- The Guitar Hero careers have no scenes. Their story is that of the original.
+
 ## Boss battles
 
 Every boss has one trick that changes how their song is played. The campaign page says what it is. The boss's introduction says it before the song. A player who starts the song again gets no introduction, and then the name and rule are between the two highways for six seconds (three for the last boss, whose rounds are called one by one), unless they have lost to the boss before. They are also there while the song is paused. During the song nothing is drawn over the notes or above the highway, and there is as little to read as possible. A sound and a glow from behind the highway say that something happens: along both edges if it is about the notes, and behind the crowd meter or the Stage Power meter if it is about that. Orange is trouble and blue is good news. Only the bell also has words: the seconds left to use Stage Power are to the right of that meter, because the player has to act. And if there is something to count, such as a streak or the seconds of overtime, that is below the stars, with a bar. The numbers are a first guess, to be tuned on Hard by playing *(proposed)*.
