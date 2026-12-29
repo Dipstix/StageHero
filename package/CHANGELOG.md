@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+- Boss battles: the boss no longer loses their highway when you pause or reconnect your guitar
+
 ## 0.9.0
 
 The first public beta.

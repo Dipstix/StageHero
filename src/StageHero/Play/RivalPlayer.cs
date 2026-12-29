@@ -2,6 +2,8 @@ using RebirthClient.Common;
 using RebirthClient.Common.Menu.PlayerPanels;
 using RebirthClient.Common.Players;
 using RebirthCommon.Info;
+using UnityEngine.InputSystem;
+using InputManager = RebirthClient.Common.Input.InputManager;
 
 namespace StageHero.Play;
 
@@ -16,6 +18,7 @@ internal sealed class RivalPlayer
     private PlayerPanel? _seat;
     private bool _canSit = true;
     private bool _isOffTheBar;
+    private bool _holdsADevice;
 
     private RivalPlayer(LocalPlayer player, int place) => (_player, Place) = (player, place);
 
@@ -79,6 +82,37 @@ internal sealed class RivalPlayer
             _canSit = false;
             Plugin.Logger.LogWarning($"The boss will be in the bar with the players. {error}");
         }
+    }
+
+    /// <summary>
+    /// When somebody presses Start on a device that no player has, the game gives it to the first player without one, and the boss
+    /// never has one. One guitar can be two devices, so pausing is enough. The game then sets the boss up anew, and their highway is gone.
+    /// </summary>
+    /// <returns>False if only the boss could get it.</returns>
+    public bool LetsJoin(InputManager inputs, InputDevice device)
+    {
+        var waiting = Enumerable.Range(0, GlobalVariables.Players._players.Count)
+            .Where(place => place != Place && GlobalVariables.Players._players[place] is not null && !IsThere(inputs.GetPlayerMainDevice(place))).ToList();
+        if (waiting.Count == 0) return false;
+        if (waiting[0] < Place) return true;
+
+        // The boss is before them, so the game must take the boss for someone with a guitar for a moment.
+        var other = InputSystem.devices.ToArray().FirstOrDefault(each => each.Pointer != device.Pointer && IsThere(each));
+        if (other is null) return false;
+        inputs.GetPreferredInputs(Place).Device = other;
+        _holdsADevice = true;
+        return true;
+
+        static bool IsThere(InputDevice? each) => each is { added: true };
+    }
+
+    /// <summary>Call this when the game is done with it.</summary>
+    public void AfterJoin(InputManager inputs)
+    {
+        if (!_holdsADevice) return;
+        _holdsADevice = false;
+        inputs.GetPreferredInputs(Place).Device = null!;
+        inputs.RefreshUnassignedDevices(); // it has just counted that device as the boss's
     }
 
     public void Leave()
