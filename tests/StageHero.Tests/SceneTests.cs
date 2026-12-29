@@ -22,15 +22,15 @@ public sealed class SceneTests : IDisposable
     public void The_opening_comes_before_the_first_song_and_then_never_again()
     {
         var book = Open();
-        var opening = book[Level.Hard].DueScene!;
+        var opening = book.DueScene(Level.Hard)!;
         Assert.Equal((Scenes[0], null, "Noise-Complaint Keith"), (opening.Scene, opening.Before, opening.Next!.BossName));
 
         book.SceneTold(Level.Hard);
 
-        Assert.Null(book[Level.Hard].DueScene);
+        Assert.Null(book.DueScene(Level.Hard));
         Assert.Null(book.TakeNews()); // there is nothing to say about it
-        Assert.Null(Open()[Level.Hard].DueScene);
-        Assert.Equal(Scenes[0], Open()[Level.Expert].DueScene!.Scene); // each difficulty is a career of its own
+        Assert.Null(Open().DueScene(Level.Hard));
+        Assert.Equal(Scenes[0], Open().DueScene(Level.Expert)!.Scene); // each difficulty is a career of its own
     }
 
     [Fact]
@@ -41,19 +41,19 @@ public sealed class SceneTests : IDisposable
         foreach (var stage in book[Level.Hard].Stages)
         {
             foreach (var slot in stage.Slots.Where(slot => slot.Kind == SlotKind.Song)) Pass(book, slot);
-            Assert.Null(book[Level.Hard].DueScene);
+            Assert.Null(book.DueScene(Level.Hard));
 
             Pass(book, stage.Slots.Single(slot => slot.Kind == SlotKind.Boss));
             book = Open(); // the player may have closed the game before the scene
-            var page = book[Level.Hard].DueScene!;
+            var page = book.DueScene(Level.Hard)!;
             Assert.Equal((Scenes[stage.Number], Scenes[stage.Number - 1].Band, stage.Number < 7 ? stage.Number + 1 : null), (page.Scene, page.Before, page.Next?.Number));
 
             Assert.Equal((stage.Number, 7), (page.Cleared, page.Stages));
 
             book.SceneTold(Level.Hard);
-            Assert.Null(book[Level.Hard].DueScene);
+            Assert.Null(book.DueScene(Level.Hard));
             Pass(book, stage.Slots.Single(slot => slot.Kind == SlotKind.Boss)); // for more stars
-            Assert.Null(Open()[Level.Hard].DueScene);
+            Assert.Null(Open().DueScene(Level.Hard));
         }
     }
 
@@ -68,6 +68,20 @@ public sealed class SceneTests : IDisposable
         Assert.Contains("Stage 2 is open", book.TakeNews()!.Text);
     }
 
+    [Fact]
+    public void The_opening_comes_once_while_the_game_is_open_and_not_after_the_first_songs()
+    {
+        var book = Open();
+        book.SceneTold(Level.Hard);
+        Assert.Null(book.DueScene(Level.Expert)); // the player only looks at another difficulty
+
+        book = Open();
+        Assert.NotNull(book.DueScene(Level.Expert));
+        Pass(book, book[Level.Expert].Stages[0].Slots[0], Level.Expert);
+        Assert.Null(book.DueScene(Level.Expert));
+        Assert.Null(Open().DueScene(Level.Expert));
+    }
+
     /// <summary>The file of a player from before there was a story: they have beaten Keith.</summary>
     [Fact]
     public void A_career_from_before_the_story_goes_on_with_the_next_scene()
@@ -79,11 +93,16 @@ public sealed class SceneTests : IDisposable
         System.IO.File.WriteAllText(File, file.Replace("\"Told\": 0", "\"Unknown\": 0"));
 
         book = Open();
-        Assert.Null(book[Level.Hard].DueScene);
-        Assert.Equal(Scenes[0], book[Level.Easy].DueScene!.Scene); // they have not begun this one
+        Assert.Contains("Hold orange and press yellow", book.TakeNews()!.Text);
+        Assert.Null(book.TakeNews());
+        Assert.Null(Open().TakeNews()); // they hear of it once
+        Assert.Equal(System.Text.Json.JsonDocument.Parse(file).RootElement.GetProperty("Standard").GetProperty("Hard").GetProperty("Stars").ToString().Replace(" ", ""),
+            System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(File)).RootElement.GetProperty("Standard").GetProperty("Hard").GetProperty("Stars").ToString().Replace(" ", ""));
+        Assert.Null(book.DueScene(Level.Hard));
+        Assert.Equal(Scenes[0], book.DueScene(Level.Easy)!.Scene); // they have not begun this one
 
         foreach (var slot in book[Level.Hard].Stages[1].Slots.Where(slot => slot.Kind != SlotKind.Secret)) Pass(book, slot);
-        Assert.Equal(Scenes[2], book[Level.Hard].DueScene!.Scene);
+        Assert.Equal(Scenes[2], book.DueScene(Level.Hard)!.Scene);
     }
 
     [Fact]
@@ -92,9 +111,9 @@ public sealed class SceneTests : IDisposable
         var book = Open();
         foreach (var slot in book[Level.Hard].Stages.Take(3).SelectMany(stage => stage.Slots).Where(slot => slot.Kind != SlotKind.Secret).ToList()) Pass(book, slot);
 
-        Assert.Equal(Scenes[3], book[Level.Hard].DueScene!.Scene);
+        Assert.Equal(Scenes[3], book.DueScene(Level.Hard)!.Scene);
         book.SceneTold(Level.Hard);
-        Assert.Null(book[Level.Hard].DueScene);
+        Assert.Null(book.DueScene(Level.Hard));
     }
 
     /// <summary>The songs are only divided for good once the player has passed one.</summary>
@@ -131,17 +150,68 @@ public sealed class SceneTests : IDisposable
         Assert.Null(career.Save().Told);
     }
 
+    /// <summary>They may be half-way, so the opening would be the wrong scene, and it would hide the warning.</summary>
     [Fact]
-    public void When_nothing_can_be_saved_the_story_still_goes_on()
+    public void Who_has_a_career_that_cannot_be_read_gets_the_warning_and_no_scene()
     {
         Directory.CreateDirectory(_folder);
         System.IO.File.WriteAllText(File, "damaged");
         var book = Open();
-        _ = book.TakeNews();
-        book.SceneTold(Level.Hard);
-        Assert.Null(book[Level.Hard].DueScene);
-        Assert.Null(book.TakeNews());
+        Assert.Null(book.DueScene(Level.Hard));
+        Assert.StartsWith("Your career could not be read", book.TakeNews()!.Text);
+        Assert.Null(book.DueScene(Level.Hard));
         Assert.Equal("damaged", System.IO.File.ReadAllText(File));
+    }
+
+    [Fact]
+    public void The_warning_that_a_backup_is_used_comes_before_the_scene()
+    {
+        var book = Open();
+        ClearFirstStage(book);
+        System.IO.File.WriteAllText(File, "damaged");
+
+        book = Open();
+        Assert.Null(book.DueScene(Level.Hard));
+        Assert.StartsWith("Your saved career could not be read", book.TakeNews()!.Text);
+
+        Pass(book, book[Level.Hard].Stages[0].Slots.Single(slot => slot.Kind == SlotKind.Boss));
+        Assert.Equal(Scenes[1], book.DueScene(Level.Hard)!.Scene);
+    }
+
+    [Fact]
+    public void A_scene_does_not_make_the_news_say_twice_that_nothing_is_saved()
+    {
+        var book = Open();
+        ClearFirstStage(book);
+        var boss = book[Level.Hard].Stages[0].Slots.Single(slot => slot.Kind == SlotKind.Boss);
+        Block(() =>
+        {
+            Pass(book, boss);
+            book.SceneTold(Level.Hard);
+            var news = book.TakeNews()!;
+            Assert.Equal(("Your progress is not being saved! You beat Noise-Complaint Keith! Stage 2 is open: Dropping In", Tone.Problem), (news.Text, news.Tone));
+        });
+    }
+
+    [Fact]
+    public void If_the_scene_saves_what_the_pass_could_not_the_player_hears_nothing_bad()
+    {
+        var book = Open();
+        ClearFirstStage(book);
+        Block(() => Pass(book, book[Level.Hard].Stages[1].Slots[0]));
+        book.SceneTold(Level.Hard);
+        Assert.Equal(Tone.Good, book.TakeNews()!.Tone);
+        Assert.NotNull(Open()[Level.Hard].Stars(book[Level.Hard].Stages[1].Slots[0].Song));
+    }
+
+    [Fact]
+    public void A_warning_about_the_file_is_not_made_longer()
+    {
+        Directory.CreateDirectory(_folder);
+        System.IO.File.WriteAllText(File, "damaged");
+        var book = Open();
+        book.SceneTold(Level.Hard);
+        Assert.StartsWith("Your career could not be read", book.TakeNews()!.Text);
     }
 
     [Fact]
@@ -180,6 +250,31 @@ public sealed class SceneTests : IDisposable
     }
 
     [Fact]
+    public void Green_does_not_go_on_before_the_player_has_seen_who_is_next()
+    {
+        var run = Run(Page(1));
+        var there = Enumerable.Range(0, 400).Select(tick => 100 + tick * 0.1).First(run.IsAllThere);
+        var visible = Enumerable.Range(0, 400).Select(tick => 100 + tick * 0.1).First(now => run.Line(4, now) >= 1);
+        Assert.InRange(there - visible, 0.2, 1);
+    }
+
+    /// <summary>"Applause" next to a line that is still to come would spoil it.</summary>
+    [Fact]
+    public void How_the_band_is_doing_only_changes_after_the_last_line()
+    {
+        var run = Run(Page(7));
+        var changes = Enumerable.Range(0, 400).Select(tick => 100 + tick * 0.1).First(now => run.Band(now) == Scenes[7].Band);
+        var last = Enumerable.Range(0, 400).Select(tick => 100 + tick * 0.1).First(now => run.Line(3, now) >= 1);
+        Assert.InRange(changes - last, 1, 3);
+        Assert.Equal((Scenes[6].Band, 1f, 0f), (run.Band(100), run.BandStrength(100), run.Signal(changes - 0.2)));
+        Assert.Equal((1f, 1f), (run.BandStrength(changes + 2), run.Signal(changes + 2)));
+
+        run.GoOn(101);
+        Assert.Equal((Scenes[7].Band, 1f, 1f, 8_000_000_041), (run.Band(101), run.BandStrength(101), run.Signal(101), run.Fans(101)));
+        Assert.Null(Run(Page(0)).Band(100)); // nothing to say yet
+    }
+
+    [Fact]
     public void Green_first_brings_everything_and_then_goes_on()
     {
         var run = Run(Page(0), Page(1));
@@ -193,14 +288,6 @@ public sealed class SceneTests : IDisposable
         Assert.True(run.IsAllThere(200));
 
         run.GoOn(200);
-        Assert.True(run.IsOver);
-    }
-
-    [Fact]
-    public void Red_skips_all_of_it()
-    {
-        var run = Run(Page(0), Page(1));
-        run.Skip();
         Assert.True(run.IsOver);
     }
 
@@ -225,6 +312,10 @@ public sealed class SceneTests : IDisposable
         Assert.False(picker.AsksForStory(MenuButton.Blue, MenuPhase.Press));
         picker.Press(MenuButton.Orange, MenuPhase.Release);
         Assert.False(picker.AsksForStory(MenuButton.Yellow, MenuPhase.Press));
+
+        var without = new SongPicker(new CareerBook(Campaign.TheLastSignal with { Scenes = null }, TestSongs.Make(95), new CareerFile(File, 7), _ => { }), new[] { new Venue(1, "A") }, Level.Hard);
+        without.Press(MenuButton.Orange, MenuPhase.Press);
+        Assert.False(without.AsksForStory(MenuButton.Yellow, MenuPhase.Press));
     }
 
     private static ScenePage Page(int scene) => new(Scenes[scene], scene == 0 ? null : Scenes[scene - 1].Band, null, scene, 7);
@@ -236,8 +327,16 @@ public sealed class SceneTests : IDisposable
         foreach (var slot in book[Level.Hard].Stages[0].Slots.Where(slot => slot.Kind != SlotKind.Secret).ToList()) Pass(book, slot);
     }
 
-    private static void Pass(CareerBook book, Slot slot) =>
-        book.SongEnded(slot.Song, Level.Hard, new SongEnd(Failed: false, Practice: false, Bot: false, AsChosen: true, SpeedPercentage: 100, Stars: 3));
+    /// <summary>Nothing can be saved during this.</summary>
+    private void Block(Action action)
+    {
+        Directory.CreateDirectory(File + ".tmp"); // where the new file would be written
+        action();
+        Directory.Delete(File + ".tmp");
+    }
+
+    private static void Pass(CareerBook book, Slot slot, Level level = Level.Hard) =>
+        book.SongEnded(slot.Song, level, new SongEnd(Failed: false, Practice: false, Bot: false, AsChosen: true, SpeedPercentage: 100, Stars: 3));
 
     private CareerBook Open(int songs = 95) => new(Campaign.TheLastSignal, TestSongs.Make(songs), new CareerFile(File, 7), error => { });
 }

@@ -66,6 +66,7 @@ internal sealed class SongListView
             ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), ("Play", greenWorks && picker.Choice is not null, new[] { Icon.Green }), ("Back", true, new[] { Icon.Red }),
             ("Venue", true, new[] { Icon.Yellow }), ("Difficulty", true, new[] { Icon.Blue }), ($"Hold + strum: change {career.Campaign.Word}", true, new[] { Icon.Orange }),
         };
+        if (career.Campaign.Scenes is not null && !picker.CanSkip) buttons.Add(("Story", career.IsOpen(career.Stages[(picker.Slot?.Stage ?? 1) - 1]), new[] { Icon.Orange, Icon.Yellow })); // there is no room for both
         if (picker.CanSkip) buttons.Insert(2, ("Skip", greenWorks, new[] { Icon.Orange, Icon.Green }));
         PageParts.Buttons(_sheet, _left, buttons.ToArray());
         _sheet.End();

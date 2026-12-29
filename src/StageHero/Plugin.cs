@@ -38,7 +38,7 @@ public sealed class Plugin : BasePlugin
             "Bosses may change what you have to play: flipped frets, extra notes, harder notes, all taps or all strums. Set this to false to play every note as it was written. Then the bosses do something else instead.").Value;
         var showScenes = Config.Bind(
             "Story", "ShowScenes", true,
-            "Tell the story of The Last Signal between its stages. Set this to false to go straight to the songs.").Value;
+            "Show each new scene of The Last Signal's story when you get to it. Set this to false to go straight to the songs. You can still read the scenes with orange and yellow.").Value;
         var panelKey = new Hotkey(Config.Bind(
             "Guitar panel", "ToggleKey", Key.F8,
             "Keyboard key that shows or hides the guitar test. None means no key.").Value);

@@ -11,6 +11,9 @@ public sealed class SceneRun
     private const double FansAfter = 0.6;
     private const double FansSeconds = 2.4;
     private const double FadeSeconds = 0.35;
+    private const double BandBefore = 0.6;
+    private const double SignalSeconds = 1.2;
+    private const double Pause = 0.4;
 
     private readonly IReadOnlyList<ScenePage> _pages;
     private int _at;
@@ -31,17 +34,33 @@ public sealed class SceneRun
     public double Age(double now) => now - _since;
 
     /// <summary>Everything is there, so green goes on. Before that it makes the rest come at once.</summary>
-    public bool IsAllThere(double now) => _isHurried || Age(now) >= LineAt(Page.Scene.Lines.Count);
+    public bool IsAllThere(double now) => _isHurried || Age(now) >= LineAt(Page.Scene.Lines.Count) + FadeSeconds + Pause;
 
     /// <summary>How visible a line is, from 0 to 1. The one after the last line is what comes next in the career.</summary>
-    public float Line(int index, double now) => _isHurried ? 1f : (float)Math.Clamp((Age(now) - LineAt(index)) / FadeSeconds, 0, 1);
+    public float Line(int index, double now) => Since(LineAt(index), FadeSeconds, now);
+
+    /// <summary>
+    /// How the band is doing, or null if there is nothing to say yet. It stays as it was one scene earlier until the last line has
+    /// been read, because it would give away what the lines are about to tell.
+    /// </summary>
+    public BandLife? Band(double now) => IsBandNew(now) ? Page.Scene.Band : Page.Before;
+
+    /// <summary>How visible that is, from 0 to 1.</summary>
+    public float BandStrength(double now) => IsBandNew(now) ? Since(BandAt, FadeSeconds, now) : 1f;
+
+    /// <summary>How strong the signal in the amp is, from 0 to 1. It changes with the band.</summary>
+    public float Signal(double now)
+    {
+        var (before, after) = (Page.Before?.Strength ?? 0f, Page.Scene.Band.Strength);
+        return before + (after - before) * Since(BandAt, SignalSeconds, now);
+    }
 
     /// <summary>They count up from how many there were.</summary>
     public long Fans(double now)
     {
         var (before, after) = (Page.Before?.Fans ?? 0, Page.Scene.Band.Fans);
-        var part = _isHurried ? 1 : Math.Clamp((Age(now) - FansAfter) / FansSeconds, 0, 1);
-        return before + (long)((after - before) * Math.Pow(part, 3));
+        var part = Since(FansAfter, FansSeconds, now);
+        return part >= 1f ? after : before + (long)((after - before) * Math.Pow(part, 3));
     }
 
     public void GoOn(double now)
@@ -56,7 +75,13 @@ public sealed class SceneRun
         }
     }
 
-    public void Skip() => IsOver = true;
+    /// <summary>Just before who comes next.</summary>
+    private double BandAt => LineAt(Page.Scene.Lines.Count) - BandBefore;
+
+    private bool IsBandNew(double now) => _isHurried || Age(now) >= BandAt;
+
+    /// <summary>How far something is that begins at a moment of the scene and takes this long, from 0 to 1.</summary>
+    private float Since(double moment, double seconds, double now) => _isHurried ? 1f : (float)Math.Clamp((Age(now) - moment) / seconds, 0, 1);
 
     private double LineAt(int index) => FirstLineAt + Page.Scene.Lines.Take(index).Sum(line => SecondsPerLine + line.Length * SecondsPerLetter);
 }

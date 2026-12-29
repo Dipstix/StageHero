@@ -8,8 +8,8 @@ namespace StageHero;
 
 /// <summary>
 /// Draws a scene of the story. What happened is on the left, line by line. On the right is how the band is doing, with fans
-/// that count up, and at the bottom who waits in the next stage, and how far down the road that is. The signal from the amp runs behind the title, stronger in
-/// each scene.
+/// that count up, and what else has changed once the last line has been read. At the bottom is who waits in the next stage,
+/// and how far down the road that is. The signal from the amp runs behind the title, stronger in each scene until it goes quiet.
 /// </summary>
 internal sealed class SceneView
 {
@@ -21,31 +21,45 @@ internal sealed class SceneView
     private const int TitleSize = 150;
     private const int LineSize = 40;
 
+    private const double SignalStep = 1 / 30d; // moving a hundred bars takes a while, and more often than this nobody sees
+
+    private readonly Sheet _background = new("story background", 29999); // on its own, so that the game's menu never shines through
     private readonly Sheet _sheet = new("story", 30000);
 
-    public void Hide() => _sheet.Hide();
-
-    public void Show(SceneRun run, bool greenWorks, double now)
+    public void Hide()
     {
-        _sheet.Begin(strength: Math.Clamp((float)run.Age(now) / 0.25f, 0f, 1f));
+        _background.Hide();
+        _sheet.Hide();
+    }
+
+    /// <param name="isBeforeSong">The player has chosen a song, which starts after this.</param>
+    /// <param name="buttonsWork">They do not for a moment after each press.</param>
+    public void Show(SceneRun run, bool isBeforeSong, bool buttonsWork, double now)
+    {
+        _background.Begin();
+        PageParts.Background(_background);
+        _background.Fill(new Rect(0f, 0f, _background.Width, _background.Height), new Color(0f, 0f, 0f, 0.35f)); // there is more to read than on the other pages
+        _background.End();
+
+        var age = (float)run.Age(now);
+        _sheet.Begin(strength: Math.Clamp(age / 0.25f, 0f, 1f));
         var left = (_sheet.Width - PageParts.ContentWidth) / 2f;
         var page = run.Page;
-        PageParts.Background(_sheet);
-        _sheet.Fill(new Rect(0f, 0f, _sheet.Width, _sheet.Height), new Color(0f, 0f, 0f, 0.35f)); // there is more to read than on the other pages
-        DrawTitle(page, left, (float)run.Age(now));
+        var signal = (Strength: run.Signal(now), Time: (float)(Math.Floor(run.Age(now) / SignalStep) * SignalStep));
+        DrawTitle(page, left, age, signal);
         for (var i = 0; i < page.Scene.Lines.Count; i++) DrawLine(page.Scene.Lines[i], left, i, run.Line(i, now));
-        DrawBand(page.Scene.Band, left, run.Fans(now), (float)run.Age(now));
+        DrawBand(run, left, signal, now);
 
         var isAllThere = run.IsAllThere(now);
         DrawNext(page, left, run.Line(page.Scene.Lines.Count, now));
         if (isAllThere) _sheet.Text(new Rect(left, PageParts.Bottom + 10f, PageParts.ContentWidth, 54f), "To read this again, hold orange and press yellow in the song list.", Typeface.Body, 26, Colors.Dim);
-        PageParts.Buttons(_sheet, left, (isAllThere ? "Go on" : "Show all", greenWorks, new[] { Icon.Green }), ("Skip", true, new[] { Icon.Red }));
+        PageParts.Buttons(_sheet, left, (!isAllThere ? "Show all" : isBeforeSong ? "Play the song" : "Go on", buttonsWork, new[] { Icon.Green }), (isBeforeSong ? "Back to the songs" : "Skip", buttonsWork, new[] { Icon.Red }));
         _sheet.End();
     }
 
-    private void DrawTitle(ScenePage page, float left, float age)
+    private void DrawTitle(ScenePage page, float left, float age, (float Strength, float Time) signal)
     {
-        DrawSignal(page.Scene.Band, 0f, TitleMiddle, _sheet.Width, 230f, bars: 72, least: 4f, visible: 0.32f, age);
+        DrawSignal(signal, 0f, TitleMiddle, _sheet.Width, 230f, bars: 72, least: 4f, visible: 0.32f);
 
         var title = page.Scene.Title.ToUpperInvariant();
         var size = FitTo(PageParts.ContentWidth, title, Typeface.Title, TitleSize) * (1f + 0.2f * Math.Max(0f, 1f - age / 0.18f)); // it lands a little too big and settles
@@ -62,33 +76,35 @@ internal sealed class SceneView
         _sheet.Text(new Rect(row.x + 30f, row.y, row.width - 30f, row.height), line, Typeface.Body, (int)FitTo(LeftWidth - 34f, line, Typeface.Body, LineSize), PageParts.Faded(Color.white, strength));
     }
 
-    private void DrawBand(BandLife band, float left, long fans, float age)
+    private void DrawBand(SceneRun run, float left, (float Strength, float Time) signal, double now)
     {
         var box = new Rect(left + LeftWidth + 40f, Top, PageParts.ContentWidth - LeftWidth - 40f, NextTop - 24f - Top);
         var (x, width) = (box.x + 28f, box.width - 56f);
         _sheet.Box(box, Colors.Panel, Colors.Line);
         _sheet.Text(new Rect(x, box.y + 14f, width, 36f), "FANS", Typeface.Title, 30, Colors.Dim);
-        _sheet.Text(new Rect(x, box.y + 44f, width, 90f), Count(fans), Typeface.Title, (int)FitTo(width, Count(band.Fans), Typeface.Title, 88), Colors.Blue);
+        _sheet.Text(new Rect(x, box.y + 44f, width, 90f), Count(run.Fans(now)), Typeface.Title, (int)FitTo(width, Count(run.Page.Scene.Band.Fans), Typeface.Title, 88), Colors.Blue);
         _sheet.Fill(new Rect(x, box.y + 136f, width, 2f), Colors.Line);
 
-        var rows = new[] { ("WHEELS", band.Wheels), ("CASH", band.Cash), ("THE STATIC", band.Static) };
+        var band = run.Band(now);
+        var color = PageParts.Faded(Colors.Text, run.BandStrength(now));
+        var rows = new[] { ("WHEELS", band?.Wheels ?? ""), ("CASH", band?.Cash ?? ""), ("THE STATIC", band?.Static ?? "") };
         for (var i = 0; i < rows.Length; i++)
         {
             var y = box.y + 144f + i * 76f;
             _sheet.Text(new Rect(x, y, width, 34f), rows[i].Item1, Typeface.Title, 26, Colors.Dim);
-            _sheet.Text(new Rect(x, y + 28f, width, 42f), rows[i].Item2, Typeface.Body, (int)FitTo(width, rows[i].Item2, Typeface.Body, 30), Colors.Text);
+            if (rows[i].Item2 != "") _sheet.Text(new Rect(x, y + 28f, width, 42f), rows[i].Item2, Typeface.Body, (int)FitTo(width, rows[i].Item2, Typeface.Body, 30), color);
         }
 
         // Next to its name, how strong it is now.
-        DrawSignal(band, x + 150f, box.y + 313f, width - 150f, 34f, bars: 30, least: 3f, visible: 1f, age);
+        DrawSignal(signal, x + 150f, box.y + 313f, width - 150f, 34f, bars: 30, least: 3f, visible: 1f);
     }
 
     /// <summary>The signal in the amp, which is a flat line when it is quiet.</summary>
     /// <param name="height">When it is as strong as it can be.</param>
-    private void DrawSignal(BandLife band, float x, float middle, float width, float height, int bars, float least, float visible, float age)
+    private void DrawSignal((float Strength, float Time) signal, float x, float middle, float width, float height, int bars, float least, float visible)
     {
-        height = Math.Max(least, height * band.Strength);
-        Signal.Draw(_sheet, new Rect(x, middle - height / 2f, width, height), bars, least, (_, place) => PageParts.Faded(Signal.ColorAt(place), visible), age);
+        height = Math.Max(least, height * signal.Strength);
+        Signal.Draw(_sheet, new Rect(x, middle - height / 2f, width, height), bars, least, (_, place) => PageParts.Faded(Signal.ColorAt(place), visible), signal.Time);
     }
 
     private void DrawNext(ScenePage page, float left, float strength)

@@ -71,8 +71,8 @@ public sealed class Career
 
     public IEnumerable<Slot> Slots => Stages.SelectMany(stage => stage.Slots);
 
-    /// <summary>The scene that the player has come to and has not seen yet, or null. Of more than one it is the last, because the others are old news.</summary>
-    public ScenePage? DueScene => Campaign.Scenes is not null && _told <= ClearedStages ? PageOf(ClearedStages) : null;
+    /// <summary>The scene that the player has come to and has not seen yet, or null. Of more than one it is the last, because the others are old news. The opening is only for who has not passed a song yet.</summary>
+    public ScenePage? DueScene => Campaign.Scenes is not null && _told <= ClearedStages && (ClearedStages > 0 || _stars.Count == 0) ? PageOf(ClearedStages) : null;
 
     /// <summary>The scene that led to this stage, and for the last one also how it ended. Nothing if the player is not that far.</summary>
     public IReadOnlyList<ScenePage> ScenesOf(Stage stage)
