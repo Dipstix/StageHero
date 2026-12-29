@@ -24,9 +24,17 @@ Play the careers of **Guitar Hero**, **Guitar Hero II** and **Guitar Hero III** 
 
 - **The zip that ends with `-own-songs.zip`**, from the [downloads](https://github.com/Dipstix/StageHero/releases/latest). It also has everything in the normal one. You need no other mod to add the songs.
 
-## Make the songs from your own discs
+## Already have your own Clone Hero charts?
 
-Did you already make Clone Hero songs from your discs? Go on to [Set up](#set-up).
+Then they work here too, and you can skip the discs and go straight to [Set up](#set-up). It does not matter which program made them, as long as:
+
+- they are the songs of Guitar Hero I, II or III, and **all songs of at least one career** are there. Other songs do no harm, but do not get a career;
+- each song is a folder with `song.ini`, `notes.mid` and the sound. A `.sng` file, a zip, a `notes.chart` or Opus sound cannot be read yet;
+- the titles and artists are the original ones.
+
+Not sure? Just try it. The note in your songs folder says what is missing, see [A career is not there?](#a-career-is-not-there)
+
+## Make the songs from your own discs
 
 Use only discs that you own, and keep the songs to yourself. Whether you may copy your own discs depends on the country you live in.
 
