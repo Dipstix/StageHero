@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyName>StageHero</AssemblyName>
     <RootNamespace>StageHero</RootNamespace>
-    <Version>0.9.1</Version>
+    <Version>0.10.0</Version>
     <!-- Who made it: in the properties of the file, in the log and at the bottom of the mod's pages. -->
     <Authors>dipstix</Authors>
     <Product>Stage Hero</Product>

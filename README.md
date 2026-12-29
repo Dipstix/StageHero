@@ -48,8 +48,9 @@ Start in a garage with the easiest songs. Pass enough of them, and the boss of t
 ![The Stage Hero career page: stage 3 is nearly done, and its boss, Last Call Lorraine, is waiting](docs/images/career.jpg)
 
 - **Seven stages** over seven venues, from easy to hard, and four secret songs
+- **A story between them**: watch your fans, your cash and that strange signal grow
 - **Seven boss battles**: each boss steps up on stage, says what they think of you, and plays the song against you on a highway of their own. You both send attacks, and there is one crowd: win it over
-- **A trick for every boss** that changes how you play their song, and their own guitars and scenery
+- **A trick for every boss** that changes how you play their song, and their own guitars and scenery. Rather keep your notes as they are? A setting takes care of that
 
 ![Six of the bosses with their guitars on stage: Noise-Complaint Keith, Kid Kickflip, Last Call Lorraine, The Foreman, The Choirmaster and Goldie Platinum](docs/images/bosses.jpg)
 

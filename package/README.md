@@ -9,6 +9,8 @@ Stage Tour has the songs. Stage Hero gives you a reason to play them: **a proper
 - **95 songs**, all from the game, from easy to brutal
 - **7 boss battles.** They get their own highway, and they fight dirty
 - **4 secret songs**, if you clear every song around them
+- **A story between the stages.** From a garage with no fans to a show for the whole planet
+- **Setlists.** A random song, a random set, or your own songs in a row
 - **Easy to Expert**, each with its own career
 - **No risk to your saves.** Careers leave your scores, XP, achievements and leaderboards as they are
 
@@ -41,12 +43,13 @@ A black window opens with the game. **Leave it open.** The first start can take 
 - **This is a beta** for one player on lead guitar, tested with a five-fret guitar on Windows.
 - **Flashing lights** in some boss battles.
 - **Not in the menu?** Press **F9**. **F8** tests your guitar.
+- **Hate it when bosses mess with your notes?** Turn that off with `ChangeYourNotes` in the settings.
 - **Two bonus tweaks:** no intro videos, and frets that stay lit while you hold them. Both can be turned off in the settings.
 - **Stuck on loading?** Restart the game. Its sound sometimes fails to start, also without mods.
 - **Found a bug?** [Tell me on GitHub](https://github.com/Dipstix/StageHero/issues) and add `BepInEx\LogOutput.log` from your mod manager's profile folder. Read it first: it can have your Windows user name in it.
 - **Sharing it, or making a modpack?** Go for it. Just credit **dipstix** and link to [the GitHub page](https://github.com/Dipstix/StageHero).
 
-**Coming next:** a shop for gear and upgrades, old-school stages, and more song formats.
+**Coming next:** a shop for gear and upgrades, and old-school stages.
 
 ---
 
