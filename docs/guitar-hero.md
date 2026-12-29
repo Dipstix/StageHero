@@ -99,6 +99,8 @@ The first two games left out their last tier or the encores on Easy. Here you ca
 
 ### The bosses of Guitar Hero III
 
+![Jon Protello, Count Chopula and Hal Fyre on stage](images/gh-bosses.jpg)
+
 - **There are three:** Jon Protello, the half amplifier, half television prototype. Count Chopula, who has practised for eight hundred years. And Hal Fyre, your manager, who hopes that you never read the contract. These characters are our own, so your song files may still have the names of the original guitarists. You see them on stage unless venues are off in the game's settings.
 - **Bosses are guitar battles.** They play their half of the song on a second highway. Finish a battle phrase to get an attack, and tilt your guitar or press the Stage Power button to send off the newest one. Attacks do the most while the boss has many notes to play. Empty their rock meter before the time at the top runs out.
 - The fuller your own rock meter at the end, the more stars you get. The percentage in the results is of the notes you came to, not of the whole song.

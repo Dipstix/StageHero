@@ -1,6 +1,6 @@
 # Stage Hero
 
-**The career mode Stage Tour does not have.** Tour deals you a new run every time. Stage Hero is a career you keep, with fixed stages, unlocks and saved progress.
+**The career mode Stage Tour does not have.** Tour deals you a new run every time. Stage Hero is a career you keep, with fixed stages, unlocks and saved progress. Got your own Guitar Hero songs? Then [play the careers of Guitar Hero I, II and III](#also-the-careers-of-guitar-hero-i-ii-and-iii) too.
 
 Start in a garage. Pass 9 songs to face the boss, and beat the boss to open the next stage. Then find out who is sending that strange signal in your amp.
 
@@ -22,6 +22,16 @@ Start in a garage. Pass 9 songs to face the boss, and beat the boss to open the 
 
 *Finish Stage Power phrases to load attacks, then tilt to send them one by one.*
 
+## Also: the careers of Guitar Hero I, II and III
+
+Do you have those songs from your own discs, or as your own Clone Hero charts? Then play the original careers in Stage Tour, with their tiers, encores and stars. Guitar Hero III has its three guitar battles too, against Jon Protello, Count Chopula and Hal Fyre: win attacks, send them with a tilt, and empty their rock meter.
+
+![The three bosses of the Guitar Hero III career on stage](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-bosses.jpg)
+
+**These careers are in another version of Stage Hero**, not in the one on this page, and you need only one of the two. It is a free download on GitHub, and it has The Last Signal too. It comes with no Guitar Hero songs. The [Guitar Hero guide](https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md) says how to set it up. Do you have the version from this page already? Remove it in your mod manager first.
+
+*Guitar Hero is a trademark of its owner, who has nothing to do with this mod.*
+
 > **This is a beta** for one player on lead guitar, outside online parties. It was made and tested on Windows with a five-fret guitar controller.
 >
 > **Flashing lights:** in some boss battles notes flicker, lightning strikes and the stage goes dark. Be careful if you are sensitive to flashing light.
@@ -37,10 +47,6 @@ A black text window opens every time. **Leave it open**: closing it closes the g
 ## Play
 
 On the title screen press **green**, strum down to **Stage Hero** just below Play, and press **green** again. The career page in the game shows the buttons at the bottom.
-
-## Your Guitar Hero songs
-
-Do you have the songs of Guitar Hero I, II or III from your own discs, in the Clone Hero format? An optional version of Stage Hero adds those careers. It comes with no songs. See the [Guitar Hero guide on GitHub](https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md).
 
 ## Tweaks
 

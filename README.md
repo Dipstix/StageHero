@@ -1,36 +1,49 @@
 <p align="center"><img src="docs/images/banner.png" alt="Stage Hero: a career mode for Stage Tour"></p>
 
 <p align="center">
-<b>Seven stages. Seven bosses. One strange signal in your amp.</b><br>
-Stage Hero gives <b>Stage Tour</b> on PC the career mode it does not have.
+<b>Four careers. Ten bosses. One strange signal in your amp.</b><br>
+Stage Hero gives <b>Stage Tour</b> on PC the career mode it does not have,<br>
+and brings back the careers of <b>Guitar Hero I, II and III</b> for your own songs.
 </p>
 
 <p align="center">
 <a href="https://github.com/Dipstix/StageHero/releases/latest"><b>⬇ Download</b></a> ·
 <a href="#install">Install</a> ·
 <a href="#play">Play</a> ·
-<a href="#your-guitar-hero-songs">Guitar Hero songs</a> ·
+<a href="#the-guitar-hero-careers">Guitar Hero careers</a> ·
 <a href="#coming-next">Coming next</a> ·
 <a href="#help">Help</a>
 </p>
 
-![The Stage Hero career page: stage 3 is nearly done, and its boss, Last Call Lorraine, is waiting](docs/images/career.jpg)
+![Choose your career: The Last Signal, Guitar Hero, Guitar Hero II and Guitar Hero III side by side, each with its stages or tiers](docs/images/gh-careers.jpg)
 
-Tour deals you a new run every time. Stage Hero is a career you keep, with fixed stages, unlocks and saved progress.
+*The Last Signal is ready to play. The Guitar Hero careers need your own songs.*
+
+Tour deals you a new run every time. Stage Hero gives you careers you keep, with a fixed order, unlocks, bosses and saved progress.
+
+| | The Last Signal | The Guitar Hero careers |
+|---|---|---|
+| **What** | A new career with a story of its own | The careers of Guitar Hero I, II and III, with their tiers and encores |
+| **Songs** | 95, all from Stage Tour itself | 30, 48 and 42, **from your own copies** |
+| **Bosses** | Seven, each with a trick | Three guitar battles in Guitar Hero III |
+| **You need** | Only the game | Your own songs, in the Clone Hero format |
+| **Download** | The normal zip | The zip that ends with `-own-songs`. It has The Last Signal too |
+
+You play all of them from the main menu, with your guitar from start to finish, on Easy, Medium, Hard and Expert. Each difficulty has its own progress. Career songs leave your scores, XP, achievements and the leaderboards alone.
+
+Also in it: a preview of each song, a guitar test, and two tweaks for the whole game: no intro videos, and frets that stay lit while you hold them.
+
+## The Last Signal
 
 Start in a garage with the easiest songs. Pass enough of them, and the boss of the stage turns up with a trick of their own. Beat them to open the next stage, and find out who is sending that signal.
 
-- **The Last Signal**: a career of 95 songs, all from the game itself, from easy to hard over seven venues
+![The Stage Hero career page: stage 3 is nearly done, and its boss, Last Call Lorraine, is waiting](docs/images/career.jpg)
+
+- **Seven stages** over seven venues, from easy to hard, and four secret songs
 - **Seven boss battles**: each boss steps up on stage, says what they think of you, and plays the song against you on a highway of their own. You both send attacks, and there is one crowd: win it over
 - **A trick for every boss** that changes how you play their song, and their own guitars and scenery
-- **Four secret songs**, for passing all 12 songs in their stage
-- **Easy, Medium, Hard and Expert**, each with its own song order and progress
-- **Part of the game**: in the main menu, with a preview of each song, and played with your guitar from start to finish
-- **Safe**: career songs leave your scores, XP, achievements and the leaderboards alone
-- **Got your own Guitar Hero songs?** An [optional extra](#your-guitar-hero-songs) adds the careers of Guitar Hero I, II and III
-- **Two tweaks** for the whole game: no intro videos, and frets that stay lit while you hold them
 
-![Six of the bosses point at you from the stage: Noise-Complaint Keith, Kid Kickflip, Last Call Lorraine, The Foreman, The Choirmaster and Goldie Platinum](docs/images/bosses.jpg)
+![Six of the bosses with their guitars on stage: Noise-Complaint Keith, Kid Kickflip, Last Call Lorraine, The Foreman, The Choirmaster and Goldie Platinum](docs/images/bosses.jpg)
 
 *Six of the seven bosses. You meet the last one yourself.*
 
@@ -39,6 +52,33 @@ Start in a garage with the easiest songs. Pass enough of them, and the boss of t
 | ![Noise-Complaint Keith points at you in front of his door. The words say: stage 1, turn it down! That's it. I'm pulling the plug! Short circuit: when the highway glows, the lights go out](docs/images/intro.jpg) | ![The Choirmaster stands between the two highways, in front of a stained glass window. All five frets of the boss are crossed out, and the sign above them says dead frets](docs/images/attack.jpg) |
 | **Watch out for their tricks: Keith cuts the lights** | **Win the crowd, and win the battle** |
 | ![The stage is dark, and the far end of both highways is black. Noise-Complaint Keith plays between them, in front of a green door. The words say: broken string loaded! Tilt or press Stage Power to send it!](docs/images/lights-out.jpg) | ![The crowd is yours! Kid Kickflip is on their knees between the two highways, in front of a sign about skating](docs/images/win.jpg) |
+
+## The Guitar Hero careers
+
+Do you have the songs of **Guitar Hero I, II or III**, from your own discs or as your own Clone Hero charts? Then play those careers from start to finish in Stage Tour.
+
+- **The original order**: every tier and encore where it was, with a page, unlocks and stars for each career
+- **Guitar battles**: the three bosses of Guitar Hero III play their half of the song against you. Win attacks, send them with a tilt, and empty their rock meter before the time runs out
+- **Six attacks**: amp overload, difficulty up, double notes, lefty flip, broken string and whammy bar
+- **New characters**: meet Jon Protello, Count Chopula and Hal Fyre, with a stage set for each of them
+- **One game is enough**: each career opens as soon as all its songs are there
+
+![The three bosses of the Guitar Hero III career on stage: Jon Protello, a robot made of an amplifier and a television, Count Chopula, a vampire with a guitar like a coffin, and Hal Fyre, a burning skeleton with horns](docs/images/gh-bosses.jpg)
+
+| Your tiers, encores and stars | Battle for your soul |
+|---|---|
+| ![The Guitar Hero III career page: five tiers are cleared, all four songs of tier 6 are passed with stars, and the crowd calls for the encore](docs/images/gh-career.jpg) | ![The guitar battle against Hal Fyre, a burning skeleton in front of a contract. Both highways are turned around by a lefty flip, and the player has three attacks ready](docs/images/gh-battle.jpg) |
+
+**Set it up:**
+
+1. **Download the zip that ends with `-own-songs.zip`**, and install it [like the normal one](#install). It has everything in it, so you need only one of the two.
+2. **Start the game once and close it.** There is now a folder `Guitar Hero Songs` next to `StageTour.exe`.
+3. **Copy your song folders into it.** A folder for each game, with others inside it, is fine.
+4. **Start the game and open Stage Hero.** Choose a career, and play.
+
+Is a song missing? The note in that folder lists what it could not find. The [Guitar Hero guide](docs/guitar-hero.md) has the details, and says how to make the songs from your own discs.
+
+**Stage Hero comes with no Guitar Hero songs**, and cannot help you to download any. *Guitar Hero is a trademark of its owner, who has nothing to do with this mod.*
 
 > [!NOTE]
 > This is a **beta** for one player on lead guitar, outside online parties. It was made and tested on Windows with a five-fret guitar controller, and with versions 6.0.788 and 6.0.794 of the BepInEx pack.
@@ -52,7 +92,7 @@ You need Stage Tour on Steam for Windows.
 
 1. **Open your game folder.** In Steam, right-click Stage Tour and choose **Manage → Browse local files**.
 2. **Add BepInEx**, which loads mods. Get it from [BepInExPack IL2CPP](https://thunderstore.io/c/stage-tour/p/BepInEx/BepInExPack_IL2CPP/): press **Download**, open the folder `BepInExPack` in the zip, and drag **everything in it** into the game folder. *Already using mods? Skip this step.*
-3. **Add Stage Hero.** [Download it](https://github.com/Dipstix/StageHero/releases/latest): take the zip **without** `own-songs` in its name. Open it, and drag its `BepInEx` folder into the game folder too.
+3. **Add Stage Hero.** [Download it](https://github.com/Dipstix/StageHero/releases/latest): take the normal zip, or the one that ends with `-own-songs` if you want [the Guitar Hero careers](#the-guitar-hero-careers) too. Open it, and drag its `BepInEx` folder into the game folder too.
 4. **Start the game from Steam.** A black text window opens every time. **Leave it open**: closing it closes the game. The first start, and the first one after a game update, needs the internet and can take a few minutes.
 
 <details>
@@ -89,7 +129,7 @@ On the title screen press **green**, strum down to **Stage Hero** just below Pla
 
 **Pass 9 of a stage's 12 songs** to open its boss, and beat the boss to open the next stage. You pass a song by getting to the end without failing.
 
-### Boss battles
+### Boss battles in The Last Signal
 
 You and the boss play the same song, side by side, for one crowd. The bar at the top shows whose side it is on.
 
@@ -110,19 +150,6 @@ You and the boss play the same song, side by side, for one crowd. The bar at the
 | 7. The Last Signal | The Headliner | Find out |
 
 More in the [full guide](docs/playing.md).
-
-## Your Guitar Hero songs
-
-*Optional. Stage Hero comes with no Guitar Hero songs, and the career above does not need any.*
-
-Do you have the songs of **Guitar Hero I, II or III** from your own discs, in the Clone Hero format? Then you can play those careers too, with their tiers, encores and the guitar battles of the third.
-
-1. **Download the other zip**, which ends with `-own-songs.zip`, and install it [like the normal one](#install). It has everything in it, so you need only one of the two.
-2. **Start the game once and close it.** There is now a folder `Guitar Hero Songs` next to `StageTour.exe`.
-3. **Copy your song folders into it.** A folder for each game, with others inside it, is fine.
-4. **Start the game and open Stage Hero.** Choose a career, and play.
-
-One game is enough: each career opens as soon as all its songs are there. If one is missing, the note in that folder lists the songs it could not find. The [Guitar Hero guide](docs/guitar-hero.md) has the details.
 
 ## Coming next
 
