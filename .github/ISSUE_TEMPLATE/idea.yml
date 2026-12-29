@@ -1,0 +1,10 @@
+name: I have an idea
+description: A song, a boss, a feature, anything
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would make Stage Hero better?
+    validations:
+      required: true

@@ -22,7 +22,7 @@ Play the careers of **Guitar Hero**, **Guitar Hero II** and **Guitar Hero III** 
   | Guitar Hero II | the 48 of the Xbox 360, or the 40 of the PlayStation 2, each in its own order |
   | Guitar Hero III | 42 |
 
-- **The Own Songs version of Stage Hero.** That is the zip that ends with `-own-songs.zip` in the [downloads](https://github.com/Dipstix/StageHero/releases/latest), the optional file on Nexus Mods, or the package Stage Hero Own Songs on Thunderstore. It also has everything in the normal one. You need no other mod to add the songs.
+- **The Own Songs version of Stage Hero.** That is the zip that ends with `-own-songs.zip` in the [downloads](https://github.com/Dipstix/StageHero/releases/latest), the optional file on [Nexus Mods](https://www.nexusmods.com/stagetour/mods/33), or the package [Stage Hero Own Songs](https://thunderstore.io/c/stage-tour/p/Stix/Stage_Hero_Own_Songs/) on Thunderstore. It also has everything in the normal one. You need no other mod to add the songs.
 
 ## Already have your own Clone Hero charts?
 

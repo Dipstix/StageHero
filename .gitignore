@@ -10,6 +10,7 @@
 !/README.md
 !/LICENSE
 !/docs/**/*.md
+!/.github/ISSUE_TEMPLATE/*.yml
 !/docs/images/*.png
 !/docs/images/*.jpg
 !/package/**/*.md
