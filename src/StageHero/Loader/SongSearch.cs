@@ -24,7 +24,7 @@ public static class SongSearch
             var text = SongFile.Text(Path.Combine(path, "song.ini"));
             return AddedSong.Read(path, new SongIni(text).Text("name"), text) with { IsText = SongFile.IsText(notes) };
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        catch (Exception error) // whatever is wrong with one, the others are still there
         {
             warn($"'{path}' could not be read, so it is left out. {error.Message}");
             return null;

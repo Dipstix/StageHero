@@ -11,7 +11,11 @@ public sealed record ChartNote(long Tick, long Time, int Lanes, NoteStyle Style,
 /// <summary>What one guitar plays.</summary>
 /// <param name="Levels">From easy to expert.</param>
 /// <param name="Powers">The phrases that give Stage Power, from one time to another.</param>
-public sealed record GuitarPart(IReadOnlyList<IReadOnlyList<ChartNote>> Levels, IReadOnlyList<(long, long)> Powers, IReadOnlyList<(long, long)> Solos);
+public sealed record GuitarPart(IReadOnlyList<IReadOnlyList<ChartNote>> Levels, IReadOnlyList<(long, long)> Powers, IReadOnlyList<(long, long)> Solos)
+{
+    /// <summary>It has notes on every difficulty, which a career needs.</summary>
+    public bool HasEveryLevel => Levels.All(level => level.Count > 0);
+}
 
 /// <summary>The guitar parts of a song, with the time of everything in microseconds.</summary>
 public sealed class SongChart
@@ -70,9 +74,6 @@ public sealed class SongChart
     public GuitarPart? Second { get; }
 
     public bool SecondIsBass => _notes.SecondIsBass;
-
-    /// <summary>The lead guitar has notes on every difficulty, which a career needs.</summary>
-    public bool HasEveryLevel => Lead is not null && Lead.Levels.All(level => level.Count > 0);
 
     public long LastNote { get; }
 

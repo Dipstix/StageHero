@@ -34,7 +34,7 @@ public sealed record GhTier((string Title, string Artist)[] Songs, (string Title
 /// The solo career of a Guitar Hero game, which it finds in the songs that the player added. Copies made for Clone Hero can
 /// say where each song belongs: "gh3_2.4" is the fourth song of tier 2, and "gh3_2enc" its encore. A song that does not say
 /// it goes by its title and artist, and a boss always by the title. The bosses were also sold on their own, as longer
-/// versions without a rival, but if the versions of the career are there, it takes those.
+/// versions without a rival, but only those of the career can be a battle.
 /// </summary>
 /// <param name="Code">What its places begin with. Progress is saved by place, so this never changes.</param>
 /// <param name="Game">What a song.ini calls this game.</param>
@@ -132,7 +132,8 @@ public sealed record GhSetlist(string Name, string Code, string Game, IReadOnlyL
     /// </summary>
     private static string Plain(string name)
     {
-        var text = name.ToLowerInvariant().Normalize(NormalizationForm.FormD).Replace('\u2019', '\'').Replace('\u0131', 'i').Replace("'ve ", " ");
+        // Normalize refuses a text with half a letter or this sign in it, and no title needs a letter that comes in halves.
+        var text = string.Concat(name.Where(letter => letter != '\uFFFE' && !char.IsSurrogate(letter))).ToLowerInvariant().Normalize(NormalizationForm.FormD).Replace('\u2018', '\'').Replace('\u2019', '\'').Replace('\u0131', 'i').Replace("'ve ", " ");
         text = Regex.Replace(Regex.Replace(text, @"(?<=\w{3}in)g\b", ""), @"&|(?<=\s)'?n'?(?=\s)", " and ");
         text = Regex.Replace(text, @"\([^()]*\)|\bthe\b|[^\p{L}\p{N}]", "");
         return OtherTitles.GetValueOrDefault(text, text);
