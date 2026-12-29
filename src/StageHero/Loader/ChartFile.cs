@@ -33,11 +33,10 @@ public static class ChartFile
         if (signatures.Count == 0 || signatures[0].Tick > 0) signatures.Insert(0, (0, 4, 2));
 
         var closeTicks = SongNotes.CloseTicks(ini, (int)resolution);
-        var bass = Part(parts, "DoubleBass", closeTicks);
         return new(
             (int)resolution, tempos, signatures,
             Moments(parts, "Events").Where(line => line.Code == "E").Select(line => (line.Tick, line.Text)).ToList(), Array.Empty<(long, bool)>(),
-            Part(parts, "Single", closeTicks), bass ?? Part(parts, "DoubleRhythm", closeTicks), SecondIsBass: bass is not null, Delay(Number(parts, "Offset") ?? 0));
+            Part(parts, "Single", closeTicks), Part(parts, "DoubleBass", closeTicks), Part(parts, "DoubleRhythm", closeTicks), Delay(Number(parts, "Offset") ?? 0));
     }
 
     /// <summary>The file has seconds. More than a minute is no delay.</summary>

@@ -30,6 +30,8 @@ public static class Story
     public const string PassLine = "Loud and clear!";
     public const string FailLine = "Signal lost";
 
+    private static readonly BossAttack[] FromTheChoir = { new(Attack.AmpOverload, "Organ blast: notes flicker"), new(Attack.WhammyBar, "Held breath") }; // before the stages, which use it
+
     /// <summary>The Last Signal, from the first garage gig to the show that decides everything.</summary>
     public static readonly IReadOnlyList<StageStory> TheLastSignal = new StageStory[]
     {
@@ -49,10 +51,10 @@ public static class Story
             GimmickKeepingNotes = new(Trick.Overtime, "Overtime", "In overtime, every mistake costs double."),
         },
         new("Preaching to the Choir", "The Choirmaster", "Sixty voices, and not one of them on your side.", "Sixty against one. Let us pray.",
-            new(Trick.ExtraNotes, "Full Choir", "The choir piles on: your notes come in twos and threes."), "The choir is yours!", Figure: "choirmaster", Contender: new(0.113, new BossAttack[] { new(Attack.AmpOverload, "Organ blast: notes flicker"), new(Attack.WhammyBar, "Held breath") }, beginner: 1.12))
+            new(Trick.ExtraNotes, "Full Choir", "The choir piles on: your notes come in twos and threes."), "The choir is yours!", Figure: "choirmaster", Contender: new(0.113, FromTheChoir, beginner: 1.12))
         {
             GimmickKeepingNotes = new(Trick.LastCall, "Church Bell", "When the bell tolls, send an attack or lose half."),
-            ContenderKeepingNotes = new(new ByLevel(0.23, 0.187, 0.124, 0.1), new BossAttack[] { new(Attack.AmpOverload, "Organ blast: notes flicker"), new(Attack.WhammyBar, "Held breath") }),
+            ContenderKeepingNotes = new(new ByLevel(0.23, 0.187, 0.124, 0.1), FromTheChoir),
         },
         new("Selling Out", "Goldie Platinum", "Bought the arena. Wants your place on the broadcast.", "Everyone has a price. I paid it.",
             new(Trick.PaidCrowd, "Paid Crowd", "The crowd is paid to boo. Hits in a row win them over."), "Goldie goes bust!", Figure: "goldie", Contender: new(0.215, new BossAttack[] { new(Attack.LeftyFlip, "Bribed crew: frets flipped"), new(Attack.BrokenString, "Bought string") }, beginner: 0.8))

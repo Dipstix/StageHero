@@ -15,12 +15,11 @@ public static class SongMidi
     public static SongNotes Read(byte[] midi, SongIni ini)
     {
         var file = new MidiFile(midi);
-        var bass = Part(file, ini, "PART BASS");
         return new(
             file.Resolution, file.Tempos.ToList(), file.Signatures.ToList(),
             file.Tracks.Where(track => Is(track, "EVENTS")).SelectMany(track => track.Texts).ToList(),
             file.Tracks.Where(track => Is(track, "BEAT")).SelectMany(track => track.Keys).Where(key => key.Key is BarKey or BeatKey).Select(key => (key.Start, key.Key == BarKey)).ToList(),
-            Part(file, ini, "PART GUITAR", "T1 GEMS"), bass ?? Part(file, ini, "PART RHYTHM"), SecondIsBass: bass is not null);
+            Part(file, ini, "PART GUITAR", "T1 GEMS"), Part(file, ini, "PART BASS"), Part(file, ini, "PART RHYTHM"));
     }
 
     private static bool Is(MidiTrack track, string name) => track.Name.Trim().Equals(name, StringComparison.OrdinalIgnoreCase);

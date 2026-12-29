@@ -6,8 +6,9 @@ namespace StageHero.Loader;
 /// <param name="Missing">The titles that are not there.</param>
 /// <param name="Unreadable">The copies of songs that are there, but have no good copy.</param>
 /// <param name="LongerCount">How many songs the longer version of the career has, if there is one.</param>
-/// <param name="UnreadableForLonger">The same as Unreadable, for the songs that only the longer version needs.</param>
-public sealed record CareerSongs(string Name, int Count, IReadOnlyList<string> Missing, IReadOnlyList<BadCopy> Unreadable, int LongerCount, IReadOnlyList<BadCopy> UnreadableForLonger)
+/// <param name="MissingForLonger">The same as Missing, for the songs that only the longer version needs.</param>
+/// <param name="UnreadableForLonger">The same as Unreadable, for those.</param>
+public sealed record CareerSongs(string Name, int Count, IReadOnlyList<string> Missing, IReadOnlyList<BadCopy> Unreadable, int LongerCount, IReadOnlyList<string> MissingForLonger, IReadOnlyList<BadCopy> UnreadableForLonger)
 {
     /// <summary>How many can be played.</summary>
     public int Good => Count - Missing.Count - Unreadable.Select(copy => copy.Title).Distinct().Count();
@@ -47,6 +48,7 @@ public static class SongsNote
             if (career.Missing.Count == career.Count) continue;
             foreach (var title in career.Missing) text.AppendLine($"   missing: {title}");
             foreach (var copy in career.Unreadable) text.AppendLine($"   cannot be read: {copy.Title}, in {copy}");
+            if (career.Good == career.Count && career.MissingForLonger.Count > 0) text.AppendLine($"   For all {career.LongerCount} songs, missing: {string.Join(", ", career.MissingForLonger)}");
             foreach (var copy in career.UnreadableForLonger) text.AppendLine($"   For all {career.LongerCount} songs: {copy.Title} cannot be read, in {copy}");
         }
 

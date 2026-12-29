@@ -762,7 +762,7 @@ public sealed class ShowdownTests
         var usual = Story.TheLastSignal.Select(WinsOf).ToList();
         var kept = Story.TheLastSignal.Select((story, index) => story.ContenderKeepingNotes is null ? usual[index] : WinsOf(story.KeepingNotes())).ToList(); // the others play as usual
         var words = $"{string.Join(" ", kept)}, and usually {string.Join(" ", usual)}";
-        Assert.True(kept.Zip(usual).All(pair => Math.Abs(pair.First - pair.Second) <= 8), words); // luck alone is good for about that much
+        Assert.True(kept.Zip(usual).All(pair => Math.Abs(pair.First - pair.Second) <= 8), words); // luck alone is good for about that much in 300 battles. With 4,000 it is at most 3, as docs/design.md says, so work that out again after a change
         Assert.True(kept.Take(6).Min() > kept[6], words);
         if (level == Level.Hard) Assert.True(kept.Take(5).Min() > kept[5], words);
     }

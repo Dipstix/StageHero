@@ -29,7 +29,8 @@ public sealed class SongChart
     private readonly SongNotes _notes;
     private readonly List<(long Tick, long PerQuarter, long Time)> _tempos = new();
 
-    public SongChart(SongNotes notes, SongIni ini)
+    /// <param name="isBattle">A boss plays the second part. That is the rhythm guitar, and the bass only if the other is not complete.</param>
+    public SongChart(SongNotes notes, SongIni ini, bool isBattle = false)
     {
         _notes = notes;
 
@@ -41,7 +42,8 @@ public sealed class SongChart
         }
 
         Lead = Timed(notes.Lead);
-        Second = Timed(notes.Second);
+        SecondIsBass = notes.Bass is not null && !(isBattle && notes.Rhythm is { HasEveryLevel: true });
+        Second = Timed(SecondIsBass ? notes.Bass : notes.Rhythm);
 
         var texts = notes.Events.Select(text => (text.Tick, Text: text.Text.Trim().Trim('[', ']').Trim())).OrderBy(text => text.Tick).ToList();
         Sections = texts.Select(text => (Time: TimeOf(text.Tick), Name: SectionName(text.Text))).Where(section => section.Name.Length > 0).ToList();
@@ -73,7 +75,7 @@ public sealed class SongChart
     /// <summary>The bass or the rhythm guitar, or null.</summary>
     public GuitarPart? Second { get; }
 
-    public bool SecondIsBass => _notes.SecondIsBass;
+    public bool SecondIsBass { get; }
 
     public long LastNote { get; }
 

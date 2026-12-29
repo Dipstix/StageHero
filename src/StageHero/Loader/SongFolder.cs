@@ -10,6 +10,7 @@ public sealed class SongFolder
 {
     private static readonly string[] SoundFiles = { ".ogg", ".mp3", ".wav", ".flac" };
     private readonly string _notesFile;
+    private readonly bool _isBattle;
 
     /// <param name="id">What the game will know it by.</param>
     /// <param name="rival">Who is the boss in this song, or null. A song that is named after a guitar battle gets this name in it.</param>
@@ -20,6 +21,7 @@ public sealed class SongFolder
         Title = Ini.Text("name");
         LoadingPhrase = Ini.Text("loading_phrase");
         if (rival is not null && Title.Contains("Guitar Battle", StringComparison.OrdinalIgnoreCase)) (Title, LoadingPhrase) = ($"Guitar Battle vs. {rival}", "");
+        _isBattle = rival is not null;
         _notesFile = notes ?? SongFile.NotesIn(path).FirstOrDefault() ?? throw new InvalidDataException("It has no notes.mid or notes.chart.");
         Notes = SongFile.Notes(_notesFile);
 
@@ -69,7 +71,7 @@ public sealed class SongFolder
 
     public SongChart ReadChart()
     {
-        try { return new(SongFile.IsText(_notesFile) ? ChartFile.Read(Notes, Ini) : SongMidi.Read(Notes, Ini), Ini); }
+        try { return new(SongFile.IsText(_notesFile) ? ChartFile.Read(Notes, Ini) : SongMidi.Read(Notes, Ini), Ini, _isBattle); }
         catch (InvalidDataException error) { throw new InvalidDataException($"Its {Path.GetFileName(_notesFile)} cannot be read. {error.Message}", error); }
     }
 

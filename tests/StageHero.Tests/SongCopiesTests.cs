@@ -9,7 +9,8 @@ namespace StageHero.Tests;
 /// <summary>The player has the songs of a game as charts that were made up here, and more copies of some.</summary>
 public sealed class SongCopiesTests : IDisposable
 {
-    private const string Whole = "[EasySingle]\n{\n0 = N 0 0\n}\n[MediumSingle]\n{\n0 = N 0 0\n}\n[HardSingle]\n{\n0 = N 0 0\n}\n[ExpertSingle]\n{\n0 = N 0 0\n}";
+    private const string Power = "\n0 = S 2 96";
+    private const string Whole = "[EasySingle]\n{\n0 = N 0 0\n}\n[MediumSingle]\n{\n0 = N 0 0\n}\n[HardSingle]\n{\n0 = N 0 0\n}\n[ExpertSingle]\n{\n0 = N 0 0" + Power + "\n}";
     private const string WithBoss = Whole + "\n[EasyDoubleRhythm]\n{\n0 = N 0 0\n}\n[MediumDoubleRhythm]\n{\n0 = N 0 0\n}\n[HardDoubleRhythm]\n{\n0 = N 0 0\n}\n[ExpertDoubleRhythm]\n{\n0 = N 0 0\n}";
     private const string OnlyExpert = "[ExpertSingle]\n{\n0 = N 0 0\n}";
 
@@ -38,6 +39,65 @@ public sealed class SongCopiesTests : IDisposable
         Assert.Equal((2, titles[boss]), (without.Unreadable.Count, Assert.Single(without.Missing)));
         Assert.All(with.Songs.Where(song => song.Folder.Id.EndsWith("boss")), song => Assert.True(song.Chart.Second!.HasEveryLevel));
         Assert.Equal(GhSetlists.Gh3.SongCount, with.Songs.Count);
+    }
+
+    [Theory]
+    [InlineData("DoubleRhythm", "Expert", false)] // the bass is only for Expert, so the boss needs the other
+    [InlineData("DoubleRhythm", "Easy Medium Hard Expert", false)]
+    [InlineData("DoubleGuitar", "Easy Medium Hard Expert", true)] // no rhythm guitar
+    public void The_boss_plays_the_rhythm_guitar_if_there_is_one(string rhythm, string bassLevels, bool isBass)
+    {
+        var bass = string.Concat(bassLevels.Split(' ').Select(level => $"\n[{level}DoubleBass]\n{{\n0 = N 0 0\n}}"));
+        AddAll(GhSetlists.Gh3, bossChart: WithBoss.Replace("DoubleRhythm", rhythm) + bass);
+
+        var copies = Choose(2);
+
+        var bosses = copies.Songs.Where(song => song.Folder.Id.EndsWith("boss")).ToList();
+        Assert.Equal(3, bosses.Count);
+        Assert.All(bosses, song => Assert.Equal(isBass, song.Folder.ReadChart().SecondIsBass)); // also when it is played
+    }
+
+    [Fact]
+    public void A_boss_song_without_phrases_for_attacks_is_not_for_a_battle()
+    {
+        AddAll(GhSetlists.Gh3, bossChart: WithBoss.Replace(Power, ""));
+
+        var copies = Choose(2);
+
+        Assert.Null(copies.Tiers);
+        Assert.Equal("Its notes.chart has no Stage Power phrases, and without those nobody can win a battle.", Assert.Single(copies.Unreadable.Select(copy => copy.Error).Distinct()));
+        Assert.Equal(3, copies.Unreadable.Count);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_note_has_everything_that_is_wrong_at_once(bool isCommonBroken)
+    {
+        var (longer, shorter) = (SongsOf(GhSetlists.Gh2), SongsOf(GhSetlists.Gh2OnPlayStation));
+        var only = longer.Except(shorter).First();
+        var common = longer.First(shorter.Contains);
+        AddAll(GhSetlists.Gh2, except: only.Title);
+        if (isCommonBroken)
+        {
+            Add("only", only, ("notes.mid", "not a song"));
+            Directory.Delete(FolderOf(common.Title), true);
+            Add("common", common, ("notes.mid", "not a song"));
+        }
+
+        var note = SongsNote.Write(new[] { Choose(1).ForNote("Game II") });
+
+        if (isCommonBroken)
+        {
+            Assert.Contains("Game II: 39 of 40 songs", note);
+            Assert.Contains($"cannot be read: {common.Title}, in {InFolder("common")}", note);
+            Assert.Contains($"For all 48 songs: {only.Title} cannot be read, in {InFolder("only")}", note);
+        }
+        else
+        {
+            Assert.Contains("Game II: all 40 songs. Ready to play!", note);
+            Assert.Contains($"For all 48 songs, missing: {only.Title}", note);
+        }
     }
 
     [Fact]
@@ -146,10 +206,12 @@ public sealed class SongCopiesTests : IDisposable
 
     private string InFolder(string name) => Path.Combine(_folder, name.Replace('/', Path.DirectorySeparatorChar));
 
-    private void AddAll(GhSetlist list, string? except = null)
+    private string FolderOf(string title) => Path.GetDirectoryName(Directory.GetFiles(_folder, "song.ini", SearchOption.AllDirectories).Single(file => File.ReadAllText(file).Contains($"name = {title}\n")))!;
+
+    private void AddAll(GhSetlist list, string? except = null, string bossChart = WithBoss)
     {
         foreach (var (song, i) in SongsOf(list).Select((song, i) => (song, i)).Where(song => song.song.Title != except)) Add($"game/{i}", song, ("notes.chart", Whole));
-        foreach (var boss in list.Tiers.Select(tier => tier.Boss?[0]).Where(boss => boss is not null && boss != except)) Add($"bosses/{boss}", (boss!, ""), ("notes.chart", WithBoss));
+        foreach (var boss in list.Tiers.Select(tier => tier.Boss?[0]).Where(boss => boss is not null && boss != except)) Add($"bosses/{boss}", (boss!, ""), ("notes.chart", bossChart));
     }
 
     private void Add(string name, (string Title, string Artist) song, params (string Name, string Text)[] files)

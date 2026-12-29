@@ -30,7 +30,7 @@ public sealed record SongCopies(
 
     /// <summary>What to tell the player about it.</summary>
     /// <param name="name">Of the career.</param>
-    public CareerSongs ForNote(string name) => new(name, Version.SongCount, NotThere, Unreadable, Version.Longer?.SongCount ?? 0, BadOf(ForLonger));
+    public CareerSongs ForNote(string name) => new(name, Version.SongCount, NotThere, Unreadable, Version.Longer?.SongCount ?? 0, ForLonger.Except(BadOf(ForLonger).Select(copy => copy.Title)).ToList(), BadOf(ForLonger));
 
     /// <summary>Reads one copy of each song, and another only if that one is bad. Nothing is read for a career that is not complete anyway.</summary>
     public static SongCopies For(GhCareer career, IReadOnlyList<AddedSong> found)
@@ -41,7 +41,9 @@ public sealed record SongCopies(
         {
             var left = found.Where(song => !bad.ContainsKey(song.Id)).ToList();
             var (version, tiers, missing) = career.In(left);
-            if (tiers is null) return new(version, null, missing, Array.Empty<(SongFolder, SongChart)>(), bad.Values.ToList(), Array.Empty<string>());
+            IReadOnlyList<string> forLonger = Array.Empty<string>();
+            version.Longer?.Find(left, out forLonger);
+            if (tiers is null) return new(version, null, missing, Array.Empty<(SongFolder, SongChart)>(), bad.Values.ToList(), forLonger.Except(missing).ToList());
 
             var ids = tiers.Select(version.IdsOf).ToList();
             var copies = ids.SelectMany((tier, i) => tier.All.Zip(tiers[i].All, version.Tiers[i].Titles.All)
@@ -53,8 +55,6 @@ public sealed record SongCopies(
             }
 
             if (!copies.All(good.ContainsKey)) continue;
-            IReadOnlyList<string> forLonger = Array.Empty<string>();
-            version.Longer?.Find(left, out forLonger);
             return new(version, ids, missing, copies.Select(copy => good[copy]).ToList(), bad.Values.ToList(), forLonger);
         }
     }
@@ -71,14 +71,21 @@ public sealed record SongCopies(
             {
                 var folder = new SongFolder(copy.Id, copy.Path, copy.Rival, notes);
                 var chart = folder.ReadChart();
-                var lacks = chart.Lead is not { HasEveryLevel: true } ? "guitar part for every difficulty" : copy.Rival is not null && chart.Second is not { HasEveryLevel: true } ? "part for the boss on every difficulty" : null;
-                if (lacks is null) return (copy, (folder, chart), "");
+                if (WhatIsMissingIn(chart, isBattle: copy.Rival is not null) is not { } lacks) return (copy, (folder, chart), "");
                 errors.Add($"Its {Path.GetFileName(notes)} has no {lacks}.");
             }
             catch (Exception error) { errors.Add(error.Message); }
         }
 
         return (copy, null, string.Join(" ", errors.Distinct()));
+    }
+
+    private static string? WhatIsMissingIn(SongChart chart, bool isBattle)
+    {
+        if (chart.Lead is not { HasEveryLevel: true } lead) return "guitar part for every difficulty";
+        if (!isBattle) return null;
+        if (chart.Second is not { HasEveryLevel: true }) return "part for the boss on every difficulty";
+        return lead.Powers.Count == 0 ? "Stage Power phrases, and without those nobody can win a battle" : null;
     }
 
     /// <param name="Id">What the game will know it by.</param>

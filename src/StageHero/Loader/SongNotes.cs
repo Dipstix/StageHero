@@ -11,6 +11,8 @@ public sealed record TickNote(long Tick, int Lanes, NoteStyle Style, IReadOnlyLi
 public sealed record TickPart(IReadOnlyList<IReadOnlyList<TickNote>> Levels, IReadOnlyList<(long Start, long End)> Powers, IReadOnlyList<(long Start, long End)> Solos)
 {
     public bool IsEmpty => Levels.All(level => level.Count == 0);
+
+    public bool HasEveryLevel => Levels.All(level => level.Count > 0);
 }
 
 /// <summary>What the notes of a song say, whichever kind of file they are in: <see cref="SongMidi"/> reads one kind and <see cref="ChartFile"/> the other.</summary>
@@ -19,11 +21,10 @@ public sealed record TickPart(IReadOnlyList<IReadOnlyList<TickNote>> Levels, IRe
 /// <param name="Signatures">In order, and the first is at the start. A unit power of 2 is a quarter note, and 3 an eighth.</param>
 /// <param name="Events">Texts for the whole song, such as where its sections begin.</param>
 /// <param name="Beats">The lines over the highway, if the file has its own.</param>
-/// <param name="Second">The bass or the rhythm guitar.</param>
 /// <param name="Delay">How much later the notes are than the file says, in microseconds, if song.ini has nothing about it.</param>
 public sealed record SongNotes(
     int Resolution, IReadOnlyList<(long Tick, long PerQuarter)> Tempos, IReadOnlyList<(long Tick, int Beats, int UnitPower)> Signatures,
-    IReadOnlyList<(long Tick, string Text)> Events, IReadOnlyList<(long Tick, bool IsBar)> Beats, TickPart? Lead, TickPart? Second, bool SecondIsBass, long Delay = 0)
+    IReadOnlyList<(long Tick, string Text)> Events, IReadOnlyList<(long Tick, bool IsBar)> Beats, TickPart? Lead, TickPart? Bass, TickPart? Rhythm, long Delay = 0)
 {
     /// <summary>From easy to expert.</summary>
     public const int LevelCount = 4;

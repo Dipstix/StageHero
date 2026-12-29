@@ -49,7 +49,7 @@ The **PlayStation 2** discs are the easiest, because a normal DVD drive in a PC 
 
 - **Xbox 360:** Onyx can read Guitar Hero II and III for the Xbox 360 too, but a normal PC drive cannot read those discs.
 - **PlayStation 3, Wii and PC:** the [manual of Onyx](https://onyxite.org/toolkit/readme.html) does not list discs of Guitar Hero I, II or III for these.
-- **The bosses of Guitar Hero III** play the second guitar part of their song, so their notes need that part too, on every difficulty. The songs of the career have it. The longer versions that were sold as extras do not.
+- **The bosses of Guitar Hero III** play the second guitar part of their song, so their notes need that part too, on every difficulty. The songs of the career have it. The longer versions that were sold as extras usually do not. If there is a bass part too, the boss still plays the rhythm guitar. Your own part needs Stage Power phrases, because those give you your attacks.
 
 These steps follow the manual of Onyx. We have not tried them with a disc ourselves yet. Does something not work? [Tell us](https://github.com/Dipstix/StageHero/issues), but never add songs or files from a disc.
 
