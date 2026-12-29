@@ -40,13 +40,13 @@ public sealed class SceneRun
     public float Line(int index, double now) => Since(LineAt(index), FadeSeconds, now);
 
     /// <summary>
-    /// How the band is doing, or null if there is nothing to say yet. It stays as it was one scene earlier until the last line has
-    /// been read, because it would give away what the lines are about to tell.
+    /// How the band is doing. It stays as it was one scene earlier until the last line has been read, because it would give away
+    /// what the lines are about to tell. The opening has no earlier scene, and nothing to give away.
     /// </summary>
-    public BandLife? Band(double now) => IsBandNew(now) ? Page.Scene.Band : Page.Before;
+    public BandLife Band(double now) => IsBandNew(now) ? Page.Scene.Band : Page.Before ?? Page.Scene.Band;
 
     /// <summary>How visible that is, from 0 to 1.</summary>
-    public float BandStrength(double now) => IsBandNew(now) ? Since(BandAt, FadeSeconds, now) : 1f;
+    public float BandStrength(double now) => Page.Before is not null && IsBandNew(now) ? Since(BandAt, FadeSeconds, now) : 1f;
 
     /// <summary>How strong the signal in the amp is, from 0 to 1. It changes with the band.</summary>
     public float Signal(double now)

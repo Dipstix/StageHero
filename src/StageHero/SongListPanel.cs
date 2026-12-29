@@ -266,7 +266,9 @@ internal sealed class SongListPanel
         var step = new MenuPage(wasOpen, Page, test, IsStarting).StepFor(player, button, phase);
         if (_story.IsOn && step is not (MenuStep.Nothing or MenuStep.GuitarTest))
         {
-            if (_story.Press(button, phase, Time.unscaledTimeAsDouble)) Sounds?.PlaySubmitSound();
+            if (!_story.Press(button, phase, Time.unscaledTimeAsDouble)) return true;
+            if (button == MenuButton.Red) Sounds?.PlayBackSound();
+            else Sounds?.PlaySubmitSound();
             return true;
         }
 
@@ -355,7 +357,8 @@ internal sealed class SongListPanel
         else
         {
             Sounds?.PlayErrorSound();
-            _notice.Show("There is no story to read here yet.", Tone.Plain);
+            if (_story.HasFailed) _notice.Show("The story does not work now. See BepInEx\\LogOutput.log.", Tone.Problem);
+            else _notice.Show("There is no story to read here yet.", Tone.Plain);
         }
     }
 

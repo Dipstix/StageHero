@@ -100,13 +100,19 @@ public sealed class CareerBook
         _untoldPass = null;
         if (news is not null && news == _storyNews)
         {
-            foreach (var level in _saved.Keys.ToList()) _saved[level] = this[level].Save(); // with how far the story is, so this news does not come again
-            IsSaved = TrySave();
+            SaveHowFarTheStoryIs();
             return news;
         }
 
         // What went wrong with the file says enough by itself.
         return news is null || IsSaved || news == _loadNews ? news : news with { Text = $"Your progress is not being saved! {news.Text}", Tone = Tone.Problem };
+    }
+
+    /// <summary>For careers from before there was a story. After this they do not hear again that there is one.</summary>
+    private void SaveHowFarTheStoryIs()
+    {
+        foreach (var level in _saved.Keys.ToList()) _saved[level] = this[level].Save();
+        IsSaved = TrySave();
     }
 
     /// <summary>

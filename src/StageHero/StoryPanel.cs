@@ -24,6 +24,9 @@ internal sealed class StoryPanel
         _teller = new StoryTeller(green, tellsByItself);
     }
 
+    /// <summary>It is off until the game is restarted.</summary>
+    public bool HasFailed => _hasFailed;
+
     /// <summary>A scene has the screen and the buttons.</summary>
     public bool IsOn => _teller.Run is not null;
 

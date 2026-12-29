@@ -87,12 +87,12 @@ internal sealed class SceneView
 
         var band = run.Band(now);
         var color = PageParts.Faded(Colors.Text, run.BandStrength(now));
-        var rows = new[] { ("WHEELS", band?.Wheels ?? ""), ("CASH", band?.Cash ?? ""), ("THE STATIC", band?.Static ?? "") };
+        var rows = new[] { ("WHEELS", band.Wheels), ("CASH", band.Cash), ("THE STATIC", band.Static) };
         for (var i = 0; i < rows.Length; i++)
         {
             var y = box.y + 144f + i * 76f;
             _sheet.Text(new Rect(x, y, width, 34f), rows[i].Item1, Typeface.Title, 26, Colors.Dim);
-            if (rows[i].Item2 != "") _sheet.Text(new Rect(x, y + 28f, width, 42f), rows[i].Item2, Typeface.Body, (int)FitTo(width, rows[i].Item2, Typeface.Body, 30), color);
+            _sheet.Text(new Rect(x, y + 28f, width, 42f), rows[i].Item2, Typeface.Body, (int)FitTo(width, rows[i].Item2, Typeface.Body, 30), color);
         }
 
         // Next to its name, how strong it is now.

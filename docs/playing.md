@@ -13,7 +13,7 @@ Back to [Stage Hero](../README.md)
 **The story**
 
 - The Last Signal has a scene before your first song and after every boss: where the band is now, what has changed, and who is next. **Green** shows the rest of it at once and then goes on, and **red** skips it. If you had just chosen a song, green starts it, and red takes you back to the songs.
-- Each scene comes once on each difficulty. To read it again, go to a song of the stage that it leads to, hold **orange** and press **yellow**. So the opening is at stage 1, the scene after Keith at stage 2, and so on. The ending is at stage 7, after the scene that leads there.
+- Each scene comes once on each difficulty, but the opening only once until you close the game. To read it again, go to a song of the stage that it leads to, hold **orange** and press **yellow**. So the opening is at stage 1, the scene after Keith at stage 2, and so on. The ending is at stage 7, after the scene that leads there.
 - Have you already beaten bosses in an older version? Then the story goes on after the next one, and you can read the earlier scenes in the same way.
 - If you do not want scenes to show by themselves, close the game and set `ShowScenes` to `false` under `[Story]` in `BepInEx\config\com.stagehero.mod.cfg` in the game folder.
 

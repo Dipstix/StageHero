@@ -29,15 +29,22 @@ public sealed class MenuGate
 
 /// <summary>
 /// The list can open by itself while the player is still pressing green to get past the game's own screens. Those presses
-/// must not start a song, so green only works again after it has been left alone for a moment.
+/// must not start a song, so green only works again after it has been left alone for a moment. For a player who taps on and on
+/// it works after two seconds, or it would look as if the game had stopped.
 /// </summary>
 public sealed class GreenGuard
 {
     private const double QuietSeconds = 0.8;
+    private const double MostSeconds = 2;
 
     private double _quietUntil;
+    private double _atMostUntil;
 
-    public void Raise(double now) => _quietUntil = now + QuietSeconds;
+    public void Raise(double now)
+    {
+        _quietUntil = now + QuietSeconds;
+        _atMostUntil = now + MostSeconds;
+    }
 
     public bool IsUp(double now) => now < _quietUntil;
 
@@ -45,7 +52,7 @@ public sealed class GreenGuard
     public bool Allows(double now)
     {
         if (!IsUp(now)) return true;
-        Raise(now);
+        _quietUntil = Math.Min(now + QuietSeconds, _atMostUntil);
         return false;
     }
 }

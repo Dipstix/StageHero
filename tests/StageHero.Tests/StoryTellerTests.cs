@@ -45,6 +45,23 @@ public class StoryTellerTests
     }
 
     [Theory]
+    [InlineData(MenuButton.Green, 2)]
+    [InlineData(MenuButton.Red, 1)]
+    public void An_impatient_player_gets_through_it_too(MenuButton button, int presses)
+    {
+        Tell(Page(0));
+        var (counted, now) = (0, 100.0);
+        while (_teller.Run is not null)
+        {
+            now += 0.3;
+            if (Press(button, now)) counted++;
+        }
+
+        Assert.Equal(presses, counted);
+        Assert.InRange(now, 102, 100 + presses * 2.5);
+    }
+
+    [Theory]
     [InlineData(MenuButton.Green)]
     [InlineData(MenuButton.Red)]
     public void What_the_player_was_still_pressing_when_the_scene_came_does_not_count(MenuButton button)

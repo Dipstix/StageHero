@@ -341,6 +341,18 @@ public class GreenGuardTests
         Assert.True(guard.Allows(102.6));
         Assert.True(guard.Allows(102.7));
     }
+
+    [Theory]
+    [InlineData(0.1)]
+    [InlineData(0.3)]
+    [InlineData(0.7)]
+    public void Someone_who_taps_on_and_on_is_not_locked_out(double pause)
+    {
+        var guard = new GreenGuard();
+        guard.Raise(100);
+        var taps = Enumerable.Range(1, 100).Select(tap => 100 + tap * pause);
+        Assert.InRange(taps.First(guard.Allows), 102, 102.7);
+    }
 }
 
 public class ListStateTests

@@ -66,7 +66,7 @@ The story is told in eight scenes: one before the first song, one after each bos
 - The opening comes once until the game is closed, also if the player tries more difficulties, and never on one with songs passed.
 - Wheels, cash and static stay as they were one scene earlier until the last line has been read, because they would give the joke away. The signal behind the title changes at the same moment, and dies on the last night.
 - The lines come one by one, at 28 milliseconds a letter and a second extra for each. Green brings the rest at once, and then goes on. Both buttons have to be left alone for a moment first, after each press too, so that a double tap does not skip anything.
-- The career file says how many scenes were told. A file from before that has none, and counts as up to date, so nobody gets a pile of old scenes. Those players get one line that says there is a story and how to read it. If more than one is due, only the last is shown. If the file cannot be read there are no scenes, and a warning always comes first.
+- The career file says how many scenes were told. A file from before that has none, and counts as up to date, so nobody gets a pile of old scenes. Those players get one line that says there is a story and how to read it. If more than one is due, only the last is shown. If the file cannot be read there are no scenes, and the warning about that comes at once.
 - The lines fit on one line on the screen. People in the story have no pronouns. There are no real people, brands or quotes.
 - The Guitar Hero careers have no scenes. Their story is that of the original.
 
