@@ -12,8 +12,8 @@
 !/docs/**/*.md
 !/docs/images/*.png
 !/docs/images/*.jpg
-!/package/*.md
-!/package/manifest.json
+!/package/**/*.md
+!/package/**/manifest.json
 !/package/icon.png
 !/src/**/*.cs
 !/src/**/*.csproj

@@ -40,7 +40,7 @@ The scripts find the game through Steam, or use `STAGETOUR_DIR` or `-GameDir` if
 .\tools\Make-Package.ps1
 ```
 
-This makes three zips in `bin`, and publishes nothing. `Stage-Hero-<version>.zip` is for players, to extract into the game folder. The one with `-thunderstore` is for that site, and the one with `-own-songs` has the full build. The texts are in [`package`](../package).
+This makes four zips in `bin`, and publishes nothing. `Stage-Hero-<version>.zip` is for players, to extract into the game folder. The one with `-own-songs` has the full build. Those that end with `-thunderstore` are the same two for that site, where each is a package of its own. The texts are in [`package`](../package).
 
 ## Restore your saves
 

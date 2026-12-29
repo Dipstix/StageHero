@@ -7,11 +7,19 @@ using UnityEngine.InputSystem;
 
 namespace StageHero;
 
-[BepInPlugin(Id, "Stage Hero", BuildInfo.Version)]
+[BepInPlugin(Id, "Stage Hero", LoadedAs)]
 [BepInProcess("StageTour.exe")]
 public sealed class Plugin : BasePlugin
 {
     public const string Id = "com.stagehero.mod";
+
+    // BepInEx loads only the newest of two mods with the same id. When a player has both versions of the mod, that has to be
+    // the one with more in it, so the core mod counts as a little older.
+#if GUITAR_HERO
+    private const string LoadedAs = BuildInfo.Version;
+#else
+    private const string LoadedAs = BuildInfo.Version + "-core";
+#endif
 
     internal static PlayerLog Logger { get; private set; } = null!;
 

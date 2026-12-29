@@ -22,7 +22,7 @@ Play the careers of **Guitar Hero**, **Guitar Hero II** and **Guitar Hero III** 
   | Guitar Hero II | the 48 of the Xbox 360, or the 40 of the PlayStation 2, each in its own order |
   | Guitar Hero III | 42 |
 
-- **The zip that ends with `-own-songs.zip`**, from the [downloads](https://github.com/Dipstix/StageHero/releases/latest). It also has everything in the normal one. You need no other mod to add the songs.
+- **The Own Songs version of Stage Hero.** That is the zip that ends with `-own-songs.zip` in the [downloads](https://github.com/Dipstix/StageHero/releases/latest), the optional file on Nexus Mods, or the package Stage Hero Own Songs on Thunderstore. It also has everything in the normal one. You need no other mod to add the songs.
 
 ## Already have your own Clone Hero charts?
 
@@ -54,7 +54,7 @@ These steps follow the manual of Onyx. We have not tried them with a disc oursel
 
 ## Set up
 
-1. Install that zip as in [the four steps](../README.md#install). Is the normal Stage Hero there already? Choose **Replace**. Your progress is kept.
+1. Install the zip as in [the four steps](../README.md#install). Is the normal Stage Hero there already? Choose **Replace**. With a mod manager, install Stage Hero Own Songs and remove the normal one. Your progress is kept.
 2. Start the game once and close it. There is now a folder `Guitar Hero Songs` next to `StageTour.exe`.
 3. Copy your songs into it. You can copy the whole folder of a game, with folders such as `Quickplay` and `Bonus` in it. For example:
 
@@ -75,7 +75,7 @@ These steps follow the manual of Onyx. We have not tried them with a disc oursel
    The folder of a song can be up to four folders deep.
 4. Start the game and open **Stage Hero**. It now asks which career you want to play.
 
-**Are your songs somewhere else already?** You do not have to copy them. Open `BepInEx\config\com.stagehero.mod.cfg` with Notepad and set `SongsFolder` to that folder, for example `SongsFolder = D:\Songs\Guitar Hero`.
+**Are your songs somewhere else already?** You do not have to copy them. Open `BepInEx\config\com.stagehero.mod.cfg` with Notepad, or the mod's settings in your mod manager, and set `SongsFolder` to that folder, for example `SongsFolder = D:\Songs\Guitar Hero`.
 
 ## A career is not there?
 

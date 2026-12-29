@@ -16,7 +16,7 @@ A draft to copy into the upload form. Nothing here is published yet.
 **Summary**
 
 ```
-The career mode Stage Tour does not have. 7 stages, 95 songs from easy to hard, 7 bosses with tricks of their own, secret songs and a story. For lead guitar. It leaves your scores, XP and achievements alone.
+The career Stage Tour is missing. 95 songs, seven stages, and seven bosses who fight dirty. Got your own Guitar Hero songs? Play those careers too.
 ```
 
 **How AI was used** (Nexus asks for this)
@@ -28,14 +28,20 @@ Most of the code and texts were written by an AI (Claude), directed and playtest
 **Main file**: `Stage-Hero-0.9.0.zip`, with this description:
 
 ```
-Open the zip and drag its BepInEx folder into your Stage Tour folder. Needs BepInEx, see the description.
+The one most people want. Drag its BepInEx folder into your Stage Tour folder. Needs BepInEx, see the description.
+```
+
+**Optional file**: `Stage-Hero-0.9.0-own-songs.zip`. Upload it under Optional files, with the name `Stage Hero - Own Songs` and this description:
+
+```
+The main file plus the careers of Guitar Hero I, II and III, for songs you already own. No songs included. Use it instead of the main file: install it the same way, and your progress is kept.
 ```
 
 **Images**, in this order. They are in `docs/images`:
 
 1. `banner.png` as the header
 2. `career.jpg` as the main image
-3. `bosses.jpg`, `gh-bosses.jpg`, `intro.jpg`, `attack.jpg`, `gh-battle.jpg`, `lights-out.jpg`, `win.jpg`, `gh-career.jpg`, `menu.jpg`
+3. `bosses.jpg`, `gh-bosses.jpg`, `intro.jpg`, `attack.jpg`, `gh-battle.jpg`, `lights-out.jpg`, `win.jpg`, `gh-careers.jpg`, `gh-career.jpg`, `menu.jpg`
 
 Captions to paste with them:
 
@@ -45,8 +51,9 @@ Captions to paste with them:
 - `attack.jpg`: Load attacks with Stage Power phrases, and bring a boss to their knees
 - `lights-out.jpg`: Noise-Complaint Keith: cuts the lights while you play
 - `win.jpg`: Win the crowd, and win the battle
-- `gh-bosses.jpg`: The three bosses of the Guitar Hero III career, for players with their own songs (the version on GitHub)
+- `gh-bosses.jpg`: The three bosses of the Guitar Hero III career, for players with their own songs (the optional file)
 - `gh-battle.jpg`: Guitar battle against Hal Fyre
+- `gh-careers.jpg`: Choose your career. The Guitar Hero ones are in the optional file, and need your own songs
 - `gh-career.jpg`: The Guitar Hero III career, with your own songs
 - `menu.jpg`: Right in the main menu
 
@@ -60,67 +67,45 @@ Paste this with the editor in BBCode mode.
 [center][size=6][b]STAGE HERO[/b][/size]
 [size=4][color=#ff9e29]Seven stages. Seven bosses. One strange signal in your amp.[/color][/size][/center]
 
-Stage Tour has great songs, but no career. [b]Stage Hero adds one.[/b] Tour deals you a new run every time. Stage Hero is a career you keep, with fixed stages, unlocks and saved progress.
+Stage Tour has the songs. Stage Hero gives you a reason to play them: [b]a proper career[/b], from a garage to the biggest stage there is.
 
-Start in a garage with the easiest songs. Pass enough of them, and the boss of the stage turns up with a trick of their own. Beat them to open the next stage, and find out who is sending that signal.
-
-[size=5][b]What you get[/b][/size]
 [list]
-[*][b]The Last Signal:[/b] a career of 95 songs, all from the game itself, from easy to hard over seven venues
-[*][b]Seven boss battles.[/b] Each boss is introduced on stage, then plays the song against you on a second highway. Whoever makes fewer mistakes wins the crowd. Your Stage Power phrases load attacks, and each tilt sends one. They attack you too, with a warning
-[*][b]Tricks of their own.[/b] One cuts the lights, one pays the crowd to boo, and one rings last call on your attacks
-[*][b]Four secret songs[/b], for passing all 12 songs in their stage
-[*][b]Easy, Medium, Hard and Expert[/b] each have their own song order and their own progress
-[*][b]At home in the game.[/b] It has its own place in the main menu, plays a preview of each song, and works with your guitar from start to finish
-[*][b]A guitar test[/b] for your frets, strum bar, whammy and tilt
-[*][b]Two tweaks[/b] for the whole game: no intro videos, and frets that stay lit while you hold them. You can turn both off
+[*][b]95 songs[/b], all from the game, from easy to brutal
+[*][b]7 boss battles.[/b] They get their own highway, and they fight dirty
+[*][b]4 secret songs[/b], if you clear every song around them
+[*][b]Easy to Expert[/b], each with its own career
+[*][b]No risk to your saves.[/b] Scores, XP, achievements and leaderboards stay as they are
 [/list]
 
-[size=5][b]Also: the careers of Guitar Hero I, II and III[/b][/size]
-Do you have those songs from your own discs, or as your own Clone Hero charts? Then play the original careers in Stage Tour, with their tiers, encores and stars. Guitar Hero III has its three guitar battles too, against [b]Jon Protello[/b], [b]Count Chopula[/b] and [b]Hal Fyre[/b]: win attacks, send them with a tilt, and empty their rock meter.
-These careers are in [b]another version of Stage Hero[/b], a free download on GitHub. It has The Last Signal too, so you need only one of the two. It comes with no Guitar Hero songs. The [url=https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md]Guitar Hero guide[/url] says how to set it up.
-[i]Guitar Hero is a trademark of its owner, who has nothing to do with this mod.[/i]
+[size=5][b]Win the crowd[/b][/size]
+Same song, same crowd, two highways. Nail Stage Power phrases to load attacks, then [b]tilt to fire[/b]. Break their strings, kill their frets, and watch them drop to their knees.
 
-[size=5][b]Your scores and saves are safe[/b][/size]
-Career songs do not touch your Stage Tour scores, XP, achievements or the leaderboards. Stage Hero keeps its own progress in its own folder, and never writes to the game's saves.
+They hit back. Keith cuts the lights. Lorraine calls last orders on your attacks. Goldie paid the crowd to boo you.
+
+[size=5][b]Got your own Guitar Hero songs?[/b][/size]
+Grab the optional file [b]Stage Hero - Own Songs[/b] instead. It is this mod [b]plus the full careers of Guitar Hero I, II and III[/b], guitar battles included. Face [b]Jon Protello[/b], [b]Count Chopula[/b] and [b]Hal Fyre[/b]. You bring the songs, it brings the rest: [url=https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md]here is how[/url].
 
 [size=5][b]Install[/b][/size]
 [list=1]
-[*][b]Open your game folder.[/b] In Steam, right-click Stage Tour and choose Manage, then Browse local files
-[*][b]Add BepInEx[/b], which loads mods. Get [url=https://thunderstore.io/c/stage-tour/p/BepInEx/BepInExPack_IL2CPP/]BepInExPack IL2CPP[/url], press Download, open the folder [i]BepInExPack[/i] in the zip, and drag [b]everything in it[/b] into the game folder. Already using mods? Skip this step
-[*][b]Add Stage Hero.[/b] Download the file here, open the zip, and drag its [i]BepInEx[/i] folder into the game folder too
-[*][b]Start the game from Steam.[/b] A black text window opens every time. [b]Leave it open[/b]: closing it closes the game. The first start, and the first one after a game update, needs the internet and can take a few minutes
+[*]In Steam, right-click Stage Tour > Manage > [b]Browse local files[/b]
+[*]Get [url=https://thunderstore.io/c/stage-tour/p/BepInEx/BepInExPack_IL2CPP/]BepInExPack IL2CPP[/url] and drag everything inside its [i]BepInExPack[/i] folder into the game folder. Already using mods? Skip this
+[*]Drag the [i]BepInEx[/i] folder from the Stage Hero zip into the game folder too
+[*]Start the game and pick [b]Stage Hero[/b] in the main menu. Rock
 [/list]
-[b]Update:[/b] do step 3 again with the new zip, and choose Replace if Windows asks. [b]Remove:[/b] delete the folder BepInEx\plugins\StageHero. Your career is kept in both cases. To play without any mods, delete winhttp.dll as well.
-
-[size=5][b]Play[/b][/size]
-[list=1]
-[*]Press [b]green[/b] on the title screen
-[*]Strum down to [b]Stage Hero[/b], just below Play, and press [b]green[/b]
-[*]Pick a song. [b]Yellow[/b] changes the venue, [b]blue[/b] the difficulty, and [b]orange with a strum[/b] jumps between stages
-[/list]
-Pass 9 of a stage's 12 songs to open its boss, and beat the boss to open the next stage. If a boss beats you, just try again. You lose nothing.
-
-[size=5][b]Coming next[/b][/size]
-These are plans, not promises.
-[list]
-[*][b]A shop:[/b] earn money at your gigs, and spend it on gear and upgrades
-[*][b]Old-school stages[/b], in the style of the plastic guitar games of the 2000s
-[*][b]More song formats[/b] for the Guitar Hero careers
-[/list]
-Stage Hero will never come with songs or files from another game.
+A black window opens with the game. [b]Leave it open.[/b] The first start can take a few minutes.
+[b]Remove it:[/b] delete BepInEx\plugins\StageHero. Your career is kept.
 
 [size=5][b]Good to know[/b][/size]
 [list]
-[*]This is a [b]beta[/b] for one player on lead guitar, outside online parties. It was made and tested on Windows with a five-fret guitar controller
-[*][b]Flashing lights:[/b] in some boss battles notes flicker, lightning strikes and the stage goes dark. Be careful if you are sensitive to flashing light
-[*][b]No Stage Hero in the menu?[/b] Press F9. If nothing opens, check that StageHero.dll is in BepInEx\plugins\StageHero, and winhttp.dll next to StageTour.exe. After a game update, look here for a new version
-[*][b]Stuck on the loading screen?[/b] The first start, and the first one after a game update, takes a few minutes. At any other time, restart the game if nothing happens for a minute. Stage Tour's sound sometimes fails to start, also without mods
-[*][b]Found a bug?[/b] Tell me in the Bugs tab, and add BepInEx\LogOutput.log from your game folder. It lists your mods and input devices, and other mods can write folder names in it, which may have your Windows user name in them. So have a look at it before you share it, and take out what you want to keep to yourself.
+[*][b]This is a beta[/b] for one player on lead guitar, tested with a five-fret guitar on Windows
+[*][b]Flashing lights[/b] in some boss battles
+[*][b]Not in the menu?[/b] Press F9. F8 tests your guitar
+[*][b]Two bonus tweaks:[/b] no intro videos, and frets that stay lit while you hold them. You can turn both off in BepInEx\config\com.stagehero.mod.cfg
+[*][b]Stuck on loading?[/b] Restart the game. Its sound sometimes fails to start, also without mods
+[*][b]Found a bug?[/b] Tell me in the Bugs tab and add BepInEx\LogOutput.log. Read it first: it can have your Windows user name in it
 [/list]
 
-[size=5][b]About[/b][/size]
-Stage Hero is a fan-made mod. It is not made, approved or supported by RedOctane Games. It comes with no songs and no files from the game.
+[b]Coming next:[/b] a shop for gear and upgrades, old-school stages, and more song formats.
 
-[b]Made with AI.[/b] Most of the code and texts, and the 3D models of the bosses, were made by an AI (Claude), directed and playtested by me.
+[i]Fan-made, not by RedOctane Games. Guitar Hero is a trademark of its owner, who has nothing to do with this mod. No songs or game files included. Most of the code, texts and 3D models were made with AI (Claude), directed and playtested by me.[/i]
 ```
