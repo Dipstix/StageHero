@@ -49,7 +49,7 @@ internal sealed class AddedSongs
         var maker = new GameSong(songs);
         var ready = new List<Ready>();
         var unreadable = new List<string>();
-        var (complete, songsOf, onlyCharts) = FindCareers();
+        var (complete, songsOf) = FindCareers();
         foreach (var (career, version, tiers) in complete)
         {
             // All songs of a career or none, so first make every one of them.
@@ -62,7 +62,7 @@ internal sealed class AddedSongs
             else Report(career, $"{bad.Count} of its songs could not be read.", string.Join(Environment.NewLine, bad.Select(song => $"  {song.Path}: {song.Error}")));
         }
 
-        WriteNote(songsOf, onlyCharts, unreadable);
+        WriteNote(songsOf, unreadable);
         var entries = ready.SelectMany(career => career.Entries).ToList();
         _songs = ready.SelectMany(career => career.Songs).ToDictionary(song => song.Id);
         _keep.AddRange(entries);
@@ -94,7 +94,7 @@ internal sealed class AddedSongs
     }
 
     /// <summary>Which careers are complete, and which folder has which of their songs.</summary>
-    private (IReadOnlyList<(GhCareer Career, GhSetlist Version, IReadOnlyList<StageSongs> Tiers)> Complete, IReadOnlyList<CareerSongs> SongsOf, int OnlyCharts) FindCareers()
+    private (IReadOnlyList<(GhCareer Career, GhSetlist Version, IReadOnlyList<StageSongs> Tiers)> Complete, IReadOnlyList<CareerSongs> SongsOf) FindCareers()
     {
         var complete = new List<(GhCareer, GhSetlist, IReadOnlyList<StageSongs>)>();
         var songsOf = new List<CareerSongs>();
@@ -102,10 +102,10 @@ internal sealed class AddedSongs
         if (!Directory.Exists(_folder))
         {
             Fail("They need your own songs. Set SongsFolder in BepInEx\\config\\com.stagehero.mod.cfg to where they are.", $"There is no folder '{_folder}'.");
-            return (complete, songsOf, 0);
+            return (complete, songsOf);
         }
 
-        var (found, charts) = SongSearch.In(_folder, Plugin.Logger.LogWarning);
+        var found = SongSearch.In(_folder, Plugin.Logger.LogWarning);
         foreach (var career in GhCareer.All)
         {
             var (version, tiers, missing) = career.In(found);
@@ -120,9 +120,8 @@ internal sealed class AddedSongs
             else Plugin.Logger.LogInfo($"The {career.Name} career is not there: {missing.Count} of its {version.SongCount} songs are not in '{_folder}'.");
         }
 
-        if (charts > 0) Plugin.Logger.LogWarning($"{charts} folders have a notes.chart and no notes.mid. Stage Hero can only read notes.mid.");
         if (complete.Count == 0 && Problem is null) Fail(_isOurs ? $"Put your own songs in '{SongsNote.Folder}' in the game folder. The note in there says how." : "None of them has its songs in your SongsFolder.", $"'{_folder}' has {found.Count} songs. Stage Hero looks {SongSearch.Depth} folders deep, and knows a song by its title and artist, or by an unlock_id such as gh3_1.1 in its song.ini.");
-        return (complete, songsOf, charts);
+        return (complete, songsOf);
     }
 
     private void MakeFolder()
@@ -132,10 +131,10 @@ internal sealed class AddedSongs
     }
 
     /// <summary>Only in the folder that is ours. One that the player has chosen is never written to.</summary>
-    private void WriteNote(IReadOnlyList<CareerSongs> songsOf, int onlyCharts, IReadOnlyList<string> unreadable)
+    private void WriteNote(IReadOnlyList<CareerSongs> songsOf, IReadOnlyList<string> unreadable)
     {
         if (!_isOurs || songsOf.Count == 0) return;
-        try { File.WriteAllText(Path.Combine(_folder, SongsNote.FileName), SongsNote.Write(songsOf, onlyCharts, unreadable)); }
+        try { File.WriteAllText(Path.Combine(_folder, SongsNote.FileName), SongsNote.Write(songsOf, unreadable)); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { Plugin.Logger.LogWarning($"The note about your songs could not be written. {error.Message}"); }
     }
 

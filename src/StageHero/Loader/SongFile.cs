@@ -7,6 +7,9 @@ public static class SongFile
 
     public static string Text(string path) => File.ReadAllText(Checked(path, Megabyte));
 
+    /// <summary>The file with the notes of the song in this folder, or null. With both kinds it is the notes.mid, which has more in it.</summary>
+    public static string? NotesIn(string folder) => new[] { "notes.mid", "notes.chart" }.Select(name => Path.Combine(folder, name)).FirstOrDefault(File.Exists);
+
     public static byte[] Notes(string path) => File.ReadAllBytes(Checked(path, 8 * Megabyte));
 
     public static byte[] Picture(string path) => File.ReadAllBytes(Checked(path, 20 * Megabyte));

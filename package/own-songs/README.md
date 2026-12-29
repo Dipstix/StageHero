@@ -18,7 +18,7 @@ Remember working your way up through **Guitar Hero I, II and III**? Now do it in
 
 ## Set it up
 
-> **No songs included.** You need every song of at least one career, as Clone Hero folders with a `notes.mid`. The [guide](https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md) shows how to make them from your own discs.
+> **No songs included.** You need every song of at least one career, as Clone Hero folders with a `notes.mid` or `notes.chart`. The [guide](https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md) shows how to make them from your own discs.
 
 1. Install this **instead of** the normal Stage Hero. You keep your progress.
 2. Press **Start modded** once, then close the game.

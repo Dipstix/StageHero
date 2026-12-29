@@ -167,7 +167,6 @@ These are plans, not promises, and there are no dates yet.
 
 - **A shop**: earn money at your gigs, and spend it on gear and upgrades
 - **Old-school stages**, in the style of the plastic guitar games of the 2000s
-- **More song formats**: songs with a `notes.chart` for the Guitar Hero careers
 
 Stage Hero will never come with songs or files from another game.
 

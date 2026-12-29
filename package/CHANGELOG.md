@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0
+
+- Guitar Hero careers: songs with a `notes.chart` work too, not only those with a `notes.mid`
+
 ## 0.9.1
 
 - Boss battles: the boss no longer loses their highway when you pause or reconnect your guitar
