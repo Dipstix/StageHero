@@ -57,7 +57,7 @@ Captions to paste with them:
 - `gh-career.jpg`: The Guitar Hero III career, with your own songs
 - `menu.jpg`: Right in the main menu
 
-**Permissions**, to match the MIT licence: others may change it, use parts of it and upload it elsewhere, as long as they credit you and keep the licence.
+**Permissions**, to match the MIT licence: others may change it, use parts of it and upload it elsewhere, as long as they credit you with a link to the GitHub page, and keep the licence.
 
 ## Description
 
@@ -103,7 +103,7 @@ A black window opens with the game. [b]Leave it open.[/b] The first start can ta
 [*][b]Two bonus tweaks:[/b] no intro videos, and frets that stay lit while you hold them. You can turn both off in BepInEx\config\com.stagehero.mod.cfg
 [*][b]Stuck on loading?[/b] Restart the game. Its sound sometimes fails to start, also without mods
 [*][b]Found a bug?[/b] Tell me in the Bugs tab and add BepInEx\LogOutput.log. Read it first: it can have your Windows user name in it
-[*][b]Making a modpack?[/b] Please don't add Stage Hero without asking. Send me a message first, I don't bite
+[*][b]Sharing it, or making a modpack?[/b] Go for it. Just credit [b]dipstix[/b] and link to [url=https://github.com/Dipstix/StageHero]the GitHub page[/url]
 [/list]
 
 [b]Coming next:[/b] a shop for gear and upgrades, old-school stages, and more song formats.
