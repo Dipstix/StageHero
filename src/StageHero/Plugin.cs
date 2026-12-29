@@ -67,7 +67,7 @@ public sealed class Plugin : BasePlugin
             notice.Show("The Stage Hero song list is off, because it does not fit this version of Stage Tour. Look for a newer Stage Hero.", Careers.Tone.Problem, 15);
         }
 
-        Logger.LogInfo($"Stage Hero {BuildInfo.Version} loaded.");
+        Logger.LogInfo($"Stage Hero {BuildInfo.Version} by {BuildInfo.Author} loaded.");
     }
 
 #if GUITAR_HERO

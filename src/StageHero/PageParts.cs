@@ -42,7 +42,7 @@ internal static class PageParts
         sheet.Text(new Rect(box.x + 66f, box.y, box.width - 82f, box.height), text, Typeface.Body, 28, Color.white);
     }
 
-    /// <summary>The same row of buttons as at the bottom of the game's own pages. Start, which tests the guitar, is always the last.</summary>
+    /// <summary>The same row of buttons as at the bottom of the game's own pages. Start, which tests the guitar, is always the last. Who made the mod is in small letters below them.</summary>
     public static void Buttons(Sheet sheet, float left, params (string Text, bool Works, Icon[] Icons)[] buttons)
     {
         var x = left;
@@ -64,5 +64,6 @@ internal static class PageParts
         sheet.Box(start, Colors.Row, Colors.Dim);
         sheet.Text(start, "START", Typeface.Hint, 20, Colors.Text, TextAnchor.MiddleCenter);
         sheet.Text(new Rect(start.xMax + 12f, 1005f, 200f, 50f), "Test guitar", Typeface.Hint, 26, Colors.Text);
+        sheet.Text(new Rect(left, 1046f, ContentWidth, 26f), $"Stage Hero {BuildInfo.Version} by {BuildInfo.Author}", Typeface.Body, 20, Colors.Dim, TextAnchor.MiddleRight);
     }
 }
