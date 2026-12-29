@@ -213,4 +213,6 @@ Stage Hero is a fan-made mod. It is not made, approved or supported by RedOctane
 
 **Made with AI.** Most of the code and texts, and the 3D models of the bosses, were made by an AI (Claude), directed and playtested by the author.
 
+**Making a modpack?** Please don't add Stage Hero without asking. [Ask me first](https://github.com/Dipstix/StageHero/issues), I don't bite.
+
 **For developers:** [build it yourself](docs/building.md) · [design](docs/design.md) · [MIT licence](LICENSE)
