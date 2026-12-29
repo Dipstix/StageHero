@@ -202,6 +202,20 @@ The words land with a deep drum and a cymbal crash. A boss gets a second one, wi
 
 The song counts from this moment, so it is not lost if the player quits before the results.
 
+## The character of the player
+
+Before a career starts for the first time, the player picks who is on stage in it: someone they have in Stage Tour, in one of their looks and with one of their guitars. It works for every career, and there is one pick for all difficulties.
+
+- The first choice is the same as in Stage Tour, and the question comes only once. Players who are halfway through a career are asked once too.
+- The page comes before the opening scene, and does not depend on the setting for the story.
+- It is changed on the first page, where a line says who plays in the selected career. The buttons below the songs of a career have no room for one more.
+- Only what the player has unlocked is in the list. The mod never unlocks anything, and does not show what is locked.
+- The game saves its profiles while a song loads, so the character in the profile is never changed, not even for a moment. The game only hears another name when it puts the player on stage. Songs that are not part of a career are left alone.
+- Nobody is on stage twice. If the game wants to fill up the band with someone who is there already, the player's usual character comes, or else someone who is free.
+- The game has no pictures of its characters, so the page shows what it says about them.
+- Picks are saved in `band.json` in the same careful way as the careers. One that is not unlocked any more stays in the file, and the usual character plays.
+- If a game update breaks this, there is no page and no button for it, and everything else works.
+
 ## Setlists
 
 A random song, a random set of five, and up to 20 setlists of the player's own with up to 30 songs. They are for playing without a goal, so they are not part of a career.
@@ -265,6 +279,7 @@ Stage Tour is a Unity 6000.3.19f1 IL2CPP game. These were read from build 273822
 | Look at the boss | A `CinemachineCamera` of our own with a very high priority goes before all of the venue's cameras (works in the game) |
 | Hide a change of move | The game gives everyone in the band another move at each camera cut of the chart. Added songs have no cuts of their own, so the mod makes them from the beats (works in the game) |
 | Put a boss on stage | After `GuitaristPerformerTemplate.OnInitialized`, hang our own model on the bones of the performer who is not the player, and on their `GuitarAndBassCosmeticInfo` (works in the game). The game's bodies come in several pieces with axes of their own, and some have no toes |
+| Let another character play | Change the character and the guitar that `PerformerSpawner.Spawn` gets. It is called for everyone in the band, with a profile only for real players (read in the code) |
 | Show the boss | `VenueCameraManager.ActivateRandomCamera` chooses each shot, and `ActivateCamera` shows it. Both only know "a guitarist", and in a battle there are two. Each brings cameras of their own, which the game takes out of them and ties to one of their bones with a `ParentConstraint`: the camera itself, or what it follows. That is how the mod knows whose they are. Of the 27 that a boss has in most venues, it uses the ones that show them well in all seven venues. The others are in a wall or behind a pillar there, or have the face behind the crowd meter (works in the game) |
 | Add a computer player | `PlayerContainer.AddLocalPlayer` with a guest profile that has `IsBot`, just before `GameplayManager.Awake`, and `RemoveLocalPlayer` after |
 | Make the computer miss | `EngineConfig.IsBot` off until the note has passed (a player's bot was switched off this way in the game) |
