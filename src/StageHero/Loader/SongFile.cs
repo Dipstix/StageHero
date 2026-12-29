@@ -1,4 +1,6 @@
+using System.Buffers;
 using System.Text;
+using System.Text.Unicode;
 
 namespace StageHero.Loader;
 
@@ -7,16 +9,29 @@ public static class SongFile
 {
     private const int Megabyte = 1024 * 1024;
 
+    // What old programs on Windows mean by the bytes from 0x80. A few of them mean nothing.
+    private const string OldSigns = "€\uFFFD‚ƒ„…†‡ˆ‰Š‹Œ\uFFFDŽ\uFFFD\uFFFD‘’“”•–—˜™š›œ\uFFFDžŸ";
+
     public static string Text(string path) => Decode(File.ReadAllBytes(Checked(path, Megabyte)));
 
-    /// <summary>It is UTF-8, unless its first bytes say something else. Old programs write the letters of Western Europe in a way that is not valid there.</summary>
+    /// <summary>It is UTF-8, unless its first bytes say that it is UTF-16. Old programs wrote one byte for each letter, and a file can have lines of both kinds.</summary>
     public static string Decode(byte[] text)
     {
-        var encoding = Encoding.UTF8;
-        try { new UTF8Encoding(false, throwOnInvalidBytes: true).GetCharCount(text); }
-        catch (DecoderFallbackException) { encoding = Encoding.Latin1; }
-        using var reader = new StreamReader(new MemoryStream(text), encoding); // or what its first bytes say
-        return reader.ReadToEnd();
+        foreach (var encoding in new[] { Encoding.Unicode, Encoding.BigEndianUnicode })
+            if (text.AsSpan().StartsWith(encoding.Preamble)) return encoding.GetString(text.AsSpan(encoding.Preamble.Length));
+
+        var letters = new char[text.Length]; // there are never more of them than bytes
+        var (start, count) = (text.AsSpan().StartsWith(Encoding.UTF8.Preamble) ? Encoding.UTF8.Preamble.Length : 0, 0);
+        while (start < text.Length)
+        {
+            var end = Array.IndexOf(text, (byte)'\n', start) + 1;
+            var line = text.AsSpan(start, (end == 0 ? text.Length : end) - start);
+            if (Utf8.ToUtf16(line, letters.AsSpan(count), out _, out var written, replaceInvalidSequences: false) != OperationStatus.Done)
+                for (written = 0; written < line.Length; written++) letters[count + written] = line[written] is >= 0x80 and < 0xA0 and var sign ? OldSigns[sign - 0x80] : (char)line[written];
+            (start, count) = (start + line.Length, count + written);
+        }
+
+        return new string(letters, 0, count);
     }
 
     /// <summary>The files with the notes of the song in this folder. With both kinds the notes.mid comes first, because it has more in it.</summary>

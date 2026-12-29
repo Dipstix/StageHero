@@ -69,6 +69,25 @@ public sealed class LoaderTests : IDisposable
         }
     }
 
+    [Fact]
+    public void Old_programs_on_windows_have_signs_of_their_own()
+    {
+        var file = Encoding.Latin1.GetBytes("name = I Love Rock \u0091n\u0092 Roll\nartist = \u008Eeljko \u0080\u009F \u0081");
+        var ini = new SongIni(SongFile.Decode(file));
+
+        Assert.Equal(("I Love Rock ‘n’ Roll", "Željko €Ÿ \uFFFD"), (ini.Text("name"), ini.Text("artist")));
+        var songs = new[] { ini.Text("name"), "I Love Rock 'n Roll" }.Select(title => { GhSetlists.Gh1.Find(new AddedSong[] { new("id", title, "", Artist: "Joan Jett") }, out var missing); return missing.Count; });
+        Assert.Equal(new[] { 29, 29 }, songs);
+    }
+
+    [Fact]
+    public void A_file_of_only_old_letters_is_read_fast()
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Equal(8_000_000, SongFile.Decode(Enumerable.Repeat(new byte[] { 0xE9, (byte)'\n' }, 4_000_000).SelectMany(line => line).ToArray()).Length);
+        Assert.True(clock.Elapsed.TotalSeconds < 10, $"It took {clock.Elapsed.TotalSeconds:0.0} seconds.");
+    }
+
     [Theory]
     [InlineData('<')]
     [InlineData('(')]

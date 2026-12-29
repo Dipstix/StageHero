@@ -28,7 +28,7 @@ Play the careers of **Guitar Hero**, **Guitar Hero II** and **Guitar Hero III** 
 
 Then they work here too, and you can skip the discs and go straight to [Set up](#set-up). It does not matter which program made them, as long as:
 
-- they are the songs of Guitar Hero I, II or III, and **all songs of at least one career** are there. Other songs do no harm, but do not get a career. More copies of a song do no harm either: Stage Hero takes one that has every difficulty;
+- they are the songs of Guitar Hero I, II or III, and **all songs of at least one career** are there. Other songs do no harm, but do not get a career. More copies of a song do no harm either: Stage Hero takes one that has every difficulty and, for a boss, the boss's part too;
 - each song is a folder with `song.ini`, `notes.mid` or `notes.chart`, and the sound. A `.sng` file, a zip or Opus sound cannot be read yet;
 - each song has notes for every difficulty. Many charts by fans only have Expert;
 - the titles and artists are the original ones.
@@ -49,7 +49,7 @@ The **PlayStation 2** discs are the easiest, because a normal DVD drive in a PC 
 
 - **Xbox 360:** Onyx can read Guitar Hero II and III for the Xbox 360 too, but a normal PC drive cannot read those discs.
 - **PlayStation 3, Wii and PC:** the [manual of Onyx](https://onyxite.org/toolkit/readme.html) does not list discs of Guitar Hero I, II or III for these.
-- **The bosses of Guitar Hero III** play the second guitar part of their song, so their notes need that part too.
+- **The bosses of Guitar Hero III** play the second guitar part of their song, so their notes need that part too, on every difficulty. The songs of the career have it. The longer versions that were sold as extras do not.
 
 These steps follow the manual of Onyx. We have not tried them with a disc ourselves yet. Does something not work? [Tell us](https://github.com/Dipstix/StageHero/issues), but never add songs or files from a disc.
 
@@ -83,7 +83,7 @@ These steps follow the manual of Onyx. We have not tried them with a disc oursel
 Open `READ ME - your songs.txt` in `Guitar Hero Songs`. Each time the game starts, Stage Hero writes in it what it found, and which songs are missing or cannot be read. If you use a folder of your own, look for the same in `BepInEx\LogOutput.log`.
 
 - **The songs are missing, but you do have them.** Stage Hero knows a song by its title and artist in `song.ini`, or by the `unlock_id` that some copies have. It should not matter which tool made them, but the title and artist have to be the original ones. For the bosses of Guitar Hero III the title is enough.
-- **A song cannot be read, or has no guitar part for every difficulty.** Then its chart is damaged or not a whole one. Add a copy with Easy, Medium, Hard and Expert. The other one can stay.
+- **A song cannot be read, or has no guitar part for every difficulty.** Then its chart is damaged or not a whole one. Add a copy with Easy, Medium, Hard and Expert. The other one can stay. For a boss, the copy also needs the boss's part, which is the rhythm guitar.
 - **Nothing is found at all.** Check that each song is a folder and not a zip.
 
 ## Play

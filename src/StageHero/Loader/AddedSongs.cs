@@ -52,10 +52,10 @@ internal sealed class AddedSongs
         var songsOf = new List<CareerSongs>();
         foreach (var career in GhCareer.All)
         {
-            var choice = SongChoice.For(career, found);
-            songsOf.Add(new(career.Name, choice.Version.SongCount, choice.NotThere, choice.Unreadable));
-            Report(career, choice, found);
-            if (choice.Tiers is { } tiers) ready.Add(new(career, tiers, choice.Songs.Select(song => song.Folder).ToList(), choice.Songs.Select(song => maker.Create(song.Folder, song.Chart)).ToList()));
+            var copies = SongCopies.For(career, found);
+            songsOf.Add(copies.ForNote(career.Name));
+            Report(career, copies);
+            if (copies.Tiers is { } tiers) ready.Add(new(career, tiers, copies.Songs.Select(song => song.Folder).ToList(), copies.Songs.Select(song => maker.Create(song.Folder, song.Chart)).ToList()));
         }
 
         if (ready.Count == 0 && Problem is null) Fail(_isOurs ? $"Put your own songs in '{SongsNote.Folder}' in the game folder. The note in there says how." : "None of them has its songs in your SongsFolder.", $"'{_folder}' has {found.Count} songs. Stage Hero looks {SongSearch.Depth} folders deep, and knows a song by its title and artist, or by an unlock_id such as gh3_1.1 in its song.ini.");
@@ -99,21 +99,20 @@ internal sealed class AddedSongs
         return null;
     }
 
-    private void Report(GhCareer career, SongChoice choice, IReadOnlyList<AddedSong> found)
+    private void Report(GhCareer career, SongCopies copies)
     {
-        var (version, missing, count) = (choice.Version, choice.NotThere, choice.Version.SongCount);
-        foreach (var copy in choice.BadCopies.Except(choice.Unreadable)) Plugin.Logger.LogInfo($"{career.Name} does not use this copy of '{copy.Title}'. {copy}");
-        if (choice.Tiers is not null)
+        var (version, missing, count) = (copies.Version, copies.NotThere, copies.Version.SongCount);
+        foreach (var copy in copies.BadCopies.Except(copies.Unreadable)) Plugin.Logger.LogInfo($"{career.Name} does not use this copy of '{copy.Title}'. {copy}");
+        if (copies.Tiers is not null)
         {
-            if (version.Longer is { } longer && longer.Find(found, out var others) is null)
-                Plugin.Logger.LogInfo($"{career.Name} has {count} songs. For the version with {longer.SongCount}, add these: {string.Join(", ", others)}.");
+            if (copies.ForLonger.Count > 0) Plugin.Logger.LogInfo($"{career.Name} has {count} songs. For the version with {version.Longer!.SongCount}, add these: {string.Join(", ", copies.ForLonger)}.");
         }
         else if (!version.IsMostlyThere(missing)) Plugin.Logger.LogInfo($"The {career.Name} career is not there: {missing.Count} of its {count} songs are not in '{_folder}'.");
         else
         {
-            var details = choice.Unreadable.Select(copy => $"  {copy}").ToList();
+            var details = copies.Unreadable.Select(copy => $"  {copy}").ToList();
             if (missing.Count > 0) details.Insert(0, $"Not found in '{_folder}': {string.Join(", ", missing)}. If one of them is there under another title, add {Example(version, missing)} to its song.ini.");
-            var problem = missing.Count > 0 ? $"{missing.Count} of its {count} songs {(missing.Count == 1 ? "is" : "are")} missing." : $"{choice.Missing.Count} of its songs could not be read.";
+            var problem = missing.Count > 0 ? $"{missing.Count} of its {count} songs {(missing.Count == 1 ? "is" : "are")} missing." : $"{copies.Missing.Count} of its songs could not be read.";
             Warn($"The {career.Name} career is off. {problem}", string.Join(Environment.NewLine, details));
         }
     }
