@@ -65,7 +65,7 @@ Open **Stage Hero**, strum to **Setlists** at the bottom of its first page, and 
 - **Random song**: one of all the songs in your game. You find out which on stage. No song comes twice until half of them have had their turn.
 - **Random set**: five songs, from easy to hard. You see them first, and **yellow** picks others.
 - **New setlist**: put in up to 30 songs of your own choice with **green**. They are played in the order in which you pick them. **Blue** sorts all songs by title, artist, intensity or length, and **orange** with a strum jumps ahead. **Red** goes back, and everything is already saved.
-- **Your setlists** are between those. **Green** plays one, and **yellow** changes it. Take all songs out to remove it. Songs that are not in your game now, for example because you removed the mod that adds them, stay in it until then and are skipped.
+- **Your setlists** are between those. **Green** plays one, and **yellow** changes it. Take all songs out to remove it. Songs that are not in your game now, for example because you removed the mod that adds them, are skipped, and come back with the mod. They are removed together with the last song that you can see.
 
 **Good to know**
 

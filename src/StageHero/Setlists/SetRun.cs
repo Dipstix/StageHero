@@ -12,6 +12,7 @@ public sealed class SetRun
 
     private double _startedAt;
     private bool _wasInResults;
+    private bool _hasFailed;
     private int _size;
     private int _played; // to the results screen
 
@@ -30,8 +31,11 @@ public sealed class SetRun
         Starting = true;
         (_size, _played) = (set.Songs.Count, 0);
         _startedAt = now;
-        _wasInResults = false;
+        _wasInResults = _hasFailed = false;
     }
+
+    /// <summary>The game could not set up a song of the set, and is on its way back to the menu.</summary>
+    public void Fail() => _hasFailed = true;
 
     public SetChange Update(bool inMenu, bool inResults, bool loading, double now)
     {
@@ -45,7 +49,7 @@ public sealed class SetRun
             return SetChange.None;
         }
 
-        if (!Starting) return End(SetChange.Over);
+        if (!Starting) return End(_hasFailed ? SetChange.FailedToStart : SetChange.Over);
         return !loading && now - _startedAt >= SecondsToStart ? End(SetChange.FailedToStart) : SetChange.None;
     }
 

@@ -31,6 +31,9 @@ internal static class GameHooks
     /// <summary>Why the mod stopped getting menu buttons.</summary>
     public static Exception? MenuInputError { get; private set; }
 
+    /// <summary>The game could not set up a song, and goes back to the menu by itself.</summary>
+    public static Action? SetUpFailed { get; set; }
+
     /// <summary>The keys the mod uses itself.</summary>
     public static IReadOnlyList<Hotkey> Keys { get; set; } = Array.Empty<Hotkey>();
 
@@ -147,6 +150,7 @@ internal static class GameHooks
     {
         try
         {
+            if (!__instance.enabled) SetUpFailed?.Invoke();
             _isCustomSong = Song.IsCustom(__instance.Song.Id);
         }
         catch (Exception error)

@@ -86,10 +86,13 @@ internal sealed class SetlistEditorView
         _sheet.Fill(new Rect(box.x + 24f, box.y + 20f, 8f, 76f), Colors.Blue);
         _sheet.Text(new Rect(box.x + 48f, box.y + 14f, box.width - 72f, 36f), "THE SET", Typeface.Title, 30, Colors.Dim);
         _sheet.Text(new Rect(box.x + 48f, box.y + 44f, box.width - 72f, 58f), (songs.Count == 0 ? "No songs yet" : SetTexts.Size(songs)).ToUpperInvariant(), Typeface.Title, 56, Color.white);
-        var inner = new Rect(box.x + 24f, box.y + 120f, box.width - 48f, box.height - 136f);
+        var gone = editor.Gone switch { 0 => "", 1 => "One more song is not in the game now.", var count => $"{count} more songs are not in the game now." };
+        var room = gone != "" && songs.Count > 0 ? 44f : 0f;
+        var inner = new Rect(box.x + 24f, box.y + 120f, box.width - 48f, box.height - 136f - room);
+        if (room > 0f) _sheet.Text(new Rect(inner.x + 48f, inner.yMax, inner.width - 48f, room), gone, Typeface.Body, 25, Colors.Dim);
         const string how = "Press green to put the selected song in, and once more to take it out. The set is played in the order in which you pick the songs.";
-        var gone = editor.Gone == 0 ? "" : "\n\nThe songs that were in it are not in the game now. They are forgotten when you take out the last song that is.";
-        if (songs.Count == 0) _sheet.Text(inner, how + gone, Typeface.Body, 28, Colors.Text, TextAnchor.UpperLeft, wrap: true);
+        const string remove = "\n\nThe songs that were in it are not in the game now. To remove this setlist, put any song in and take it out again.";
+        if (songs.Count == 0) _sheet.Text(inner, editor.Gone == 0 ? how : how + remove, Typeface.Body, 28, Colors.Text, TextAnchor.UpperLeft, wrap: true);
         else SetlistView.DrawSongs(_sheet, inner, songs, showEnd: true);
     }
 }

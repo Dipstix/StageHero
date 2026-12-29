@@ -13,6 +13,7 @@ public sealed class SetlistEditor
     private readonly SetlistBook _book;
     private readonly IReadOnlyList<Song> _all;
     private readonly Level _level;
+    private readonly Setlist _before;
     private int _place;
     private bool _orangeIsDown;
 
@@ -21,7 +22,7 @@ public sealed class SetlistEditor
         _book = book;
         _all = songs;
         _level = level;
-        Setlist = setlist;
+        Setlist = _before = setlist;
         Songs = Sorted();
     }
 
@@ -45,6 +46,9 @@ public sealed class SetlistEditor
 
     /// <summary>How many songs of the setlist are not in the game now.</summary>
     public int Gone => Setlist.Songs.Count - Chosen.Count;
+
+    /// <summary>The player took out every song that they can see, and so wants to be rid of the setlist.</summary>
+    public bool IsEmptied => Chosen.Count == 0 && !ReferenceEquals(Setlist, _before);
 
     /// <summary>The place of a song in the setlist from 1, or null if it is not in it.</summary>
     public int? PlaceOf(Song song) => Chosen.TakeWhile(chosen => chosen != song).Count() is var before && before < Chosen.Count ? before + 1 : null;

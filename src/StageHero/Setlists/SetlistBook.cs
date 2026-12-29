@@ -72,17 +72,22 @@ public sealed class SetlistBook
     }
 
     /// <summary>Puts a song at the end of a setlist, or takes it out if it is in there. Only songs that are in the game now count for how
-    /// many there are, because the player sees no others. So taking out the last of those empties the setlist.</summary>
+    /// many there are, because the player sees no others.</summary>
     /// <returns>What the setlist is now, which is the same one if it is full.</returns>
     public Setlist Toggle(Setlist setlist, Song song)
     {
         var isIn = setlist.Songs.Contains(song.Id);
         if (!isIn && SongsIn(setlist).Count >= MostSongs) return setlist;
         var changed = setlist with { Songs = (isIn ? setlist.Songs.Where(id => id != song.Id) : setlist.Songs.Append(song.Id)).ToList() };
-        if (SongsIn(changed).Count == 0) changed = changed with { Songs = Array.Empty<string>() };
         _setlists[_setlists.FindIndex(list => ReferenceEquals(list, setlist))] = changed;
         Save();
         return changed;
+    }
+
+    public void Remove(Setlist setlist)
+    {
+        _setlists.RemoveAll(list => ReferenceEquals(list, setlist));
+        Save();
     }
 
     /// <summary>Drops the setlists that the player left without songs.</summary>

@@ -17,6 +17,8 @@ internal sealed class SetPlayer
 
     private readonly SetRun _run = new();
 
+    public SetPlayer() => GameHooks.SetUpFailed = _run.Fail;
+
     /// <summary>A set is being loaded or played.</summary>
     public bool Active => _run.Set is not null;
 

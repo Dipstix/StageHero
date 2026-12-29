@@ -85,7 +85,8 @@ public sealed class SetlistPages
 
     public void BackToSetlists()
     {
-        Menu.Refresh(Editor!.Setlist);
+        if (Editor!.IsEmptied) _book.Remove(Editor.Setlist); // also the songs in it that are not in the game now
+        Menu.Refresh(Editor.Setlist);
         Editor = null;
         _notice.Clear();
     }

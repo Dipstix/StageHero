@@ -80,13 +80,13 @@ public sealed class SetlistBookTests : IDisposable
     }
 
     [Fact]
-    public void A_setlist_whose_songs_are_gone_can_still_be_removed_and_filled()
+    public void Songs_that_are_gone_do_not_take_up_room()
     {
         Make(Open(), Enumerable.Range(0, SetlistBook.MostSongs).ToArray());
         var without = new SetlistBook(_songs.Skip(30).ToList(), _folder, _errors.Add);
         var setlist = without.Toggle(without.Setlists[0], _songs[33]); // those that are gone do not count
         Assert.Equal(31, setlist.Songs.Count);
-        Assert.Empty(without.Toggle(setlist, _songs[33]).Songs);
+        without.Remove(setlist);
         Assert.Empty(Open().Setlists);
     }
 
@@ -471,6 +471,21 @@ public class SetRunTests
     }
 
     [Fact]
+    public void The_player_hears_when_the_game_could_not_set_up_a_song()
+    {
+        _run.Start(Set, 100);
+        Update(101);
+        Update(200, inResults: true);
+        Update(300);
+        _run.Fail();
+        Assert.Equal(SetChange.FailedToStart, Update(301, inMenu: true));
+
+        _run.Start(Set, 400); // the next one starts afresh
+        Update(401);
+        Assert.Equal(SetChange.Over, Update(402, inMenu: true));
+    }
+
+    [Fact]
     public void Nothing_happens_without_one() => Assert.Equal(SetChange.None, Update(1, inMenu: true));
 
     private SetChange Update(double now, bool inMenu = false, bool inResults = false, bool loading = false) => _run.Update(inMenu, inResults, loading, now);
@@ -534,6 +549,49 @@ public sealed class SetlistPagesTests : IDisposable
         Assert.Same(set, _pages.Menu.Songs);
         _pages.Enter(Level.Expert);
         Assert.NotSame(set, _pages.Menu.Songs);
+    }
+
+    [Fact]
+    public void Songs_that_are_gone_go_only_when_the_player_leaves_the_setlist_empty()
+    {
+        var all = new SetlistBook(_songs, _folder, _ => { });
+        all.Toggle(all.Toggle(all.Add(), _songs[3]), _songs[4]);
+        var here = _songs.Where(song => song.Id != "s4").ToList();
+        var pages = new SetlistPages(here, new SetlistBook(here, _folder, _ => { }), new RandomSongs(here, new Random(1)), Level.Hard, _messages);
+        pages.Press(MenuButton.Down, MenuPhase.Press);
+        pages.Press(MenuButton.Down, MenuPhase.Press);
+
+        Change("s3", 2); // out, and in again
+        Assert.Equal(new[] { "s4", "s3" }, Saved().Single().Songs);
+        Change("s3", 1);
+        Assert.Empty(Saved());
+
+        void Change(string song, int times)
+        {
+            pages.Press(MenuButton.Yellow, MenuPhase.Press);
+            Assert.Equal(1, pages.Editor!.Gone);
+            while (pages.Editor.Song.Id != song) pages.PressInAllSongs(MenuButton.Down, MenuPhase.Press);
+            for (var i = 0; i < times; i++) pages.ToggleSong();
+            Assert.NotEmpty(Saved());
+            pages.BackToSetlists();
+        }
+
+        IReadOnlyList<Setlist> Saved() => new SetlistBook(_songs, _folder, _ => { }).Setlists;
+    }
+
+    [Fact]
+    public void Only_looking_at_a_setlist_whose_songs_are_gone_keeps_it()
+    {
+        var all = new SetlistBook(_songs, _folder, _ => { });
+        all.Toggle(all.Add(), _songs[4]);
+        var here = _songs.Where(song => song.Id != "s4").ToList();
+        var pages = new SetlistPages(here, new SetlistBook(here, _folder, _ => { }), new RandomSongs(here, new Random(1)), Level.Hard, _messages);
+        pages.Press(MenuButton.Down, MenuPhase.Press);
+        pages.Press(MenuButton.Down, MenuPhase.Press);
+        pages.Press(MenuButton.Yellow, MenuPhase.Press);
+        pages.BackToSetlists();
+        Assert.Equal(SetKind.Own, pages.Menu.Line.Kind);
+        Assert.Single(new SetlistBook(_songs, _folder, _ => { }).Setlists);
     }
 
     [Fact]
