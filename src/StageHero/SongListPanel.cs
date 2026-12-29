@@ -261,6 +261,8 @@ internal sealed class SongListPanel
             return true;
         }
 
+        if (_story.IsSecondTap(button, phase, Time.unscaledTimeAsDouble)) return true;
+
         switch (step)
         {
             case MenuStep.GuitarTest:
@@ -317,11 +319,9 @@ internal sealed class SongListPanel
 
     private void MoveInSongs(MenuButton button, MenuPhase phase)
     {
-        if (Picker.AsksForStory(button, phase) && Picker.Slot is { } slot && _story.TellAgain(Picker.Career, slot.Stage, Time.unscaledTimeAsDouble))
+        if (Picker.AsksForStory(button, phase) && Picker.Slot is { } slot)
         {
-            Sounds?.PlaySubmitSound();
-            Picker.ForgetHeldButtons(); // the page does not hear about those that are let go during a scene
-            _notice.Clear();
+            TellAgain(slot);
             return;
         }
 
@@ -331,6 +331,21 @@ internal sealed class SongListPanel
         var moved = before != (Picker.Slot, Picker.Career.Level);
         if (moved) _notice.Clear(); // it was about another song, and hides why this one is locked
         if (moved || venue != Picker.Venue) Sounds?.PlayNavigateSound();
+    }
+
+    private void TellAgain(Slot slot)
+    {
+        if (_story.TellAgain(Picker.Career, slot.Stage, Time.unscaledTimeAsDouble))
+        {
+            Sounds?.PlaySubmitSound();
+            Picker.ForgetHeldButtons(); // the page does not hear about those that are let go during a scene
+            _notice.Clear();
+        }
+        else
+        {
+            Sounds?.PlayErrorSound();
+            _notice.Show("There is no story to read here yet.", Tone.Plain);
+        }
     }
 
     private void ToggleGuitarTest()
@@ -385,7 +400,7 @@ internal sealed class SongListPanel
         if (HasProblem()) return;
         Sounds?.PlaySubmitSound();
         _notice.Clear(); // or the last song's message would be drawn over this one
-        _story.Tell(Careers, choice.Level, now, () => Start(choice)); // on a difficulty that the player has only just chosen
+        _story.Tell(Careers, choice.Level, now, () => Start(choice), isBeforeSong: true); // on a difficulty that the player has only just chosen
     }
 
     private void Start(SongChoice choice)

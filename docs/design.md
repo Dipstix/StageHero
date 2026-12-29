@@ -58,11 +58,13 @@ At your first garage gig, your busted amp picks up a strange static that gets lo
 
 ### The scenes
 
-The story is told in eight scenes: one before the first song, one after each boss, and the last of those is the end. Each has a title, where the band is now, four short lines, how the band is doing (fans, wheels, cash and the static), and who comes next. It is a road from rags to riches, with jokes that come back: the fans of the first stage are still in the number of the last one, and the van gets a word every time. The static tells the real story. It hums, finds a beat, plays the player's own song back, turns out to be a reply, and goes quiet on the last night.
+The story is told in eight scenes: one before the first song, one after each boss, and the last of those is the end. Each has a title, where the band is now, four short lines, how the band is doing (fans, wheels, cash and the static), and who comes next. It is a road from rags to riches, with jokes that come back: the fans of the first stage are still in the number of the last one, the van that only turns left is still there at the end, and Keith never quite gives up. The static tells the real story. It hums, finds a beat, plays the player's own song back, turns out to be a reply, and goes quiet on the last night.
 
-- A scene comes when the player is back on the campaign page, before the news about their song. The opening also comes when they press green on a difficulty that they have not begun, and then their song starts after it.
-- The lines come one by one, at 28 milliseconds a letter and a second extra for each. Green brings the rest at once, and then goes on. It has to be left alone for a moment first, as on the campaign page.
-- The career file says how many scenes were told. A file from before that has none, and counts as up to date, so nobody gets a pile of old scenes. If more than one is due, only the last is shown.
+- A scene comes when the player is back on the campaign page, before the news about their song. If one is due on a difficulty that they have only just switched to, it comes when they press green on a song, and then green at its end starts that song. Red goes back to the list instead.
+- The opening comes once until the game is closed, also if the player tries more difficulties, and never on one with songs passed.
+- Wheels, cash and static stay as they were one scene earlier until the last line has been read, because they would give the joke away. The signal behind the title changes at the same moment, and dies on the last night.
+- The lines come one by one, at 28 milliseconds a letter and a second extra for each. Green brings the rest at once, and then goes on. Both buttons have to be left alone for a moment first, after each press too, so that a double tap does not skip anything.
+- The career file says how many scenes were told. A file from before that has none, and counts as up to date, so nobody gets a pile of old scenes. Those players get one line that says there is a story and how to read it. If more than one is due, only the last is shown. If the file cannot be read there are no scenes, and a warning always comes first.
 - The lines fit on one line on the screen. People in the story have no pronouns. There are no real people, brands or quotes.
 - The Guitar Hero careers have no scenes. Their story is that of the original.
 

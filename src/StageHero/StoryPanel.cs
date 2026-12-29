@@ -5,73 +5,60 @@ using StageHero.Songs;
 namespace StageHero;
 
 /// <summary>
-/// Tells the story of a campaign between its stages, on top of the campaign page. Without it everything can still be played,
-/// so if it fails it is off until the game is restarted, and the page goes on as if there were no story.
+/// Tells the story of a campaign between its stages, on top of the campaign page. <see cref="StoryTeller"/> has the rules and
+/// <see cref="SceneView"/> draws it. Everything can be played without it, so if it fails it is off until the game is restarted,
+/// and the page goes on as if there were no story.
 /// </summary>
 internal sealed class StoryPanel
 {
     private readonly GreenGuard _green;
+    private readonly StoryTeller _teller;
     private readonly SceneView _view = new();
-    private bool _isOff;
-    private SceneRun? _run;
-    private Action? _seen;
-    private Action? _afterwards;
+    private bool _hasFailed;
 
-    /// <param name="green">The one of the campaign page. A tap that was meant for one of the two must not count in the other.</param>
-    /// <param name="isOn">The player wants the story.</param>
-    public StoryPanel(GreenGuard green, bool isOn)
+    /// <param name="green">The one of the campaign page.</param>
+    /// <param name="tellsByItself">The player wants to see new scenes when it is time for them.</param>
+    public StoryPanel(GreenGuard green, bool tellsByItself)
     {
         _green = green;
-        _isOff = !isOn;
+        _teller = new StoryTeller(green, tellsByItself);
     }
 
     /// <summary>A scene has the screen and the buttons.</summary>
-    public bool IsOn => _run is not null;
+    public bool IsOn => _teller.Run is not null;
 
     /// <summary>Shows the scene that the player has come to in this career, if they have not seen it yet.</summary>
     /// <param name="afterwards">What to do after it, or at once if there is none.</param>
-    public void Tell(CareerBook book, Level level, double now, Action afterwards)
+    /// <param name="isBeforeSong">That is to start a song.</param>
+    public void Tell(CareerBook book, Level level, double now, Action afterwards, bool isBeforeSong = false)
     {
-        if (IsOn) return; // the page was only away for a moment
-        ScenePage? due = null;
-        if (!_isOff) Try(() => due = book[level].DueScene);
-        if (due is null) afterwards();
-        else Start(new[] { due }, now, () => book.SceneTold(level), afterwards);
+        ScenePage? scene = null;
+        Try(() => scene = book.DueScene(level));
+        _teller.Tell(scene, now, () => Try(() => book.SceneTold(level)), afterwards, isBeforeSong);
     }
 
     /// <summary>Shows what led to this stage once more.</summary>
     /// <returns>False if there is nothing to show.</returns>
     public bool TellAgain(Career career, int stage, double now)
     {
-        if (_isOff || IsOn || career.ScenesOf(career.Stages[stage - 1]) is not { Count: > 0 } scenes) return false;
-        Start(scenes, now, null, null);
-        return true;
+        var isOn = false;
+        Try(() => isOn = _teller.TellAgain(career.ScenesOf(career.Stages[stage - 1]), now));
+        return isOn;
     }
 
     /// <returns>Whether the button did something.</returns>
-    public bool Press(MenuButton button, MenuPhase phase, double now)
-    {
-        if (_run is not { } run || phase != MenuPhase.Press) return false;
-        if (button == MenuButton.Red) run.Skip();
-        else if (button == MenuButton.Green && _green.Allows(now)) run.GoOn(now);
-        else return false;
+    public bool Press(MenuButton button, MenuPhase phase, double now) => _teller.Press(button, phase, now);
 
-        if (run.IsOver) End(now);
-        return true;
-    }
+    /// <summary>This press was still meant for the scene that has just ended.</summary>
+    public bool IsSecondTap(MenuButton button, MenuPhase phase, double now) => _teller.IsSecondTap(button, phase, now);
 
-    /// <summary>The player closes the page. They have seen the scene, but do not go on to what it was in front of.</summary>
-    public void Close()
-    {
-        if (!IsOn) return;
-        Forget();
-        if (_seen is not null) Try(_seen);
-    }
+    /// <summary>The player closes the page.</summary>
+    public void Close() => _teller.Close();
 
-    /// <summary>The game took the page away and it did not come back, so the scene can come again.</summary>
+    /// <summary>The page went away and did not come back.</summary>
     public void Forget()
     {
-        _run = null;
+        _teller.Forget();
         _view.Hide();
     }
 
@@ -79,27 +66,18 @@ internal sealed class StoryPanel
     /// <param name="pageIsOpen">The campaign page is, on which this lies.</param>
     public void Update(bool pageIsOpen, double now)
     {
-        if (_run is not { } run || !pageIsOpen) _view.Hide();
-        else if (!Try(() => _view.Show(run, greenWorks: !_green.IsUp(now), now))) End(now);
+        if (_teller.Run is not { } run || !pageIsOpen) _view.Hide();
+        else if (!Try(() => _view.Show(run, _teller.IsBeforeSong, buttonsWork: !_green.IsUp(now), now)))
+        {
+            _view.Hide();
+            _teller.Fail();
+        }
     }
 
-    private void Start(IReadOnlyList<ScenePage> scenes, double now, Action? seen, Action? afterwards)
-    {
-        _run = new SceneRun(scenes, now);
-        _seen = seen;
-        _afterwards = afterwards;
-        _green.Raise(now);
-    }
-
-    private void End(double now)
-    {
-        Close();
-        _green.Raise(now); // a second tap must not start a song
-        _afterwards?.Invoke();
-    }
-
+    /// <returns>False if it failed, now or before.</returns>
     private bool Try(Action action)
     {
+        if (_hasFailed) return false;
         try
         {
             action();
@@ -107,7 +85,7 @@ internal sealed class StoryPanel
         }
         catch (Exception error)
         {
-            _isOff = true;
+            _hasFailed = true;
             Plugin.Logger.LogError($"The story is off until the game is restarted. The careers can still be played. {error}");
             return false;
         }
