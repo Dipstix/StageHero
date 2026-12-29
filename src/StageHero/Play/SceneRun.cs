@@ -51,7 +51,7 @@ public sealed class SceneRun
     /// <summary>How strong the signal in the amp is, from 0 to 1. It changes with the band.</summary>
     public float Signal(double now)
     {
-        var (before, after) = (Page.Before?.Strength ?? 0f, Page.Scene.Band.Strength);
+        var (before, after) = (Page.Before?.Strength ?? Page.Scene.Band.Strength, Page.Scene.Band.Strength);
         return before + (after - before) * Since(BandAt, SignalSeconds, now);
     }
 

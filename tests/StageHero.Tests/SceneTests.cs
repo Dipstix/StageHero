@@ -271,7 +271,7 @@ public sealed class SceneTests : IDisposable
 
         run.GoOn(101);
         Assert.Equal((Scenes[7].Band, 1f, 1f, 8_000_000_041), (run.Band(101), run.BandStrength(101), run.Signal(101), run.Fans(101)));
-        Assert.Equal((Scenes[0].Band, 1f), (Run(Page(0)).Band(100), Run(Page(0)).BandStrength(110))); // nothing to give away yet
+        Assert.Equal((Scenes[0].Band, 1f, Scenes[0].Band.Strength), (Run(Page(0)).Band(100), Run(Page(0)).BandStrength(110), Run(Page(0)).Signal(100))); // nothing to give away yet
     }
 
     [Fact]
