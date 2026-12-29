@@ -37,7 +37,7 @@ internal static class GameHooks
     /// <summary>The keys the mod uses itself.</summary>
     public static IReadOnlyList<Hotkey> Keys { get; set; } = Array.Empty<Hotkey>();
 
-    /// <summary>Throws if the game no longer has one of the places that the careers need, for example after an update. If one is missing that only the guitar battles or only the figures of the bosses need, only those are off.</summary>
+    /// <summary>Throws if the game no longer has one of the places that the careers need, for example after an update. If one is missing that only the guitar battles, the figures of the bosses or the picked characters need, only those are off.</summary>
     public static void Apply(SongPlayer player)
     {
         Hooking.HookAll(Plugin.Id, typeof(GameHooks), hook =>
@@ -61,11 +61,17 @@ internal static class GameHooks
         HookBattles(player);
         try { HookFigures(player); }
         catch (Exception error) { Plugin.Logger.LogError($"The bosses will not be on stage, because they do not fit this version of the game. {error}"); }
+        try { HookCharacters(player); }
+        catch (Exception error) { Plugin.Logger.LogError($"You cannot pick a character for a campaign, because that does not fit this version of the game. {error}"); }
     }
 
     /// <summary>On its own, so that a part of the game that it needs is only looked for in here.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void HookFigures(SongPlayer player) => BossOnStage.Apply(player);
+
+    /// <inheritdoc cref="HookFigures"/>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void HookCharacters(SongPlayer player) => Characters.CharacterOnStage.Apply(player);
 
     private static void HookBattles(SongPlayer player)
     {

@@ -15,6 +15,7 @@ using RebirthCommon.Info;
 using RebirthCommon.Parsing;
 using RebirthCommon.Parsing.Guitar;
 using StageHero.Careers;
+using StageHero.Characters;
 using StageHero.Songs;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -105,6 +106,12 @@ internal sealed class SongPlayer
     /// <summary>The guitar battle of this song.</summary>
     public BattleStage Guitars { get; } = new();
 
+    /// <summary>Who plays in this song, or null for the same people as always.</summary>
+    public Cast? Cast { get; private set; }
+
+    /// <summary>Gives everyone on stage their role, or null if the game does not let the mod do that.</summary>
+    public Casting? Casting { get; set; }
+
     /// <summary>The player has paused the song, so the game's own menu is up.</summary>
     public bool IsPaused => _gameplay != null && _gameplay.Paused;
 
@@ -145,7 +152,7 @@ internal sealed class SongPlayer
     }
 
     /// <summary>Starts a song that belongs to a career.</summary>
-    public void Start(SongChoice choice, double now)
+    public void Start(SongChoice choice, double now, Cast? cast = null)
     {
         var song = new SongSelection(GlobalVariables.Songs.Cache[choice.Song.Id]);
 
@@ -154,6 +161,7 @@ internal sealed class SongPlayer
         Guitars.Reset();
         Finale.Reset();
         Intro.Forget();
+        Cast = cast;
         _run.Start(choice, now);
         StartInGame(song, (VenueIndex)choice.Venue.Id);
         Plugin.Logger.LogInfo($"Starting '{choice.Song.Title}' on {choice.Level} at {choice.Venue.Name}. It will not count in Stage Tour's saves or leaderboards.");
@@ -210,6 +218,7 @@ internal sealed class SongPlayer
 
         var profile = GlobalVariables.Players.GetFirstValidPlayer().Profile; // the boss of a guitar battle joins later, and can come before the player
         Profile = profile; // before anything asks who the player is
+        Casting?.Begin(profile.Pointer);
         var difficulty = profile._difficulty;
         _giveBack += () => profile._difficulty = difficulty;
         profile._difficulty = InGame(_run.Choice!.Level);
