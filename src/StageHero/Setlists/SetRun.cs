@@ -34,7 +34,7 @@ public sealed class SetRun
         _wasInResults = _hasFailed = false;
     }
 
-    /// <summary>The game could not set up a song of the set, and is on its way back to the menu.</summary>
+    /// <summary>The game could not load or set up a song of the set, and is on its way back to the menu.</summary>
     public void Fail() => _hasFailed = true;
 
     public SetChange Update(bool inMenu, bool inResults, bool loading, double now)

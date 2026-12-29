@@ -31,8 +31,8 @@ internal static class GameHooks
     /// <summary>Why the mod stopped getting menu buttons.</summary>
     public static Exception? MenuInputError { get; private set; }
 
-    /// <summary>The game could not set up a song, and goes back to the menu by itself.</summary>
-    public static Action? SetUpFailed { get; set; }
+    /// <summary>The game could not load or set up a song, and goes back to the menu by itself.</summary>
+    public static Action? SongFailed { get; set; }
 
     /// <summary>The keys the mod uses itself.</summary>
     public static IReadOnlyList<Hotkey> Keys { get; set; } = Array.Empty<Hotkey>();
@@ -46,6 +46,7 @@ internal static class GameHooks
             hook(typeof(InputManager), "JoinPlayer", nameof(BeforeJoinPlayer), nameof(AfterJoinPlayer));
             hook(typeof(GameplayManager), "Awake", nameof(BeforeSetUp), nameof(AfterSetUp));
             hook(typeof(GameplayManager), "Awake", null, nameof(RememberSong));
+            hook(typeof(GameplayManager), "QuitSong", nameof(NoticeFailure), null);
             hook(typeof(GameplayManager), "FinishSong", nameof(MayFinishSong), null);
             hook(typeof(GameplayManager), "UpdateSectionStats", nameof(UnlessCareerSong), null);
             hook(typeof(GameplayAnalyticsReporter), "TrySubmit", nameof(UnlessModSong), null);
@@ -146,11 +147,20 @@ internal static class GameHooks
         return may;
     }
 
+    /// <summary>When a song cannot be loaded or set up, the game switches this off and quits. When the player quits, it is still on.</summary>
+    private static void NoticeFailure(GameplayManager __instance)
+    {
+        try
+        {
+            if (!__instance.enabled) SongFailed?.Invoke();
+        }
+        catch (Exception error) { Plugin.Logger.LogError($"Stage Hero could not see why the song ends. {error}"); }
+    }
+
     private static void RememberSong(GameplayManager __instance)
     {
         try
         {
-            if (!__instance.enabled) SetUpFailed?.Invoke();
             _isCustomSong = Song.IsCustom(__instance.Song.Id);
         }
         catch (Exception error)

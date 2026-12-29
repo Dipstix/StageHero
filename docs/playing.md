@@ -71,7 +71,7 @@ Open **Stage Hero**, strum to **Setlists** at the bottom of its first page, and 
 
 - Songs in a setlist are normal songs of Stage Tour. Your scores, XP, achievements and leaderboards work as when you start them from the game's own menus, and nothing counts for a career. Songs that Stage Hero adds from your own folder never count in Stage Tour.
 - The game picks a venue for each song.
-- To stop before the end, pause and leave the song. You are back in the menu then, and the results you had count.
+- To stop before the end, pause and leave the song. You are back in the menu then, and the results you had count. If you quit after failing a song instead, you see its results and the next song begins.
 - **Blue** on the setlists page changes the difficulty. When you play, the game keeps it as your difficulty.
 - Songs of other mods are in the list too, if they have a lead guitar part.
 - Your setlists are in `%APPDATA%\StageHero\setlists.json`. Close the game and open that file with Notepad to give one a name of your own.

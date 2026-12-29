@@ -66,6 +66,11 @@ internal sealed class SongListPanel
         _keepsNotes = keepsNotes;
         _story = new StoryPanel(_green, showsScenes);
         GameHooks.MenuInput = OnMenuInput;
+        GameHooks.SongFailed = () =>
+        {
+            _player.SongFailed();
+            _sets.SongFailed();
+        };
     }
 
     public bool IsOpen => _state.IsOpen;

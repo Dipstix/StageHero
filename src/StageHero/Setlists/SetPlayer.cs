@@ -17,8 +17,6 @@ internal sealed class SetPlayer
 
     private readonly SetRun _run = new();
 
-    public SetPlayer() => GameHooks.SetUpFailed = _run.Fail;
-
     /// <summary>A set is being loaded or played.</summary>
     public bool Active => _run.Set is not null;
 
@@ -27,6 +25,9 @@ internal sealed class SetPlayer
 
     /// <summary>How the last set went, or null if there is nothing to say about it.</summary>
     public string? Summary => _run.Summary;
+
+    /// <summary>The game could not load or set up a song.</summary>
+    public void SongFailed() => _run.Fail();
 
     public void Start(SetToPlay set, double now)
     {

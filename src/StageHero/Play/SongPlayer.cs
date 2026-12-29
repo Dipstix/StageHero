@@ -232,6 +232,9 @@ internal sealed class SongPlayer
         if (_run.Choice.Rival is { } rival) Guitars.Join(rival.Name, playsLead: false, profile);
     }
 
+    /// <summary>The game could not load or set up the song, and is on its way back to the menu.</summary>
+    public void SongFailed() => _run.WillEndAs(RunChange.FailedToStart);
+
     public void AfterSetUp(GameplayManager gameplay)
     {
         GiveBack();
@@ -240,7 +243,7 @@ internal sealed class SongPlayer
         if (!gameplay.enabled)
         {
             Guitars.SendBossAway();
-            _run.WillEndAs(RunChange.FailedToStart);
+            SongFailed();
             return;
         }
 
