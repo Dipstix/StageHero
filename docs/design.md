@@ -204,17 +204,17 @@ The song counts from this moment, so it is not lost if the player quits before t
 
 ## The character of the player
 
-Before a career starts for the first time, the player picks who is on stage in it: someone they have in Stage Tour, in one of their looks and with one of their guitars. It works for every career, and there is one pick for all difficulties.
+Before a career starts for the first time, the player picks who is on stage in it: someone they have in Stage Tour, in one of their outfits and with one of their guitars. It works for every career, and there is one pick for all difficulties.
 
-- The first choice is the same as in Stage Tour, and the question comes only once. Players who are halfway through a career are asked once too.
+- The first choice is the same as in Stage Tour, and it is selected when the page opens, so green goes on as usual. The question comes until the player has chosen: red goes back to the first page and saves nothing. Players who are halfway through a career are asked too.
 - The page comes before the opening scene, and does not depend on the setting for the story.
 - It is changed on the first page, where a line says who plays in the selected career. The buttons below the songs of a career have no room for one more.
 - Only what the player has unlocked is in the list. The mod never unlocks anything, and does not show what is locked.
 - The game saves its profiles while a song loads, so the character in the profile is never changed, not even for a moment. The game only hears another name when it puts the player on stage. Songs that are not part of a career are left alone.
 - Nobody is on stage twice. If the game wants to fill up the band with someone who is there already, the player's usual character comes, or else someone who is free.
 - The game has no pictures of its characters, so the page shows what it says about them.
-- Picks are saved in `band.json` in the same careful way as the careers. One that is not unlocked any more stays in the file, and the usual character plays.
-- If a game update breaks this, there is no page and no button for it, and everything else works.
+- Picks are saved in `band.json` in the same careful way as the careers. One that is no longer unlocked stays in the file until the player chooses another, and the usual character plays.
+- If a game update breaks this, there is no page and no button for it, and everything else works. If the page itself fails, the player reads that and goes on to where they were going.
 
 ## Setlists
 

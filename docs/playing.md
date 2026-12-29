@@ -6,7 +6,7 @@ Back to [Stage Hero](../README.md)
 
 1. On the title screen, press **green** on your guitar.
 2. In the main menu, strum down to **Stage Hero**, just below Play, and press **green**.
-3. Choose **The Last Signal** with **green**. The setlists are on the same page, see [below](#play-setlists). The first time, you pick [who is on stage](#pick-your-character).
+3. Choose **The Last Signal** with **green**. The setlists are on the same page, see [below](#play-setlists). The first time, you [pick your character](#pick-your-character) first.
 4. Strum to scroll, and hold **orange** while you strum to jump from stage to stage. **Yellow** changes the venue, **blue** the difficulty, **Start** opens the guitar test, and **red** goes back.
 5. Press **green** to play. After your last note, the stage says how it went. Then come the game's results, and then the Stage Hero page again, which says what you unlocked and moves on to your next song.
 
@@ -60,16 +60,13 @@ Back to [Stage Hero](../README.md)
 
 ## Pick your character
 
-Before you start a career for the first time, Stage Hero asks who is on stage. That character then plays for you in every song of the career, on every difficulty, also against the bosses.
+Before you start a career for the first time, you pick who plays for you in it: in every song, on every difficulty, also against the bosses.
 
-- Strum to go through everyone you have unlocked in Stage Tour. **Blue** changes the look, and **yellow** the guitar. **Green** chooses. With many characters, hold **orange** while you strum to go to the next letter.
-- To go through your guitars faster, hold **orange** and press **yellow**. That goes to the next kind of guitar.
-- **Same as in Stage Tour**, the first in the list, leaves your usual character and guitar on stage. The first time, **red** does the same. Later it goes back without a change.
-- To change it later, select the career on the first page of Stage Hero and press **yellow**. The line below the careers says who plays now.
-- Each career has its own character. Your character in Stage Tour itself stays as it is, also in setlists.
-- Is a character or guitar not unlocked any more? Then your usual one plays, and Stage Hero says so. Your pick comes back when you unlock it again.
-- You do not see anyone if venues are off in the game's settings.
-- Your picks are in `%APPDATA%\StageHero\band.json`, next to your career. To be asked again, close the game and delete both `band.json` and `band.json.bak`.
+- Strum to someone you have unlocked in Stage Tour. **Blue** changes the outfit, **yellow** the guitar, and **green** chooses. Hold **orange** while you strum to go to the next letter, or while you press yellow to go to the next kind of guitar.
+- **Same as in Stage Tour**, the first in the list, leaves your usual character and guitar on stage.
+- To change it later, select the career on the first page of Stage Hero and press **yellow**. Your character in Stage Tour itself stays as it is, also in setlists.
+- Is your pick no longer unlocked? Then your usual character or guitar is on stage. Your pick comes back when you unlock it again, unless you choose another.
+- Your picks are in `%APPDATA%\StageHero\band.json`. To be asked again, close the game and delete both `band.json` and `band.json.bak`.
 
 ## Play setlists
 
