@@ -16,6 +16,12 @@ public sealed record Contender(double Slips, IReadOnlyList<BossAttack>? Attacks 
 
     private static readonly ByLevel Rattled = new(0.3, 0.25, 0.2, 0.15);
 
+    /// <summary>How many of their mistakes are left if they keep the notes as they are, because their other attacks are weaker.</summary>
+    public double SlipsKeepingNotes { get; init; } = 1;
+
+    /// <summary>The same boss, without attacks that change what the player has to play.</summary>
+    public Contender KeepingNotes() => this with { Slips = Slips * SlipsKeepingNotes, Attacks = Attacks?.Select(each => Duel.ChangesNotes(each.Attack) ? each.Instead : each).OfType<BossAttack>().ToList() };
+
     /// <summary>What they call one of their attacks.</summary>
     public string NameOf(Attack attack) => Attacks?.FirstOrDefault(each => each.Attack == attack)?.Name ?? Duel.NameOf(attack);
 
@@ -26,4 +32,8 @@ public sealed record Contender(double Slips, IReadOnlyList<BossAttack>? Attacks 
 }
 
 /// <summary>An attack of a boss, under a name of their own. After a colon it says what it does.</summary>
-public sealed record BossAttack(Attack Attack, string Name);
+public sealed record BossAttack(Attack Attack, string Name)
+{
+    /// <summary>What they send instead to a player who wants every note as it was written.</summary>
+    public BossAttack? Instead { get; init; }
+}

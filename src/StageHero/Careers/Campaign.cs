@@ -21,6 +21,9 @@ public sealed record Campaign(
     /// <summary>What it calls a stage, inside a sentence.</summary>
     public string Word => StageWord.ToLowerInvariant();
 
+    /// <summary>The same, but with every note of the player as it was written. The bosses do something else instead.</summary>
+    public Campaign KeepingNotes() => this with { Stages = Stages.Select(stage => stage.KeepingNotes()).ToList() };
+
     /// <param name="folder">The one for the progress of all campaigns.</param>
     public CareerFile FileIn(string folder) => new(Path.Combine(folder, FileName), Stages.Count, everyStageEnds: Songs is null);
 }

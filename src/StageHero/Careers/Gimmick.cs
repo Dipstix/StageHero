@@ -32,6 +32,12 @@ public enum Trick
 /// <param name="Rule">What the player has to know, in one line.</param>
 public sealed record Gimmick(Trick Trick, string Name, string Rule)
 {
+    /// <summary>What the boss does instead for a player who wants every note as it was written, if this trick changes them.</summary>
+    public Gimmick? Instead { get; init; }
+
+    /// <summary>The trick without what it does to the notes themselves. The rest of it stays.</summary>
+    public bool KeepsNotes { get; init; }
+
     /// <summary>How many notes in a row it takes to win over a paid crowd the first time.</summary>
     public static readonly ByLevel NotesForCrowd = new(5, 8, 10, 10);
 

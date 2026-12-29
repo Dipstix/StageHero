@@ -447,6 +447,33 @@ public sealed class DuelTests
         Assert.Single(duel.Player.Held); // it was too late to use it
     }
 
+    [Theory]
+    [InlineData(Level.Hard)]
+    [InlineData(Level.Expert)]
+    public void A_boss_who_keeps_the_notes_wins_other_attacks_and_the_player_still_all(Level level)
+    {
+        foreach (var rival in new[] { Gh3Story.Protello, Gh3Story.Chopula, Gh3Story.Fyre })
+        {
+            var (his, mine) = (new HashSet<Attack>(), new HashSet<Attack>());
+            for (var seed = 0; seed < 30; seed++)
+            {
+                var duel = New(level, seed, rival with { KeepsNotes = true, DrainAt = 1000 });
+                for (var i = 0; i < 12; i++)
+                {
+                    BossWinsPhrase(duel); // now and then before the last one is sent
+                    his.UnionWith(duel.Rival.Held);
+                    WinPhrase(duel);
+                    mine.UnionWith(duel.Player.Held);
+                    Wait(duel, i % 3);
+                }
+            }
+
+            Assert.DoesNotContain(his, Duel.ChangesNotes);
+            Assert.Equal(rival.Attacks.Where(attack => !Duel.ChangesNotes(attack)).OrderBy(attack => attack), his.OrderBy(attack => attack));
+            Assert.Equal(rival.Attacks.Where(attack => attack != Attack.DifficultyUp || level != Level.Expert).OrderBy(attack => attack), mine.OrderBy(attack => attack));
+        }
+    }
+
     [Fact]
     public void After_a_pause_nothing_counts_twice()
     {

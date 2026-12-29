@@ -22,4 +22,8 @@ public readonly record struct ByLevel(double Easy, double Medium, double Hard, d
 /// <param name="LastPartAt">Where the last part of the song begins, in seconds, if the player plays that alone after beating them.</param>
 public sealed record Rival(
     string Name, IReadOnlyList<Attack> Attacks, double DrainAt, ByLevel Slips, ByLevel SlipsOnBrokenString,
-    ByLevel PushSeconds, ByLevel TapSeconds, ByLevel Gain, ByLevel Loss, bool CanBeSkipped = false, double? LastPartAt = null);
+    ByLevel PushSeconds, ByLevel TapSeconds, ByLevel Gain, ByLevel Loss, bool CanBeSkipped = false, double? LastPartAt = null)
+{
+    /// <summary>The boss does not win attacks that change what the player has to play. The player still can.</summary>
+    public bool KeepsNotes { get; init; }
+}

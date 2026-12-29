@@ -33,6 +33,9 @@ public sealed class Plugin : BasePlugin
         var playPreviews = Config.Bind(
             "Song list", "PlayPreviews", true,
             "Play a part of the selected song on the Stage Hero page, as in the game's own song list.").Value;
+        var bossesChangeNotes = Config.Bind(
+            "Boss battles", "ChangeYourNotes", true,
+            "Bosses may change what you have to play: flipped frets, extra notes, harder notes, all taps or all strums. Set this to false to play every note as it was written. Then the bosses do something else instead.").Value;
         var panelKey = new Hotkey(Config.Bind(
             "Guitar panel", "ToggleKey", Key.F8,
             "Keyboard key that shows or hides the guitar test. None means no key.").Value);
@@ -64,7 +67,7 @@ public sealed class Plugin : BasePlugin
             var player = new SongPlayer();
             GameHooks.Apply(player);
             GameHooks.Keys = new[] { listKey, panelKey };
-            parts.AddCareers(player, new SongListPanel(library, player, listKey, guitarTest, notice, saves), playPreviews);
+            parts.AddCareers(player, new SongListPanel(library, player, listKey, guitarTest, notice, saves, keepsNotes: !bossesChangeNotes), playPreviews);
         }
         catch (Exception error)
         {

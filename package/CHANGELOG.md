@@ -3,6 +3,7 @@
 ## 0.10.0
 
 - Guitar Hero careers: songs with a `notes.chart` work too, not only those with a `notes.mid`
+- Boss battles: a setting, `ChangeYourNotes`, for bosses that never flip your frets, add notes or change how you play them
 
 ## 0.9.1
 

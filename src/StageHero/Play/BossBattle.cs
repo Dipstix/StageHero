@@ -131,7 +131,7 @@ internal sealed class BossBattle
         (health.HealthOnNoteHit, health.HealthOnNoteHitSp, health.HealthOnNoteMiss, health.HealthOnOverhit) = crowd;
     }
 
-    private static NoteModifier NotesFor(Boss boss) => boss.Gimmick.Trick switch
+    private static NoteModifier NotesFor(Boss boss) => boss.Gimmick.KeepsNotes ? NoteModifier.None : boss.Gimmick.Trick switch
     {
         Trick.FastTaps => NoteModifier.AllTaps,
         Trick.AllStrums => NoteModifier.AllStrums,

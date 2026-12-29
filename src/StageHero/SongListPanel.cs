@@ -23,6 +23,7 @@ internal sealed class SongListPanel
     private readonly GuitarPanel _guitarTest;
     private readonly Notice _notice;
     private readonly string _saves;
+    private readonly bool _keepsNotes;
     private readonly ListState _state = new();
     private readonly MenuGate _gate = new();
     private readonly GreenGuard _green = new();
@@ -44,7 +45,8 @@ internal sealed class SongListPanel
     private string? _problem;
 
     /// <param name="saves">The folder for the player's progress.</param>
-    public SongListPanel(SongLibrary library, SongPlayer player, Hotkey key, GuitarPanel guitarTest, Notice notice, string saves)
+    /// <param name="keepsNotes">The bosses may not change what the player has to play.</param>
+    public SongListPanel(SongLibrary library, SongPlayer player, Hotkey key, GuitarPanel guitarTest, Notice notice, string saves, bool keepsNotes)
     {
         _library = library;
         _player = player;
@@ -52,6 +54,7 @@ internal sealed class SongListPanel
         _guitarTest = guitarTest;
         _notice = notice;
         _saves = saves;
+        _keepsNotes = keepsNotes;
         GameHooks.MenuInput = OnMenuInput;
     }
 
@@ -163,6 +166,7 @@ internal sealed class SongListPanel
 
     private void Add(Campaign campaign, IReadOnlyList<Songs.Song> songs)
     {
+        if (_keepsNotes) campaign = campaign.KeepingNotes();
         var careers = new CareerBook(campaign, songs, campaign.FileIn(_saves), Plugin.Logger.LogError);
         _pickers.Add(new SongPicker(careers, SongPlayer.Venues(), SongPlayer.PlayersLevel()));
         _allCareers.Add(careers);

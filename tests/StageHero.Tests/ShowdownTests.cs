@@ -746,6 +746,32 @@ public sealed class ShowdownTests
     }
 
     [Fact]
+    public void Bosses_who_keep_the_notes_are_about_as_hard_and_the_last_two_still_the_hardest()
+    {
+        var stages = Campaign.TheLastSignal.KeepingNotes().Stages;
+        var wins = stages.Select(story => Enumerable.Range(0, 200).AsParallel().Count(seed => Wins(story, 0.1, seed))).ToList();
+        var usual = Story.TheLastSignal.Select(story => Enumerable.Range(0, 200).AsParallel().Count(seed => Wins(story, 0.1, seed))).ToList();
+        var words = $"{string.Join(" ", wins)}, and with changes {string.Join(" ", usual)}";
+        Assert.True(wins.Take(5).Min() > wins.Skip(5).Max() && wins.Zip(usual).All(pair => Math.Abs(pair.First - pair.Second) <= 30), words);
+        Assert.All(stages, story => Assert.InRange(Play(story, 0.08, 1).Attacks, 4, 14));
+        Assert.All(Enumerable.Range(0, 60), seed => Assert.False(Play(stages[4], 0.08, seed).WasBlinded));
+    }
+
+    [Fact]
+    public void Bosses_who_keep_the_notes_have_other_tricks_and_attacks()
+    {
+        var stages = Campaign.TheLastSignal.KeepingNotes().Stages;
+        Assert.All(stages, story =>
+        {
+            Assert.NotEmpty(story.Contender!.Attacks!);
+            Assert.DoesNotContain(story.Contender.Attacks!, each => Duel.ChangesNotes(each.Attack));
+            Assert.True(story.Gimmick!.KeepsNotes || story.Gimmick.Trick is not (Careers.Trick.FastTaps or Careers.Trick.AllStrums or Careers.Trick.ExtraNotes), story.BossName);
+            Assert.DoesNotContain("strum", story.Gimmick.Rule, StringComparison.OrdinalIgnoreCase);
+        });
+        Assert.Equal(Story.TheLastSignal.Select(story => (story.Title, story.BossName, story.Figure)), stages.Select(story => (story.Title, story.BossName, story.Figure)));
+    }
+
+    [Fact]
     public void Dead_frets_pass_sooner_after_the_player_did_nothing_about_them()
     {
         var battle = New(new Contender(0.1, Attack.WhammyBar, "Trick"));
