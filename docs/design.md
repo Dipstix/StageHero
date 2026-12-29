@@ -213,7 +213,7 @@ Before a career starts for the first time, the player picks who is on stage in i
 - The game saves its profiles while a song loads, so the character in the profile is never changed, not even for a moment. The game only hears another name when it puts the player on stage. Songs that are not part of a career are left alone.
 - Nobody is on stage twice. If the game wants to fill up the band with someone who is there already, the player's usual character comes, or else someone who is free.
 - The game has no pictures of its characters, so the page shows what it says about them.
-- Picks are saved in `band.json` in the same careful way as the careers. One that is no longer unlocked stays in the file until the player chooses another, and the usual character plays.
+- Picks are saved in `band.json` in the same careful way as the careers. One that is no longer unlocked stays in the file, and the usual character plays. On the page, red keeps it for later. Green saves exactly what the page shows, also over a pick like that.
 - If a game update breaks this, there is no page and no button for it, and everything else works. If the page itself fails, the player reads that and goes on to where they were going.
 
 ## Setlists

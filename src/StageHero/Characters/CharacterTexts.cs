@@ -36,7 +36,7 @@ public static class CharacterTexts
     /// <summary>The same for the page where they can pick another.</summary>
     /// <param name="nameOf">As in <see cref="OnStage"/>.</param>
     public static string? Kept(Pick? pick, Closet closet, Func<string, string?> nameOf) =>
-        Gone(pick, closet, nameOf) is var (name, _) ? $"{name} is no longer unlocked. Your pick is kept until you choose another." : null;
+        Gone(pick, closet, nameOf) is var (name, _) ? $"{name} is no longer unlocked. Press red to keep your pick for later, or choose another." : null;
 
     /// <summary>What the page says about the selected row.</summary>
     public static string About(CharacterPage page) => page.Outfit?.About ?? "Your usual character and guitar. If you change them in Stage Tour, they change here too.";

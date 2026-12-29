@@ -6,7 +6,7 @@ Back to [Stage Hero](../README.md)
 
 1. On the title screen, press **green** on your guitar.
 2. In the main menu, strum down to **Stage Hero**, just below Play, and press **green**.
-3. Choose **The Last Signal** with **green**. The setlists are on the same page, see [below](#play-setlists). The first time, you [pick your character](#pick-your-character) first.
+3. Choose **The Last Signal** with **green**. The setlists are on the same page, see [below](#play-setlists). Before your first song, you [pick your character](#pick-your-character).
 4. Strum to scroll, and hold **orange** while you strum to jump from stage to stage. **Yellow** changes the venue, **blue** the difficulty, **Start** opens the guitar test, and **red** goes back.
 5. Press **green** to play. After your last note, the stage says how it went. Then come the game's results, and then the Stage Hero page again, which says what you unlocked and moves on to your next song.
 
@@ -65,7 +65,7 @@ Before you start a career for the first time, you pick who plays for you in it: 
 - Strum to someone you have unlocked in Stage Tour. **Blue** changes the outfit, **yellow** the guitar, and **green** chooses. Hold **orange** while you strum to go to the next letter, or while you press yellow to go to the next kind of guitar.
 - **Same as in Stage Tour**, the first in the list, leaves your usual character and guitar on stage.
 - To change it later, select the career on the first page of Stage Hero and press **yellow**. Your character in Stage Tour itself stays as it is, also in setlists.
-- Is your pick no longer unlocked? Then your usual character or guitar is on stage. Your pick comes back when you unlock it again, unless you choose another.
+- Is your pick no longer unlocked? Then your usual character or guitar is on stage. Your pick comes back when you unlock it again, unless you choose something else on this page.
 - Your picks are in `%APPDATA%\StageHero\band.json`. To be asked again, close the game and delete both `band.json` and `band.json.bak`.
 
 ## Play setlists

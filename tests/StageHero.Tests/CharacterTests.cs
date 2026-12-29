@@ -89,45 +89,32 @@ public class CharacterPageTests
     }
 
     [Fact]
-    public void A_character_that_is_gone_does_not_play_but_stays_the_pick_until_the_player_chooses_another()
+    public void A_character_that_is_gone_does_not_play_and_green_picks_the_usual_one()
     {
-        var old = new Pick("Gone1", "Blue V");
-        var page = Open(old);
-        Assert.Equal((0, old, true), (page.Selected, page.Pick, page.IsOnStageNow));
-        Assert.Null(page.Person);
+        var page = Open(new Pick("Gone1", "Blue V"));
+        Assert.Equal((0, new Pick(null, null)), (page.Selected, page.Pick));
+        Assert.Equal((false, true), (page.IsOnStageNow, page.IsOnStage(0))); // the usual one plays, but was not picked
 
         Press(page, MenuButton.Down);
-        Assert.Equal((new Pick("Ada1", null), false), (page.Pick, page.IsOnStageNow));
-        Press(page, MenuButton.Up);
-        Assert.Equal(old, page.Pick);
+        Assert.Equal(new Pick("Ada1", null), page.Pick);
     }
 
     [Fact]
-    public void A_guitar_that_is_gone_stays_the_pick_until_the_player_chooses_another()
+    public void A_guitar_that_is_gone_does_not_play_and_green_picks_the_usual_one()
     {
-        var old = new Pick("Ada1", "Gone");
-        var page = Open(old);
-        Assert.Equal((old, true), (page.Pick, page.IsOnStageNow));
-        Assert.Equal("Plain V", page.Names.Guitar); // that is what they have on stage
-
-        Press(page, MenuButton.Blue);
-        Assert.Equal(new Pick("Ada2", "Gone"), page.Pick);
-        Press(page, MenuButton.Yellow);
-        Assert.Equal(new Pick("Ada2", "Red Star"), page.Pick);
-
-        page = Open(old);
-        Press(page, MenuButton.Down);
-        Assert.Equal(new Pick("Émile1", null), page.Pick); // someone else starts with the usual one
+        var page = Open(new Pick("Ada1", "Gone"));
+        Assert.Equal((new Pick("Ada1", null), "Plain V"), (page.Pick, page.Names.Guitar));
+        Assert.Equal((false, true), (page.IsOnStageNow, page.IsOnStage(1)));
     }
 
     [Fact]
-    public void Only_exactly_what_was_picked_is_on_stage_now()
+    public void The_page_says_on_stage_now_only_for_exactly_what_was_picked()
     {
         var page = Open(new Pick("Ada1", null));
         Assert.True(page.IsOnStageNow);
 
         Press(page, MenuButton.Blue);
-        Assert.Equal((false, false), (page.IsOnStageNow, page.IsOnStage(1)));
+        Assert.Equal((false, true), (page.IsOnStageNow, page.IsOnStage(1)));
         Press(page, MenuButton.Blue);
         Assert.True(page.IsOnStageNow);
 
@@ -135,9 +122,18 @@ public class CharacterPageTests
         Assert.False(page.IsOnStageNow);
         for (var i = 0; i < Guitars.Count; i++) Press(page, MenuButton.Yellow);
         Assert.True(page.IsOnStageNow);
+    }
 
+    [Fact]
+    public void Whoever_plays_now_keeps_the_tick_while_the_player_looks_around()
+    {
+        var page = Open(new Pick("Ada1", "Red V"));
         Press(page, MenuButton.Down);
-        Assert.Equal((false, true), (page.IsOnStageNow, page.IsOnStage(1)));
+        Press(page, MenuButton.Down);
+        Assert.Equal("Eve", page.Person!.Name);
+        Press(page, MenuButton.Yellow);
+        Assert.Equal(new[] { 1 }, Enumerable.Range(0, page.Count).Where(page.IsOnStage));
+        Assert.False(page.IsOnStageNow);
     }
 
     [Fact]
@@ -336,7 +332,7 @@ public class CharacterTextsTests
     [Fact]
     public void The_page_says_what_matters_most()
     {
-        const string kept = "Zed - Night Owl is no longer unlocked. Your pick is kept until you choose another.";
+        const string kept = "Zed - Night Owl is no longer unlocked. Press red to keep your pick for later, or choose another.";
         Assert.Equal(kept, CharacterTexts.Kept(new Pick("z", null), Closet, NameOf));
         Assert.StartsWith("The guitar you picked is no longer unlocked.", CharacterTexts.Kept(new Pick("e", "gone"), Closet, NameOf));
         Assert.Null(CharacterTexts.Kept(new Pick("e", "g"), Closet, NameOf));
@@ -555,7 +551,7 @@ public sealed class CharacterPickerTests : IDisposable
     }
 
     [Fact]
-    public void A_pick_that_is_no_longer_unlocked_survives_a_green_and_comes_back()
+    public void A_pick_that_is_no_longer_unlocked_survives_a_red_and_comes_back()
     {
         Pick("ada2");
         var all = _closet;
@@ -563,19 +559,30 @@ public sealed class CharacterPickerTests : IDisposable
         _picker.Refresh();
         Assert.Equal(ModPage.Campaign, _picker.Enter(Career));
         Assert.StartsWith("Ada - Night Owl is no longer unlocked", _messages.Text);
+        Assert.Equal("On stage in The Last Signal: your usual character, because Ada - Night Owl is no longer unlocked.", _picker.OnStage(Career));
 
         _picker.Change(Career);
         Assert.Equal("", _messages.Text); // or it would hide the line of the page
-        Assert.StartsWith("Ada - Night Owl is no longer unlocked. Your pick is kept", Hint());
-        _log.Clear();
-        _picker.Take();
-        Assert.Empty(_log); // nothing changed
+        Assert.StartsWith("Ada - Night Owl is no longer unlocked. Press red to keep", Hint());
+        _picker.Close();
 
         _closet = all;
         _picker.Refresh();
         Assert.Equal("On stage in The Last Signal: Ada, Night Owl.", _picker.OnStage(Career));
         _picker.Change(Career);
         Assert.DoesNotContain("no longer", Hint());
+    }
+
+    [Fact]
+    public void Green_saves_what_the_page_shows_also_over_a_pick_that_is_no_longer_unlocked()
+    {
+        Pick("ada2");
+        _closet = _closet with { People = new[] { new Person("Eve", new[] { new Outfit("eve", "Original outfit", "") }) } };
+        _picker.Refresh();
+        _picker.Change(Career);
+        Assert.Equal(ModPage.Start, _picker.Take());
+        Assert.Equal(new Pick(null, null), _picker.CastFor(Career)!.Pick);
+        Assert.EndsWith("from now on: the usual character.", _log.Last());
     }
 
     [Fact]

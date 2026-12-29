@@ -69,13 +69,13 @@ public sealed class CharacterPage
     public (string Outfit, string Guitar) Names => (Outfit?.Name ?? _closet.UsualCharacter, Guitar?.Name ?? _closet.UsualGuitar);
 
     /// <summary>What green picks now.</summary>
-    public Pick Pick => PickAt(Selected);
+    public Pick Pick => new(Outfit?.Id, Guitar?.Id);
 
-    /// <summary>Green would change nothing.</summary>
-    public bool IsOnStageNow => IsOnStage(Selected);
+    /// <summary>This is exactly what the player picked before, so green would change nothing.</summary>
+    public bool IsOnStageNow => Pick == _old;
 
-    /// <summary>This row is what the player picked before, also with this outfit and this guitar.</summary>
-    public bool IsOnStage(int row) => PickAt(row) == _old;
+    /// <summary>Whoever plays now is on this row, perhaps in another outfit or with another guitar.</summary>
+    public bool IsOnStage(int row) => !IsFirstTime && row == _oldRow;
 
     public Person? PersonAt(int row) => row == 0 ? null : _people[row - 1];
 
@@ -112,18 +112,6 @@ public sealed class CharacterPage
         }
 
         return before != (Selected, OutfitNumber, _guitar);
-    }
-
-    /// <summary>
-    /// What green would pick on this row. The row of the old pick keeps what is no longer unlocked, so that it comes back when
-    /// the player unlocks it again.
-    /// </summary>
-    private Pick PickAt(int row)
-    {
-        var old = row == _oldRow ? _old : null;
-        if (OutfitAt(row) is not { } outfit) return old ?? new Pick(null, null);
-        if (_guitar > 0) return new Pick(outfit.Id, _guitars[_guitar - 1].Id);
-        return new Pick(outfit.Id, _closet.FindGuitar(old?.Guitar) is null ? old?.Guitar : null);
     }
 
     /// <summary>The first guitar of the next kind, or the player's own after the last.</summary>
