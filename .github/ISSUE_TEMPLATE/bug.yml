@@ -1,0 +1,55 @@
+name: Something is broken
+description: A crash, a boss that misbehaves, a guitar that does nothing
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for telling me! The more you fill in, the sooner it is fixed."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you get instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: version
+    attributes:
+      label: Which Stage Hero?
+      options:
+        - Stage Hero
+        - Own Songs
+        - I don't know
+    validations:
+      required: true
+  - type: input
+    id: number
+    attributes:
+      label: Version
+      description: It is at the bottom right of the Stage Hero pages in the game.
+      placeholder: "0.9.0"
+    validations:
+      required: true
+  - type: input
+    id: guitar
+    attributes:
+      label: Guitar or controller
+      placeholder: "Wireless five-fret guitar with a USB dongle"
+  - type: input
+    id: where
+    attributes:
+      label: Where in the game?
+      placeholder: "Stage 2, Kid Kickflip, on Hard"
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Drag the file `LogOutput.log` in here. It is in the `BepInEx` folder of your game, or of your mod manager's profile.
+        **Read it first:** everyone can see it here, and it can have your Windows user name in it. Take out what you want to keep to yourself.
+        **Never add songs or files from a game.**
+  - type: input
+    id: mods
+    attributes:
+      label: Other mods
+      placeholder: "None, or their names"

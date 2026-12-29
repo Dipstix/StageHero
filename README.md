@@ -15,6 +15,12 @@ and brings back the careers of <b>Guitar Hero I, II and III</b> for your own son
 <a href="#help">Help</a>
 </p>
 
+<p align="center">
+Also on <a href="https://www.nexusmods.com/stagetour/mods/33">Nexus Mods</a> ·
+<a href="https://thunderstore.io/c/stage-tour/p/Stix/Stage_Hero/">Thunderstore</a> ·
+<a href="https://thunderstore.io/c/stage-tour/p/Stix/Stage_Hero_Own_Songs/">Thunderstore, Own Songs</a>
+</p>
+
 ![Choose your career: The Last Signal, Guitar Hero, Guitar Hero II and Guitar Hero III side by side, each with its stages or tiers](docs/images/gh-careers.jpg)
 
 *The Last Signal is ready to play. The Guitar Hero careers need your own songs.*
@@ -89,6 +95,10 @@ Is a song missing? The note in that folder lists what it could not find. The [Gu
 ## Install
 
 You need Stage Tour on Steam for Windows.
+
+**With a mod manager:** in r2modman or the Thunderstore app, install [Stage Hero](https://thunderstore.io/c/stage-tour/p/Stix/Stage_Hero/) or [Stage Hero Own Songs](https://thunderstore.io/c/stage-tour/p/Stix/Stage_Hero_Own_Songs/), and press **Start modded**.
+
+**By hand:**
 
 1. **Open your game folder.** In Steam, right-click Stage Tour and choose **Manage → Browse local files**.
 2. **Add BepInEx**, which loads mods. Get it from [BepInExPack IL2CPP](https://thunderstore.io/c/stage-tour/p/BepInEx/BepInExPack_IL2CPP/): press **Download**, open the folder `BepInExPack` in the zip, and drag **everything in it** into the game folder. *Already using mods? Skip this step.*
@@ -204,7 +214,7 @@ Stage Hero comes with two tweaks: it skips the intro videos, and a fret you hold
 <details>
 <summary><b>I found a bug</b></summary>
 
-[Open an issue](https://github.com/Dipstix/StageHero/issues), say what happened, and add the file `BepInEx\LogOutput.log` from your game folder. It lists your mods and input devices, and other mods can write folder names in it, which may have your Windows user name in them. So have a look at it before you share it, and take out what you want to keep to yourself.
+[Fill in this form](https://github.com/Dipstix/StageHero/issues/new/choose), say what happened, and add the file `BepInEx\LogOutput.log` from your game folder. It lists your mods and input devices, and other mods can write folder names in it, which may have your Windows user name in them. So have a look at it before you share it, and take out what you want to keep to yourself.
 </details>
 
 ## About
