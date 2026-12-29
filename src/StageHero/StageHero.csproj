@@ -3,6 +3,11 @@
     <AssemblyName>StageHero</AssemblyName>
     <RootNamespace>StageHero</RootNamespace>
     <Version>0.9.0</Version>
+    <!-- Who made it: in the properties of the file, in the log and at the bottom of the mod's pages. -->
+    <Authors>dipstix</Authors>
+    <Product>Stage Hero</Product>
+    <AssemblyTitle>Stage Hero, a career mode for Stage Tour</AssemblyTitle>
+    <Copyright>Copyright (c) 2026 dipstix. MIT licence. https://github.com/Dipstix/StageHero</Copyright>
     <!-- Keeps the folders of the PC it was built on out of the mod. -->
     <PathMap>$(MSBuildThisFileDirectory)=StageHero\</PathMap>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
@@ -70,7 +75,7 @@
   <Target Name="WriteBuildInfo" BeforeTargets="BeforeCompile;CoreCompile" DependsOnTargets="PrepareForBuild">
     <PropertyGroup>
       <BuildInfoFile>$(IntermediateOutputPath)BuildInfo.g.cs</BuildInfoFile>
-      <BuildInfoCode>namespace StageHero%3B internal static class BuildInfo { public const string Version = "$(Version)"%3B }</BuildInfoCode>
+      <BuildInfoCode>namespace StageHero%3B internal static class BuildInfo { public const string Version = "$(Version)"%3B public const string Author = "$(Authors)"%3B }</BuildInfoCode>
     </PropertyGroup>
     <WriteLinesToFile File="$(BuildInfoFile)" Lines="$(BuildInfoCode)" Overwrite="true" WriteOnlyWhenDifferent="true" />
     <ItemGroup>
