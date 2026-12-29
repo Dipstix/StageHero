@@ -27,7 +27,7 @@ body:
     attributes:
       label: Version
       description: It is at the bottom right of the Stage Hero pages in the game.
-      placeholder: "0.9.0"
+      placeholder: "0.9.1"
     validations:
       required: true
   - type: input

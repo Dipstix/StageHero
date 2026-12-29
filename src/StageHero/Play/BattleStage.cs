@@ -3,6 +3,8 @@ using RebirthClient.Common.Players;
 using RebirthClient.Gameplay;
 using RebirthCommon.Info;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using InputManager = RebirthClient.Common.Input.InputManager;
 
 namespace StageHero.Play;
 
@@ -38,6 +40,12 @@ internal sealed class BattleStage
 
     /// <summary>Whether the game takes this for a button that the boss has pressed.</summary>
     public bool IsBoss(int place) => _boss?.Place == place;
+
+    /// <summary>Somebody presses Start on a device that no player has. Nobody new joins a battle, but a player can have lost theirs.</summary>
+    /// <returns>False if the game must not give it to anyone.</returns>
+    public bool LetsJoin(InputManager inputs, InputDevice device) => _boss?.LetsJoin(inputs, device) != false;
+
+    public void AfterJoin(InputManager inputs) => _boss?.AfterJoin(inputs);
 
     /// <summary>Call this when the game is about to set up the song.</summary>
     /// <param name="playsLead">On the same part as the player, or else on the other guitar part.</param>

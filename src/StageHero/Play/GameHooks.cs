@@ -40,7 +40,7 @@ internal static class GameHooks
         Hooking.HookAll(Plugin.Id, typeof(GameHooks), hook =>
         {
             hook(typeof(InputManager), "SendMenuInput", nameof(OnMenuInput), null);
-            hook(typeof(InputManager), "JoinPlayer", nameof(BeforeJoinPlayer), null);
+            hook(typeof(InputManager), "JoinPlayer", nameof(BeforeJoinPlayer), nameof(AfterJoinPlayer));
             hook(typeof(GameplayManager), "Awake", nameof(BeforeSetUp), nameof(AfterSetUp));
             hook(typeof(GameplayManager), "Awake", null, nameof(RememberSong));
             hook(typeof(GameplayManager), "FinishSong", nameof(MayFinishSong), null);
@@ -93,15 +93,21 @@ internal static class GameHooks
         }
     }
 
-    /// <summary>On the title screen any key joins its keyboard as the player, in place of the guitar. The mod's own keys must not.</summary>
-    private static bool BeforeJoinPlayer(InputDevice device)
+    /// <summary>On the title screen any key joins its keyboard as the player, in place of the guitar. The mod's own keys must not. And in a battle, the boss must not get it.</summary>
+    private static bool BeforeJoinPlayer(InputManager __instance, InputDevice device)
     {
-        try { return device.TryCast<Keyboard>() is null || !Keys.Any(key => key.IsDown); }
+        try { return (device.TryCast<Keyboard>() is null || !Keys.Any(key => key.IsDown)) && _player?.Guitars.LetsJoin(__instance, device) != false; }
         catch (Exception error)
         {
             Plugin.Logger.LogError($"Stage Hero could not check who is joining. {error}");
             return true;
         }
+    }
+
+    private static void AfterJoinPlayer(InputManager __instance)
+    {
+        try { _player?.Guitars.AfterJoin(__instance); }
+        catch (Exception error) { Plugin.Logger.LogError($"The boss still has a device of somebody else. {error}"); }
     }
 
     private static void BeforeSetUp() => Run(player => player.BeforeSetUp());
