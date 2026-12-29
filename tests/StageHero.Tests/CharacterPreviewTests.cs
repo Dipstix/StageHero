@@ -1,0 +1,307 @@
+using StageHero.Characters;
+using Xunit;
+
+namespace StageHero.Tests;
+
+public class CharacterPreviewTests
+{
+    private const double Frame = 0.02;
+
+    private static readonly Pick Ada = new("ada", null), AdaWithRed = new("ada", "red"), Bo = new("bo", null), Usual = new(null, null);
+
+    private readonly Stage _stage = new();
+    private readonly List<string> _log = new();
+    private readonly List<string> _errors = new();
+    private readonly Preview _preview;
+    private double _now = 100;
+
+    public CharacterPreviewTests() => _preview = new Preview(_stage, _log.Add, _errors.Add);
+
+    [Fact]
+    public void Nobody_is_loaded_while_the_page_is_closed()
+    {
+        Run(null, 5);
+        Assert.Empty(_stage.Loads);
+        Assert.Equal(0, _stage.Releases);
+        Assert.Empty(_log);
+    }
+
+    [Fact]
+    public void Someone_is_loaded_after_a_rest_and_shown_once_everything_has_settled()
+    {
+        Run(Ada, Preview.Rest - 0.05);
+        Assert.Empty(_stage.Loads);
+        Run(Ada, 0.1);
+        Assert.Equal(new[] { Ada }, _stage.Loads);
+
+        _stage.Next = PreviewLoad.Ready;
+        Run(Ada, Preview.Settle - 0.05);
+        Assert.Equal((PreviewState.Loading, 0), (_preview.State, _stage.Filmed));
+        Run(Ada, 0.2);
+        Assert.Equal(PreviewState.Shown, _preview.State);
+        Assert.True(_stage.Filmed > 0);
+        Assert.Single(_stage.Loads);
+    }
+
+    [Fact]
+    public void The_first_row_shows_the_usual_character()
+    {
+        Show(Usual);
+        Assert.Equal(Usual, _stage.There);
+        Assert.Contains(_log, line => line.Contains("the usual character"));
+    }
+
+    [Fact]
+    public void Nobody_is_loaded_while_the_player_strums_past()
+    {
+        foreach (var pick in new[] { Ada, Bo, Usual, AdaWithRed, Ada, Bo }) Run(pick, 0.1);
+        Assert.Empty(_stage.Loads);
+        Run(Bo, 0.3);
+        Assert.Equal(new[] { Bo }, _stage.Loads);
+    }
+
+    [Theory]
+    [InlineData("bo", null)]
+    [InlineData("ada", "red")]
+    public void The_next_one_comes_when_the_one_before_is_gone(string character, string? guitar)
+    {
+        var next = new Pick(character, guitar);
+        Show(Ada);
+        Run(next, Frame);
+        Assert.Equal(PreviewState.Loading, _preview.State); // the text is already about someone else
+        Show(next);
+        Assert.Equal(next, _stage.There);
+        Assert.Equal(1, _stage.Most);
+    }
+
+    [Fact]
+    public void Coming_straight_back_does_not_load_anyone_again()
+    {
+        Show(Ada);
+        Run(Bo, 0.1);
+        Run(Ada, Frame);
+        Assert.Equal(PreviewState.Shown, _preview.State);
+        Run(Ada, 1);
+        Assert.Single(_stage.Loads);
+        Assert.Equal(0, _stage.Clears);
+    }
+
+    [Fact]
+    public void A_load_that_is_not_wanted_any_more_is_stopped_and_waited_for()
+    {
+        Run(Ada, 0.5);
+        Run(Bo, 1);
+        Assert.Equal((1, 1), (_stage.Loads.Count, _stage.Stops));
+
+        _stage.Next = PreviewLoad.Stopped;
+        Run(Bo, 2 * Frame);
+        Assert.Equal(new[] { Ada, Bo }, _stage.Loads);
+        Assert.Equal(1, _stage.Most);
+    }
+
+    [Fact]
+    public void Someone_who_is_ready_too_late_is_never_shown()
+    {
+        Run(Ada, 0.5);
+        Run(Bo, Frame);
+        _stage.Next = PreviewLoad.Ready;
+        Run(Bo, Frame);
+        Assert.Equal(1, _stage.Clears);
+        _stage.Next = PreviewLoad.Running;
+        Run(Bo, 0.5);
+        Assert.Equal((Bo, PreviewState.Loading, 1), (_stage.There, _preview.State, _stage.Most));
+    }
+
+    [Fact]
+    public void A_stopped_load_is_begun_again_if_the_player_comes_back()
+    {
+        Run(Ada, 0.5);
+        Run(Bo, 0.1);
+        Run(Ada, 0.1);
+        _stage.Next = PreviewLoad.Stopped;
+        Run(Ada, Frame);
+        Show(Ada);
+        Assert.Equal(new[] { Ada, Ada }, _stage.Loads);
+    }
+
+    [Fact]
+    public void Everything_goes_when_the_page_closes()
+    {
+        Show(Ada);
+        Run(null, Frame);
+        Assert.Null(_stage.There);
+        Run(null, 1);
+        Assert.Equal((1, 1), (_stage.Clears, _stage.Releases));
+        Assert.Contains("closed, with 0 left", _log[^1]);
+
+        Show(Ada); // and it comes again
+        Assert.Equal(2, _stage.Loads.Count);
+    }
+
+    [Fact]
+    public void Closing_the_page_during_a_load_takes_everything_away_after_it()
+    {
+        Run(Ada, 0.5);
+        Run(null, 0.5);
+        Assert.Equal((1, 0), (_stage.Stops, _stage.Releases));
+        _stage.Next = PreviewLoad.Stopped;
+        Run(null, 1);
+        Assert.Equal((null, 1), (_stage.There, _stage.Releases));
+    }
+
+    [Theory]
+    [InlineData(nameof(IPreviewStage.Load))]
+    [InlineData(nameof(IPreviewStage.Check))]
+    [InlineData(nameof(IPreviewStage.Film))]
+    [InlineData(nameof(IPreviewStage.Clear))]
+    public void It_is_off_for_good_if_something_fails(string broken)
+    {
+        _stage.Broken = broken;
+        _stage.Next = PreviewLoad.Ready;
+        Run(Ada, 1);
+        Run(Bo, 1);
+        Assert.Equal(PreviewState.Off, _preview.State);
+        Assert.Equal(1, _stage.Releases);
+        Assert.Contains("broken", _errors.Single());
+        Run(null, 1);
+        Run(Ada, 1);
+        Assert.Equal((1, 1, 1), (_stage.Loads.Count, _stage.Releases, _errors.Count));
+    }
+
+    [Fact]
+    public void It_says_so_if_it_cannot_be_taken_away()
+    {
+        _stage.Broken = nameof(IPreviewStage.Release);
+        _preview.Release();
+        Assert.Contains("broken", _errors.Single());
+    }
+
+    [Fact]
+    public void Each_step_is_in_the_log_once()
+    {
+        Show(AdaWithRed);
+        Run(AdaWithRed, 5);
+        Assert.Collection(_log, line => Assert.Equal("Preview: loading 'ada' with 'red'.", line), line => Assert.Matches("^Preview: 'ada' with 'red' was ready after [0-9]+[.][0-9]{2} s [(]slowest frame 20 ms[)], with 1 in the window[.]$", line));
+    }
+
+    [Fact]
+    public void The_feet_and_the_head_are_in_the_window()
+    {
+        const float shape = 0.6f;
+        foreach (var top in new[] { 1.4f, 1.8f, 2.2f, 2.6f })
+        {
+            var frame = new PreviewFrame(-0.4f, 0.5f, top);
+            var (low, high) = (frame.MiddleHeight(shape) - frame.Height(shape) / 2f, frame.MiddleHeight(shape) + frame.Height(shape) / 2f);
+            Assert.True(low < 0f && high > top, $"{top}: from {low} to {high}");
+        }
+    }
+
+    [Fact]
+    public void The_window_shows_more_for_a_long_guitar_but_not_without_end()
+    {
+        const float shape = 0.6f;
+        var frame = new PreviewFrame(-0.4f, 0.9f, 1.8f);
+        Assert.Equal(0.25f, frame.Middle, 3);
+        Assert.True(frame.Height(shape) * shape > 1.3f);
+        Assert.InRange(new PreviewFrame(-30f, 40f, 90f).Height(shape), 2f, 3f);
+        Assert.InRange(new PreviewFrame(0f, 0f, 0f).Height(shape), 1.5f, 2f);
+    }
+
+    [Fact]
+    public void The_window_has_room_for_all_that_someone_does() =>
+        Assert.Equal(new PreviewFrame(-0.5f, 0.7f, 1.9f), new PreviewFrame(-0.5f, 0.4f, 1.8f).With(new PreviewFrame(-0.2f, 0.7f, 1.9f)));
+
+    private void Show(Pick pick)
+    {
+        _stage.Next = PreviewLoad.Ready;
+        Run(pick, 1);
+        Assert.Equal(PreviewState.Shown, _preview.State);
+    }
+
+    private void Run(Pick? wanted, double seconds)
+    {
+        for (var end = _now + seconds; _now < end; _now += Frame)
+        {
+            _stage.NextFrame();
+            _preview.Update(wanted, _now);
+        }
+    }
+
+    /// <summary>Like Unity, it only takes someone away at the end of a frame.</summary>
+    private sealed class Stage : IPreviewStage
+    {
+        private bool _isLeaving;
+
+        public PreviewLoad Next { get; set; }
+
+        public string? Broken { get; set; }
+
+        public Pick? There { get; private set; }
+
+        public List<Pick> Loads { get; } = new();
+
+        public int Stops { get; private set; }
+
+        public int Filmed { get; private set; }
+
+        public int Clears { get; private set; }
+
+        public int Releases { get; private set; }
+
+        public int Most { get; private set; }
+
+        public int Count { get; private set; }
+
+        public void NextFrame()
+        {
+            if (_isLeaving) Count--;
+            _isLeaving = false;
+        }
+
+        public void Load(Pick pick)
+        {
+            Loads.Add(pick);
+            There = pick;
+            Most = Math.Max(Most, ++Count);
+            Try(nameof(Load));
+        }
+
+        public void Stop() => Stops++;
+
+        public PreviewLoad Check()
+        {
+            Assert.NotNull(There);
+            Try(nameof(Check));
+            if (Next == PreviewLoad.Stopped) Leave();
+            return Next;
+        }
+
+        public void Film(double now)
+        {
+            Assert.NotNull(There);
+            Try(nameof(Film));
+            Filmed++;
+        }
+
+        public void Clear()
+        {
+            Assert.NotNull(There);
+            Try(nameof(Clear));
+            Clears++;
+            Leave();
+        }
+
+        public void Release()
+        {
+            Releases++;
+            Try(nameof(Release));
+        }
+
+        private void Leave() => (There, _isLeaving) = (null, true);
+
+        private void Try(string step)
+        {
+            if (Broken == step) throw new InvalidOperationException("broken");
+        }
+    }
+}

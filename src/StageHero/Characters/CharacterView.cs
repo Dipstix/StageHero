@@ -3,10 +3,13 @@ using UnityEngine;
 
 namespace StageHero.Characters;
 
-/// <summary>Draws the page where the player picks who plays: everyone they have on the left, and what green would pick on the right.</summary>
+/// <summary>Draws the page where the player picks who plays: everyone they have on the left, the selected one in a window in the middle, and what green would pick on the right.</summary>
 internal sealed class CharacterView
 {
     private const float ChoicesHeight = 222f;
+
+    /// <summary>The list makes room for the window. Without the window it is as wide as on the other pages.</summary>
+    private const float WindowWidth = PreviewStage.Width + 4f, ListWidth = PageParts.ContentWidth - PageParts.SideWidth - WindowWidth - 64f;
 
     private readonly Sheet _sheet = new("characters", 30000);
     private object? _drawn;
@@ -19,9 +22,9 @@ internal sealed class CharacterView
 
     /// <summary>Shows the page. Like the campaign page it is only worked out again if it changed, or once a second.</summary>
     /// <param name="hint">The line below the page while there is no message.</param>
-    public void Show(CharacterPage page, string hint, Notice notice, bool greenWorks, double now)
+    public void Show(CharacterPage page, string hint, PreviewState preview, PreviewStage stage, Notice notice, bool greenWorks, double now)
     {
-        var wanted = (page, page.Selected, page.Pick, hint, notice.Read(), greenWorks, (Screen.width, Screen.height, (long)now));
+        var wanted = (page, page.Selected, page.Pick, hint, preview, notice.Read(), greenWorks, (Screen.width, Screen.height, (long)now));
         if (wanted.Equals(_drawn)) return;
         _drawn = wanted;
 
@@ -29,9 +32,11 @@ internal sealed class CharacterView
         var left = (_sheet.Width - PageParts.ContentWidth) / 2f;
         PageParts.Background(_sheet);
         PageParts.Heading(_sheet, left, "Pick your character", page.Campaign.Name, Colors.Text, isComplete: false);
+        var listWidth = preview == PreviewState.Off ? PageParts.ListWidth : ListWidth;
         var first = PageParts.FirstRow(page.Selected, page.Count, PageParts.ListRows);
-        for (var i = 0; i < Math.Min(PageParts.ListRows, page.Count); i++) DrawRow(page, first + i, new Rect(left, PageParts.ListTop + i * PageParts.RowPitch, PageParts.ListWidth, PageParts.RowHeight));
-        PageParts.ScrollBar(_sheet, left, first, PageParts.ListRows, page.Count);
+        for (var i = 0; i < Math.Min(PageParts.ListRows, page.Count); i++) DrawRow(page, first + i, new Rect(left, PageParts.ListTop + i * PageParts.RowPitch, listWidth, PageParts.RowHeight));
+        PageParts.ScrollBar(_sheet, left, first, PageParts.ListRows, page.Count, listWidth);
+        if (preview != PreviewState.Off) DrawWindow(preview, stage, new Rect(left + ListWidth + 40f, PageParts.ListTop, WindowWidth, PageParts.Bottom - PageParts.ListTop));
 
         var side = new Rect(left + PageParts.ContentWidth - PageParts.SideWidth, PageParts.ListTop, PageParts.SideWidth, PageParts.Bottom - PageParts.ListTop - ChoicesHeight - 8f);
         DrawPerson(page, side);
@@ -60,9 +65,25 @@ internal sealed class CharacterView
         else if (page.GroupOf(index - 1) != page.GroupOf(index)) _sheet.Text(new Rect(row.x + 4f, row.y + 2f, 86f, row.height), page.GroupOf(index), Typeface.Title, 38, Colors.Dim, TextAnchor.MiddleCenter);
 
         var person = page.PersonAt(index);
-        _sheet.Text(new Rect(row.x + 104f, row.y + 6f, 700f, 42f), person?.Name ?? CharacterTexts.AsInStageTour, Typeface.Body, 32, Color.white);
-        _sheet.Text(new Rect(row.x + 104f, row.y + 43f, 700f, 34f), page.OutfitAt(index)?.Name ?? page.UsualCharacter, Typeface.Body, 25, person is null ? selected ? Colors.Text : Colors.Dim : Colors.Blue);
-        if (person is { Outfits.Count: > 1 }) _sheet.Text(new Rect(row.xMax - 172f, row.y, 150f, row.height), $"{person.Outfits.Count} outfits", Typeface.Body, 25, selected ? Colors.Text : Colors.Dim, TextAnchor.MiddleRight);
+        var hasMore = person is { Outfits.Count: > 1 };
+        var width = row.width - 126f;
+        _sheet.Text(new Rect(row.x + 104f, row.y + 6f, width, 42f), person?.Name ?? CharacterTexts.AsInStageTour, Typeface.Body, 32, Color.white);
+        _sheet.Text(new Rect(row.x + 104f, row.y + 43f, hasMore ? width - 124f : width, 34f), page.OutfitAt(index)?.Name ?? page.UsualCharacter, Typeface.Body, 25, person is null ? selected ? Colors.Text : Colors.Dim : Colors.Blue);
+        if (hasMore) _sheet.Text(new Rect(row.xMax - 172f, row.y + 43f, 150f, 34f), $"{person!.Outfits.Count} outfits", Typeface.Body, 25, selected ? Colors.Text : Colors.Dim, TextAnchor.MiddleRight);
+    }
+
+    /// <summary>The picture moves by itself, so the page does not have to be drawn again for it.</summary>
+    private void DrawWindow(PreviewState preview, PreviewStage stage, Rect box)
+    {
+        _sheet.Box(box, Colors.Panel, Colors.Line);
+        if (preview == PreviewState.Shown)
+        {
+            _sheet.Picture(new Rect(box.x + 2f, box.y + 2f, PreviewStage.Width, PreviewStage.Height), stage.Picture, Color.white);
+            return;
+        }
+
+        const int bars = 24;
+        Signal.Draw(_sheet, new Rect(box.center.x - 120f, box.center.y - 40f, 240f, 80f), bars, 4f, (_, place) => PageParts.Faded(Signal.ColorAt(place), 0.25f));
     }
 
     private void DrawPerson(CharacterPage page, Rect box)

@@ -62,7 +62,7 @@ Back to [Stage Hero](../README.md)
 
 Before you start a career for the first time, you pick who plays for you in it: in every song, on every difficulty, also against the bosses.
 
-- Strum to someone you have unlocked in Stage Tour. **Blue** changes the outfit, **yellow** the guitar, and **green** chooses. Hold **orange** while you strum to go to the next letter, or while you press yellow to go to the next kind of guitar.
+- Strum to someone you have unlocked in Stage Tour. **Blue** changes the outfit, **yellow** the guitar, and **green** chooses. The window in the middle shows them as they will be on stage. Hold **orange** while you strum to go to the next letter, or while you press yellow to go to the next kind of guitar.
 - **Same as in Stage Tour**, the first in the list, leaves your usual character and guitar on stage.
 - To change it later, select the career on the first page of Stage Hero and press **yellow**. Your character in Stage Tour itself stays as it is, also in setlists.
 - Is your pick no longer unlocked? Then your usual character or guitar is on stage. Your pick comes back when you unlock it again, unless you choose something else on this page.

@@ -38,6 +38,8 @@ internal sealed class SongListPanel
     private readonly StoryPanel _story;
     private readonly CharacterPicker _characters;
     private readonly CharacterView _characterView = new();
+    private readonly PreviewStage _previewStage = new();
+    private readonly Preview _preview;
     private readonly SetlistView _setlistView = new();
     private readonly SetlistEditorView _editorView = new();
 
@@ -69,6 +71,7 @@ internal sealed class SongListPanel
         _keepsNotes = keepsNotes;
         _story = new StoryPanel(_green, showsScenes);
         _characters = new CharacterPicker(CharacterReader.Read, CharacterReader.NameOf, saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
+        _preview = new Preview(_previewStage, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
         GameHooks.MenuInput = OnMenuInput;
         GameHooks.SongFailed = () =>
         {
@@ -140,9 +143,10 @@ internal sealed class SongListPanel
         else HideSetlists();
         if (_state.IsOpen && _page == ModPage.Start) _menuView.Show(_menu!, _pickers, _menu!.IsOnSetlists ? null : _characters.OnStage(_allCareers[_menu.Selected].Campaign), _notice, greenWorks, now);
         else _menuView.Hide();
+        _preview.Update(_state.IsOpen && _page == ModPage.Characters ? _characters.Page?.Pick : null, now);
         if (_state.IsOpen && _page == ModPage.Characters)
         {
-            var next = _characters.Show(_venuesAreOff, (page, hint) => _characterView.Show(page, hint, _notice, greenWorks, now));
+            var next = _characters.Show(_venuesAreOff, (page, hint) => _characterView.Show(page, hint, _preview.State, _previewStage, _notice, greenWorks, now));
             if (next != ModPage.Characters) GoTo(next, now);
         }
 
@@ -165,6 +169,7 @@ internal sealed class SongListPanel
         _menuView.Hide();
         HideSetlists();
         _characterView.Hide();
+        _preview.Release();
         _story.Forget();
         _entry.Remove();
     }

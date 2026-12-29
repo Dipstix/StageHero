@@ -45,13 +45,13 @@ internal static class PageParts
     /// <summary>The first row to draw. The selected one stays in the middle where that is possible.</summary>
     public static int FirstRow(int selected, int count, int rows) => Math.Clamp(selected - rows / 2, 0, Math.Max(0, count - rows));
 
-    public static void ScrollBar(Sheet sheet, float left, int first, int rows, int count)
+    public static void ScrollBar(Sheet sheet, float left, int first, int rows, int count, float width = ListWidth)
     {
         if (count <= rows) return;
         const float height = Bottom - ListTop;
         var grip = Math.Max(24f, height * rows / count);
-        sheet.Fill(new Rect(left + ListWidth + 14f, ListTop, 6f, height), Colors.Line);
-        sheet.Fill(new Rect(left + ListWidth + 14f, ListTop + (height - grip) * first / (count - rows), 6f, grip), Colors.Dim);
+        sheet.Fill(new Rect(left + width + 14f, ListTop, 6f, height), Colors.Line);
+        sheet.Fill(new Rect(left + width + 14f, ListTop + (height - grip) * first / (count - rows), 6f, grip), Colors.Dim);
     }
 
     /// <summary>The box of one row in the list.</summary>
