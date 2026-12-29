@@ -109,7 +109,7 @@ public sealed class Showdown
     public Showdown(string name, Contender boss, Level level, int notes, double end, int seed, int losses = 0)
     {
         (_name, _boss, _level, _end) = (name, boss, level, end);
-        var rested = boss.SlipsOn(level);
+        var rested = boss.Slips[level];
         _slips = Math.Min(Math.Max(MostTiredSlips, rested), rested * (1 + TiredPerLoss[level] * Math.Min(MostLosses, losses)));
         _isTired = losses > 0;
         _step = Math.Clamp(Reach[level] / Math.Max(1, notes), 0.003, 0.025); // the same share of mistakes does the same in a short song and in a long one

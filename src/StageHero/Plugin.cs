@@ -35,7 +35,7 @@ public sealed class Plugin : BasePlugin
             "Play a part of the selected song on the Stage Hero page, as in the game's own song list.").Value;
         var bossesChangeNotes = Config.Bind(
             "Boss battles", "ChangeYourNotes", true,
-            "Bosses may change what you have to play: flipped frets, extra notes, harder notes, all taps or all strums. Set this to false to play every note as it was written. Then the bosses do something else instead.").Value;
+            "Bosses may change what you have to play: flipped frets, extra notes, harder notes, all taps or all strums. Set this to false to play every note as it was written. Then they leave that out or do something else. Kid Kickflip's notes still come in faster.").Value;
         var showScenes = Config.Bind(
             "Story", "ShowScenes", true,
             "Show each new scene of The Last Signal's story when you get to it. Set this to false to go straight to the songs. You can still read the scenes with orange and yellow.").Value;

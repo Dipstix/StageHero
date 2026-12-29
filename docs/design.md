@@ -78,7 +78,7 @@ Every boss has one trick that changes how their song is played. The campaign pag
 
 The boss plays the lead part too, on a second highway next to the player's, as a guest that the game plays for. There is one crowd for both, from 0 to 1, and it starts at 0.5. Each mistake moves it by 4 to 5 divided by the number of notes in the song, so a long song is as hard as a short one. Over 0.5 at the last note is a win, and at 0 the battle is lost at once.
 
-- How often the boss misses a note is 11.3 to 21.5 % on Hard, higher on Easy and Medium, and lower on Expert. On Easy and Medium each boss also has a factor of their own, because the tricks are not equally hard there. The bosses whose trick costs crowd by itself make more mistakes than the others, and the last battle is the hardest on every difficulty. The more of the crowd the player has, the more a boss concentrates, down to half as many mistakes. At three quarters that is called out once. Over 0.6 their mistakes also move the crowd less and less, down to a twentieth, or to half while an attack of the player is on them. The player's always count in full. So a clear lead is held with attacks and not by itself. After each loss they make 12 % more on Hard and Expert, 24 % more on Medium and 30 % more on Easy, for up to six losses, so nobody is stuck at one for good. While the player's Stage Power is on, 15 to 30 points come on top.
+- How often the boss misses a note is 11.3 to 21.5 % on Hard, higher on Easy and Medium, and lower on Expert. On Easy and Medium some bosses also have a factor of their own, because the tricks are not equally hard there. The bosses whose trick costs crowd by itself make more mistakes than the others, and the last battle is the hardest on every difficulty. The more of the crowd the player has, the more a boss concentrates, down to half as many mistakes. At three quarters that is called out once. Over 0.6 their mistakes also move the crowd less and less, down to a twentieth, or to half while an attack of the player is on them. The player's always count in full. So a clear lead is held with attacks and not by itself. After each loss they make 12 % more on Hard and Expert, 24 % more on Medium and 30 % more on Easy, for up to six losses, so nobody is stuck at one for good. While the player's Stage Power is on, 15 to 30 points come on top.
 - Each phrase the player finishes loads an attack, at most three, and never the same one twice in a row. Tilting the guitar or the Stage Power button sends one, the newest first: dead frets (4 s, every note is missed), a broken string (8 s, every note on that fret is missed) and Lefty Flip (6 s, 60 points more misses). An attack also starts Stage Power for as much as one phrase gives, even with less than half a meter, and leaves the rest of the meter for the others.
 - In a simulation on Hard, someone who misses 5 % of the notes nearly always wins. Someone who misses 10 % and uses their attacks beats Keith more than nine times out of ten and the Headliner seven times out of ten, with the others in between. Without attacks Keith still loses nine times out of ten, but the last four bosses only three to six times out of ten. And someone who misses 5 % until the last 30 seconds, and then every fourth note, loses about half of the battles. The tests keep it near that.
 - In the last 30 seconds mistakes count triple, also with overtime, and the boss attacks as soon as the call about that has been read and their trick leaves room for it (the Headliner does not, because that is when Silence comes). What the boss only misses because of an attack or the Stage Power of the player counts once, as always. Otherwise it would be best to save every attack for the end. In the simulation that now makes little difference against most bosses, and it is much worse against Lorraine and the Headliner.
@@ -91,6 +91,8 @@ The boss plays the lead part too, on a second highway next to the player's, as a
 ### The introduction and the acts
 
 Songs begin two seconds before their music. For a boss the mod lets the game begin 6.5 seconds earlier, and uses that time to show who they are, with a camera of our own from the front. They also act, for 2.4 seconds each: with a kick or a jump when they send something or their trick begins, by holding their head or bending double when an attack hits them or they lose the lead (for 3.4 seconds, and nothing cuts the first two short), with a taunt when they take it or have had nothing to do for 11 seconds, and at the end. A boss who has lost drops to their knees and stays there for as long as the results are open. Two out of three shots of the stage are of the boss, and all of them in the last 20 seconds. Until the battle is decided the other guitarist gets no shot of their own, because they would look like the one to beat. The moves are the game's own animations for guitarists. Each change of move is hidden behind a cut, because the animations do not fit together.
+
+These are the tricks. Some of them, and some attacks, are different with the setting `ChangeYourNotes` off, see [below](#with-the-notes-as-they-were-written).
 
 | Trick | What happens |
 |---|---|
@@ -106,6 +108,27 @@ Songs begin two seconds before their music. For a boss the mod lets the game beg
 - When things happen follows from the time in the song, except the bell, which waits until you have an attack or enough Stage Power to use. After a pause the game goes back 2.5 seconds, and the boss waits until the song is where it was.
 - If a game update breaks a battle, the bosses are off until the next start, and their songs can still be played and passed.
 - The boss modifiers in the game itself are made for its Tour mode, such as one that steals Tour money. We use its note changes (taps, strums and extra notes) and do the rest ourselves.
+
+### With the notes as they were written
+
+With `ChangeYourNotes` set to `false` no boss changes what the player has to play. What the player sends to the boss stays the same. The campaign page, the introduction and the signs say what the boss does then.
+
+| Boss | Usually | With the setting off |
+|---|---|---|
+| Keith | Lights out, amp overload | The same |
+| Kid Kickflip | All taps, and the notes come in faster. Lefty flip | The notes come in faster, but are not all taps. A broken string |
+| Lorraine | The bell, a broken string | The same |
+| The Foreman | All strums, and overtime. Dead frets | Overtime, without the strums. Dead frets |
+| The Choirmaster | Notes in twos and threes. Amp overload and dead frets | The bell. Amp overload and dead frets |
+| Goldie | The paid crowd. Lefty flip and a broken string | The paid crowd. Dead frets and a broken string |
+| The Headliner | The four rounds. All four attacks | The four rounds. The same attacks without lefty flip |
+| Jon Protello | Amp overload, difficulty up, double notes, whammy bar | Amp overload, whammy bar |
+| Count Chopula | What Jon Protello has, and a broken string | Amp overload, whammy bar, broken string |
+| Hal Fyre | What Count Chopula has, and lefty flip | Amp overload, whammy bar, broken string |
+
+- Where that makes a boss of The Last Signal easier or harder, they miss more or fewer notes than usual, with numbers for each difficulty. We let the computer play 4,000 battles against each on every difficulty, and it wins about as often as usual, at most 3 in 100 battles more or less. The last battle is the hardest on every difficulty here too.
+- The bosses of Guitar Hero III have the same numbers as usual. In our simulation the winner depends on how many battle phrases the player finishes, and hardly on what the boss sends, so it cannot tell if they are as hard.
+- How much harder all strums and notes in twos and threes are, or how much easier all taps are, is a guess, and has to be tuned by playing. The simulated player finds them as easy as other notes. It matters: on Hard, someone who misses two more notes in a hundred beats the Foreman or the Choirmaster in about 55 of 100 battles instead of 87. So with the setting off these two may be easier than usual.
 
 ### On stage
 
@@ -125,6 +148,8 @@ The rules and numbers are those of the boss battles in Guitar Hero III, as other
 - If you lose you get the game's own fail menu, 1.5 seconds later so that you see it happen. It starts on Restart Song, and says who won. A win ends the song after 0.8 seconds. Only after Hal Fyre the song jumps to its last 51 seconds, and you play those alone and cannot fail any more. The win counts before that, so leaving early loses nothing. A win gives 3 to 5 stars for how full your rock meter is.
 - After four lost battles you may skip Jon Protello or Count Chopula, with green while you hold orange on the campaign page. Then the encore is open, but the boss does not count as passed. You can beat them later. Hal Fyre cannot be skipped. The lost battles are counted for each difficulty, and only until the game closes.
 - There is no battle in practice. If the boss is not on stage any more, the song goes on without the battle. If your guitar drops out, the boss leaves too, and the game closes the song as it always does. The log says why.
+
+Who has an attack is for the usual setting, see [above](#with-the-notes-as-they-were-written).
 
 | Attack | What it does | Until | Who has it |
 |---|---|---|---|

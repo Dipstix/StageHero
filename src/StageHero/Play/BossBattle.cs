@@ -75,7 +75,7 @@ internal sealed class BossBattle
         if (Highway == null)
         {
             Highway = player.TryCast<FiveFretController>()?.Highway;
-            if (Highway != null && Boss.Gimmick.Trick == Trick.FastTaps)
+            if (Highway != null && Boss.Gimmick.Trick is Trick.FastTaps or Trick.FastNotes)
             {
                 _speed = Highway._trackSpeedMultiplier;
                 Highway._trackSpeedMultiplier *= Math.Clamp(FastestNotes / Highway.EffectiveTrackSpeed, 1, FasterNotes);
@@ -131,7 +131,7 @@ internal sealed class BossBattle
         (health.HealthOnNoteHit, health.HealthOnNoteHitSp, health.HealthOnNoteMiss, health.HealthOnOverhit) = crowd;
     }
 
-    private static NoteModifier NotesFor(Boss boss) => boss.Gimmick.KeepsNotes ? NoteModifier.None : boss.Gimmick.Trick switch
+    private static NoteModifier NotesFor(Boss boss) => boss.Gimmick.Trick switch
     {
         Trick.FastTaps => NoteModifier.AllTaps,
         Trick.AllStrums => NoteModifier.AllStrums,
