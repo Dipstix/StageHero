@@ -31,6 +31,7 @@ internal sealed class SongListPanel
     private readonly SongListView _view = new();
     private readonly CampaignMenuView _menuView = new();
     private readonly MenuEntry _entry = new();
+    private readonly StoryPanel _story;
 
     private readonly List<CareerBook> _allCareers = new();
     private readonly List<SongPicker> _pickers = new();
@@ -46,7 +47,8 @@ internal sealed class SongListPanel
 
     /// <param name="saves">The folder for the player's progress.</param>
     /// <param name="keepsNotes">The bosses may not change what the player has to play.</param>
-    public SongListPanel(SongLibrary library, SongPlayer player, Hotkey key, GuitarPanel guitarTest, Notice notice, string saves, bool keepsNotes)
+    /// <param name="showsScenes">The story is told between the stages.</param>
+    public SongListPanel(SongLibrary library, SongPlayer player, Hotkey key, GuitarPanel guitarTest, Notice notice, string saves, bool keepsNotes, bool showsScenes)
     {
         _library = library;
         _player = player;
@@ -55,16 +57,17 @@ internal sealed class SongListPanel
         _notice = notice;
         _saves = saves;
         _keepsNotes = keepsNotes;
+        _story = new StoryPanel(_green, showsScenes);
         GameHooks.MenuInput = OnMenuInput;
     }
 
     public bool IsOpen => _state.IsOpen;
 
     /// <summary>The Id of the song that the player should hear a part of now, or null.</summary>
-    public string? SongToHear => IsInSongs ? Picker.SongToHear?.Id : null;
+    public string? SongToHear => IsInSongs && !_story.IsOn ? Picker.SongToHear?.Id : null;
 
-    /// <summary>The music of the main menu does not fit now, because the songs are heard here or because one is about to start.</summary>
-    public bool NeedsSilence => IsInSongs || _player.Active;
+    /// <summary>The music of the main menu does not fit now, because the songs are heard here or because one is about to start. It does fit the story.</summary>
+    public bool NeedsSilence => IsInSongs && !_story.IsOn || _player.Active;
 
     private bool IsInSongs => _state.IsOpen && !_isChoosing;
 
@@ -109,7 +112,8 @@ internal sealed class SongListPanel
         _shield.Set(_state.IsOpen || _player.Starting || TestHasMenu);
         if (_state.IsOpen && _isChoosing) _menuView.Show(_menu!, _pickers, _notice, greenWorks: !_green.IsUp(now), now);
         else _menuView.Hide();
-        if (IsInSongs) _view.Show(Picker, _venuesAreOff, _notice, greenWorks: !_green.IsUp(now), Careers.IsSaved, now);
+        _story.Update(IsInSongs, now);
+        if (IsInSongs && !_story.IsOn) _view.Show(Picker, _venuesAreOff, _notice, greenWorks: !_green.IsUp(now), Careers.IsSaved, now);
         else _view.Hide();
     }
 
@@ -124,6 +128,7 @@ internal sealed class SongListPanel
         _shield.Set(false);
         _view.Hide();
         _menuView.Hide();
+        _story.Forget();
         _entry.Remove();
     }
 
@@ -158,7 +163,12 @@ internal sealed class SongListPanel
             if (problem is not null) _notice.Show(problem, Tone.Problem, 12);
         }
 
-        if (!goOn) _isChoosing = _menu is not null;
+        if (!goOn)
+        {
+            _isChoosing = _menu is not null;
+            _story.Forget();
+        }
+
         _venuesAreOff = SongPlayer.VenuesAreOff;
         _state.Open();
         if (!_isChoosing) ShowCampaign();
@@ -176,11 +186,12 @@ internal sealed class SongListPanel
     {
         _isChoosing = false;
         Picker.ForgetHeldButtons();
-        ShowNews();
+        _story.Tell(Careers, Picker.Career.Level, Time.unscaledTimeAsDouble, ShowNews);
     }
 
     private void Close()
     {
+        _story.Close();
         _state.Close();
         _notice.Clear(); // it would go on over the game's own pages
         _entry.Select();
@@ -226,7 +237,14 @@ internal sealed class SongListPanel
         var ending = _player.Active && GameScenes.InSong && _player.Finale.GameIsLeaving(Time.unscaledTimeAsDouble); // its fail menu may still be there
         if (!_gate.BelongsToMod(player, button, phase, wasOpen || test || ending || _player.Starting)) return false;
 
-        switch (new MenuPage(wasOpen, test, _player.Starting, ManyCampaigns: _menu is not null, _isChoosing).StepFor(player, button, phase))
+        var step = new MenuPage(wasOpen, test, _player.Starting, ManyCampaigns: _menu is not null, _isChoosing).StepFor(player, button, phase);
+        if (_story.IsOn && step is not (MenuStep.Nothing or MenuStep.GuitarTest))
+        {
+            if (_story.Press(button, phase, Time.unscaledTimeAsDouble)) Sounds?.PlaySubmitSound();
+            return true;
+        }
+
+        switch (step)
         {
             case MenuStep.GuitarTest:
                 ToggleGuitarTest();
@@ -256,6 +274,14 @@ internal sealed class SongListPanel
 
     private void MoveInSongs(MenuButton button, MenuPhase phase)
     {
+        if (Picker.AsksForStory(button, phase) && Picker.Slot is { } slot && _story.TellAgain(Picker.Career, slot.Stage, Time.unscaledTimeAsDouble))
+        {
+            Sounds?.PlaySubmitSound();
+            Picker.ForgetHeldButtons(); // the page does not hear about those that are let go during a scene
+            _notice.Clear();
+            return;
+        }
+
         var before = (Picker.Slot, Picker.Career.Level);
         var venue = Picker.Venue;
         Picker.Press(button, phase);
@@ -309,7 +335,13 @@ internal sealed class SongListPanel
         if (HasProblem()) return;
         Sounds?.PlaySubmitSound();
         _notice.Clear(); // or the last song's message would be drawn over this one
-        _player.Start(choice, now);
+        _story.Tell(Careers, choice.Level, now, () => Start(choice)); // on a difficulty that the player has only just chosen
+    }
+
+    private void Start(SongChoice choice)
+    {
+        if (HasProblem()) return; // it may have come up during a scene
+        _player.Start(choice, Time.unscaledTimeAsDouble);
         _state.Close();
     }
 

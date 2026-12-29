@@ -2,7 +2,7 @@ namespace StageHero.Careers;
 
 using StageHero.Songs; // in here because the game has a namespace called Song, which would win over ours
 
-/// <summary>The player's careers, one for each difficulty. A career is saved from its first passed song on.</summary>
+/// <summary>The player's careers, one for each difficulty. A career is saved from its first passed song or scene on.</summary>
 public sealed class CareerBook
 {
     /// <summary>After this many lost battles the player may skip the boss, as in the original.</summary>
@@ -93,11 +93,18 @@ public sealed class CareerBook
         return news;
     }
 
+    /// <summary>The player has seen the scene that was due on this difficulty, so it does not come again.</summary>
+    public void SceneTold(Level level)
+    {
+        this[level].SceneTold();
+        Save(level);
+    }
+
     private void Save(Level level)
     {
         _saved[level] = this[level].Save();
         IsSaved = TrySave();
-        if (!IsSaved) _news = _news! with { Text = $"Your progress is not being saved! {_news.Text}", Tone = Tone.Problem };
+        if (!IsSaved && _news is not null) _news = _news with { Text = $"Your progress is not being saved! {_news.Text}", Tone = Tone.Problem };
     }
 
     private bool TrySave()

@@ -75,6 +75,9 @@ public sealed class SongPicker
         return true;
     }
 
+    /// <summary>The player asks how they came to this stage: with yellow while orange is held.</summary>
+    public bool AsksForStory(MenuButton button, MenuPhase phase) => _orangeIsDown && button == MenuButton.Yellow && phase == MenuPhase.Press;
+
     public void Press(MenuButton button, MenuPhase phase)
     {
         if (button == MenuButton.Orange) _orangeIsDown = phase != MenuPhase.Release;
