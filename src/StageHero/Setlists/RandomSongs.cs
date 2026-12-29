@@ -15,12 +15,13 @@ public sealed class RandomSongs
         _random = random;
     }
 
-    public int CountOn(Level level) => _songs.Count(song => song.Rating(level) is not null);
+    /// <summary>What it picks from.</summary>
+    public IReadOnlyList<Song> SongsOn(Level level) => _songs.Where(song => song.Rating(level) is not null).ToList();
 
     /// <summary>Different songs, from easy to hard, so that the hardest is the finale. Fewer if there are not that many.</summary>
     public IReadOnlyList<Song> Pick(int count, Level level)
     {
-        var all = _songs.Where(song => song.Rating(level) is not null).ToList();
+        var all = SongsOn(level);
         count = Math.Min(count, all.Count);
         _recent.RemoveRange(0, Math.Clamp(_recent.Count - Math.Min(all.Count / 2, all.Count - count), 0, _recent.Count));
 

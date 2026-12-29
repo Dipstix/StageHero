@@ -37,7 +37,7 @@ Tour deals you a new run every time. Stage Hero gives you careers you keep, with
 
 You play all of them from the main menu, with your guitar from start to finish, on Easy, Medium, Hard and Expert. Each difficulty has its own progress. Career songs leave your scores, XP, achievements and the leaderboards alone.
 
-Just want to play? **Setlists** gives you a random song, a random set, or your own list of songs in a row, and there your scores do count.
+Just want to play? **Setlists** gives you a random song, a random set, or your own list of songs in a row, and there your scores count as always.
 
 Also in it: a preview of each song, a guitar test, and two tweaks for the whole game: no intro videos, and frets that stay lit while you hold them.
 
@@ -197,7 +197,7 @@ Press **F8**, or **Start** on the Stage Hero page. The test shows whether each f
 <details>
 <summary><b>Can it damage my save, or change my scores?</b></summary>
 
-No. Stage Hero keeps its own progress in `%APPDATA%\StageHero`, and never writes to Stage Tour's saves. Songs you start from the game's own menus count as they always do.
+No. Careers have their own progress in `%APPDATA%\StageHero`, and change nothing in Stage Tour. Songs in a setlist are normal songs of the game, so your scores there count as they always do. So do songs you start from the game's own menus.
 </details>
 
 <details>

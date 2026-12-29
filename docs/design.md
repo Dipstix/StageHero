@@ -181,8 +181,9 @@ A random song, a random set of five, and up to 20 setlists of the player's own w
 - They have all songs that the game lists and that have a rating for lead guitar, also those of other mods. A song that another mod or a career adds keeps its own rules about scores.
 - A random set goes from easy to hard, like a night on stage. Random songs do not come twice until half of all songs have had their turn. That is forgotten when the game closes.
 - The venue is the game's own number for any venue, which it reads again for each song.
-- The difficulty is the one in the player's profile, as on the game's own difficulty screen.
-- They are saved in `setlists.json` in the same careful way as the careers. Songs that are not in the game now stay in the file and are skipped.
+- The difficulty is the one in the player's profile, as on the game's own difficulty screen. The page reads it when it opens, and writes it when a set starts.
+- The first page opens first, also for a player with a single career. That is one press more on the way to the career, but nobody has to find the setlists.
+- They are saved in `setlists.json` in the same careful way as the careers. Songs that are not in the game now stay in the file and are skipped. They do not count towards the 30, and go when the player takes out the last song that is there.
 - One player on lead guitar, like the careers. The game could do it for more, so that can come later *(proposed)*.
 
 ## The look

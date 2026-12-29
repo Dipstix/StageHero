@@ -51,7 +51,7 @@ internal static class SongReader
     {
         var about = entry.Song;
         return new Song(
-            entry.Id, about.Name.Original, string.Join(", ", about.Artist.Select(artist => artist.Original)), about.SongLengthSeconds,
+            entry.Id, about.Name.Original ?? "", string.Join(", ", about.Artist.Select(artist => artist.Original)), about.SongLengthSeconds,
             Rating(entry, Difficulty.Easy), Rating(entry, Difficulty.Medium), Rating(entry, Difficulty.Hard), Rating(entry, Difficulty.Expert));
     }
 

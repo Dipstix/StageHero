@@ -52,7 +52,7 @@ internal sealed class CampaignMenuView
 
         _sheet.Icon(strip.x + 30f, strip.y + 26f, 48f, Icon.Music, Colors.Orange);
         _sheet.Text(new Rect(strip.x + 104f, strip.y + 4f, 420f, strip.height), "SETLISTS", Typeface.Title, 64, selected ? Color.white : Colors.Dim);
-        _sheet.Text(new Rect(strip.x + 360f, strip.y, strip.width - 396f, strip.height), "A random song, a random set, or your own list of songs in a row. Your scores count.", Typeface.Body, 28, selected ? Colors.Text : Colors.Dim, TextAnchor.MiddleRight);
+        _sheet.Text(new Rect(strip.x + 360f, strip.y, strip.width - 396f, strip.height), "A random song, a random set, or your own list of songs in a row.", Typeface.Body, 28, selected ? Colors.Text : Colors.Dim, TextAnchor.MiddleRight);
     }
 
     private void DrawCard(Career career, Rect card, bool selected)

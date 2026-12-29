@@ -1,3 +1,4 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 
 namespace StageHero;
@@ -9,7 +10,8 @@ namespace StageHero;
 /// <typeparam name="T">What is in it. It needs a Version, and changing a name or a meaning in it needs a new one and a way to read the old one.</typeparam>
 public sealed class SaveFile<T> where T : class
 {
-    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+    // The player may read and change it, so an é stays an é.
+    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private readonly string _path;
     private readonly int _version;

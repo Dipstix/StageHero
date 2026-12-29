@@ -1,3 +1,4 @@
+using StageHero.Careers;
 using StageHero.Play;
 using StageHero.Setlists;
 using StageHero.Songs;
@@ -79,12 +80,25 @@ public sealed class SetlistBookTests : IDisposable
     }
 
     [Fact]
+    public void A_setlist_whose_songs_are_gone_can_still_be_removed_and_filled()
+    {
+        Make(Open(), Enumerable.Range(0, SetlistBook.MostSongs).ToArray());
+        var without = new SetlistBook(_songs.Skip(30).ToList(), _folder, _errors.Add);
+        var setlist = without.Toggle(without.Setlists[0], _songs[33]); // those that are gone do not count
+        Assert.Equal(31, setlist.Songs.Count);
+        Assert.Empty(without.Toggle(setlist, _songs[33]).Songs);
+        Assert.Empty(Open().Setlists);
+    }
+
+    [Fact]
     public void The_player_can_change_a_name_in_the_file()
     {
         Make(Open(), 7);
-        System.IO.File.WriteAllText(File, System.IO.File.ReadAllText(File).Replace("Setlist 1", "Friday night"));
+        System.IO.File.WriteAllText(File, System.IO.File.ReadAllText(File).Replace("Setlist 1", "Rock & Roll é"));
         var book = Open();
-        Assert.Equal("Friday night", book.Setlists.Single().Name);
+        Assert.Equal("Rock & Roll é", book.Setlists.Single().Name);
+        book.Toggle(book.Setlists.Single(), _songs[8]);
+        Assert.Contains("Rock & Roll é", System.IO.File.ReadAllText(File)); // so that they can change it again
         Assert.Equal("Setlist 1", book.Add().Name);
     }
 
@@ -117,6 +131,7 @@ public sealed class SetlistBookTests : IDisposable
         Assert.Contains("not saved", book.Problem);
         Assert.Single(Make(book, 7).Songs);
         Assert.Contains("not saved", book.Problem);
+        Assert.False(book.IsSaved);
         Assert.Equal(newer, System.IO.File.ReadAllText(File));
     }
 
@@ -177,8 +192,8 @@ public class RandomSongsTests
     public void Songs_without_a_guitar_part_on_this_difficulty_are_left_out()
     {
         var random = new RandomSongs(new[] { Songs[0], Songs[1] with { Easy = null } }, new Random(1));
-        Assert.Equal(1, random.CountOn(Level.Easy));
-        Assert.Equal(2, random.CountOn(Level.Hard));
+        Assert.Single(random.SongsOn(Level.Easy));
+        Assert.Equal(2, random.SongsOn(Level.Hard).Count);
         for (var i = 0; i < 20; i++) Assert.Equal("s0", random.Pick(5, Level.Easy).Single().Id);
     }
 }
@@ -367,6 +382,20 @@ public sealed class SetlistEditorTests : IDisposable
     }
 
     [Fact]
+    public void Any_title_can_be_sorted_and_those_with_the_same_letter_are_together()
+    {
+        var titles = new[] { "Zoo", "Æon", "", "\ud83c", "🎸 Solo", "Ärger", "Ｆull", "Fun", "The ", "Øre", "Over", "az", "ßa", "東京" };
+        var songs = titles.Select((title, i) => Make($"{i}", title, title, 60, 1)).ToList();
+        var editor = new SetlistEditor(_book, songs, _book.Add(), Level.Hard);
+        for (var i = 0; i < 2; i++, editor.Press(MenuButton.Blue, MenuPhase.Press))
+        {
+            var groups = editor.Songs.Select(editor.GroupOf).ToList();
+            Assert.Equal(groups.Distinct().Count(), 1 + groups.Zip(groups.Skip(1)).Count(pair => pair.First != pair.Second));
+            Assert.Equal("#", groups[0]);
+        }
+    }
+
+    [Fact]
     public void Green_puts_a_song_in_at_the_end_or_takes_it_out()
     {
         Assert.True(_editor.Toggle());
@@ -445,4 +474,147 @@ public class SetRunTests
     public void Nothing_happens_without_one() => Assert.Equal(SetChange.None, Update(1, inMenu: true));
 
     private SetChange Update(double now, bool inMenu = false, bool inResults = false, bool loading = false) => _run.Update(inMenu, inResults, loading, now);
+}
+
+public sealed class SetlistPagesTests : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), $"StageHero tests {Guid.NewGuid()}");
+    private readonly IReadOnlyList<Song> _songs = TestSongs.Make(40);
+    private readonly Messages _messages = new();
+    private readonly SetlistPages _pages;
+
+    public SetlistPagesTests() => _pages = new SetlistPages(_songs, new SetlistBook(_songs, _folder, _ => { }), new RandomSongs(_songs, new Random(1)), Level.Hard, _messages);
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
+    }
+
+    [Fact]
+    public void Nothing_changes_and_a_message_stays_when_a_button_is_held_or_let_go()
+    {
+        MakeSetlist();
+        for (var line = 0; line < 4; line++, _pages.Press(MenuButton.Down, MenuPhase.Press))
+        {
+            _messages.Show("Why it does not start", Tone.Plain);
+            foreach (var button in Enum.GetValues<MenuButton>())
+            {
+                Assert.False(_pages.Press(button, MenuPhase.Hold));
+                Assert.False(_pages.Press(button, MenuPhase.Release));
+            }
+
+            Assert.Same(_pages.Menu.Songs, _pages.Menu.Songs);
+            Assert.NotEqual("", _messages.Text);
+        }
+
+        Assert.Equal("", _messages.Text); // it goes when the player does
+    }
+
+    [Fact]
+    public void Coming_from_the_first_page_always_leads_to_the_setlists()
+    {
+        MakeSetlist();
+        _pages.Press(MenuButton.Yellow, MenuPhase.Press);
+        Assert.Equal(ModPage.AllSongs, _pages.Page);
+        Assert.Equal(_pages.Editor!.Song.Id, _pages.SongToHear);
+
+        _pages.Enter(Level.Easy); // F9 closed everything, and the player chose another difficulty in the game
+        Assert.Equal(ModPage.Setlists, _pages.Page);
+        Assert.Equal(SetKind.Own, _pages.Menu.Line.Kind);
+        Assert.Equal(Level.Easy, _pages.Menu.Level);
+        Assert.Null(_pages.SongToHear);
+    }
+
+    [Fact]
+    public void The_random_set_stays_when_the_difficulty_does()
+    {
+        _pages.Press(MenuButton.Down, MenuPhase.Press);
+        var set = _pages.Menu.Songs;
+        _pages.Enter(Level.Hard);
+        Assert.Same(set, _pages.Menu.Songs);
+        _pages.Enter(Level.Expert);
+        Assert.NotSame(set, _pages.Menu.Songs);
+    }
+
+    [Fact]
+    public void Orange_does_not_stay_down_when_it_is_let_go_elsewhere()
+    {
+        MakeSetlist();
+        _pages.Press(MenuButton.Yellow, MenuPhase.Press);
+        _pages.PressInAllSongs(MenuButton.Orange, MenuPhase.Press);
+        _pages.ForgetHeldButtons();
+        _pages.PressInAllSongs(MenuButton.Down, MenuPhase.Press);
+        Assert.Equal(1, _pages.Editor!.Selected);
+    }
+
+    [Fact]
+    public void Green_on_the_last_line_makes_a_setlist_and_a_full_one_says_so()
+    {
+        _pages.Press(MenuButton.Up, MenuPhase.Press);
+        Assert.Null(_pages.TakeSet());
+        Assert.Equal(ModPage.AllSongs, _pages.Page);
+        for (var i = 0; i < SetlistBook.MostSongs; i++, _pages.PressInAllSongs(MenuButton.Down, MenuPhase.Press)) Assert.True(_pages.ToggleSong());
+        Assert.False(_pages.ToggleSong());
+        Assert.Contains("30", _messages.Text);
+        _pages.BackToSetlists();
+        Assert.Equal("", _messages.Text);
+        Assert.Equal(30, _pages.TakeSet()!.Songs.Count);
+    }
+
+    private void MakeSetlist()
+    {
+        _pages.Press(MenuButton.Up, MenuPhase.Press);
+        _pages.TakeSet();
+        _pages.ToggleSong();
+        _pages.BackToSetlists();
+        Assert.Equal(SetKind.Own, _pages.Menu.Line.Kind);
+    }
+
+    private sealed class Messages : INotice
+    {
+        public string Text { get; private set; } = "";
+
+        public void Show(string text, Tone tone, double seconds = 6) => Text = text;
+
+        public void Clear() => Text = "";
+    }
+}
+
+public sealed class SetTextsTests : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), $"StageHero tests {Guid.NewGuid()}");
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
+    }
+
+    [Theory]
+    [InlineData(59, "0:59")]
+    [InlineData(600, "10:00")]
+    [InlineData(3900, "1:05:00")]
+    public void Lengths_are_right_for_long_songs_too(double seconds, string expected) => Assert.Equal(expected, SetTexts.Time(seconds));
+
+    [Fact]
+    public void An_empty_setlist_has_no_length()
+    {
+        Assert.Equal("No songs", SetTexts.Size(Array.Empty<Song>()));
+        Assert.StartsWith("1 song, ", SetTexts.Size(TestSongs.Make(1)));
+    }
+
+    [Fact]
+    public void It_only_promises_scores_and_venues_that_the_player_gets()
+    {
+        var songs = TestSongs.Make(8);
+        var normal = Menu(songs);
+        Assert.Equal("Your scores count as always. The game picks a venue for each song.", SetTexts.About(normal, venuesAreOff: false));
+        Assert.Equal("Your scores count as always.", SetTexts.About(normal, venuesAreOff: true));
+
+        var mixed = Menu(songs.Append(songs[0] with { Id = Song.OurPrefix + "x" }).ToList());
+        Assert.Contains("but not in songs that Stage Hero adds", SetTexts.About(mixed, venuesAreOff: false));
+        mixed.Press(MenuButton.Up, MenuPhase.Press);
+        Assert.Equal("", SetTexts.About(mixed, venuesAreOff: false)); // a new one has nothing to play yet
+    }
+
+    private SetlistMenu Menu(IReadOnlyList<Song> songs) => new(new SetlistBook(songs, _folder, _ => { }), new RandomSongs(songs, new Random(1)), Level.Hard);
 }

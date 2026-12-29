@@ -50,7 +50,7 @@ Back to [Stage Hero](../README.md)
 
 - A song counts from the moment the stage says so. Quitting after that does not lose it.
 - Songs are played at their stage's venue. Another venue you pick with yellow (without orange) stays until you go to another stage.
-- Songs started from the Stage Hero page do not count in Stage Tour: no scores, XP, unlocks, achievements or leaderboards. Songs you start from the game's own menus count there as usual, but not in the career.
+- Career songs do not count in Stage Tour: no scores, XP, unlocks, achievements or leaderboards. Songs you start from the game's own menus count there as usual, but not in the career.
 - Your career is saved in `%APPDATA%\StageHero\career.json`, away from the game's saves. It stays there if you remove the mod or the game. To start this career again, close the game and delete both `career.json` and `career.json.bak`.
 - A backup is kept next to it as `career.json.bak`, and Stage Hero uses that by itself if the save is lost or damaged. If neither can be read, it says so and saves nothing, so that nothing is overwritten.
 - Songs that a game update adds join the stage they fit as secret songs. The other songs stay in their stages, and a song you passed keeps counting if an update removes it.
@@ -65,13 +65,14 @@ Open **Stage Hero**, strum to **Setlists** at the bottom of its first page, and 
 - **Random song**: one of all the songs in your game. You find out which on stage. No song comes twice until half of them have had their turn.
 - **Random set**: five songs, from easy to hard. You see them first, and **yellow** picks others.
 - **New setlist**: put in up to 30 songs of your own choice with **green**. They are played in the order in which you pick them. **Blue** sorts all songs by title, artist, intensity or length, and **orange** with a strum jumps ahead. **Red** goes back, and everything is already saved.
-- **Your setlists** are between those. **Green** plays one, and **yellow** changes it. Take all songs out to remove it.
+- **Your setlists** are between those. **Green** plays one, and **yellow** changes it. Take all songs out to remove it. Songs that are not in your game now, for example because you removed the mod that adds them, stay in it until then and are skipped.
 
 **Good to know**
 
 - Songs in a setlist are normal songs of Stage Tour. Your scores, XP, achievements and leaderboards work as when you start them from the game's own menus, and nothing counts for a career. Songs that Stage Hero adds from your own folder never count in Stage Tour.
-- Each song is at another venue, picked by the game.
-- **Blue** on the setlists page changes the difficulty, and the game keeps that as your difficulty.
+- The game picks a venue for each song.
+- To stop before the end, pause and leave the song. You are back in the menu then, and the results you had count.
+- **Blue** on the setlists page changes the difficulty. When you play, the game keeps it as your difficulty.
 - Songs of other mods are in the list too, if they have a lead guitar part.
 - Your setlists are in `%APPDATA%\StageHero\setlists.json`. Close the game and open that file with Notepad to give one a name of your own.
 

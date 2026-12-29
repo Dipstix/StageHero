@@ -41,7 +41,7 @@ public sealed class SetlistBook
         catch (Exception error)
         {
             // Saving now would replace setlists that someone may still be able to repair.
-            _canSave = false;
+            _canSave = IsSaved = false;
             logError($"The saved setlists could not be read, so nothing is saved until this is solved and the game is restarted. {error.Message}");
             Problem = "Your setlists could not be read, so changes are not saved now. Restart to try again, or see BepInEx\\LogOutput.log.";
         }
@@ -51,6 +51,9 @@ public sealed class SetlistBook
     public string? Problem { get; private set; }
 
     public IReadOnlyList<Setlist> Setlists => _setlists;
+
+    /// <summary>What the player changes is still there after a restart.</summary>
+    public bool IsSaved { get; private set; } = true;
 
     public bool IsFull => _setlists.Count >= MostSetlists;
 
@@ -68,13 +71,15 @@ public sealed class SetlistBook
         static string NameOf(int number) => $"Setlist {number}";
     }
 
-    /// <summary>Puts a song at the end of a setlist, or takes it out if it is in there.</summary>
+    /// <summary>Puts a song at the end of a setlist, or takes it out if it is in there. Only songs that are in the game now count for how
+    /// many there are, because the player sees no others. So taking out the last of those empties the setlist.</summary>
     /// <returns>What the setlist is now, which is the same one if it is full.</returns>
     public Setlist Toggle(Setlist setlist, Song song)
     {
         var isIn = setlist.Songs.Contains(song.Id);
-        if (!isIn && setlist.Songs.Count >= MostSongs) return setlist;
+        if (!isIn && SongsIn(setlist).Count >= MostSongs) return setlist;
         var changed = setlist with { Songs = (isIn ? setlist.Songs.Where(id => id != song.Id) : setlist.Songs.Append(song.Id)).ToList() };
+        if (SongsIn(changed).Count == 0) changed = changed with { Songs = Array.Empty<string>() };
         _setlists[_setlists.FindIndex(list => ReferenceEquals(list, setlist))] = changed;
         Save();
         return changed;
@@ -90,10 +95,12 @@ public sealed class SetlistBook
         {
             _file.Save(new SavedSetlists(CurrentVersion, _setlists.Where(list => list.Songs.Count > 0).ToList()));
             Problem = null;
+            IsSaved = true;
         }
         catch (Exception error)
         {
             _logError($"The setlists could not be saved. {error}");
+            IsSaved = false;
             Problem = "Your setlists are not being saved! See BepInEx\\LogOutput.log.";
         }
     }

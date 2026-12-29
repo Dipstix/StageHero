@@ -1,3 +1,4 @@
+using System.Text;
 using StageHero.Play;
 
 namespace StageHero.Setlists;
@@ -40,7 +41,10 @@ public sealed class SetlistEditor
     /// <summary>The songs of the setlist, in the order in which they are played.</summary>
     public IReadOnlyList<Song> Chosen => _book.SongsIn(Setlist);
 
-    public bool IsFull => Setlist.Songs.Count >= SetlistBook.MostSongs;
+    public bool IsFull => Chosen.Count >= SetlistBook.MostSongs;
+
+    /// <summary>How many songs of the setlist are not in the game now.</summary>
+    public int Gone => Setlist.Songs.Count - Chosen.Count;
 
     /// <summary>The place of a song in the setlist from 1, or null if it is not in it.</summary>
     public int? PlaceOf(Song song) => Chosen.TakeWhile(chosen => chosen != song).Count() is var before && before < Chosen.Count ? before + 1 : null;
@@ -107,20 +111,26 @@ public sealed class SetlistEditor
 
     private IReadOnlyList<Song> Sorted()
     {
-        var byTitle = _all.OrderBy(song => Letter(song.Title) != "#").ThenBy(song => Bare(song.Title), StringComparer.InvariantCultureIgnoreCase);
+        var byTitle = InOrder(_all, song => song.Title);
         return (Sorting switch
         {
-            SongSorting.Artist => byTitle.OrderBy(song => Letter(song.Artist) != "#").ThenBy(song => Bare(song.Artist), StringComparer.InvariantCultureIgnoreCase),
+            SongSorting.Artist => InOrder(byTitle, song => song.Artist),
             SongSorting.Intensity => byTitle.OrderBy(song => song.Rating(_level) ?? float.MaxValue),
             SongSorting.Length => byTitle.OrderBy(song => song.Seconds),
             _ => byTitle.AsEnumerable(),
         }).ToList();
+
+        // First by letter, so that all songs with the same one are together.
+        static IOrderedEnumerable<Song> InOrder(IEnumerable<Song> songs, Func<Song, string> text) => songs
+            .OrderBy(song => Letter(text(song)) != "#").ThenBy(song => Letter(text(song)), StringComparer.InvariantCulture)
+            .ThenBy(song => Bare(text(song)), StringComparer.InvariantCultureIgnoreCase);
     }
 
+    /// <summary>The first letter without its accents, or "#" if it is something else.</summary>
     private static string Letter(string text)
     {
-        var first = Bare(text).Normalize(System.Text.NormalizationForm.FormD).FirstOrDefault();
-        return char.IsLetter(first) ? char.ToUpperInvariant(first).ToString() : "#";
+        var first = Bare(text).FirstOrDefault();
+        return char.IsLetter(first) ? char.ToUpperInvariant(first.ToString().Normalize(NormalizationForm.FormKD)[0]).ToString() : "#";
     }
 
     /// <summary>"The" does not count, as in a record shop.</summary>

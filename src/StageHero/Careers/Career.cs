@@ -18,6 +18,14 @@ public sealed record Stage(int Number, StageStory Story, IReadOnlyList<Slot> Slo
 /// <summary>What kind of message it is, which decides how it looks.</summary>
 public enum Tone { Good, Plain, Problem }
 
+/// <summary>Where the player reads short messages.</summary>
+public interface INotice
+{
+    void Show(string text, Tone tone, double seconds = 6);
+
+    void Clear();
+}
+
 /// <summary>What a song led to: a message, and the song to go to next, or null to stay at this one.</summary>
 public sealed record CareerNews(string Text, Slot? Next = null, Tone Tone = Tone.Good);
 

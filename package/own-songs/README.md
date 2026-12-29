@@ -10,7 +10,7 @@ Remember working your way up through **Guitar Hero I, II and III**? Now do it in
 - **The guitar battles are back.** Lefty flip, broken string, whammy bar: the lot
 - **New faces:** Jon Protello, Count Chopula and Hal Fyre
 - **All of Stage Hero too:** 95 songs from the game and seven more bosses, no extra songs needed
-- **No risk to your saves.** Scores, XP, achievements and leaderboards stay as they are
+- **No risk to your saves.** Careers leave your scores, XP, achievements and leaderboards as they are
 
 ![Jon Protello, Count Chopula and Hal Fyre](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-bosses.jpg)
 

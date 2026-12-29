@@ -8,7 +8,8 @@ public enum SetKind { RandomSong, RandomSet, Own, New }
 
 /// <summary>One line of the page.</summary>
 /// <param name="Setlist">Only for one that the player made.</param>
-public sealed record SetLine(SetKind Kind, Setlist? Setlist = null);
+/// <param name="Songs">Those of that setlist that are in the game now.</param>
+public sealed record SetLine(SetKind Kind, Setlist? Setlist, IReadOnlyList<Song> Songs);
 
 /// <summary>Songs to play in a row.</summary>
 public sealed record SetToPlay(string Name, IReadOnlyList<Song> Songs, Level Level);
@@ -44,27 +45,27 @@ public sealed class SetlistMenu
     public IReadOnlyList<Song> Songs => SongsOf(Line);
 
     /// <summary>How many songs a random one is picked from.</summary>
-    public int SongsToPickFrom => _random.CountOn(Level);
+    public int SongsToPickFrom => _random.SongsOn(Level).Count;
 
     /// <summary>How many songs of the selected setlist are not in the game now, or have no guitar part on this difficulty.</summary>
-    public int Missing => Line.Setlist is { } own ? own.Songs.Count - PlayableIn(own).Count : 0;
+    public int Missing => Line.Setlist is { } own ? own.Songs.Count - Playable.Count : 0;
+
+    /// <summary>The selected line has songs that Stage Hero itself added to the game, or may pick one.</summary>
+    public bool HasSongsThatNeverCount => (Line.Kind == SetKind.RandomSong ? _random.SongsOn(Level) : Songs).Any(song => song.IsOurs);
 
     public bool CanPlay => Line.Kind switch
     {
         SetKind.New => false,
         SetKind.RandomSong => SongsToPickFrom > 0,
-        _ => PlayableIn(Line).Count > 0,
+        _ => Playable.Count > 0,
     };
 
     /// <summary>Whether green or yellow starts to change a setlist here.</summary>
     public bool CanChange => Line.Kind == SetKind.Own || (Line.Kind == SetKind.New && !_book.IsFull);
 
-    public IReadOnlyList<Song> SongsOf(SetLine line) => line switch
-    {
-        { Setlist: { } own } => _book.SongsIn(own),
-        { Kind: SetKind.RandomSet } => _set,
-        _ => Array.Empty<Song>(),
-    };
+    public IReadOnlyList<Song> SongsOf(SetLine line) => line.Kind == SetKind.RandomSet ? _set : line.Songs;
+
+    private IReadOnlyList<Song> Playable => Songs.Where(song => song.Rating(Level) is not null).ToList();
 
     /// <summary>What to play if green is pressed now, or null for nothing. Asking for it picks the random songs, so ask once.</summary>
     public SetToPlay? TakeSet()
@@ -79,7 +80,7 @@ public sealed class SetlistMenu
                 Shuffle(); // the next one is another
                 return set;
             default:
-                return new SetToPlay(Line.Setlist!.Name, PlayableIn(Line), Level);
+                return new SetToPlay(Line.Setlist!.Name, Playable, Level);
         }
     }
 
@@ -95,9 +96,19 @@ public sealed class SetlistMenu
     public void Refresh(Setlist? last = null)
     {
         _book.Tidy();
-        Lines = new[] { new SetLine(SetKind.RandomSong), new SetLine(SetKind.RandomSet) }.Concat(_book.Setlists.Select(list => new SetLine(SetKind.Own, list))).Append(new SetLine(SetKind.New)).ToList();
+        var own = _book.Setlists.Select(list => new SetLine(SetKind.Own, list, _book.SongsIn(list)));
+        Lines = new[] { Without(SetKind.RandomSong), Without(SetKind.RandomSet) }.Concat(own).Append(Without(SetKind.New)).ToList();
         var at = last is null ? -1 : Lines.ToList().FindIndex(line => ReferenceEquals(line.Setlist, last));
         _place = at >= 0 ? at : Math.Min(_place, Lines.Count - 1);
+
+        static SetLine Without(SetKind kind) => new(kind, null, Array.Empty<Song>());
+    }
+
+    public void Choose(Level level)
+    {
+        if (level == Level) return;
+        Level = level;
+        Shuffle(); // a set for one difficulty may not go from easy to hard on another
     }
 
     public void Press(MenuButton button, MenuPhase phase)
@@ -112,15 +123,10 @@ public sealed class SetlistMenu
             case MenuButton.JumpEnd or MenuButton.JumpDown: _place = Lines.Count - 1; break;
             case MenuButton.Yellow when isPress && Line.Kind == SetKind.RandomSet: Shuffle(); break;
             case MenuButton.Blue when isPress:
-                Level = Level == Level.Expert ? Level.Easy : Level + 1;
-                Shuffle(); // a set for one difficulty may not go from easy to hard on another
+                Choose(Level == Level.Expert ? Level.Easy : Level + 1);
                 break;
         }
     }
 
     private void Shuffle() => _set = _random.Pick(RandomSetSize, Level);
-
-    private IReadOnlyList<Song> PlayableIn(SetLine line) => SongsOf(line).Where(song => song.Rating(Level) is not null).ToList();
-
-    private IReadOnlyList<Song> PlayableIn(Setlist own) => PlayableIn(new SetLine(SetKind.Own, own));
 }

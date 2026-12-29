@@ -35,6 +35,8 @@ internal sealed class SongListPanel
     private readonly CampaignMenuView _menuView = new();
     private readonly MenuEntry _entry = new();
     private readonly StoryPanel _story;
+    private readonly SetlistView _setlistView = new();
+    private readonly SetlistEditorView _editorView = new();
 
     private readonly List<CareerBook> _allCareers = new();
     private readonly List<SongPicker> _pickers = new();
@@ -124,8 +126,8 @@ internal sealed class SongListPanel
 
         _shield.Set(_state.IsOpen || IsStarting || TestHasMenu);
         var greenWorks = !_green.IsUp(now);
-        if (_state.IsOpen && _page == ModPage.Setlists) TrySetlists(setlists => setlists.Show(greenWorks, now));
-        else if (_setlists is not null) TrySetlists(setlists => setlists.Hide());
+        if (_state.IsOpen && _page == ModPage.Setlists) TrySetlists(setlists => Show(setlists, greenWorks, now));
+        else HideSetlists();
         if (_state.IsOpen && _page == ModPage.Start) _menuView.Show(_menu!, _pickers, _notice, greenWorks, now);
         else _menuView.Hide();
         _story.Update(IsInSongs, now);
@@ -144,7 +146,7 @@ internal sealed class SongListPanel
         _shield.Set(false);
         _view.Hide();
         _menuView.Hide();
-        _setlists?.Hide();
+        HideSetlists();
         _story.Forget();
         _entry.Remove();
     }
@@ -186,6 +188,7 @@ internal sealed class SongListPanel
             _story.Forget();
         }
 
+        _setlists?.ForgetHeldButtons();
         _venuesAreOff = SongPlayer.VenuesAreOff;
         _state.Open();
         if (_page == ModPage.Campaign) ShowCampaign();
@@ -295,9 +298,11 @@ internal sealed class SongListPanel
                 TrySetlists(setlists =>
                 {
                     if (setlists.Press(button, phase)) Sounds?.PlayNavigateSound();
+                    if (setlists.Page == ModPage.AllSongs) _green.Raise(Time.unscaledTimeAsDouble); // a green that was meant for the setlist must not put a song in
                 });
                 break;
             case MenuStep.ChangeSet:
+                if (!_green.Allows(Time.unscaledTimeAsDouble)) break;
                 TrySetlists(setlists =>
                 {
                     if (setlists.ToggleSong()) Sounds?.PlaySubmitSound();
@@ -399,10 +404,15 @@ internal sealed class SongListPanel
     {
         if (_setlists is null && !_setlistsFailed)
         {
-            try { _setlists = new SetlistPages(_saves, _notice); }
+            try
+            {
+                var songs = SongReader.ReadAll();
+                _setlists = new SetlistPages(songs, new SetlistBook(songs, _saves, Plugin.Logger.LogError), new RandomSongs(songs, new System.Random()), SongPlayer.PlayersLevel(), _notice);
+            }
             catch (Exception error) { DropSetlists(error); }
         }
 
+        TrySetlists(setlists => setlists.Enter(SongPlayer.PlayersLevel()));
         if (_setlists is not null) _page = ModPage.Setlists;
         else _notice.Show("The setlists do not work now. See BepInEx\\LogOutput.log.", Tone.Problem);
     }
@@ -412,11 +422,16 @@ internal sealed class SongListPanel
         if (!_green.Allows(now)) return;
         TrySetlists(setlists =>
         {
-            if (HasProblem()) return;
+            if (setlists.Menu.CanPlay && HasProblem()) return;
             if (setlists.TakeSet() is not { } set)
             {
                 if (setlists.Page == ModPage.Setlists) Sounds?.PlayErrorSound();
-                else Sounds?.PlaySubmitSound(); // a new setlist
+                else
+                {
+                    Sounds?.PlaySubmitSound();
+                    _green.Raise(now); // a second tap must not put a song in the new setlist
+                }
+
                 return;
             }
 
@@ -425,6 +440,26 @@ internal sealed class SongListPanel
             _sets.Start(set, now);
             _state.Close();
         });
+    }
+
+    private void Show(SetlistPages setlists, bool greenWorks, double now)
+    {
+        if (setlists.Editor is { } editor)
+        {
+            _setlistView.Hide();
+            _editorView.Show(editor, setlists.IsSaved, _notice, greenWorks, now);
+        }
+        else
+        {
+            _editorView.Hide();
+            _setlistView.Show(setlists.Menu, _venuesAreOff, _notice, greenWorks, now);
+        }
+    }
+
+    private void HideSetlists()
+    {
+        _setlistView.Hide();
+        _editorView.Hide();
     }
 
     /// <summary>The careers go on without the setlists.</summary>
@@ -437,13 +472,12 @@ internal sealed class SongListPanel
 
     private void DropSetlists(Exception error)
     {
-        var setlists = _setlists;
         _setlists = null;
         _setlistsFailed = true;
         if (_page == ModPage.Setlists) _page = ModPage.Start;
         Plugin.Logger.LogError($"The setlists failed and are off until the game is restarted. The careers carry on. {error}");
         _notice.Show("The setlists do not work now. See BepInEx\\LogOutput.log.", Tone.Problem);
-        setlists?.Hide();
+        HideSetlists();
     }
 
     /// <summary>The game's own menu sounds, or null while it has none loaded.</summary>

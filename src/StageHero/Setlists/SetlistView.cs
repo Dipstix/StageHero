@@ -1,4 +1,3 @@
-using System.Globalization;
 using StageHero.Look;
 using StageHero.Play;
 using StageHero.Songs;
@@ -26,7 +25,7 @@ internal sealed class SetlistView
     }
 
     /// <summary>Shows the page. Like the campaign page it is only worked out again if it changed, or once a second.</summary>
-    public void Show(SetlistMenu menu, Notice notice, bool greenWorks, double now)
+    public void Show(SetlistMenu menu, bool venuesAreOff, Notice notice, bool greenWorks, double now)
     {
         var wanted = (menu.Selected, menu.Songs, menu.Lines, menu.Level, notice.Read(), greenWorks, (Screen.width, Screen.height, (long)now));
         if (wanted.Equals(_drawn)) return;
@@ -46,7 +45,7 @@ internal sealed class SetlistView
         var levels = new Rect(side.x, side.yMax + 8f, side.width, levelsHeight);
         _sheet.Box(levels, Colors.Panel, Colors.Line);
         PageParts.Levels(_sheet, levels.x, levels.y + 8f, levels.xMax - 24f, menu.Level, "As in the game's own menus");
-        DrawMessage(menu, left, notice);
+        DrawMessage(menu, venuesAreOff, left, notice);
 
         var isNew = menu.Line.Kind == SetKind.New;
         var yellow = menu.Line.Kind switch { SetKind.RandomSet => "Other songs", SetKind.Own => "Change", _ => null };
@@ -93,8 +92,8 @@ internal sealed class SetlistView
         for (var i = first; i < first + shown; i++, y += pitch)
         {
             sheet.Text(new Rect(box.x, y + 1f, 44f, pitch), $"{i + 1}", Typeface.Title, 32, Colors.Blue);
-            sheet.Text(new Rect(box.x + 48f, y, box.width - 48f - 90f, pitch), Fitting(sheet, $"{songs[i].Title}", box.width - 48f - 90f, 27), Typeface.Body, 27, Colors.Text);
-            sheet.Text(new Rect(box.xMax - 84f, y, 84f, pitch), Time(songs[i].Seconds), Typeface.Body, 25, Colors.Dim, TextAnchor.MiddleRight);
+            sheet.Text(new Rect(box.x + 48f, y, box.width - 48f - 110f, pitch), songs[i].Title, Typeface.Body, 27, Colors.Text);
+            sheet.Text(new Rect(box.xMax - 104f, y, 104f, pitch), SetTexts.Time(songs[i].Seconds), Typeface.Body, 25, Colors.Dim, TextAnchor.MiddleRight);
         }
 
         if (!showEnd && shown < songs.Count) More(y, $"and {songs.Count - shown} more");
@@ -106,23 +105,6 @@ internal sealed class SetlistView
         }
     }
 
-    public static string Time(double seconds) => TimeSpan.FromSeconds(seconds).ToString(@"m\:ss", CultureInfo.InvariantCulture);
-
-    /// <summary>Such as "5 songs, 21 minutes".</summary>
-    public static string Size(IReadOnlyList<Songs.Song> songs)
-    {
-        var minutes = Math.Max(1, (int)Math.Round(songs.Sum(song => song.Seconds) / 60));
-        return $"{(songs.Count == 1 ? "1 song" : $"{songs.Count} songs")}, {(minutes == 1 ? "1 minute" : $"{minutes} minutes")}";
-    }
-
-    public static string Fitting(Sheet sheet, string text, float width, int size)
-    {
-        if (sheet.Measure(text, Typeface.Body, size).x <= width) return text;
-        var length = text.Length;
-        while (length > 1 && sheet.Measure(text[..length].TrimEnd() + "...", Typeface.Body, size).x > width) length--;
-        return text[..length].TrimEnd() + "...";
-    }
-
     private void DrawLine(SetlistMenu menu, SetLine line, bool selected, Rect row)
     {
         DrawRow(_sheet, row, selected);
@@ -130,15 +112,15 @@ internal sealed class SetlistView
         var (icon, title, about) = line.Kind switch
         {
             SetKind.RandomSong => (Icon.Music, "Random song", $"One of {menu.SongsToPickFrom}. You find out which on stage."),
-            SetKind.RandomSet => (Icon.Music, "Random set", $"{Size(songs)}, from easy to hard"),
+            SetKind.RandomSet => (Icon.Music, "Random set", $"{SetTexts.Size(songs)}, from easy to hard"),
             SetKind.New => (Icon.Star, "New setlist", $"Your own songs in your own order, up to {SetlistBook.MostSongs}"),
-            _ => (Icon.Star, line.Setlist!.Name, songs.Count == 0 ? "None of its songs are in the game now" : Size(songs)),
+            _ => (Icon.Star, line.Setlist!.Name, songs.Count == 0 ? "None of its songs are in the game now" : SetTexts.Size(songs)),
         };
 
         var isRandom = line.Kind is SetKind.RandomSong or SetKind.RandomSet;
         if (line.Kind == SetKind.New) _sheet.Text(new Rect(row.x + 4f, row.y, 86f, row.height), "+", Typeface.Title, 60, Colors.Orange, TextAnchor.MiddleCenter);
         else _sheet.Icon(row.x + 27f, row.y + 21f, 40f, icon, isRandom ? Colors.Orange : Colors.Blue);
-        _sheet.Text(new Rect(row.x + 104f, row.y + 6f, 870f, 42f), Fitting(_sheet, title, 870f, 32), Typeface.Body, 32, Color.white);
+        _sheet.Text(new Rect(row.x + 104f, row.y + 6f, 870f, 42f), title, Typeface.Body, 32, Color.white);
         _sheet.Text(new Rect(row.x + 104f, row.y + 43f, 870f, 34f), about, Typeface.Body, 25, selected ? Colors.Text : Colors.Dim);
     }
 
@@ -149,12 +131,12 @@ internal sealed class SetlistView
         var (label, title) = menu.Line.Kind switch
         {
             SetKind.RandomSong => ("Surprise", "What will it be?"),
-            SetKind.RandomSet => ("Tonight's set", Size(songs)),
+            SetKind.RandomSet => ("Tonight's set", SetTexts.Size(songs)),
             SetKind.New => ("Your own", "A new setlist"),
-            _ => (menu.Line.Setlist!.Name, Size(songs)),
+            _ => (menu.Line.Setlist!.Name, SetTexts.Size(songs)),
         };
         _sheet.Fill(new Rect(box.x + 24f, box.y + 20f, 8f, 76f), Colors.Blue);
-        _sheet.Text(new Rect(box.x + 48f, box.y + 14f, box.width - 72f, 36f), Fitting(_sheet, label.ToUpperInvariant(), box.width - 72f, 30), Typeface.Title, 30, Colors.Dim);
+        _sheet.Text(new Rect(box.x + 48f, box.y + 14f, box.width - 72f, 36f), label.ToUpperInvariant(), Typeface.Title, 30, Colors.Dim);
         _sheet.Text(new Rect(box.x + 48f, box.y + 44f, box.width - 72f, 58f), title.ToUpperInvariant(), Typeface.Title, 56, Color.white);
 
         var inner = new Rect(box.x + 24f, box.y + 120f, box.width - 48f, box.height - 136f);
@@ -162,6 +144,7 @@ internal sealed class SetlistView
         {
             SetKind.RandomSong => $"Press green, and one of {menu.SongsToPickFrom} songs begins. None comes twice until half of them have had their turn.",
             SetKind.New => "Press green, and then pick songs from everything in your game. They are played in the order in which you pick them.",
+            _ when songs.Count == 0 => "Its songs are not in the game now. Perhaps the mod that adds them is off.",
             _ => null,
         };
         if (about is not null) _sheet.Text(inner, about, Typeface.Body, 28, Colors.Text, TextAnchor.UpperLeft, wrap: true);
@@ -169,7 +152,7 @@ internal sealed class SetlistView
     }
 
     /// <summary>One line that says what matters most now.</summary>
-    private void DrawMessage(SetlistMenu menu, float left, Notice notice)
+    private void DrawMessage(SetlistMenu menu, bool venuesAreOff, float left, Notice notice)
     {
         if (notice.Text != "")
         {
@@ -177,12 +160,6 @@ internal sealed class SetlistView
             return;
         }
 
-        var text = menu.Missing switch
-        {
-            0 => "These count in Stage Tour like any other song. Each one is at another venue.",
-            1 => $"One song of this setlist is not in the game now or has no guitar part on {menu.Level}. It is skipped.",
-            var missing => $"{missing} songs of this setlist are not in the game now or have no guitar part on {menu.Level}. They are skipped.",
-        };
-        _sheet.Text(new Rect(left + 8f, PageParts.Bottom + 10f, PageParts.ContentWidth - 16f, 54f), text, Typeface.Body, 28, Colors.Text);
+        _sheet.Text(new Rect(left + 8f, PageParts.Bottom + 10f, PageParts.ContentWidth - 16f, 54f), SetTexts.About(menu, venuesAreOff), Typeface.Body, 28, Colors.Text);
     }
 }

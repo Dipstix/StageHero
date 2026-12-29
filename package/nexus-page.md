@@ -74,7 +74,7 @@ Stage Tour has the songs. Stage Hero gives you a reason to play them: [b]a prope
 [*][b]7 boss battles.[/b] They get their own highway, and they fight dirty
 [*][b]4 secret songs[/b], if you clear every song around them
 [*][b]Easy to Expert[/b], each with its own career
-[*][b]No risk to your saves.[/b] Scores, XP, achievements and leaderboards stay as they are
+[*][b]No risk to your saves.[/b] Careers leave your scores, XP, achievements and leaderboards as they are
 [/list]
 
 [size=5][b]Win the crowd[/b][/size]

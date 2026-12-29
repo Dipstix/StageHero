@@ -19,16 +19,17 @@ internal sealed class SetlistEditorView
         _drawn = null;
     }
 
-    public void Show(SetlistEditor editor, Notice notice, double now)
+    /// <param name="isSaved">What the player changes is still there after a restart.</param>
+    public void Show(SetlistEditor editor, bool isSaved, Notice notice, bool greenWorks, double now)
     {
-        var wanted = (editor.Setlist, editor.Selected, editor.Songs, notice.Read(), Screen.width, Screen.height, (long)now);
+        var wanted = (editor.Setlist, editor.Selected, editor.Songs, isSaved, notice.Read(), greenWorks, (Screen.width, Screen.height, (long)now));
         if (wanted.Equals(_drawn)) return;
         _drawn = wanted;
 
         _sheet.Begin();
         var left = (_sheet.Width - PageParts.ContentWidth) / 2f;
         PageParts.Background(_sheet);
-        PageParts.Heading(_sheet, left, editor.Setlist.Name, "Every change is saved at once", Colors.Text, isComplete: false);
+        PageParts.Heading(_sheet, left, editor.Setlist.Name, isSaved ? "Every change is saved at once" : "Your changes are not saved!", isSaved ? Colors.Text : Colors.Orange, isComplete: false);
         DrawHeader(editor, new Rect(left, SetlistView.Top, SetlistView.ListWidth, SetlistView.RowHeight));
         var first = SetlistView.FirstRow(editor.Selected, editor.Songs.Count, Rows);
         for (var i = 0; i < Math.Min(Rows, editor.Songs.Count); i++)
@@ -38,7 +39,7 @@ internal sealed class SetlistEditorView
         if (notice.Text != "") PageParts.Message(_sheet, left, notice.Text, Notice.Look(notice.Tone));
 
         var isIn = editor.PlaceOf(editor.Song) is not null;
-        PageParts.Buttons(_sheet, left, ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), (isIn ? "Take out" : "Put in", isIn || !editor.IsFull, new[] { Icon.Green }),
+        PageParts.Buttons(_sheet, left, ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), (isIn ? "Take out" : "Put in", greenWorks && (isIn || !editor.IsFull), new[] { Icon.Green }),
             ("Done", true, new[] { Icon.Red }), ("Sort", true, new[] { Icon.Blue }), ($"Hold + strum: {Jump(editor.Sorting)}", true, new[] { Icon.Orange }));
         _sheet.End();
     }
@@ -72,9 +73,9 @@ internal sealed class SetlistEditorView
         }
 
         const float width = 620f;
-        _sheet.Text(new Rect(row.x + 104f, row.y + 6f, width, 40f), SetlistView.Fitting(_sheet, song.Title, width, 30), Typeface.Body, 30, Colors.Text);
-        _sheet.Text(new Rect(row.x + 104f, row.y + 42f, width, 34f), SetlistView.Fitting(_sheet, song.Artist, width, 25), Typeface.Body, 25, Colors.Blue);
-        _sheet.Text(new Rect(row.x + 736f, row.y, 116f, row.height), SetlistView.Time(song.Seconds), Typeface.Body, 28, Colors.Text, TextAnchor.MiddleRight);
+        _sheet.Text(new Rect(row.x + 104f, row.y + 6f, width, 40f), song.Title, Typeface.Body, 30, Colors.Text);
+        _sheet.Text(new Rect(row.x + 104f, row.y + 42f, width, 34f), song.Artist, Typeface.Body, 25, Colors.Blue);
+        _sheet.Text(new Rect(row.x + 736f, row.y, 116f, row.height), SetTexts.Time(song.Seconds), Typeface.Body, 28, Colors.Text, TextAnchor.MiddleRight);
         _sheet.Text(new Rect(row.x + 900f, row.y, 78f, row.height), song.Rating(editor.Level)?.ToString("0.0", CultureInfo.InvariantCulture) ?? "-", Typeface.Body, 28, Colors.Text, TextAnchor.MiddleRight);
     }
 
@@ -84,9 +85,11 @@ internal sealed class SetlistEditorView
         var songs = editor.Chosen;
         _sheet.Fill(new Rect(box.x + 24f, box.y + 20f, 8f, 76f), Colors.Blue);
         _sheet.Text(new Rect(box.x + 48f, box.y + 14f, box.width - 72f, 36f), "THE SET", Typeface.Title, 30, Colors.Dim);
-        _sheet.Text(new Rect(box.x + 48f, box.y + 44f, box.width - 72f, 58f), (songs.Count == 0 ? "No songs yet" : SetlistView.Size(songs)).ToUpperInvariant(), Typeface.Title, 56, Color.white);
+        _sheet.Text(new Rect(box.x + 48f, box.y + 44f, box.width - 72f, 58f), (songs.Count == 0 ? "No songs yet" : SetTexts.Size(songs)).ToUpperInvariant(), Typeface.Title, 56, Color.white);
         var inner = new Rect(box.x + 24f, box.y + 120f, box.width - 48f, box.height - 136f);
-        if (songs.Count == 0) _sheet.Text(inner, "Press green to put the selected song in, and once more to take it out. The set is played in the order in which you pick the songs.", Typeface.Body, 28, Colors.Text, TextAnchor.UpperLeft, wrap: true);
+        const string how = "Press green to put the selected song in, and once more to take it out. The set is played in the order in which you pick the songs.";
+        var gone = editor.Gone == 0 ? "" : "\n\nThe songs that were in it are not in the game now. They are forgotten when you take out the last song that is.";
+        if (songs.Count == 0) _sheet.Text(inner, how + gone, Typeface.Body, 28, Colors.Text, TextAnchor.UpperLeft, wrap: true);
         else SetlistView.DrawSongs(_sheet, inner, songs, showEnd: true);
     }
 }
