@@ -74,7 +74,7 @@ These steps follow the manual of Onyx. We have not tried them with a disc oursel
    ```
 
    The folder of a song can be up to four folders deep.
-4. Start the game and open **Stage Hero**. It now asks which career you want to play.
+4. Start the game and open **Stage Hero**. Your careers are on its first page.
 
 **Are your songs somewhere else already?** You do not have to copy them. Open `BepInEx\config\com.stagehero.mod.cfg` with Notepad, or the mod's settings in your mod manager, and set `SongsFolder` to that folder, for example `SongsFolder = D:\Songs\Guitar Hero`.
 

@@ -28,7 +28,7 @@ They all use the same career system with different song lists, stories and theme
 
 The solo careers of the first three Guitar Hero games, played with the player's own copies of the songs. They are in a separate build. The core mod has no list of their songs and cannot add any, and it never runs the code of the guitar battles. Stage Hero adds the songs to the game itself. They are only read, never copied, and nothing of them is in this repo.
 
-- A career appears when all its songs are there. If some are missing it stays off, none of them are added, and the log says which. With more than one campaign, the Stage Hero page first asks which one to play.
+- A career appears when all its songs are there. If some are missing it stays off, none of them are added, and the log says which. The first page of Stage Hero has a card for each campaign.
 - The order is the original's own, and the same on every difficulty. A song is known by the `unlock_id` in its `song.ini`, or else by its title and artist. Of a song that was sold again for a later game, the copy of the career's own game comes first.
 - **Guitar Hero** has 6 tiers of 5 songs, without encores or bosses. 3 of them on Easy, 4 on Medium, and all on Hard and Expert open the next tier. The original stops after the fifth tier on Easy. Ours goes on.
 - **Guitar Hero II** has 8 tiers and 8 encores: 5 songs in each tier on the Xbox 360, and 4 in another order on the PlayStation 2. The longer career comes first if the player has both. The songs needed are as in the first game, and all of them if there are only 4. The original has no encores on Easy. Ours has.
@@ -162,6 +162,18 @@ After the player's last note, the notes, scores and menus go away and only the s
 The words land with a deep drum and a cymbal crash. A boss gets a second one, with a pick dragged up the strings before it. A lost signal dies away in static. The mod makes these sounds itself, and also the bell, the whistle and the power cut of the bosses, so there are no recordings in it. The crowd of the venue cheers or boos with the game's own sounds, unless crowd sound is off in the game's settings, and the last boss also gets fireworks. All of it follows the game's volume.
 
 The song counts from this moment, so it is not lost if the player quits before the results.
+
+## Setlists
+
+A random song, a random set of five, and up to 20 setlists of the player's own with up to 30 songs. They are for playing without a goal, so they are not part of a career.
+
+- The mod only makes a playlist of the game's own kind and starts it as Quickplay. The game has these for online parties, and its results screen goes on to the next song by itself. So nothing of a song is changed, protected or judged by the mod, and the scores count.
+- They have all songs that the game lists and that have a rating for lead guitar, also those of other mods. A song that another mod or a career adds keeps its own rules about scores.
+- A random set goes from easy to hard, like a night on stage. Random songs do not come twice until half of all songs have had their turn. That is forgotten when the game closes.
+- The venue is the game's own number for any venue, which it reads again for each song.
+- The difficulty is the one in the player's profile, as on the game's own difficulty screen.
+- They are saved in `setlists.json` in the same careful way as the careers. Songs that are not in the game now stay in the file and are skipped.
+- One player on lead guitar, like the careers. The game could do it for more, so that can come later *(proposed)*.
 
 ## The look
 

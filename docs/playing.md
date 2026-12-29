@@ -6,8 +6,9 @@ Back to [Stage Hero](../README.md)
 
 1. On the title screen, press **green** on your guitar.
 2. In the main menu, strum down to **Stage Hero**, just below Play, and press **green**.
-3. Strum to scroll, and hold **orange** while you strum to jump from stage to stage. **Yellow** changes the venue, **blue** the difficulty, **Start** opens the guitar test, and **red** goes back.
-4. Press **green** to play. After your last note, the stage says how it went. Then come the game's results, and then the Stage Hero page again, which says what you unlocked and moves on to your next song.
+3. Choose **The Last Signal** with **green**. The setlists are on the same page, see [below](#play-setlists).
+4. Strum to scroll, and hold **orange** while you strum to jump from stage to stage. **Yellow** changes the venue, **blue** the difficulty, **Start** opens the guitar test, and **red** goes back.
+5. Press **green** to play. After your last note, the stage says how it went. Then come the game's results, and then the Stage Hero page again, which says what you unlocked and moves on to your next song.
 
 **How stages open**
 
@@ -49,6 +50,23 @@ Back to [Stage Hero](../README.md)
 - It is for one player on lead guitar, outside online parties. If something is in the way, a message on the screen says what to do.
 - **F9** on the keyboard also opens and closes the page. To use another key, change `OpenKey` in `BepInEx\config\com.stagehero.mod.cfg` in the game folder.
 - **No Stage Hero in the main menu?** Try F9. If that does nothing either, the mod may not fit the game any more, for example after a game update. `BepInEx\LogOutput.log` in the game folder says what went wrong. The game itself still works.
+
+## Play setlists
+
+Open **Stage Hero**, strum to **Setlists** at the bottom of its first page, and press **green**. The game goes from song to song by itself: after the results of one, the next begins.
+
+- **Random song**: one of all the songs in your game. You find out which on stage. No song comes twice until half of them have had their turn.
+- **Random set**: five songs, from easy to hard. You see them first, and **yellow** picks others.
+- **New setlist**: put in up to 30 songs of your own choice with **green**. They are played in the order in which you pick them. **Blue** sorts all songs by title, artist, intensity or length, and **orange** with a strum jumps ahead. **Red** goes back, and everything is already saved.
+- **Your setlists** are between those. **Green** plays one, and **yellow** changes it. Take all songs out to remove it.
+
+**Good to know**
+
+- Songs in a setlist are normal songs of Stage Tour. Your scores, XP, achievements and leaderboards work as when you start them from the game's own menus, and nothing counts for a career. Songs that Stage Hero adds from your own folder never count in Stage Tour.
+- Each song is at another venue, picked by the game.
+- **Blue** on the setlists page changes the difficulty, and the game keeps that as your difficulty.
+- Songs of other mods are in the list too, if they have a lead guitar part.
+- Your setlists are in `%APPDATA%\StageHero\setlists.json`. Close the game and open that file with Notepad to give one a name of your own.
 
 ## Tweaks to the game itself
 

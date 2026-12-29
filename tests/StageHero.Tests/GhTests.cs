@@ -472,10 +472,10 @@ public sealed class Gh3CareerTests : IDisposable
     }
 
     [Fact]
-    public void The_menu_goes_round_with_a_strum_each_way()
+    public void The_menu_goes_round_with_a_strum_each_way_and_has_the_setlists_last()
     {
         var menu = new CampaignMenu(2);
-        Assert.Equal(new[] { 1, 0, 1, 1, 1, 0 }, new[] { Press(MenuButton.Down), Press(MenuButton.Down), Press(MenuButton.Up), Press(MenuButton.Yellow), Press(MenuButton.Down, MenuPhase.Repeat), Press(MenuButton.Left) });
+        Assert.Equal(new[] { 1, 2, 1, 1, 1, 0 }, new[] { Press(MenuButton.Down), Press(MenuButton.Down), Press(MenuButton.Up), Press(MenuButton.Yellow), Press(MenuButton.Down, MenuPhase.Repeat), Press(MenuButton.Left) });
 
         int Press(MenuButton button, MenuPhase phase = MenuPhase.Press)
         {

@@ -37,6 +37,8 @@ Tour deals you a new run every time. Stage Hero gives you careers you keep, with
 
 You play all of them from the main menu, with your guitar from start to finish, on Easy, Medium, Hard and Expert. Each difficulty has its own progress. Career songs leave your scores, XP, achievements and the leaderboards alone.
 
+Just want to play? **Setlists** gives you a random song, a random set, or your own list of songs in a row, and there your scores do count.
+
 Also in it: a preview of each song, a guitar test, and two tweaks for the whole game: no intro videos, and frets that stay lit while you hold them.
 
 ## The Last Signal
@@ -124,7 +126,7 @@ STAGE TOUR
 
 ## Play
 
-On the title screen press **green**, strum down to **Stage Hero** just below Play, and press **green** again.
+On the title screen press **green**, strum down to **Stage Hero** just below Play, and press **green** again. Then choose a career or the [setlists](docs/playing.md#play-setlists).
 
 <p align="center"><img src="docs/images/menu.jpg" width="560" alt="Stage Hero in the main menu of Stage Tour"></p>
 

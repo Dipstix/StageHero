@@ -4,6 +4,7 @@ using RebirthClient.Common.Menu.Dialogs;
 using RebirthClient.Common.Menu.Pages;
 using StageHero.Careers;
 using StageHero.Play;
+using StageHero.Setlists;
 using StageHero.Songs;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -11,14 +12,16 @@ using Object = UnityEngine.Object;
 namespace StageHero;
 
 /// <summary>
-/// Opens and closes the campaign page, and passes it the menu buttons while it is open. <see cref="SongPicker"/>
-/// decides what each button does, and <see cref="SongListView"/> draws it. A player with more than one campaign chooses one
-/// first, with <see cref="CampaignMenu"/> and <see cref="CampaignMenuView"/>.
+/// Opens and closes the mod's pages, and passes them the menu buttons while they are open. On the first one, with
+/// <see cref="CampaignMenu"/> and <see cref="CampaignMenuView"/>, the player chooses a campaign or the setlists. On the page of
+/// a campaign <see cref="SongPicker"/> decides what each button does, and <see cref="SongListView"/> draws it. The setlists
+/// are in <see cref="SetlistPages"/>.
 /// </summary>
 internal sealed class SongListPanel
 {
     private readonly SongLibrary _library;
     private readonly SongPlayer _player;
+    private readonly SetPlayer _sets = new();
     private readonly Hotkey _key;
     private readonly GuitarPanel _guitarTest;
     private readonly Notice _notice;
@@ -34,8 +37,10 @@ internal sealed class SongListPanel
 
     private readonly List<CareerBook> _allCareers = new();
     private readonly List<SongPicker> _pickers = new();
-    private CampaignMenu? _menu; // null without a choice
-    private bool _isChoosing;
+    private CampaignMenu? _menu; // null until the page is opened for the first time
+    private SetlistPages? _setlists; // null until they are opened, and for good if they have failed
+    private bool _setlistsFailed;
+    private ModPage _page;
     private int _campaign;
     private DialogManager? _dialogs;
     private PageManager? _pages;
@@ -61,31 +66,37 @@ internal sealed class SongListPanel
     public bool IsOpen => _state.IsOpen;
 
     /// <summary>The Id of the song that the player should hear a part of now, or null.</summary>
-    public string? SongToHear => IsInSongs ? Picker.SongToHear?.Id : null;
+    public string? SongToHear => !_state.IsOpen ? null : Page switch { ModPage.Campaign => Picker.SongToHear?.Id, ModPage.AllSongs => _setlists?.SongToHear, _ => null };
 
     /// <summary>The music of the main menu does not fit now, because the songs are heard here or because one is about to start.</summary>
-    public bool NeedsSilence => IsInSongs || _player.Active;
+    public bool NeedsSilence => _state.IsOpen && Page is ModPage.Campaign or ModPage.AllSongs || SongIsOn;
 
-    private bool IsInSongs => _state.IsOpen && !_isChoosing;
+    private bool SongIsOn => _player.Active || _sets.Active;
+
+    private bool IsStarting => _player.Starting || _sets.Starting;
+
+    private ModPage Page => _page == ModPage.Setlists ? _setlists!.Page : _page;
 
     private CareerBook Careers => _allCareers[_campaign];
 
     private SongPicker Picker => _pickers[_campaign];
 
     /// <summary>What to tell the player in the main menu, or in any menu if we cannot tell which one that is. Only needed if the item could not be added there.</summary>
-    public string Hint => _entry.Failed && _key.Name is { } key && !_player.Active && GameScenes.InMenu && !GameNeedsMenu() && !_state.IsOpen && (OnMainMenu() || !_wasOnMainMenu) ? $"Press {key} for Stage Hero" : "";
+    public string Hint => _entry.Failed && _key.Name is { } key && !SongIsOn && GameScenes.InMenu && !GameNeedsMenu() && !_state.IsOpen && (OnMainMenu() || !_wasOnMainMenu) ? $"Press {key} for Stage Hero" : "";
 
     public void Update(double now, RunChange change)
     {
         if (GameHooks.MenuInputError is { } error) throw new InvalidOperationException("The guitar could not be read.", error);
 
-        if (change == RunChange.FailedToStart) _notice.Show("Stage Tour could not start that song.", Tone.Problem);
+        var setChange = _sets.Update(now);
+        if (change == RunChange.FailedToStart || setChange == SetChange.FailedToStart) _notice.Show("Stage Tour could not start that song.", Tone.Problem);
         if (change == RunChange.Unprotected) _notice.Show("Stage Hero left that song, because it would have counted in Stage Tour.", Tone.Problem);
+        if (setChange == SetChange.Over && _sets.Summary is { } summary) _notice.Show(summary, Tone.Good);
         ForgetSolvedProblem();
 
         var inMenu = GameScenes.InMenu;
         var gameIsBusy = inMenu && (GlobalVariables.LoadingManager.IsLoading || GameNeedsMenu()); // these are not there yet while the game starts
-        var reopen = _state.Update(songIsOver: change != RunChange.None, songIsOn: _player.Active, inMenu, gameIsBusy);
+        var reopen = _state.Update(songIsOver: change != RunChange.None || setChange != SetChange.None, songIsOn: SongIsOn, inMenu, gameIsBusy);
         if (reopen && SongPlayer.HasPlayer) // without one the game is back on the title screen
         {
             Open(goOn: true);
@@ -100,16 +111,19 @@ internal sealed class SongListPanel
         else if (inMenu && !gameIsBusy && SongPlayer.HasPlayer && !_state.IsOpen) _entry.Miss(now);
 
         if (_entry.TakePress() && !_state.IsOpen) Open();
-        if (_key.WasPressed && !_player.Active && inMenu)
+        if (_key.WasPressed && !SongIsOn && inMenu)
         {
             if (_state.IsOpen) Close();
             else Open();
         }
 
-        _shield.Set(_state.IsOpen || _player.Starting || TestHasMenu);
-        if (_state.IsOpen && _isChoosing) _menuView.Show(_menu!, _pickers, _notice, greenWorks: !_green.IsUp(now), now);
+        _shield.Set(_state.IsOpen || IsStarting || TestHasMenu);
+        var greenWorks = !_green.IsUp(now);
+        if (_state.IsOpen && _page == ModPage.Setlists) TrySetlists(setlists => setlists.Show(greenWorks, now));
+        else if (_setlists is not null) TrySetlists(setlists => setlists.Hide());
+        if (_state.IsOpen && _page == ModPage.Start) _menuView.Show(_menu!, _pickers, _notice, greenWorks, now);
         else _menuView.Hide();
-        if (IsInSongs) _view.Show(Picker, _venuesAreOff, _notice, greenWorks: !_green.IsUp(now), Careers.IsSaved, now);
+        if (_state.IsOpen && _page == ModPage.Campaign) _view.Show(Picker, _venuesAreOff, _notice, greenWorks, Careers.IsSaved, now);
         else _view.Hide();
     }
 
@@ -124,6 +138,7 @@ internal sealed class SongListPanel
         _shield.Set(false);
         _view.Hide();
         _menuView.Hide();
+        _setlists?.Hide();
         _entry.Remove();
     }
 
@@ -152,16 +167,16 @@ internal sealed class SongListPanel
                 }
             }
 
-            if (_allCareers.Count > 1) _menu = new CampaignMenu(_allCareers.Count);
+            _menu = new CampaignMenu(_allCareers.Count);
             _player.SongEnded = (choice, end) => Careers.SongEnded(choice.Song, choice.Level, end); // the campaign cannot change during a song
             _player.BattleLost = choice => Careers.BattleLost(choice.Song, choice.Level);
             if (problem is not null) _notice.Show(problem, Tone.Problem, 12);
         }
 
-        if (!goOn) _isChoosing = _menu is not null;
+        if (!goOn) _page = ModPage.Start;
         _venuesAreOff = SongPlayer.VenuesAreOff;
         _state.Open();
-        if (!_isChoosing) ShowCampaign();
+        if (_page == ModPage.Campaign) ShowCampaign();
     }
 
     private void Add(Campaign campaign, IReadOnlyList<Songs.Song> songs)
@@ -174,7 +189,7 @@ internal sealed class SongListPanel
 
     private void ShowCampaign()
     {
-        _isChoosing = false;
+        _page = ModPage.Campaign;
         Picker.ForgetHeldButtons();
         ShowNews();
     }
@@ -224,9 +239,9 @@ internal sealed class SongListPanel
         var wasOpen = _state.IsOpen;
         var test = TestHasMenu;
         var ending = _player.Active && GameScenes.InSong && _player.Finale.GameIsLeaving(Time.unscaledTimeAsDouble); // its fail menu may still be there
-        if (!_gate.BelongsToMod(player, button, phase, wasOpen || test || ending || _player.Starting)) return false;
+        if (!_gate.BelongsToMod(player, button, phase, wasOpen || test || ending || IsStarting)) return false;
 
-        switch (new MenuPage(wasOpen, test, _player.Starting, ManyCampaigns: _menu is not null, _isChoosing).StepFor(player, button, phase))
+        switch (new MenuPage(wasOpen, Page, test, IsStarting).StepFor(player, button, phase))
         {
             case MenuStep.GuitarTest:
                 ToggleGuitarTest();
@@ -235,12 +250,16 @@ internal sealed class SongListPanel
                 Sounds?.PlayBackSound();
                 Close();
                 break;
-            case MenuStep.BackToCampaigns:
+            case MenuStep.BackToStart:
                 Sounds?.PlayBackSound();
-                _isChoosing = true;
-                _notice.Clear(); // it was about the campaign
+                _page = ModPage.Start;
+                _notice.Clear(); // it was about the page that was open
                 break;
-            case MenuStep.ChooseCampaign:
+            case MenuStep.BackToSetlists:
+                Sounds?.PlayBackSound();
+                TrySetlists(setlists => setlists.BackToSetlists());
+                break;
+            case MenuStep.Choose:
                 Choose(button, phase, Time.unscaledTimeAsDouble);
                 break;
             case MenuStep.PlaySong:
@@ -248,6 +267,28 @@ internal sealed class SongListPanel
                 break;
             case MenuStep.MoveInSongs:
                 MoveInSongs(button, phase);
+                break;
+            case MenuStep.PlaySet:
+                PlaySet(Time.unscaledTimeAsDouble);
+                break;
+            case MenuStep.MoveInSetlists:
+                TrySetlists(setlists =>
+                {
+                    if (setlists.Press(button, phase)) Sounds?.PlayNavigateSound();
+                });
+                break;
+            case MenuStep.ChangeSet:
+                TrySetlists(setlists =>
+                {
+                    if (setlists.ToggleSong()) Sounds?.PlaySubmitSound();
+                    else Sounds?.PlayErrorSound();
+                });
+                break;
+            case MenuStep.MoveInAllSongs:
+                TrySetlists(setlists =>
+                {
+                    if (setlists.PressInAllSongs(button, phase)) Sounds?.PlayNavigateSound();
+                });
                 break;
         }
 
@@ -267,7 +308,9 @@ internal sealed class SongListPanel
     private void ToggleGuitarTest()
     {
         _guitarTest.Toggle(Time.unscaledTimeAsDouble);
-        if (_menu is null || !_isChoosing) Picker.ForgetHeldButtons(); // the page does not hear about those that are let go during the test
+        // The pages do not hear about those that are let go during the test.
+        foreach (var picker in _pickers) picker.ForgetHeldButtons();
+        _setlists?.ForgetHeldButtons();
     }
 
     private void Choose(MenuButton button, MenuPhase phase, double now)
@@ -277,8 +320,13 @@ internal sealed class SongListPanel
             if (!_green.Allows(now)) return;
             Sounds?.PlaySubmitSound();
             _notice.Clear();
-            _campaign = _menu!.Selected;
-            ShowCampaign();
+            if (_menu!.IsOnSetlists) ShowSetlists();
+            else
+            {
+                _campaign = _menu.Selected;
+                ShowCampaign();
+            }
+
             _green.Raise(now); // a second tap must not start a song
             return;
         }
@@ -311,6 +359,57 @@ internal sealed class SongListPanel
         _notice.Clear(); // or the last song's message would be drawn over this one
         _player.Start(choice, now);
         _state.Close();
+    }
+
+    private void ShowSetlists()
+    {
+        if (_setlists is null && !_setlistsFailed)
+        {
+            try { _setlists = new SetlistPages(_saves, _notice); }
+            catch (Exception error) { DropSetlists(error); }
+        }
+
+        if (_setlists is not null) _page = ModPage.Setlists;
+        else _notice.Show("The setlists do not work now. See BepInEx\\LogOutput.log.", Tone.Problem);
+    }
+
+    private void PlaySet(double now)
+    {
+        if (!_green.Allows(now)) return;
+        TrySetlists(setlists =>
+        {
+            if (HasProblem()) return;
+            if (setlists.TakeSet() is not { } set)
+            {
+                if (setlists.Page == ModPage.Setlists) Sounds?.PlayErrorSound();
+                else Sounds?.PlaySubmitSound(); // a new setlist
+                return;
+            }
+
+            Sounds?.PlaySubmitSound();
+            _notice.Clear();
+            _sets.Start(set, now);
+            _state.Close();
+        });
+    }
+
+    /// <summary>The careers go on without the setlists.</summary>
+    private void TrySetlists(Action<SetlistPages> action)
+    {
+        if (_setlists is null) return;
+        try { action(_setlists); }
+        catch (Exception error) { DropSetlists(error); }
+    }
+
+    private void DropSetlists(Exception error)
+    {
+        var setlists = _setlists;
+        _setlists = null;
+        _setlistsFailed = true;
+        if (_page == ModPage.Setlists) _page = ModPage.Start;
+        Plugin.Logger.LogError($"The setlists failed and are off until the game is restarted. The careers carry on. {error}");
+        _notice.Show("The setlists do not work now. See BepInEx\\LogOutput.log.", Tone.Problem);
+        setlists?.Hide();
     }
 
     /// <summary>The game's own menu sounds, or null while it has none loaded.</summary>

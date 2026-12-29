@@ -1,4 +1,5 @@
 using StageHero.Look;
+using StageHero.Songs;
 using UnityEngine;
 
 namespace StageHero;
@@ -40,6 +41,28 @@ internal static class PageParts
         sheet.Box(box, look.Fill, look.Edge);
         sheet.Icon(box.x + 16f, box.y + 10f, 34f, look.Icon);
         sheet.Text(new Rect(box.x + 66f, box.y, box.width - 82f, box.height), text, Typeface.Body, 28, Color.white);
+    }
+
+    /// <summary>The difficulties, next to the button that changes them.</summary>
+    /// <param name="note">What there is to know about them.</param>
+    /// <param name="below">A second line for each of them.</param>
+    public static void Levels(Sheet sheet, float left, float y, float right, Level chosen, string note, Func<Level, string>? below = null)
+    {
+        const float gap = 10f;
+        var height = below is null ? 52f : 80f;
+        sheet.Icon(left + 20f, y + 41f + (height - 52f) / 2f, 52f, Icon.Blue);
+        sheet.Text(new Rect(left + 88f, y, 300f, 38f), "DIFFICULTY", Typeface.Title, 32, Colors.Dim);
+        sheet.Text(new Rect(right - 400f, y, 400f, 38f), note, Typeface.Body, 26, Colors.Dim, TextAnchor.MiddleRight);
+        var levels = Enum.GetValues<Level>();
+        var pitch = (right - left - 88f + gap) / levels.Length;
+        for (var i = 0; i < levels.Length; i++)
+        {
+            var isChosen = levels[i] == chosen;
+            var chip = new Rect(left + 88f + i * pitch, y + 40f, pitch - gap, height);
+            sheet.Box(chip, isChosen ? Colors.Selected : Colors.Row, isChosen ? Color.white : Colors.Line);
+            sheet.Text(new Rect(chip.x, chip.y + 4f, chip.width, 42f), $"{levels[i]}", Typeface.Body, 28, isChosen ? Color.white : Colors.Dim, TextAnchor.MiddleCenter);
+            if (below is not null) sheet.Text(new Rect(chip.x, chip.y + 44f, chip.width, 34f), below(levels[i]), Typeface.Body, 25, isChosen ? Colors.Text : Colors.Dim, TextAnchor.MiddleCenter);
+        }
     }
 
     /// <summary>The same row of buttons as at the bottom of the game's own pages. Start, which tests the guitar, is always the last. Who made the mod is in small letters below them.</summary>

@@ -51,14 +51,15 @@ public sealed class GreenGuard
 }
 
 /// <summary>What a button that belongs to the mod does.</summary>
-public enum MenuStep { Nothing, GuitarTest, Close, BackToCampaigns, ChooseCampaign, PlaySong, MoveInSongs }
+public enum MenuStep { Nothing, GuitarTest, Close, BackToStart, BackToSetlists, Choose, PlaySong, MoveInSongs, PlaySet, MoveInSetlists, ChangeSet, MoveInAllSongs }
+
+/// <summary>The first page with the campaigns, the songs of one of them, the setlists, or all songs to put in a setlist.</summary>
+public enum ModPage { Start, Campaign, Setlists, AllSongs }
 
 /// <summary>What the mod has on the screen.</summary>
 /// <param name="GuitarTest">The guitar test is over everything else.</param>
 /// <param name="Starting">A song is about to begin.</param>
-/// <param name="ManyCampaigns">There is more than one, so there is a page to choose from.</param>
-/// <param name="Choosing">That page is open, and not the songs of a campaign.</param>
-public readonly record struct MenuPage(bool IsOpen, bool GuitarTest = false, bool Starting = false, bool ManyCampaigns = false, bool Choosing = false)
+public readonly record struct MenuPage(bool IsOpen, ModPage Page, bool GuitarTest = false, bool Starting = false)
 {
     /// <param name="player">The game gives players a number from 0. Other devices, such as a second copy of the same guitar, are below that.</param>
     public MenuStep StepFor(int player, MenuButton button, MenuPhase phase)
@@ -66,9 +67,15 @@ public readonly record struct MenuPage(bool IsOpen, bool GuitarTest = false, boo
         var isPress = phase == MenuPhase.Press;
         if (GuitarTest) return isPress && button == MenuButton.Start ? MenuStep.GuitarTest : MenuStep.Nothing;
         if (!IsOpen || Starting || player < 0) return MenuStep.Nothing;
-        if (isPress && button == MenuButton.Red) return ManyCampaigns && !Choosing ? MenuStep.BackToCampaigns : MenuStep.Close;
+        if (isPress && button == MenuButton.Red) return Page switch { ModPage.Start => MenuStep.Close, ModPage.AllSongs => MenuStep.BackToSetlists, _ => MenuStep.BackToStart };
         if (isPress && button == MenuButton.Start) return MenuStep.GuitarTest;
-        if (Choosing) return MenuStep.ChooseCampaign;
-        return isPress && button == MenuButton.Green ? MenuStep.PlaySong : MenuStep.MoveInSongs;
+        var isGreen = isPress && button == MenuButton.Green;
+        return Page switch
+        {
+            ModPage.Start => MenuStep.Choose,
+            ModPage.Campaign => isGreen ? MenuStep.PlaySong : MenuStep.MoveInSongs,
+            ModPage.Setlists => isGreen ? MenuStep.PlaySet : MenuStep.MoveInSetlists,
+            _ => isGreen ? MenuStep.ChangeSet : MenuStep.MoveInAllSongs,
+        };
     }
 }

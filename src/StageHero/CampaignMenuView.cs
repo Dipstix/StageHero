@@ -5,11 +5,13 @@ using UnityEngine;
 
 namespace StageHero;
 
-/// <summary>Draws the choice between campaigns: a card for each, with its stages and how far the player is.</summary>
+/// <summary>Draws the first page: a card for each campaign, with its stages and how far the player is, and the setlists below them.</summary>
 internal sealed class CampaignMenuView
 {
     private const float Top = 144f;
     private const float Gap = 32f;
+    private const float StripHeight = 100f;
+    private const float CardBottom = PageParts.Bottom - StripHeight - 20f;
 
     private readonly Sheet _sheet = new("campaigns", 30000);
     private object? _drawn;
@@ -30,17 +32,32 @@ internal sealed class CampaignMenuView
         _sheet.Begin();
         var left = (_sheet.Width - PageParts.ContentWidth) / 2f;
         PageParts.Background(_sheet);
-        PageParts.Heading(_sheet, left, "Stage Hero", "Choose your career", Colors.Text, isComplete: false);
+        PageParts.Heading(_sheet, left, "Stage Hero", "Choose a career, or play a setlist", Colors.Text, isComplete: false);
         var width = (PageParts.ContentWidth + Gap) / pickers.Count - Gap;
-        for (var i = 0; i < pickers.Count; i++) DrawCard(pickers[i].Career, new Rect(left + i * (width + Gap), Top, width, PageParts.Bottom - Top), i == menu.Selected);
+        for (var i = 0; i < pickers.Count; i++) DrawCard(pickers[i].Career, new Rect(left + i * (width + Gap), Top, width, CardBottom - Top), i == menu.Selected);
+        DrawSetlists(new Rect(left, PageParts.Bottom - StripHeight, PageParts.ContentWidth, StripHeight), menu.IsOnSetlists);
         if (notice.Text != "") PageParts.Message(_sheet, left, notice.Text, Notice.Look(notice.Tone));
         PageParts.Buttons(_sheet, left, ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), ("Select", greenWorks, new[] { Icon.Green }), ("Back", true, new[] { Icon.Red }));
         _sheet.End();
     }
 
+    private void DrawSetlists(Rect strip, bool selected)
+    {
+        _sheet.Box(strip, Colors.Panel, selected ? new Color(0f, 0f, 0f, 0f) : Colors.Line);
+        if (selected)
+        {
+            _sheet.Glow(strip, Colors.Selected);
+            _sheet.Box(strip, new Color(0f, 0f, 0f, 0f), Color.white);
+        }
+
+        _sheet.Icon(strip.x + 30f, strip.y + 26f, 48f, Icon.Music, Colors.Orange);
+        _sheet.Text(new Rect(strip.x + 104f, strip.y + 4f, 420f, strip.height), "SETLISTS", Typeface.Title, 64, selected ? Color.white : Colors.Dim);
+        _sheet.Text(new Rect(strip.x + 360f, strip.y, strip.width - 396f, strip.height), "A random song, a random set, or your own list of songs in a row. Your scores count.", Typeface.Body, 28, selected ? Colors.Text : Colors.Dim, TextAnchor.MiddleRight);
+    }
+
     private void DrawCard(Career career, Rect card, bool selected)
     {
-        const float rowPitch = 54f, firstRow = 176f;
+        const float rowPitch = 46f, firstRow = 170f;
         var isNarrow = card.width < 600f; // with more than two careers
         var margin = isNarrow ? 22f : 36f;
         var small = isNarrow ? 0.72f : 1f;
@@ -61,11 +78,11 @@ internal sealed class CampaignMenuView
             var row = new Rect(card.x + margin, card.y + firstRow + (stage.Number - 1) * rowPitch, inner, rowPitch);
             var open = career.IsOpen(stage);
             var cleared = career.IsCleared(stage);
-            if (stage == career.Current && !cleared) _sheet.Fill(new Rect(row.x - 16f, row.y + 9f, 6f, row.height - 18f), Colors.Orange);
+            if (stage == career.Current && !cleared) _sheet.Fill(new Rect(row.x - 16f, row.y + 7f, 6f, row.height - 14f), Colors.Orange);
             _sheet.Text(new Rect(row.x, row.y + 2f, 60f, row.height), $"{stage.Number}", Typeface.Title, titleSize, open ? Colors.Blue : Colors.Faint);
             _sheet.Text(new Rect(row.x + numberWidth, row.y + 2f, inner - numberWidth - 44f, row.height), stage.Title.ToUpperInvariant(), Typeface.Title, titleSize, open ? Color.white : Colors.Dim);
-            if (!open) _sheet.Icon(row.xMax - 32f, row.y + 12f, 30f, Icon.Lock, Colors.Dim);
-            else if (cleared) _sheet.Icon(row.xMax - 32f, row.y + 12f, 30f, Icon.Tick);
+            if (!open) _sheet.Icon(row.xMax - 32f, row.y + 8f, 30f, Icon.Lock, Colors.Dim);
+            else if (cleared) _sheet.Icon(row.xMax - 32f, row.y + 8f, 30f, Icon.Tick);
             else if (!isNarrow) _sheet.Text(new Rect(row.xMax - 240f, row.y, 240f, row.height), $"{career.Passed(stage)} of {stage.Slots.Count}", Typeface.Body, 26, Colors.Text, TextAnchor.MiddleRight);
         }
 
@@ -73,7 +90,7 @@ internal sealed class CampaignMenuView
         var passed = career.Stages.Sum(career.Passed);
         var total = career.Slots.Count();
         var isComplete = career.Stages.All(career.IsCleared);
-        var middle = card.yMax - 68f;
+        var middle = card.yMax - 54f;
         var bars = isNarrow ? 20 : 48;
         var lit = passed == 0 ? 0 : Math.Max(1, bars * passed / total);
         Signal.Draw(_sheet, new Rect(card.x + margin, middle - 32f, inner - (isNarrow ? 170f : 300f), 64f), bars, 14f,

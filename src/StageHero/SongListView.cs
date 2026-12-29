@@ -257,20 +257,7 @@ internal sealed class SongListView
         if (!venuesAreOff) _sheet.Text(new Rect(right - 400f, box.y + 6f, 400f, 38f), $"{(picker.IsStageVenue ? $"{picker.Career.Campaign.StageWord} venue" : "Your pick")}, {picker.VenueNumber} of {picker.VenueCount}", Typeface.Body, 26, Colors.Dim, TextAnchor.MiddleRight);
 
         _sheet.Fill(new Rect(box.x + 24f, box.y + 86f, box.width - 48f, 2f), Colors.Line);
-        _sheet.Icon(box.x + 20f, box.y + 149f, 52f, Icon.Blue);
-        _sheet.Text(new Rect(box.x + 88f, box.y + 94f, 300f, 38f), "DIFFICULTY", Typeface.Title, 32, Colors.Dim);
-        _sheet.Text(new Rect(right - 400f, box.y + 94f, 400f, 38f), "Each one is its own career", Typeface.Body, 26, Colors.Dim, TextAnchor.MiddleRight);
-        var levels = Enum.GetValues<Level>();
-        const float gap = 10f;
-        var pitch = (right - box.x - 88f + gap) / levels.Length;
-        for (var i = 0; i < levels.Length; i++)
-        {
-            var chosen = levels[i] == picker.Career.Level;
-            var chip = new Rect(box.x + 88f + i * pitch, box.y + 134f, pitch - gap, 80f);
-            _sheet.Box(chip, chosen ? Colors.Selected : Colors.Row, chosen ? Color.white : Colors.Line);
-            _sheet.Text(new Rect(chip.x, chip.y + 4f, chip.width, 42f), $"{levels[i]}", Typeface.Body, 28, chosen ? Color.white : Colors.Dim, TextAnchor.MiddleCenter);
-            _sheet.Text(new Rect(chip.x, chip.y + 44f, chip.width, 34f), $"{picker.PassedOn(levels[i])} passed", Typeface.Body, 25, chosen ? Colors.Text : Colors.Dim, TextAnchor.MiddleCenter);
-        }
+        PageParts.Levels(_sheet, box.x, box.y + 94f, right, picker.Career.Level, "Each one is its own career", level => $"{picker.PassedOn(level)} passed");
     }
 
     /// <summary>One line that says what matters most now: the last song's news, why this song is locked, or what to go for.</summary>

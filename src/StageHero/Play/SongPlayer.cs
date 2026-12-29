@@ -130,18 +130,24 @@ internal sealed class SongPlayer
             count, count > 0 && players.GetFirstValidPlayer().Profile.Instrument == Instrument.FiveFretGuitar);
     }
 
-    /// <summary>Starts a song the way the game's own difficulty screen does.</summary>
-    public void Start(SongChoice choice, double now)
+    /// <summary>Starts one song or a playlist the way the game's own difficulty screen does.</summary>
+    public static void StartInGame(SongSelection songs, VenueIndex venue)
     {
         var routines = new Il2CppSystem.Collections.Generic.List<ILoadingRoutine>();
-        var parameters = new GameplayParameters(IL2CPP.il2cpp_object_new(Il2CppClassPointerStore<GameplayParameters>.NativeClassPtr)) // new() would be ambiguous
+        LoadingRoutineHelpers.EnqueueGameplayScene(routines, new GameplayParameters(IL2CPP.il2cpp_object_new(Il2CppClassPointerStore<GameplayParameters>.NativeClassPtr)) // new() would be ambiguous
         {
             Type = GameplayType.Quickplay,
-            Venue = (VenueIndex)choice.Venue.Id,
-            SongSelection = new SongSelection(GlobalVariables.Songs.Cache[choice.Song.Id]),
+            Venue = venue,
+            SongSelection = songs,
             SpeedPercentage = 100,
-        };
-        LoadingRoutineHelpers.EnqueueGameplayScene(routines, parameters);
+        });
+        GlobalVariables.LoadingManager.UnloadSceneAndLoad(routines.Cast<Il2CppSystem.Collections.Generic.IEnumerable<ILoadingRoutine>>()).Forget();
+    }
+
+    /// <summary>Starts a song that belongs to a career.</summary>
+    public void Start(SongChoice choice, double now)
+    {
+        var song = new SongSelection(GlobalVariables.Songs.Cache[choice.Song.Id]);
 
         _protected = false;
         Battle = null;
@@ -149,7 +155,7 @@ internal sealed class SongPlayer
         Finale.Reset();
         Intro.Forget();
         _run.Start(choice, now);
-        GlobalVariables.LoadingManager.UnloadSceneAndLoad(routines.Cast<Il2CppSystem.Collections.Generic.IEnumerable<ILoadingRoutine>>()).Forget();
+        StartInGame(song, (VenueIndex)choice.Venue.Id);
         Plugin.Logger.LogInfo($"Starting '{choice.Song.Title}' on {choice.Level} at {choice.Venue.Name}. It will not count in Stage Tour's saves or leaderboards.");
     }
 
@@ -447,7 +453,7 @@ internal sealed class SongPlayer
         return -1;
     }
 
-    private static Difficulty InGame(Level level) => level switch
+    public static Difficulty InGame(Level level) => level switch
     {
         Level.Easy => Difficulty.Easy,
         Level.Medium => Difficulty.Medium,
