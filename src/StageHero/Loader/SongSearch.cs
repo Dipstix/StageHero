@@ -13,15 +13,16 @@ public static class SongSearch
     {
         var below = new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = Depth, IgnoreInaccessible = true };
         var folders = Directory.EnumerateFiles(folder, "song.ini", below).Select(ini => Path.GetDirectoryName(ini)!).ToList();
-        return folders.Where(path => SongFile.NotesIn(path) is not null).AsParallel().Select(path => Read(path, warn)).OfType<AddedSong>().ToList();
+        return folders.AsParallel().Select(path => Read(path, warn)).OfType<AddedSong>().ToList();
     }
 
     private static AddedSong? Read(string path, Action<string> warn)
     {
         try
         {
+            if (SongFile.NotesIn(path).FirstOrDefault() is not { } notes) return null;
             var text = SongFile.Text(Path.Combine(path, "song.ini"));
-            return AddedSong.Read(path, new SongIni(text).Text("name"), text);
+            return AddedSong.Read(path, new SongIni(text).Text("name"), text) with { IsText = SongFile.IsText(notes) };
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {

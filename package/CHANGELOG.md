@@ -4,6 +4,7 @@
 
 - Setlists: a random song, a random set of five, or your own list of up to 30 songs, played in a row. Your scores count as always
 - Guitar Hero careers: songs with a `notes.chart` work too, not only those with a `notes.mid`
+- Guitar Hero careers: a copy of a song that is damaged or only for Expert no longer switches a career off, if you have a good one too
 - The Last Signal tells its story: a scene before the first stage and after each boss, from a garage without fans to a show for the whole planet. The setting `ShowScenes` turns it off
 - Boss battles: a setting, `ChangeYourNotes`, for bosses that never flip your frets, add notes or change how you play them
 

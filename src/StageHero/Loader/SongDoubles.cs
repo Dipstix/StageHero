@@ -30,5 +30,5 @@ public static class SongDoubles
     /// <summary>It is the same song.ini, so only what a loader may do to a text can differ. "(Co-op)" and the like is another version.</summary>
     private static (string, string) Name(ListedSong song) => (Plain(song.Title), Plain(song.Artist));
 
-    private static string Plain(string text) => Regex.Replace(Regex.Replace(text, "<[^>]*>", ""), @"\s+", " ").Trim().ToLowerInvariant();
+    private static string Plain(string text) => Regex.Replace(Regex.Replace(text, "<[^<>]*>", ""), @"\s+", " ").Trim().ToLowerInvariant();
 }

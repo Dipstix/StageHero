@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 
 namespace StageHero.Loader;
 
@@ -23,10 +22,9 @@ public static class ChartFile
     public static SongNotes Read(byte[] file, SongIni ini)
     {
         var parts = Split(file);
-        if (parts.Count == 0) throw new InvalidDataException("Its notes.chart is not one.");
-        var about = new SongIni(string.Join('\n', Lines(parts, "Song")));
-        var resolution = about.Number("Resolution") ?? UsualResolution;
-        if (resolution is <= 0 or >= 0x8000) throw new InvalidDataException("Its notes.chart does not count time in beats.");
+        if (parts.Count == 0) throw new InvalidDataException("It has no parts such as [ExpertSingle], so it may be damaged or another kind of file.");
+        var resolution = Number(parts, "Resolution") ?? UsualResolution;
+        if (resolution is not (>= 1 and < 0x8000)) throw new InvalidDataException("Its Resolution is not a usable number.");
 
         var sync = Moments(parts, "SyncTrack").ToList();
         var tempos = sync.Where(line => line.Code == "B" && line.First is > 0).Select(line => (line.Tick, Math.Clamp(60_000_000_000 / line.First!.Value, 1, SongNotes.SlowestTempo))).ToList();
@@ -39,25 +37,34 @@ public static class ChartFile
         return new(
             (int)resolution, tempos, signatures,
             Moments(parts, "Events").Where(line => line.Code == "E").Select(line => (line.Tick, line.Text)).ToList(), Array.Empty<(long, bool)>(),
-            Part(parts, "Single", closeTicks), bass ?? Part(parts, "DoubleRhythm", closeTicks), SecondIsBass: bass is not null, Delay(about.Text("Offset")));
+            Part(parts, "Single", closeTicks), bass ?? Part(parts, "DoubleRhythm", closeTicks), SecondIsBass: bass is not null, Delay(Number(parts, "Offset") ?? 0));
     }
 
     /// <summary>The file has seconds. More than a minute is no delay.</summary>
-    private static long Delay(string seconds) =>
-        double.TryParse(seconds.Trim('"'), NumberStyles.Float, CultureInfo.InvariantCulture, out var delay) && Math.Abs(delay) <= 60 ? (long)Math.Round(delay * 1_000_000) : 0;
+    private static long Delay(double seconds) => Math.Abs(seconds) <= 60 ? (long)Math.Round(seconds * 1_000_000) : 0;
+
+    /// <summary>What the [Song] part says about the whole song. Some programs put quotes around it. Null if it is not there, and not a number if it is something else.</summary>
+    private static double? Number(Dictionary<string, List<string>> parts, string name)
+    {
+        var about = Lines(parts, "Song").Select(line => line.Split('=', 2)).LastOrDefault(line => line[0].Trim().Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (about is null) return null;
+        return double.TryParse(about[1].Trim().Trim('"'), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : double.NaN;
+    }
 
     private static Dictionary<string, List<string>> Split(byte[] file)
     {
         var parts = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         List<string>? lines = null;
-        using var reader = new StreamReader(new MemoryStream(file), Encoding.UTF8); // or what the first bytes say
+        using var reader = new StringReader(SongFile.Decode(file));
         while (reader.ReadLine() is { } line)
         {
             line = line.Trim();
             if (line.Length > 2 && line[0] == '[' && line[^1] == ']')
             {
+                // The first one with something in it counts if there are two.
+                var name = line[1..^1].Trim();
                 lines = new();
-                parts.TryAdd(line[1..^1].Trim(), lines); // the first one counts if there are two
+                if (Lines(parts, name).Count == 0) parts[name] = lines;
             }
             else if (line.Contains('=')) lines?.Add(line);
         }
@@ -162,13 +169,11 @@ public static class ChartFile
             var equals = line.IndexOf('=');
             if (Parse(line.AsSpan(0, equals)) is not { } tick || tick < 0) return null;
             var what = line[(equals + 1)..].Trim();
-            var space = what.IndexOf(' ');
-            if (space < 0) return new(tick, what, "", null, null);
-            var words = what.Split(' ', 4, StringSplitOptions.RemoveEmptyEntries);
-            return new(tick, words[0], what[(space + 1)..].Trim().Trim('"').Trim(), words.Length > 1 ? Parse(words[1]) : null, words.Length > 2 ? Parse(words[2]) : null);
+            var words = what.Split((char[]?)null, 4, StringSplitOptions.RemoveEmptyEntries); // at any white space
+            return words.Length == 0 ? null : new(tick, words[0], what[words[0].Length..].Trim().Trim('"').Trim(), words.Length > 1 ? Parse(words[1]) : null, words.Length > 2 ? Parse(words[2]) : null);
         }
 
         private static long? Parse(ReadOnlySpan<char> text) =>
-            long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) && Math.Abs(number) <= LastTick ? number : null;
+            long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) && number is >= -LastTick and <= LastTick ? number : null;
     }
 }

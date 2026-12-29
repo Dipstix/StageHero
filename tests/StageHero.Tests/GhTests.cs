@@ -35,6 +35,7 @@ public class Gh3SetlistTests
         var both = Gh3Songs.Added.Append(new("a copy", "Song", "gh3_1.1")).ToList();
         Assert.Equal("a copy", GhSetlists.Gh3.Find(both, out _)![0].Songs[0]);
         Assert.Equal("a copy", GhSetlists.Gh3.Find(both.AsEnumerable().Reverse(), out _)![0].Songs[0]);
+        Assert.Equal("gh3_1.1", GhSetlists.Gh3.Find(both.Select(song => song with { IsText = song.Id == "a copy" }), out _)![0].Songs[0]); // the one with a notes.mid
     }
 
     [Fact]

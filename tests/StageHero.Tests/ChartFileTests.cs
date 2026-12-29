@@ -55,6 +55,7 @@ public class ChartFileTests
 
     [Theory]
     [InlineData("Offset = 0.5", "", 500_000)]
+    [InlineData("Offset = \"0.5\"", "", 500_000)]
     [InlineData("Offset = 0.5", "delay = 0", 500_000)] // some programs always write one
     [InlineData("Offset = 0.5", "delay = -20", -20_000)]
     [InlineData("Offset = 1e9", "", 0)]
@@ -100,10 +101,51 @@ public class ChartFileTests
     }
 
     [Fact]
+    public void Sections_can_be_written_by_an_old_program()
+    {
+        var file = Encoding.Latin1.GetBytes("[Events]\n{\n0 = E \"section Café\"\n}\n[ExpertSingle]\n{\n0 = N 0 0\n}");
+        Assert.Equal("Café", Of(file).Sections[0].Name);
+    }
+
+    [Fact]
+    public void Tabs_and_quotes_can_be_around_the_numbers()
+    {
+        var chart = Read("[Song]\n{\n\tResolution = \"480\"\n}\n[Events]\n{\n0\t=\tE\t\"section A\"\n}\n[ExpertSingle]\n{\n480\t=\tN\t0\t96\n}");
+        Assert.Equal((480, 500_000L, 576L), (chart.Resolution, chart.Lead!.Levels[3][0].Time, chart.Lead.Levels[3][0].Held[0].EndTick));
+        Assert.Equal("A", chart.Sections[0].Name);
+    }
+
+    [Fact]
+    public void Of_two_parts_with_one_name_the_first_with_something_in_it_counts() =>
+        Assert.Equal(5, Assert.Single(Read("[ExpertSingle]\n{\n}\n[ExpertSingle]\n{\n5 = N 0 0\n}\n[ExpertSingle]\n{\n6 = N 0 0\n}").Lead!.Levels[3]).Tick);
+
+    [Fact]
+    public void A_time_signature_long_after_the_song_does_no_harm()
+    {
+        var chart = Read("[SyncTrack]\n{\n0 = TS 4\n90000000 = TS 3\n}\n[ExpertSingle]\n{\n0 = N 0 0\n}");
+        Assert.Equal((0L, 4, 2), Assert.Single(chart.Signatures));
+    }
+
+    [Theory]
+    [InlineData("", "It has no parts such as [ExpertSingle], so it may be damaged or another kind of file.")]
+    [InlineData("[Song]\nResolution = 0", "Its Resolution is not a usable number.")]
+    [InlineData("[ExpertSingle]\n99999999 = N 0 0", "It seems to be damaged.")]
+    public void It_says_which_file_is_no_good_and_why(string text, string why)
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"StageHero-{Guid.NewGuid():N}")).FullName;
+        try
+        {
+            foreach (var (name, content) in new[] { ("song.ini", ""), ("song.ogg", ""), ("notes.chart", text) }) File.WriteAllText(Path.Combine(folder, name), content);
+            Assert.Equal($"Its notes.chart cannot be read. {why}", Assert.Throws<InvalidDataException>(() => new SongFolder("id", folder).ReadChart()).Message);
+        }
+        finally { Directory.Delete(folder, true); }
+    }
+
+    [Fact]
     public void Lines_that_make_no_sense_are_left_out()
     {
-        var notes = Expert("x = N 0 0", "= N 0 0", "-5 = N 0 0", "5 =", "6 = N", "7 = N x 0", "8 = N 9 0", "99999999999999999999 = N 0 0", "999999999999 = N 0 0", "9 = N 0 -50", "10 = N 1 x");
-        Assert.Equal(new[] { (9L, 2, 0), (10, 4, 0) }, notes.Select(note => (note.Tick, note.Lanes, note.Held.Count)));
+        var notes = Expert("x = N 0 0", "= N 0 0", "-5 = N 0 0", "5 =", "6 = N", "7 = N x 0", "8 = N 9 0", "99999999999999999999 = N 0 0", "999999999999 = N 0 0", "9 = N 0 -50", "10 = N 1 x", $"{long.MinValue} = N 0 0", $"11 = N 2 {long.MinValue}");
+        Assert.Equal(new[] { (9L, 2, 0), (10, 4, 0), (11, 8, 0) }, notes.Select(note => (note.Tick, note.Lanes, note.Held.Count)));
     }
 
     [Theory]
@@ -111,6 +153,8 @@ public class ChartFileTests
     [InlineData("This is not a song at all")]
     [InlineData("[Song]\nResolution = 0")]
     [InlineData("[Song]\nResolution = 99999999")]
+    [InlineData("[Song]\nResolution = many")] // the times would all be wrong
+    [InlineData("[Song]\nResolution = 0.5")]
     [InlineData("[ExpertSingle]\n99999999 = N 0 0")] // hours
     [InlineData("[SyncTrack]\n0 = B 100000000\n[ExpertSingle]\n9999999 = N 0 0")] // a short song with very many beats
     public void Something_else_or_a_damaged_one_is_refused(string text) => Assert.Throws<InvalidDataException>(() => Read(text));
@@ -135,6 +179,14 @@ public class ChartFileTests
         var clock = System.Diagnostics.Stopwatch.StartNew(); // about a second, but minutes if each line would look at all others
         Assert.Equal(300_000, Expert(Enumerable.Range(0, 300_000).Select(i => $"{i} = N {i % 5} 20").ToArray()).Count);
         Assert.True(clock.Elapsed.TotalSeconds < 20, $"It took {clock.Elapsed.TotalSeconds:0.0} seconds.");
+    }
+
+    [Fact]
+    public void A_strange_offset_does_not_hold_up_the_start()
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Read($"[Song]\n{{\nOffset = {new string('<', 4_000_000)}\n}}\n[ExpertSingle]\n{{\n0 = N 0 0\n}}"); // minutes, if each letter would look at all others
+        Assert.True(clock.Elapsed.TotalSeconds < 10, $"It took {clock.Elapsed.TotalSeconds:0.0} seconds.");
     }
 
     private static IReadOnlyList<ChartNote> Expert(params string[] lines) => Read($"[ExpertSingle]\n{{\n{string.Join('\n', lines)}\n}}").Lead!.Levels[3];

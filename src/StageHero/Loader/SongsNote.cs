@@ -4,7 +4,12 @@ namespace StageHero.Loader;
 
 /// <summary>What the player has of one career.</summary>
 /// <param name="Missing">The titles that are not there.</param>
-public sealed record CareerSongs(string Name, int Count, IReadOnlyList<string> Missing);
+/// <param name="Unreadable">The copies of songs that are there, but have no good copy.</param>
+public sealed record CareerSongs(string Name, int Count, IReadOnlyList<string> Missing, IReadOnlyList<BadCopy> Unreadable)
+{
+    /// <summary>How many can be played.</summary>
+    public int Good => Count - Missing.Count - Unreadable.Select(copy => copy.Title).Distinct().Count();
+}
 
 /// <summary>
 /// The note in the folder for the player's songs. It says what belongs in there, and after each start of the game which songs are
@@ -17,8 +22,7 @@ public static class SongsNote
     /// <summary>The folder that is used if the player has chosen no other, next to the game.</summary>
     public const string Folder = "Guitar Hero Songs";
 
-    /// <param name="unreadable">What is wrong with songs that are there.</param>
-    public static string Write(IReadOnlyList<CareerSongs> careers, IReadOnlyList<string> unreadable)
+    public static string Write(IReadOnlyList<CareerSongs> careers)
     {
         var text = new StringBuilder();
         text.AppendLine("PUT YOUR GUITAR HERO SONGS IN THIS FOLDER");
@@ -37,13 +41,12 @@ public static class SongsNote
         foreach (var career in careers)
         {
             text.AppendLine();
-            text.AppendLine(career.Missing.Count == 0 ? $"{career.Name}: all {career.Count} songs. Ready to play!" : $"{career.Name}: {career.Count - career.Missing.Count} of {career.Count} songs");
+            text.AppendLine(career.Good == career.Count ? $"{career.Name}: all {career.Count} songs. Ready to play!" : $"{career.Name}: {career.Good} of {career.Count} songs");
             if (career.Missing.Count == career.Count) continue;
             foreach (var title in career.Missing) text.AppendLine($"   missing: {title}");
+            foreach (var copy in career.Unreadable) text.AppendLine($"   cannot be read: {copy.Title}, in {copy}");
         }
 
-        if (unreadable.Count > 0) text.AppendLine().AppendLine("These songs are there, but could not be read:");
-        foreach (var song in unreadable) text.AppendLine($"   {song}");
         if (careers.Any(career => career.Missing.Count > 0 && career.Missing.Count < career.Count))
             text.AppendLine().AppendLine("Is a missing song there after all? Then its title or artist in song.ini is not the original one.");
         return text.ToString();

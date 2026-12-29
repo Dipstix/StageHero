@@ -9,7 +9,8 @@ namespace StageHero.Songs;
 /// <param name="IsCareerBoss">Its song.ini says that it is a boss's song as it is in the career, where the boss plays the other half.</param>
 /// <param name="Artist">Who made it, or an empty text.</param>
 /// <param name="Game">The game that its song.ini says it is from, such as "gh2", or an empty text.</param>
-public sealed record AddedSong(string Id, string Title, string Place, bool IsCareerBoss = false, string Artist = "", string Game = "")
+/// <param name="IsText">Its notes are only in a notes.chart.</param>
+public sealed record AddedSong(string Id, string Title, string Place, bool IsCareerBoss = false, string Artist = "", string Game = "", bool IsText = false)
 {
     private const RegexOptions PerLine = RegexOptions.Multiline | RegexOptions.IgnoreCase;
 
@@ -24,7 +25,10 @@ public sealed record AddedSong(string Id, string Title, string Place, bool IsCar
 
 /// <summary>The titles and artists of a tier.</summary>
 /// <param name="Boss">The titles that the boss's song can have, the first choice first.</param>
-public sealed record GhTier((string Title, string Artist)[] Songs, (string Title, string Artist)? Encore = null, string[]? Boss = null);
+public sealed record GhTier((string Title, string Artist)[] Songs, (string Title, string Artist)? Encore = null, string[]? Boss = null)
+{
+    public StageSongs Titles => new(Songs.Select(song => song.Title).ToList(), Boss?[0], Array.Empty<string>(), Encore?.Title);
+}
 
 /// <summary>
 /// The solo career of a Guitar Hero game, which it finds in the songs that the player added. Copies made for Clone Hero can
@@ -52,10 +56,12 @@ public sealed record GhSetlist(string Name, string Code, string Game, IReadOnlyL
     /// <param name="missing">The titles that are not there.</param>
     public IReadOnlyList<StageSongs>? Find(IEnumerable<AddedSong> songs, out IReadOnlyList<string> missing)
     {
-        // The versions for two players have the same place as the normal ones. The songs come in no certain order, and of two
-        // copies it always has to be the same one, or the stars would seem to be gone. Some songs were sold again for a later game.
+        // The versions for two players have the same place as the normal ones. Some songs were sold again for a later game, and
+        // a notes.chart is often made by a fan, only for Expert. The songs come in no certain order, and of two copies that seem
+        // as good it always has to be the same one.
         var solo = songs.Where(song => !song.Title.EndsWith("(Co-op)", StringComparison.OrdinalIgnoreCase))
-            .OrderByDescending(song => Same(song.Game, Game)).ThenBy(song => song.Id, StringComparer.Ordinal).ToList();
+            .OrderByDescending(song => Same(song.Game, Game)).ThenBy(song => song.IsText).ThenBy(song => song.Id, StringComparer.Ordinal).ToList();
+        var byTitle = solo.Where(song => !IsTierPlace(song.Place)).ToLookup(song => Plain(song.Title));
         var notThere = new List<string>();
         var tiers = Tiers.Select((tier, i) => new StageSongs(
             tier.Songs.Select((song, n) => At($"{Code}_{i + 1}.{n + 1}", song)).OfType<string>().ToList(),
@@ -67,7 +73,7 @@ public sealed record GhSetlist(string Name, string Code, string Game, IReadOnlyL
         return notThere.Count == 0 ? tiers : null;
 
         string? At(string place, (string Title, string Artist) known) => Take(
-            solo.Where(song => Same(song.Place, place) || Same(song.Place, PlaceOf(known.Title)!)).Concat(solo.Where(song => !IsTierPlace(song.Place) && Plain(song.Title) == Plain(known.Title) && Plain(song.Artist).Contains(Plain(known.Artist), StringComparison.Ordinal))),
+            solo.Where(song => Same(song.Place, place) || Same(song.Place, PlaceOf(known.Title)!)).Concat(byTitle[Plain(known.Title)].Where(song => Plain(song.Artist).Contains(Plain(known.Artist), StringComparison.Ordinal))),
             known.Title);
 
         string? Boss(string[] titles) => Take(titles.SelectMany(title => solo.Where(song => !IsTierPlace(song.Place) && Same(song.Title, title))).OrderByDescending(song => song.IsCareerBoss), titles[0]);
@@ -128,7 +134,7 @@ public sealed record GhSetlist(string Name, string Code, string Game, IReadOnlyL
     {
         var text = name.ToLowerInvariant().Normalize(NormalizationForm.FormD).Replace('\u2019', '\'').Replace('\u0131', 'i').Replace("'ve ", " ");
         text = Regex.Replace(Regex.Replace(text, @"(?<=\w{3}in)g\b", ""), @"&|(?<=\s)'?n'?(?=\s)", " and ");
-        text = Regex.Replace(text, @"\(.*?\)|\bthe\b|[^\p{L}\p{N}]", "");
+        text = Regex.Replace(text, @"\([^()]*\)|\bthe\b|[^\p{L}\p{N}]", "");
         return OtherTitles.GetValueOrDefault(text, text);
     }
 }

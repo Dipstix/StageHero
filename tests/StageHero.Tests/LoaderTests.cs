@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using StageHero.Careers;
 using StageHero.Loader;
 using StageHero.Songs;
@@ -54,6 +55,32 @@ public sealed class LoaderTests : IDisposable
         Assert.Equal(("A = B", "", ""), (ini.Text("NAME"), ini.Text("empty"), ini.Text("year")));
         Assert.Equal((-20L, 1500L, null, null), (ini.Number("delay"), ini.Number("length"), ini.Number("name"), ini.Number("empty")));
         Assert.True(ini.IsOn("pro") && !ini.IsOn("name"));
+    }
+
+    [Fact]
+    public void Song_ini_can_be_from_an_old_program()
+    {
+        Directory.CreateDirectory(_folder);
+        var file = Path.Combine(_folder, "song.ini");
+        foreach (var encoding in new[] { Encoding.UTF8, Encoding.Unicode, Encoding.Latin1 })
+        {
+            File.WriteAllText(file, "name = Café", encoding);
+            Assert.Equal("Café", new SongIni(SongFile.Text(file)).Text("name"));
+        }
+    }
+
+    [Theory]
+    [InlineData('<')]
+    [InlineData('(')]
+    [InlineData(' ')]
+    public void A_strange_title_does_not_hold_up_the_start(char letter)
+    {
+        var ini = $"name = a{new string(letter, 1_000_000)}b\nartist = a{new string(letter, 1_000_000)}b"; // half a minute and more, if each letter would look at all others
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var song = AddedSong.Read("id", new SongIni(ini).Text("name"), ini);
+        Assert.Null(GhSetlists.Gh1.Find(new[] { song }, out _));
+        SongDoubles.Find(new[] { new ListedSong("id", song.Title, song.Artist, null) }, Array.Empty<ListedSong>());
+        Assert.True(clock.Elapsed.TotalSeconds < 10, $"It took {clock.Elapsed.TotalSeconds:0.0} seconds.");
     }
 
     [Theory]
@@ -180,6 +207,88 @@ public sealed class LoaderTests : IDisposable
         Assert.Contains(chart.Beats, beat => beat.IsBar && beat.Time > chart.LastNote);
         Assert.All(chart.Beats.Select((beat, i) => (beat, i)), item => Assert.Equal(item.i % 4 == 0, item.beat.IsBar));
         Assert.Equal(chart.Beats.OrderBy(beat => beat.Time), chart.Beats);
+    }
+
+    [Fact]
+    public void A_time_signature_long_after_the_song_does_no_harm()
+    {
+        var chart = Read(Midi(Track("", Signature(0, 3, 2), Signature(6 * Beat, 4, 2), Signature(2_000_000, 5, 2), Signature(4_000_000, 7, 2)), Track("PART GUITAR", Key(7 * Beat, Expert, 10))), new SongIni(""));
+        Assert.Equal(new[] { (0L, 3, 2), (6 * Beat, 4, 2) }, chart.Signatures);
+        Assert.InRange(chart.Beats.Count, 8, 20);
+    }
+
+    [Fact]
+    public void Both_kinds_of_file_give_the_same_song()
+    {
+        // Two tempos and time signatures, chords that end apart, every mark, open notes, phrases, solos and sections.
+        var midi = Midi(
+            Track("", Tempo(0, 500_000), Signature(0, 4, 2), Tempo(4 * Beat, 250_000), Signature(4 * Beat, 6, 3)),
+            Track("EVENTS", Text(0, "[section Intro]"), Text(4 * Beat, "[section solo_1]"), Text(12 * Beat, "[end]")),
+            Track("PART GUITAR", Text(0, "[ENHANCED_OPENS]"),
+                Key(0, 60, 10), Key(0, 72, 10), Key(0, 84, Beat), Key(0, 116, 2 * Beat), Key(4 * Beat, 103, 2 * Beat),
+                Key(0, Expert, Beat), Key(0, Expert + 1, 2 * Beat), Key(2 * Beat, Expert + 2, 10), Key(2 * Beat + 120, Expert + 3, 10), // a hammer-on by itself
+                Key(2 * Beat + 240, Expert + 4, 10), Key(2 * Beat + 240, Expert + 6, 10), // one that is strummed
+                Key(4 * Beat, Expert + 1, 10), Key(4 * Beat, Expert + 5, 10), // one that would be strummed
+                Key(5 * Beat, Expert, 10), Key(5 * Beat, 104, 10), Key(6 * Beat, Expert - 1, 3 * Beat)),
+            Track("PART BASS", Key(Beat, Expert + 4, Beat)));
+        const string chart = @"
+            [Song]
+            {
+              Resolution = 480
+            }
+            [SyncTrack]
+            {
+              0 = B 120000
+              0 = TS 4
+              1920 = B 240000
+              1920 = TS 6 3
+            }
+            [Events]
+            {
+              0 = E ""section Intro""
+              1920 = E ""section solo_1""
+              5760 = E ""end""
+            }
+            [EasySingle]
+            {
+              0 = N 0 0
+            }
+            [MediumSingle]
+            {
+              0 = N 0 0
+            }
+            [HardSingle]
+            {
+              0 = N 0 480
+            }
+            [ExpertSingle]
+            {
+              0 = N 0 480
+              0 = N 1 960
+              0 = S 2 960
+              960 = N 2 0
+              1080 = N 3 0
+              1200 = N 4 0
+              1200 = N 5 0
+              1920 = E solo
+              1920 = N 1 0
+              1920 = N 5 0
+              2400 = N 0 0
+              2400 = N 6 0
+              2879 = E soloend
+              2880 = N 7 1440
+            }
+            [ExpertDoubleBass]
+            {
+              480 = N 4 480
+            }";
+
+        var (one, other) = (Everything(Read(midi, new SongIni(""))), Everything(new SongChart(ChartFile.Read(Encoding.UTF8.GetBytes(chart), new SongIni("")), new SongIni(""))));
+
+        Assert.Contains("\"Style\":2", one);
+        Assert.Equal(one, other);
+
+        static string Everything(SongChart song) => JsonSerializer.Serialize(song, new JsonSerializerOptions { IncludeFields = true });
     }
 
     [Fact]
@@ -312,6 +421,8 @@ public sealed class LoaderTests : IDisposable
     private static Event Text(int tick, string text) => new(tick, new byte[] { 0xFF, 1, (byte)text.Length }.Concat(Encoding.ASCII.GetBytes(text)).ToArray());
 
     private static Event Tempo(int tick, int perBeat) => new(tick, new byte[] { 0xFF, 0x51, 3, (byte)(perBeat >> 16), (byte)(perBeat >> 8), (byte)perBeat });
+
+    private static Event Signature(int tick, int beats, int unitPower) => new(tick, new byte[] { 0xFF, 0x58, 4, (byte)beats, (byte)unitPower, 24, 8 });
 
     private static byte[] Track(string name, params Event[] events)
     {
