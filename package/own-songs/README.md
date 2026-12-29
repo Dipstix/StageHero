@@ -1,0 +1,42 @@
+# Stage Hero: Own Songs
+
+### Four careers. Ten bosses. Bring your own songs.
+
+Remember working your way up through **Guitar Hero I, II and III**? Now do it in Stage Tour, with the songs you already own.
+
+![Choose your career](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-careers.jpg)
+
+- **The original careers**, tier by tier, encores and all
+- **The guitar battles are back.** Lefty flip, broken string, whammy bar: the lot
+- **New faces:** Jon Protello, Count Chopula and Hal Fyre
+- **All of Stage Hero too:** 95 songs from the game and seven more bosses, no extra songs needed
+- **No risk to your saves.** Scores, XP, achievements and leaderboards stay as they are
+
+![Jon Protello, Count Chopula and Hal Fyre](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-bosses.jpg)
+
+![A guitar battle against Hal Fyre](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-battle.jpg)
+
+## Set it up
+
+> **No songs included.** You need every song of at least one career, as Clone Hero folders with a `notes.mid`. The [guide](https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md) shows how to make them from your own discs.
+
+1. Install this **instead of** the normal Stage Hero. You keep your progress.
+2. Press **Start modded** once, then close the game.
+3. Drop your songs in the new `Guitar Hero Songs` folder, next to `StageTour.exe`.
+4. Start again and pick **Stage Hero** in the main menu. Rock.
+
+Career missing? `READ ME - your songs.txt` in that folder tells you which songs it still needs.
+
+A black window opens with the game. **Leave it open.** The first start can take a few minutes.
+
+## Good to know
+
+- **This is a beta** for one player on lead guitar, tested with a five-fret guitar on Windows.
+- **Flashing lights** in some boss battles.
+- **Not in the menu?** Press **F9**. **F8** tests your guitar.
+- **Stuck on loading?** Restart the game. Its sound sometimes fails to start, also without mods.
+- **Found a bug?** [Tell me on GitHub](https://github.com/Dipstix/StageHero/issues) and add `BepInEx\LogOutput.log` from your mod manager's profile folder, but never songs. Read it first: it can have your Windows user name in it.
+
+---
+
+*Fan-made, not by RedOctane Games. Guitar Hero is a trademark of its owner, who has nothing to do with this mod. No songs or game files included. Most of the code, texts and 3D models were made with AI (Claude), directed and playtested by me. [Code on GitHub](https://github.com/Dipstix/StageHero), MIT licence.*
