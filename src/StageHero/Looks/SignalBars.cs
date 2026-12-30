@@ -22,7 +22,7 @@ internal static class SignalBars
         var bar = Math.Round(ahead / Pitch);
         var fromBar = Math.Abs(ahead - bar * Pitch);
         var place = bar * Pitch;
-        var (level, there) = moment.IsCalm ? (0.5, 1.0) : Level(place, moment);
+        var (level, there) = moment.IsCalm ? (0.5 * Far(place), 1.0) : Level(place, moment);
         there *= moment.Strength;
 
         var swing = (SignalWave.Swing(bar * 0.137, moment.IsCalm ? 1.7 : moment.Since * 0.1) - 0.35) / 0.65; // the next bar may be a lot longer or shorter
@@ -41,6 +41,9 @@ internal static class SignalBars
         }
     }
 
+    /// <summary>The bars are weaker further away, where they are so close together on the screen that the lines of the beats could be lost between them.</summary>
+    private static double Far(double place) => 1 - 0.45 * Step(7, 20, place);
+
     /// <summary>How bright a bar is, and if the signal has reached it yet.</summary>
     private static (double Level, double There) Level(double place, PowerMoment moment)
     {
@@ -48,6 +51,6 @@ internal static class SignalBars
         var front = since < 0 ? 0 : Step(0.55, 0.1, since);
         var swell = 0.5 + 0.5 * Math.Cos(2 * Math.PI * (moment.Pulses + place / Wave));
         var waves = 0.16 + 0.84 * swell * swell * Step(0.35, 1, since);
-        return (Math.Max(front, waves), Step(-0.04, 0.04, since));
+        return (Math.Max(front, waves * Far(place)), Step(-0.04, 0.04, since));
     }
 }
