@@ -33,7 +33,7 @@ internal sealed class MomentSound
         if (_heart.IsDue(battle, battle?.SecondsLeft ?? 0)) Play(MomentEffect.Heartbeat);
     }
 
-    /// <summary>Each star lands with a hit, a little higher than the one before, and the tips fall into the jar.</summary>
+    /// <summary>Each star lands with a hit, the fifth with a bigger one, and the tips fall into the jar.</summary>
     private void PlayEnd(EndMoment? moment, double age)
     {
         if (!ReferenceEquals(moment, _end)) (_end, _endAge) = (moment, 0);
@@ -42,7 +42,7 @@ internal sealed class MomentSound
         {
             if (cue.Kind == EndCueKind.Tips) Play(MomentEffect.Coins);
             else if (cue.Number == EndSteps.MostStars - 1) Play(MomentEffect.LastStar);
-            else Play(MomentEffect.Star, pitch: StoryEffects.PitchOf(StoryEffect.Star, cue.Number));
+            else Play(MomentEffect.Star);
         }
 
         _endAge = Math.Max(_endAge, age);

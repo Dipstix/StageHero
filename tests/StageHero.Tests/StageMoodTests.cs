@@ -57,6 +57,14 @@ public class StageMoodTests
         Assert.InRange(mood.Streak, 0, 0.01);
     }
 
+    [Theory]
+    [InlineData(1, new int[0])] // an open note
+    [InlineData(2, new[] { 0 })]
+    [InlineData(4, new[] { 1 })]
+    [InlineData(32, new[] { 4 })]
+    [InlineData(2 | 8 | 32, new[] { 0, 2, 4 })]
+    public void A_hit_shows_on_the_frets_that_were_played(int lanes, int[] frets) => Assert.Equal(frets, StageMood.FretsOf(lanes));
+
     [Fact]
     public void The_last_hits_are_known_with_their_place_age_and_color()
     {

@@ -20,7 +20,7 @@ internal static class HitWatch
     private static void AfterHit(FretArray __instance, int __0)
     {
         if (_hit is not { } hit || __instance.Pointer != _frets) return;
-        try { for (var fret = 0; fret < 5; fret++) if ((__0 >> fret & 1) != 0) hit(fret); }
+        try { foreach (var fret in StageMood.FretsOf(__0)) hit(fret); }
         catch (Exception error)
         {
             Stop();

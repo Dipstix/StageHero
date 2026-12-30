@@ -34,13 +34,9 @@ public sealed class StorySoundTests
     }), 200_000, 1_500_000);
 
     [Fact]
-    public void Each_star_of_a_row_is_a_little_higher_and_other_sounds_stay_as_they_are()
+    public void Lines_change_a_little_and_other_sounds_stay_as_they_are()
     {
-        var stars = Enumerable.Range(0, 5).Select(nth => StoryEffects.PitchOf(StoryEffect.Star, nth)).ToList();
-        Assert.Equal(stars.Distinct().OrderBy(pitch => pitch), stars);
-        Assert.Equal((1f, stars[^1]), (stars[0], StoryEffects.PitchOf(StoryEffect.Star, 9)));
-        Assert.InRange(stars[^1], 1.5f, 1.8f);
-        Assert.All(Enumerable.Range(0, 5), nth => Assert.Equal(1f, StoryEffects.PitchOf(StoryEffect.Trophy, nth)));
+        Assert.All(Enumerable.Range(0, 5), nth => Assert.Equal(1f, StoryEffects.PitchOf(StoryEffect.Star, nth)));
         var lines = SceneDirections.Always.Where(cue => cue.Sound == StoryEffect.Line).Select(cue => cue.Pitch).ToList();
         Assert.Equal(4, lines.Distinct().Count()); // not like a machine
         Assert.All(lines, pitch => Assert.InRange(pitch, 0.9f, 1.1f));

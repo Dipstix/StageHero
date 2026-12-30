@@ -17,7 +17,7 @@ python tools/sounds/make.py <folder with the recordings> src/StageHero/Audio/Sto
 
 ## Rules
 
-- A sound that happens is at most 3 dB over the song, which was taken to be at -20 LUFS. Most are at -21 LUFS, in their loudest 0.4 seconds. The stars and the tips come while a song ends, so they are about 3 dB louder. A place is at -37 to -39 LUFS, and the small tap of a line at -35.
+- A sound that happens is at most 3 dB over the song, which was taken to be at -20 LUFS. Most are at -21 LUFS, in their loudest 0.4 seconds. The stars and the tips come after every song, so they are quieter. A place is at -37 to -39 LUFS, and the small tap of a line at -35.
 - The song leads. Nothing in a sound may be a melody that goes against it.
 - A place lasts 13 seconds, and nobody may hear where it starts again. So change such a sound with `turning`, which lets the filters go round.
 - All of them together stay under 1.5 MB. A test looks at that.
@@ -48,11 +48,11 @@ What is free is the recording, and not what others say or play in it. So the par
 | [Clickick switch.ogg](https://commons.wikimedia.org/wiki/File:Clickick_switch.ogg) | stephan | PD-pdsounds.org, PD-author | Plug, Telephone |
 | [Closing an old door.ogg](https://commons.wikimedia.org/wiki/File:Closing_an_old_door.ogg) | ezwa | PD-pdsounds.org, PD-author | SmallCheer |
 | [Coin dropped on wooden floor.ogg](https://commons.wikimedia.org/wiki/File:Coin_dropped_on_wooden_floor.ogg) | ezwa | PD-pdsounds.org, PD-author | Coins |
-| [Coins dropped in metallic moneybox.ogg](https://commons.wikimedia.org/wiki/File:Coins_dropped_in_metallic_moneybox.ogg) | ezwa | PD-pdsounds.org, PD-author | Count, Star, LastStar, Tips, CoinCount |
+| [Coins dropped in metallic moneybox.ogg](https://commons.wikimedia.org/wiki/File:Coins_dropped_in_metallic_moneybox.ogg) | ezwa | PD-pdsounds.org, PD-author | Count, Tips, CoinCount |
 | [Coins dropped on wooden floor.ogg](https://commons.wikimedia.org/wiki/File:Coins_dropped_on_wooden_floor.ogg) | ezwa | PD-pdsounds.org, PD-author | Coins |
 | [Country night noise.ogg](https://commons.wikimedia.org/wiki/File:Country_night_noise.ogg) | hc | PD-pdsounds.org, PD-author | Skatepark, Everywhere |
 | [Cruise ship Albatros ship horn.ogg](https://commons.wikimedia.org/wiki/File:Cruise_ship_Albatros_ship_horn.ogg) | Tvabutzku1234 | self, cc-zero | ShipHorns |
-| [Cymbal sounds.ogg](https://commons.wikimedia.org/wiki/File:Cymbal_sounds.ogg) | aradlaw | PD-pdsounds.org, PD-author | LastChord, Title, Next, LastStar, Trophy |
+| [Cymbal sounds.ogg](https://commons.wikimedia.org/wiki/File:Cymbal_sounds.ogg) | aradlaw | PD-pdsounds.org, PD-author | LastChord, Title, Next, Star, LastStar, Trophy |
 | [Dipswitch on off.ogg](https://commons.wikimedia.org/wiki/File:Dipswitch_on_off.ogg) | stephan | PD-pdsounds.org, PD-author | Switch, Indicator, Radio, Billboard |
 | [Eating potato snacks.ogg](https://commons.wikimedia.org/wiki/File:Eating_potato_snacks.ogg) | russiandoll | PD-pdsounds.org, PD-author | Nachos |
 | [Festival concert people crowd.ogg](https://commons.wikimedia.org/wiki/File:Festival_concert_people_crowd.ogg) | stephan | PD-pdsounds.org, PD-author | Skatepark, Festival, CrowdRises |
@@ -85,7 +85,7 @@ What is free is the recording, and not what others say or play in it. So the par
 | [Shrieking squeaking.ogg](https://commons.wikimedia.org/wiki/File:Shrieking_squeaking.ogg) | stephan | PD-pdsounds.org, PD-author | ChoirAndBrakes |
 | [Sound Effects - Applause after a concert.ogg](https://commons.wikimedia.org/wiki/File:Sound_Effects_-_Applause_after_a_concert.ogg) | Amada44 | self, cc-zero | Ovation, CrowdRises, Applause |
 | [Steam engine.ogg](https://commons.wikimedia.org/wiki/File:Steam_engine.ogg) | aradlaw | PD-pdsounds.org, PD-author | Chimney |
-| [Striking a bell 15cm large.ogg](https://commons.wikimedia.org/wiki/File:Striking_a_bell_15cm_large.ogg) | stephan | PD-pdsounds.org, PD-author | Docks, HandBell, Telephone, Till, Star, LastStar, Trophy, Sold |
+| [Striking a bell 15cm large.ogg](https://commons.wikimedia.org/wiki/File:Striking_a_bell_15cm_large.ogg) | stephan | PD-pdsounds.org, PD-author | Docks, HandBell, Telephone, Till, Trophy, Sold |
 | [Ting.ogg](https://commons.wikimedia.org/wiki/File:Ting.ogg) | thore | PD-pdsounds.org, PD-author | Frame |
 | [Tools Ratchet.ogg](https://commons.wikimedia.org/wiki/File:Tools_Ratchet.ogg) | CapsLok | cc-zero | Hammers |
 | [Water over rocks as tide recedes.ogg](https://commons.wikimedia.org/wiki/File:Water_over_rocks_as_tide_recedes.ogg) | earthcalling | PD-pdsounds.org, PD-author | Docks |

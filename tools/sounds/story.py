@@ -681,23 +681,21 @@ def Next(tape):
 
 # Rewards: the same coins, drums and strings, and good news.
 
-def _star(tape, much=1.0):
-    ping = string(659.3 * much, 0.75, 4, 1.2, pick=0.5, ring=1.1) + 0.6 * string(1318.5 * much, 0.75, 5, 1.0, pick=0.5, ring=0.8)  # touched in the middle, so it rings like glass
-    tape.add(ping, -8, 0.0, 0.0).add(dies(high(faster(bell(46.355, 1.4), 1.68 * much), 400), 0.3), -3, 0.0, 0.0)
-    tape.add(low(drum(118, 0.25, 6, 0.1), 700), -5, 0.0, 0).add(coin(3), -16, 0.0, 0)
-
-
 def Star(tape):
-    """A star lands. Played a little higher for each one of a row."""
-    _star(tape)
+    """A star lands: a dark drum, and a guitar that is held down with the palm. No bells and no tune, or it sounds like a toy."""
+    chug = sum(string(pitch, 0.4, 30 + number, 0.8, ring=0.2) for number, pitch in enumerate((82.4, 123.5, 164.8)))
+    tape.add(drum(74, 0.45, 6, 0.16), 0, 0.0, 0).add(along(amp(chug, 1.5, 2400), (0, 1), (0.16, 0.5), (0.34, 0)), -7, 0.0, 0.1)
+    tape.add(low(ends(cymbal(0.35, 1), 0, 0.28), 5000), -19, 0.0, -0.2)
     tape.room("stage", -13)
 
 
 def LastStar(tape):
-    """The fifth one: the same at the top of the row, with a big drum and a cymbal."""
-    _star(tape, 2 ** (9 / 12))
-    tape.add(drum(58, 0.8, 7, 0.4), -1, 0.0, 0).add(along(cymbal(1.5, 0), (0, 1), (0.6, 0.6), (1.5, 0)), -9, 0.0, 0.1)
-    tape.add(dies(high(faster(bell(46.355, 1.6), 1.68), 400), 0.4), -9, 0.0, 0.0)
+    """The fifth one: the same drum, bigger, and now the chord may ring, with a cymbal behind it."""
+    tape.add(drum(58, 0.9, 7, 0.4), 0, 0.0, 0).add(drum(74, 0.45, 6, 0.16), -4, 0.0, 0)
+    for side, seed, detune in ((-0.6, 34, 1.0), (0.6, 70, 1.004)):
+        chord = sum(string(pitch * detune, 1.5, seed + number, 0.9, ring=2.2) for number, pitch in enumerate((82.4, 123.5, 164.8)))
+        tape.add(along(amp(chord, 1.4, 3000), (0, 1), (0.4, 0.7), (1.45, 0)), -9, 0.0, side)
+    tape.add(low(along(cymbal(1.5, 0), (0, 1), (0.5, 0.6), (1.5, 0)), 8000), -13, 0.0, 0.1)
     tape.room("stage", -11)
 
 
@@ -752,11 +750,8 @@ EFFECTS = {
     "StaticTune": (3.4, -21), "ChoirAndBrakes": (2.95, -20.5), "Billboard": (2.6, -21.5), "Reply": (2.4, -21.5), "FarReply": (3.3, -20), "Helicopter": (3.8, -20), "Pen": (0.9, -25), "Till": (1.4, -22),
     "CrowdRises": (2.8, -19), "Silence": (1.3, -22), "Arrival": (2.9, -21), "LastChord": (3.4, -18.5), "TuningUp": (3.2, -21.5), "Stamp": (0.9, -21), "Applause": (3.2, -19),
     "Title": (1.8, -21), "Line": (0.3, -35), "Count": (1.6, -25), "Next": (1.7, -19),
-    "Star": (1.1, -18.5), "LastStar": (1.7, -17.5), "Trophy": (1.6, -19), "Sold": (1.5, -20), "Tips": (1.3, -21),
+    "Star": (0.8, -24), "LastStar": (1.7, -22), "Trophy": (1.6, -19), "Sold": (1.5, -20), "Tips": (1.3, -23.5),
 }
-
-
-OVER_A_SONG = ("Star", "LastStar", "Tips")  # these are heard while a song ends, which is louder than a scene
 
 
 def make(name):
@@ -768,7 +763,7 @@ def make(name):
     length, loud = EFFECTS[name]
     tape = Tape(length)
     globals()[name](tape)
-    return tape.done(loud, last=min(0.6, length * 0.3), most=-4.0 if name in OVER_A_SONG else -7.0)
+    return tape.done(loud, last=min(0.6, length * 0.3))
 
 
 NAMES = list(LOOPS) + list(EFFECTS)

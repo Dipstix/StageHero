@@ -56,10 +56,10 @@ public enum StoryEffect
 
     // Rewards.
 
-    /// <summary>A star lands. Each of a row is a little higher, see <see cref="StoryEffects.PitchOf"/>.</summary>
+    /// <summary>A star lands.</summary>
     Star,
 
-    /// <summary>The fifth star: the highest of the row, and bigger.</summary>
+    /// <summary>The fifth star, which is bigger.</summary>
     LastStar,
 
     /// <summary>A trophy comes out into the light.</summary>
@@ -77,9 +77,6 @@ public enum StoryEffect
 
 public static class StoryEffects
 {
-    /// <summary>How many half notes higher each star of a row is: the first notes of a happy scale without the two that could sound wrong over a song.</summary>
-    private static readonly int[] Steps = { 0, 2, 4, 7, 9 };
-
     public static readonly IReadOnlyList<StoryEffect> Rewards = new[] { StoryEffect.Star, StoryEffect.LastStar, StoryEffect.Trophy, StoryEffect.Sold, StoryEffect.Tips, StoryEffect.CoinCount };
 
     /// <summary>What is heard at a big moment, or null if <see cref="MomentSynth"/> makes that sound.</summary>
@@ -102,7 +99,6 @@ public static class StoryEffects
     /// <param name="nth">0 for the first.</param>
     public static float PitchOf(StoryEffect effect, int nth) => effect switch
     {
-        StoryEffect.Star => (float)Math.Pow(2, Steps[Math.Clamp(nth, 0, Steps.Length - 1)] / 12.0),
         StoryEffect.Line => 1f + 0.03f * (nth * 2 % 5 - 2), // the same one again and again would sound like a machine
         _ => 1f,
     };

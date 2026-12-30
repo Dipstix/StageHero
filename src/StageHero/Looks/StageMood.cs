@@ -78,6 +78,9 @@ public sealed class StageMood
         for (var i = 1; i < Hits.Length; i += 4) Hits[i] += (float)passed;
     }
 
+    /// <summary>The frets of a note, from 0 for green. The game's first bit is an open note, which has no fret, and green is the second.</summary>
+    public static IEnumerable<int> FretsOf(int lanes) => Enumerable.Range(0, 5).Where(fret => (lanes & 2 << fret) != 0);
+
     /// <summary>A note was hit.</summary>
     /// <param name="fret">0 is green.</param>
     public void Hit(int fret)
