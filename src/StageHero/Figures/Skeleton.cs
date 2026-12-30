@@ -40,5 +40,5 @@ public static class Skeleton
         }).ToArray();
     }
 
-    private static Matrix4x4 Inverse(Matrix4x4 matrix) => Matrix4x4.Invert(matrix, out var inverse) ? inverse : throw new InvalidOperationException("A bone is flat.");
+    public static Matrix4x4 Inverse(Matrix4x4 matrix) => Matrix4x4.Invert(matrix, out var inverse) ? inverse : throw new InvalidOperationException("A bone is flat.");
 }

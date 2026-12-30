@@ -1,6 +1,7 @@
 using System.Numerics;
 using StageHero.Careers;
 using StageHero.Figures;
+using StageHero.Look;
 using Xunit;
 
 namespace StageHero.Tests;
@@ -63,6 +64,57 @@ public class FigureTests
     [MemberData(nameof(Figures))]
     public void Every_figure_and_set_has_all_its_pictures(string name) =>
         Assert.All(new[] { "color.jpg", "normal.jpg", "mask.jpg", "kinds.png", "glow.jpg" }, kind => Assert.All(new[] { name, name + "-set" }, thing => Assert.True(File(thing, kind).Length > 200)));
+
+    /// <summary>On a body with the same bones as the model, every point is where the model has it.</summary>
+    [Theory]
+    [MemberData(nameof(Figures))]
+    public void A_figure_is_fitted_to_a_body(string name)
+    {
+        var model = FigureModel.Read(File(name, "figure"));
+        var shape = FigureShape.Of(model, model.Rests.Select(Skeleton.Inverse).ToList());
+        for (var i = 0; i < model.Points.Count; i++)
+        {
+            var holds = model.Points[i];
+            var (first, all) = (holds[0], shape.Holds[i]);
+            Assert.InRange(Vector3.Distance(Vector3.Transform(new Vector3(first.Place.X, first.Place.Y, first.Place.Z), model.Rests[first.Bone]), shape.Places[i]), 0, 0.002f);
+            Assert.True(shape.Normals[i].Length() is 0 or > 0.99f and < 1.01f); // a few points at sharp edges have none
+            Assert.Equal((first.Bone, first.Weight), (all.Bone0, all.Weight0));
+            Assert.Equal(1, all.Weight0 + all.Weight1 + all.Weight2 + all.Weight3, 3);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Figures))]
+    public void All_pictures_of_a_figure_can_be_unpacked(string name)
+    {
+        foreach (var (kind, sizes) in new[] { ("color.jpg", new[] { 2048 }), ("normal.jpg", new[] { 2048 }), ("mask.jpg", new[] { 1024 }), ("kinds.png", new[] { 256, 512 }), ("glow.jpg", new[] { 1024 }) })
+        {
+            var bytes = new MemoryStream();
+            File(name, kind).CopyTo(bytes);
+            var picture = PicturePixels.Unpack(bytes.ToArray());
+            var size = picture.Width;
+            Assert.Contains(size, sizes);
+            Assert.Equal(size, picture.Height);
+            Assert.Equal((size * size * 4 * 4 - 4) / 3, picture.Bytes.Length);
+            Assert.Equal(size, 1 << picture.Copies - 1);
+        }
+    }
+
+    [Fact]
+    public void A_picture_has_its_lowest_row_first_and_smaller_copies_after_it()
+    {
+        // Two by two: red and green in the highest row, blue and white in the lowest. This kind of file has the lowest row first, and blue before red.
+        var file = new byte[54 + 16];
+        (file[0], file[1], file[2], file[10], file[14], file[18], file[22], file[26], file[28]) = ((byte)'B', (byte)'M', 70, 54, 40, 2, 2, 1, 24);
+        new byte[] { 255, 0, 0, 255, 255, 255 }.CopyTo(file, 54);
+        new byte[] { 0, 0, 255, 0, 255, 0 }.CopyTo(file, 62);
+        var picture = PicturePixels.Unpack(file);
+        Assert.Equal(2, picture.Copies);
+        Assert.Equal(new byte[] { 0, 0, 255, 255, 255, 255, 255, 255, 255, 0, 0, 255, 0, 255, 0, 255, 128, 128, 128, 255 }, picture.Bytes);
+    }
+
+    [Fact]
+    public void Another_file_is_not_a_picture() => Assert.Throws<InvalidDataException>(() => PicturePixels.Unpack(new byte[100]));
 
     [Fact]
     public void Only_bosses_have_a_figure_and_each_has_one_of_their_own()

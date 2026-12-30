@@ -58,7 +58,10 @@ internal sealed class PreviewStage : IPreviewStage
     private GameObject? _performer;
     private string _name = "";
     private string? _boss;
+    private Task<BossFiles>? _files;
     private BossFigure? _figure;
+    private IEnumerator<string>? _making;
+    private int _makingFrames;
     private UniTask? _loading;
     private CancellationTokenSource? _stop;
     private PreviewFrame? _frame;
@@ -81,6 +84,8 @@ internal sealed class PreviewStage : IPreviewStage
 
         _name = pick.Boss ?? character.Id;
         _boss = pick.Boss; // who needs someone of the game to be put on
+        _files = _boss is { } boss ? Task.Run(() => BossFiles.Read(boss, unpacks: true)) : null;
+        _makingFrames = 0;
         _frame = null;
         _parts.Clear();
         (_unloader ??= new PreviewAssetsUnloader("StageHero")).Cancel();
@@ -97,24 +102,29 @@ internal sealed class PreviewStage : IPreviewStage
 
     public PreviewLoad Check()
     {
-        var result = _loading!.GetAwaiter();
-        if (!result.IsCompleted) return PreviewLoad.Running;
-        _loading = null; // it can only be asked once
-        try { result.GetResult(); }
-        catch (Exception) when (_stop!.IsCancellationRequested)
+        if (_loading is { } loading)
+        {
+            var result = loading.GetAwaiter();
+            if (!result.IsCompleted) return PreviewLoad.Running;
+            _loading = null; // it can only be asked once
+            try { result.GetResult(); }
+            catch (Exception) when (_stop!.IsCancellationRequested)
+            {
+                Clear();
+                return PreviewLoad.Stopped;
+            }
+
+            if (_boss is not null) return PreviewLoad.Running; // the boss is put on in the next frames
+        }
+
+        if (_boss is not null && _stop!.IsCancellationRequested)
         {
             Clear();
             return PreviewLoad.Stopped;
         }
 
+        if (_boss is not null && !HasPutOnBoss()) return PreviewLoad.Running;
         _noPose = null;
-        if (_boss is not null)
-        {
-            var started = Time.realtimeSinceStartupAsDouble;
-            _figure = new BossFigure(_performer!.transform, _boss);
-            _figure.PutOn();
-            Plugin.Logger.LogInfo($"Preview: putting on '{_boss}' took {(Time.realtimeSinceStartupAsDouble - started) * 1000:0} ms. Boss figures now: {BossFigure.Count}.");
-        }
 
         foreach (var part in _performer!.GetComponentsInChildren<Renderer>())
         {
@@ -128,6 +138,25 @@ internal sealed class PreviewStage : IPreviewStage
 
         Aim(new PreviewFrame(-0.6f, 0.6f, 1.7f), 0f, 1f);
         return PreviewLoad.Ready;
+    }
+
+    /// <summary>Does one part of the work in each frame, or the page would stand still for a moment.</summary>
+    private bool HasPutOnBoss()
+    {
+        if (!_files!.IsCompleted) return false;
+        _makingFrames++;
+        if (_figure is null)
+        {
+            _figure = new BossFigure(_performer!.transform, _files.GetAwaiter().GetResult());
+            _making = _figure.Make().GetEnumerator();
+            return false;
+        }
+
+        if (_making!.MoveNext()) return false;
+        _figure.PutOn();
+        (_files, _making) = (null, null);
+        Plugin.Logger.LogInfo($"Preview: '{_boss}' was put on in {_makingFrames} frames. Boss figures now: {BossFigure.Count}. {_figure.Took}");
+        return true;
     }
 
     public void Film(double now)
@@ -159,7 +188,7 @@ internal sealed class PreviewStage : IPreviewStage
 
         _performer = null;
         _figure?.Clear();
-        _figure = null;
+        (_figure, _files, _making) = (null, null, null); // files that are still being read are forgotten when they are done
     }
 
     public void Release()

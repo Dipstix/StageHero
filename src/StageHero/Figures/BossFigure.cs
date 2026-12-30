@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using RebirthClient.Common.Cosmetics.Templates;
 using StageHero.Look;
 using UnityEngine;
@@ -51,27 +53,20 @@ internal sealed class BossFigure
     private readonly SkinnedMeshRenderer _body;
     private readonly SkinnedMeshRenderer? _shadow;
     private readonly Transform[] _bones;
-    private readonly Mesh _mesh;
-    private readonly Material _look;
+    private readonly System.Numerics.Matrix4x4[] _atRest;
+    private readonly Timings _times = new();
+    private readonly Timings _fileTimes;
+    private BossFiles? _files;
+    private (Mesh Mesh, Material Look)? _figure;
     private (Mesh Mesh, Material Look)? _set;
     private bool _isThere;
 
+    /// <summary>Makes all of the figure at once. That takes a few tenths of a second, which nobody sees while a song loads.</summary>
     /// <param name="performer">With the skeleton and the instrument somewhere below it.</param>
     /// <param name="name">The name of the files of the figure.</param>
-    public BossFigure(Transform performer, string name)
+    public BossFigure(Transform performer, string name) : this(performer, BossFiles.Read(name, unpacks: false))
     {
-        (_performer, _name) = (performer, name);
-        _skins = performer.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(skin => skin.sharedMesh != null).ToList();
-        _instrument = performer.GetComponentInChildren<GuitarAndBassCosmeticInfo>(true) ?? throw new InvalidOperationException($"The performer has no instrument for '{name}'.");
-        var model = Read(name);
-
-        // The people of the game are in one piece or in several. The main one is the piece with the most of our bones.
-        var pieces = _skins.OrderByDescending(skin => skin.bones.Count(bone => bone != null && model.Bones.Contains(bone.name))).ThenByDescending(skin => skin.sharedMesh.vertexCount).ToList();
-        _body = pieces.FirstOrDefault(skin => !IsShadow(skin)) ?? throw new InvalidOperationException($"The performer has no body for '{name}'.");
-        (_bones, var rest) = BonesOf(pieces.Prepend(_body).ToList(), model, performer, _instrument.transform);
-        _shadow = pieces.FirstOrDefault(IsShadow);
-        (_isThere, Count) = (true, Count + 1);
-        try { (_mesh, _look) = (Shape(name, model, rest), Paint(name, _body.sharedMaterial)); }
+        try { foreach (var _ in Make()) { } }
         catch
         {
             Clear(); // nobody else can
@@ -79,19 +74,52 @@ internal sealed class BossFigure
         }
     }
 
+    /// <summary>Only finds the body. Go through <see cref="Make"/> before <see cref="PutOn"/>.</summary>
+    public BossFigure(Transform performer, BossFiles files)
+    {
+        (_performer, _name, _files, _fileTimes) = (performer, files.Name, files, files.Times);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        _skins = performer.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(skin => skin.sharedMesh != null).ToList();
+        _instrument = performer.GetComponentInChildren<GuitarAndBassCosmeticInfo>(true) ?? throw new InvalidOperationException($"The performer has no instrument for '{_name}'.");
+        var model = files.Model;
+
+        // The people of the game are in one piece or in several. The main one is the piece with the most of our bones.
+        var pieces = _skins.OrderByDescending(skin => skin.bones.Count(bone => bone != null && model.Bones.Contains(bone.name))).ThenByDescending(skin => skin.sharedMesh.vertexCount).ToList();
+        _body = pieces.FirstOrDefault(skin => !IsShadow(skin)) ?? throw new InvalidOperationException($"The performer has no body for '{_name}'.");
+        (_bones, _atRest) = BonesOf(pieces.Prepend(_body).ToList(), model, performer, _instrument.transform);
+        _shadow = pieces.FirstOrDefault(IsShadow);
+        (_isThere, Count) = (true, Count + 1);
+        _times.Add("bones", watch);
+    }
+
+    /// <summary>What took how long, in milliseconds.</summary>
+    public string Took => $"Reading: {_fileTimes}. Making: {_times}.";
+
+    /// <summary>Makes the figure in parts. Each fits in a frame if the files are unpacked.</summary>
+    /// <returns>The name of each part, after it is done.</returns>
+    public IEnumerable<string> Make()
+    {
+        foreach (var part in Make(_files!, _atRest, _times, made => _figure = made)) yield return part;
+        _files = null; // the unpacked pictures are big
+    }
+
     /// <summary>Lets them bring what stands behind them. Call this before <see cref="PutOn"/>.</summary>
-    public void BringSet() => _set = (Shape($"{_name}-set", Read($"{_name}-set"), new[] { Matrix4x4.identity }), Paint($"{_name}-set", _body.sharedMaterial));
+    public void BringSet()
+    {
+        foreach (var _ in Make(BossFiles.Read($"{_name}-set", unpacks: false), new[] { System.Numerics.Matrix4x4.Identity }, new Timings(), made => _set = made)) { }
+    }
 
     /// <summary>The performer is this boss from now on.</summary>
     public void PutOn()
     {
-        var figure = Hang(_mesh, _bones, _body, _look);
-        if (_shadow != null) Hang(_mesh, _bones, _shadow, _shadow.sharedMaterial);
+        if (_figure is not var (mesh, look)) throw new InvalidOperationException($"'{_name}' is not made yet.");
+        var figure = Hang(mesh, _bones, _body, look);
+        if (_shadow != null) Hang(mesh, _bones, _shadow, _shadow.sharedMaterial);
         foreach (var skin in _skins) skin.enabled = false;
         foreach (var part in _instrument.GetComponentsInChildren<MeshRenderer>(true)) part.enabled = false;
         figure.name = $"Stage Hero: {_name}";
-        if (_set is not var (set, look)) return;
-        PutBehind(set, _body, look);
+        if (_set is not var (set, setLook)) return;
+        PutBehind(set, _body, setLook);
         if (_shadow != null) PutBehind(set, _shadow, _shadow.sharedMaterial);
     }
 
@@ -103,16 +131,10 @@ internal sealed class BossFigure
         if (_isThere) (_isThere, Count) = (false, Count - 1);
     }
 
-    private static FigureModel Read(string name)
-    {
-        using var file = File(name, "figure");
-        return FigureModel.Read(file);
-    }
-
     private static bool IsShadow(Renderer renderer) => renderer.sharedMaterial != null && renderer.sharedMaterial.shader.name.Contains("Shadow", StringComparison.Ordinal);
 
-    /// <summary>The bones that a model needs, and how they are at rest as the first piece of the performer sees them.</summary>
-    private static (Transform[] Bones, Matrix4x4[] BindPoses) BonesOf(IReadOnlyList<SkinnedMeshRenderer> pieces, FigureModel model, Transform performer, Transform instrument)
+    /// <summary>The bones that a model needs, and for each of them, from the axes of the first piece of the performer to those of the bone while they are at rest.</summary>
+    private static (Transform[] Bones, System.Numerics.Matrix4x4[] AtRest) BonesOf(IReadOnlyList<SkinnedMeshRenderer> pieces, FigureModel model, Transform performer, Transform instrument)
     {
         var things = pieces.SelectMany(piece => piece.bones).Concat(performer.GetComponentsInChildren<Transform>(true)).Where(thing => thing != null).ToLookup(thing => thing.name);
         var atRest = Skeleton.AtRest(model.Bones, model.Rests, pieces.Select(piece =>
@@ -124,7 +146,7 @@ internal sealed class BossFigure
         }));
 
         var bones = model.Bones.Select(name => name == Guitar ? instrument : things[name].FirstOrDefault() ?? throw new InvalidOperationException($"The performer has no {name}.")).ToArray();
-        return (bones, model.Bones.Select((name, i) => name == Guitar ? Matrix4x4.identity : Turned(atRest[i])).ToArray());
+        return (bones, model.Bones.Select((name, i) => name == Guitar ? System.Numerics.Matrix4x4.Identity : atRest[i]).ToArray());
     }
 
     // Unity has the columns where System.Numerics has the rows.
@@ -132,39 +154,48 @@ internal sealed class BossFigure
 
     private static Matrix4x4 Turned(System.Numerics.Matrix4x4 m) => new(new Vector4(m.M11, m.M12, m.M13, m.M14), new Vector4(m.M21, m.M22, m.M23, m.M24), new Vector4(m.M31, m.M32, m.M33, m.M34), new Vector4(m.M41, m.M42, m.M43, m.M44));
 
-    private Mesh Shape(string name, FigureModel model, Matrix4x4[] rest)
+    /// <param name="atRest">For each bone of the model, from the axes of the body to those of the bone.</param>
+    private IEnumerable<string> Make(BossFiles files, System.Numerics.Matrix4x4[] atRest, Timings times, Action<(Mesh, Material)> done)
     {
-        var atRest = rest.Select(matrix => matrix.inverse).ToArray();
-        var places = new Vector3[model.Points.Count];
-        var normals = new Vector3[places.Length];
-        var weights = new BoneWeight[places.Length];
-        for (var i = 0; i < places.Length; i++)
-        {
-            var holds = model.Points[i];
-            foreach (var hold in holds)
-            {
-                places[i] += atRest[hold.Bone].MultiplyPoint3x4(new Vector3(hold.Place.X, hold.Place.Y, hold.Place.Z)) * hold.Weight;
-                normals[i] += atRest[hold.Bone].MultiplyVector(new Vector3(hold.Normal.X, hold.Normal.Y, hold.Normal.Z)) * hold.Weight;
-            }
+        var shape = times.Of("shape", () => FigureShape.Of(files.Model, atRest));
+        yield return "shape";
 
-            normals[i] = normals[i].normalized;
-            var weight = new BoneWeight { boneIndex0 = holds[0].Bone, weight0 = holds[0].Weight };
-            if (holds.Length > 1) (weight.boneIndex1, weight.weight1) = (holds[1].Bone, holds[1].Weight);
-            if (holds.Length > 2) (weight.boneIndex2, weight.weight2) = (holds[2].Bone, holds[2].Weight);
-            if (holds.Length > 3) (weight.boneIndex3, weight.weight3) = (holds[3].Bone, holds[3].Weight);
-            weights[i] = weight;
+        var mesh = Keep(new Mesh { name = $"Stage Hero {files.Name}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 });
+        times.Of("mesh", () =>
+        {
+            mesh.vertices = ForGame<System.Numerics.Vector3, Vector3>(shape.Places);
+            mesh.normals = ForGame<System.Numerics.Vector3, Vector3>(shape.Normals);
+            mesh.uv = ForGame<System.Numerics.Vector2, Vector2>(files.Model.TexturePlaces.Select(place => new System.Numerics.Vector2(place.U, place.V)).ToArray());
+            mesh.boneWeights = ForGame<BoneHolds, BoneWeight>(shape.Holds);
+            mesh.bindposes = atRest.Select(Turned).ToArray();
+            mesh.triangles = files.Model.Corners;
+        });
+        yield return "mesh";
+
+        times.Of("tangents", () =>
+        {
+            mesh.RecalculateTangents();
+            mesh.RecalculateBounds();
+        });
+        yield return "tangents";
+
+        var look = times.Of("material", () => Paint(files.Name, _body.sharedMaterial));
+        yield return "material";
+        foreach (var texture in files.Textures)
+        {
+            times.Of(texture.Kind, () => look.SetTexture(texture.Property, TextureOf(files.Name, texture)));
+            yield return texture.Kind;
         }
 
-        var mesh = Keep(new Mesh { name = $"Stage Hero {name}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 });
-        mesh.vertices = places;
-        mesh.normals = normals;
-        mesh.uv = model.TexturePlaces.Select(place => new Vector2(place.U, place.V)).ToArray();
-        mesh.boneWeights = weights;
-        mesh.bindposes = rest;
-        mesh.triangles = model.Corners;
-        mesh.RecalculateTangents();
-        mesh.RecalculateBounds();
-        return mesh;
+        done((mesh, look));
+    }
+
+    /// <summary>A whole list at once, for two types that are the same numbers in the same order.</summary>
+    private static Il2CppStructArray<TGame> ForGame<TOurs, TGame>(TOurs[] ours) where TOurs : struct where TGame : unmanaged
+    {
+        var all = new Il2CppStructArray<TGame>(ours.Length);
+        MemoryMarshal.Cast<TOurs, TGame>(ours).CopyTo(all.AsSpan());
+        return all;
     }
 
     private static SkinnedMeshRenderer Hang(Mesh mesh, Transform[] bones, SkinnedMeshRenderer like, Material material)
@@ -199,7 +230,7 @@ internal sealed class BossFigure
         renderer.renderingLayerMask = IsShadow(like) ? like.renderingLayerMask : LitAsPerformer;
     }
 
-    /// <summary>The game's own material with our textures, so that it is lit like everyone else on the stage.</summary>
+    /// <summary>The game's own material, still without our textures, so that it is lit like everyone else on the stage.</summary>
     private Material Paint(string name, Material like)
     {
         var material = Keep(new Material(like) { name = $"Stage Hero {name}" });
@@ -211,20 +242,19 @@ internal sealed class BossFigure
 
         foreach (var (number, value) in Light) if (material.HasProperty(number)) material.SetFloat(number, value);
         foreach (var (vector, value) in LightVectors) if (material.HasProperty(vector)) material.SetVector(vector, value);
-        material.SetTexture("_Base_C", Texture(name, "color.jpg", isColor: true));
-        material.SetTexture("_Normal", Texture(name, "normal.jpg", isColor: false));
-        material.SetTexture("_Mask", Texture(name, "mask.jpg", isColor: false));
-        material.SetTexture("_IDS_Mask", Texture(name, "kinds.png", isColor: true));
-        material.SetTexture("_Emissive", Texture(name, "glow.jpg", isColor: true));
         return material;
     }
 
-    private Texture2D Texture(string name, string kind, bool isColor)
+    private Texture2D TextureOf(string name, BossTexture file)
     {
-        using var file = File(name, kind);
-        var bytes = new MemoryStream();
-        file.CopyTo(bytes);
-        var texture = Keep(Pictures.Read(bytes.ToArray(), isColor, withSmaller: true) ?? throw new InvalidDataException($"The game cannot read the texture '{kind}' of '{name}'."));
+        Texture2D? texture = null;
+        if (file.Pixels is { } pixels)
+        {
+            try { texture = Pictures.From(pixels, file.IsColor); }
+            catch (Exception error) { Plugin.Logger.LogWarning($"The game has to unpack '{file.Kind}' of '{name}' itself, which takes longer. {error.Message}"); }
+        }
+
+        texture = Keep(texture ?? Pictures.Read(file.File, file.IsColor, withSmaller: true) ?? throw new InvalidDataException($"The game cannot read the texture '{file.Kind}' of '{name}'."));
         texture.anisoLevel = 4;
         return texture;
     }
@@ -234,6 +264,4 @@ internal sealed class BossFigure
         _made.Add(made);
         return made;
     }
-
-    private static Stream File(string name, string kind) => typeof(BossFigure).Assembly.GetManifestResourceStream($"StageHero.Figures.{name}.{kind}") ?? throw new FileNotFoundException($"This build has no '{kind}' for '{name}'.");
 }
