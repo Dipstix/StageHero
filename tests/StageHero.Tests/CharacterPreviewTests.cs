@@ -1,3 +1,4 @@
+using System.Numerics;
 using StageHero.Characters;
 using Xunit;
 
@@ -214,6 +215,33 @@ public class CharacterPreviewTests
     [Fact]
     public void The_window_has_room_for_all_that_someone_does() =>
         Assert.Equal(new PreviewFrame(-0.5f, 0.7f, 1.9f), new PreviewFrame(-0.5f, 0.4f, 1.8f).With(new PreviewFrame(-0.2f, 0.7f, 1.9f)));
+
+    [Theory]
+    [InlineData(-9)]
+    [InlineData(0)]
+    [InlineData(9)]
+    public void Nothing_is_cut_off_while_the_camera_goes_around(double degrees)
+    {
+        // A guitar in front of the body, and organ pipes behind it.
+        var points = new Vector3[] { new(-0.85f, 1.4f, 0.4f), new(0.36f, 1.7f, -0.45f), new(0.1f, 1.8f, 0f) };
+        var frame = PreviewFrame.Of(points, Matrix4x4.Identity, 9);
+        Assert.Equal(1.8f, frame.Top);
+        var height = frame.Height(Wide);
+        var far = height / 2 / Math.Tan(9 * Math.PI / 180);
+        var (sin, cos) = (Math.Sin(degrees * Math.PI / 180), Math.Cos(degrees * Math.PI / 180));
+        foreach (var point in points)
+        {
+            var aside = ((point.X - frame.Middle) * cos - point.Z * sin) * far / (far - point.Z * cos);
+            Assert.InRange(Math.Abs(aside), 0, height * Wide / 2 - 0.01);
+        }
+    }
+
+    [Fact]
+    public void Points_are_measured_from_the_feet()
+    {
+        var frame = PreviewFrame.Of(new Vector3[] { new(0, 0, 0), new(0, 1, 0) }, Matrix4x4.CreateScale(2) * Matrix4x4.CreateTranslation(0.5f, -0.1f, 0), 9);
+        Assert.Equal((0f, 0.5f, 1.9f), (frame.Left, frame.Right, frame.Top));
+    }
 
     private void Show(Pick pick)
     {

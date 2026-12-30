@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Cysharp.Threading.Tasks;
 using RebirthClient.Common;
 using RebirthClient.Common.Cosmetics;
@@ -26,6 +27,7 @@ internal sealed class PreviewStage : IPreviewStage
     private const float Wide = (float)Width / Height;
     private const float Angle = 18f; // narrow, so that nothing looks bent
     private const float Sway = 9f, SwayTime = 11f; // how far the camera goes around them, in degrees, and how long that takes
+    private const double Measuring = 30; // for how long their moves are measured, in seconds, because after that they only do the same again
     private const float Tilt = 6f; // how far it looks down, so that there is a floor to see
     private const float BackdropDistance = 20f;
     private const int ShadowLayer = 9; // the game draws these as shadows, but for our camera they are black shapes
@@ -163,7 +165,7 @@ internal sealed class PreviewStage : IPreviewStage
     {
         var isFirst = _frame is null;
         if (isFirst) (_filmedSince, _measureAt) = (now, now);
-        if (now >= _measureAt)
+        if (now >= _measureAt && now - _filmedSince < Measuring)
         {
             _measureAt = now + 0.5;
             _frame = _frame is { } known ? known.With(Measure()) : Measure();
@@ -303,32 +305,37 @@ internal sealed class PreviewStage : IPreviewStage
         foreach (var part in _parts)
         {
             if (part == null || !part.enabled || !part.gameObject.activeInHierarchy) continue;
-            var room = RoomOf(part);
-            all = all.With(new PreviewFrame(room.min.x - Place.x, room.max.x - Place.x, room.max.y - Place.y));
+            all = all.With(FrameOf(part));
         }
 
         return all;
     }
 
     /// <summary>For something that bends, the game only knows how much room it could take at most. That can be a fifth too much, so this works out the pose of now.</summary>
-    private Bounds RoomOf(Renderer part)
+    private PreviewFrame FrameOf(Renderer part)
     {
-        if (_noPose is not null || part.TryCast<SkinnedMeshRenderer>() is not { } skin) return part.bounds;
+        if (_noPose is not null || part.TryCast<SkinnedMeshRenderer>() is not { } skin) return FrameOf(part.bounds);
         try
         {
             skin.BakeMesh(_pose, true);
-            _pose!.RecalculateBounds();
-            var (room, place) = (_pose.bounds, skin.transform.localToWorldMatrix);
-            if (_pose.vertexCount == 0 || room.size == Vector3.zero) throw new InvalidOperationException($"'{part.name}' has no shape.");
-            var (whole, half) = (new Bounds(place.MultiplyPoint3x4(room.center), Vector3.zero), room.extents);
-            for (var corner = 0; corner < 8; corner++) whole.Encapsulate(place.MultiplyPoint3x4(room.center + new Vector3((corner & 1) == 0 ? half.x : -half.x, (corner & 2) == 0 ? half.y : -half.y, (corner & 4) == 0 ? half.z : -half.z)));
-            return whole;
+            if (_pose!.vertexCount == 0) throw new InvalidOperationException($"'{part.name}' has no shape.");
+            var m = skin.transform.localToWorldMatrix;
+            var place = new System.Numerics.Matrix4x4(m.m00, m.m10, m.m20, 0f, m.m01, m.m11, m.m21, 0f, m.m02, m.m12, m.m22, 0f, m.m03 - Place.x, m.m13 - Place.y, m.m23 - Place.z, 1f); // that kind has its rows where Unity has the columns
+            return PreviewFrame.Of(MemoryMarshal.Cast<Vector3, System.Numerics.Vector3>(_pose.vertices.AsSpan()), place, Sway);
         }
         catch (Exception error)
         {
             _noPose = error.Message;
-            return part.bounds;
+            return FrameOf(part.bounds);
         }
+    }
+
+    private static PreviewFrame FrameOf(Bounds room)
+    {
+        var (least, most) = (room.min - Place, room.max - Place);
+        var corners = new System.Numerics.Vector3[8];
+        for (var i = 0; i < corners.Length; i++) corners[i] = new((i & 1) == 0 ? least.x : most.x, (i & 2) == 0 ? least.y : most.y, (i & 4) == 0 ? least.z : most.z);
+        return PreviewFrame.Of(corners, System.Numerics.Matrix4x4.Identity, Sway);
     }
 
     /// <param name="turn">How far the camera has gone around the performer, in degrees.</param>
