@@ -21,11 +21,14 @@ public sealed class LookArts
         _open = open;
         _all = LaneArt.Ids.ToDictionary(id => id, id => new LookArt { Floor = () => FloorOf(id) });
         foreach (var id in PowerArt.Ids) _all[id] = new LookArt { Light = seconds => LightOf(id, PowerMoment.Shown(seconds, BeatsASecond, isCalm: !pulses)) };
+        foreach (var id in NoteArt.Ids) _all[id] = new LookArt { Note = (color, right, up) => ColorOf(NoteArt.FromAbove(id, color, right, up)) };
         foreach (var guitar in ShopCatalogue.Guitars) _all[guitar.Id] = new LookArt { Whole = (seconds, pixels) => FrameOf(guitar.Boss!).Draw(seconds, pixels) };
     }
 
     /// <summary>What there is to show of a look, by its Id, or null if there is nothing yet.</summary>
     public LookArt? Of(string id) => _all.GetValueOrDefault(id);
+
+    private static (byte, byte, byte) ColorOf(Paint paint) => ((byte)paint.Red, (byte)paint.Green, (byte)paint.Blue);
 
     private GuitarFrame FrameOf(string boss)
     {

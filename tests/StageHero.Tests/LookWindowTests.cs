@@ -80,6 +80,15 @@ public class LaneFrameTests
         Assert.DoesNotContain(Points(Usual), c => c is { Red: 255, Green: 0, Blue: 255 });
     }
 
+    /// <summary>The game does that with its own notes too.</summary>
+    [Fact]
+    public void In_the_light_of_Stage_Power_all_notes_have_the_same_colour()
+    {
+        var asked = new HashSet<int>();
+        Draw(light: (_, _, line) => line.Clear(), note: (color, _, _) => { asked.Add(color); return (1, 2, 3); });
+        Assert.Equal(new[] { NoteArt.PowerColor }, asked);
+    }
+
     internal static Floor MakeFloor(Func<double, double, (byte, byte, byte)> colorAt)
     {
         const int width = 64, height = 128;

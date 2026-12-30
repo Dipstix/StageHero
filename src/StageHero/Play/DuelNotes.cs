@@ -91,7 +91,8 @@ internal sealed class DuelNotes
         if (_highway.NoteSpawnTracker._EndIndex_k__BackingField != end) throw new InvalidOperationException("The highway does not take a new number of notes.");
     }
 
-    private static FiveFretGuitarEngineNoteController NotesOn(Highway highway)
+    /// <summary>What puts the notes on a highway.</summary>
+    public static FiveFretGuitarEngineNoteController NotesOn(Highway highway)
     {
         for (var i = 0; i < highway._visualComponents.Count; i++) if (highway._visualComponents[i].TryCast<FiveFretGuitarEngineNoteController>() is { } notes) return notes;
         throw new InvalidOperationException("The highway of the game has changed.");

@@ -49,7 +49,8 @@ public static class LaneFrame
         foreach (var (fret, away) in Notes.Select(each => (each.Fret, Away: Around(each.Along - moved + 0.7, Long) - 0.7)).OrderByDescending(each => each.Away))
         {
             var color = light is null ? Frets[fret] : InPower;
-            DrawNote(fret, away, note ?? ((_, x, y) => UsualNote(color, x, y)), pixels);
+            var number = light is null ? fret : NoteArt.PowerColor;
+            DrawNote(fret, away, (x, y) => note?.Invoke(number, x, y) ?? UsualNote(color, x, y), pixels);
         }
 
         for (var (row, at) = (0, 3); row < Height; row++)
@@ -103,7 +104,7 @@ public static class LaneFrame
     }
 
     /// <summary>A disc that lies on the lane, a little above it.</summary>
-    private static void DrawNote(int fret, double away, Func<int, double, double, (byte Red, byte Green, byte Blue)> top, byte[] pixels)
+    private static void DrawNote(int fret, double away, Func<double, double, (byte Red, byte Green, byte Blue)> top, byte[] pixels)
     {
         var middle = RowAt(away);
         var scale = ScaleAt(middle);
@@ -118,7 +119,7 @@ public static class LaneFrame
             var (x, up) = ((column + 0.5 - center) / wide, row + 0.5 - middle);
             var y = (up - lift) / high;
             Cover(pixels, at, (14, 14, 18), Inside(x, (up - Math.Clamp(up, 0, lift)) / high)); // its side, down to the lane
-            if (Inside(x, y) is > 0 and var part) Cover(pixels, at, top(fret, x, y), part);
+            if (Inside(x, y) is > 0 and var part) Cover(pixels, at, top(x, y), part);
         }
 
         double Inside(double x, double y)
