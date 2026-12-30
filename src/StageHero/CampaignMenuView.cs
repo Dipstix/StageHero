@@ -34,7 +34,7 @@ internal sealed class CampaignMenuView
         _sheet.Begin();
         var left = (_sheet.Width - PageParts.ContentWidth) / 2f;
         PageParts.Background(_sheet);
-        PageParts.Heading(_sheet, left, "Stage Hero", "Choose a career, or play a setlist", Colors.Text, isComplete: false);
+        PageParts.Heading(_sheet, left, "Stage Hero", "Choose a career, play a setlist, or spend your tips", Colors.Text, isComplete: false);
         var width = (PageParts.ContentWidth + Gap) / pickers.Count - Gap;
         for (var i = 0; i < pickers.Count; i++) DrawCard(pickers[i].Career, new Rect(left + i * (width + Gap), Top, width, CardBottom - Top), i == menu.Selected);
         const float half = (PageParts.ContentWidth - Gap) / 2f;

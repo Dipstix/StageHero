@@ -59,6 +59,22 @@ public sealed class ShopPageTests : IDisposable
         Assert.Equal((ShopStep.Asked, 500), (page.Take(), _book.Money));
     }
 
+    /// <summary>There is nothing to go to with a strum.</summary>
+    [Theory]
+    [InlineData(MenuButton.Down)]
+    [InlineData(MenuButton.Yellow)]
+    [InlineData(MenuButton.Orange)]
+    public void Any_other_button_ends_the_question_also_if_there_is_only_one_thing(MenuButton button)
+    {
+        var page = new ShopPage(_book, Kinds, Items.Take(1), Array.Empty<StageBoss>());
+        page.Take();
+        Assert.False(page.Press(MenuButton.Green, MenuPhase.Hold)); // still down from the first time
+        Assert.False(page.Press(button, MenuPhase.Release));
+        Assert.True(page.IsAsking);
+        Assert.True(page.Press(button, MenuPhase.Press));
+        Assert.Equal((ShopStep.Asked, 500), (page.Take(), _book.Money));
+    }
+
     [Fact]
     public void Red_says_no_first_and_then_leaves()
     {
@@ -80,7 +96,7 @@ public sealed class ShopPageTests : IDisposable
         Assert.Equal((ItemState.Locked, ShopStep.Nothing, "Beat Keith"), (page.StateOf(page.Item), page.Take(), ShopTexts.Tag(page, page.Item)));
         Assert.Contains("Beat Keith in Tour, on any difficulty", ShopTexts.About(page, _book.Money));
 
-        _book.Win(new[] { "bell" });
+        _book.Win("bell");
         Assert.Equal((ShopStep.PutOn, "bell"), (page.Take(), _book.Worn(Lane)));
     }
 
@@ -89,7 +105,7 @@ public sealed class ShopPageTests : IDisposable
     public void A_trophy_of_a_boss_who_is_not_there_only_shows_for_who_has_it()
     {
         Assert.DoesNotContain(Page().Lines, item => item.Id == "elsewhere");
-        _book.Win(new[] { "elsewhere" });
+        _book.Win("elsewhere");
         var page = Page();
         page.Press(MenuButton.JumpEnd, MenuPhase.Press);
         Assert.Equal(("elsewhere", "Trophy"), (page.Item.Id, ShopTexts.Tag(page, page.Item)));
@@ -116,7 +132,7 @@ public sealed class ShopPageTests : IDisposable
     [Fact]
     public void Something_from_a_newer_version_counts_as_nothing_on_stage()
     {
-        _book.Win(new[] { "hologram" });
+        _book.Win("hologram");
         _book.Wear(Lane, "hologram");
         Assert.Null(Page().WornOf(Kinds[0]));
     }
@@ -175,7 +191,7 @@ public class ShopCatalogueTests
                 var page = new ShopPage(book, ShopCatalogue.Kinds, new[] { item }, bosses);
                 Check(page, 0);
                 Check(page, 12500);
-                book.Win(new[] { item.Id });
+                book.Win(item.Id);
                 Check(page, 0);
                 page.Take();
                 Check(page, 0);
@@ -234,6 +250,29 @@ public sealed class ShopKeeperTests : IDisposable
         Assert.Equal((40, ""), (_shop.Money, _messages.Text));
     }
 
+    /// <summary>The songs that were played since then are counted at once, and that is saved. It must not hide the message.</summary>
+    [Fact]
+    public void The_player_hears_that_the_backup_is_used()
+    {
+        Play(_career, 0, 3);
+        _shop.Open(new[] { _career });
+        _shop.SongEnded(Play(_career, 1, 3), _career);
+        File.WriteAllText(Path.Combine(_folder, "shop.json"), "oops");
+        _shop = Shop();
+        _shop.Open(new[] { _career });
+        Assert.Contains("backup is used", _messages.Text);
+        Assert.Equal(60, _shop.Money);
+    }
+
+    [Fact]
+    public void Nobody_is_sent_to_a_shop_with_nothing_in_it()
+    {
+        Play(_career, 0, 3);
+        _shop = Shop(Array.Empty<ShopItem>());
+        _shop.Open(new[] { _career });
+        Assert.Equal((30, ""), (_shop.Money, _messages.Text));
+    }
+
     [Fact]
     public void A_new_player_hears_nothing_about_an_empty_jar()
     {
@@ -249,8 +288,12 @@ public sealed class ShopKeeperTests : IDisposable
         Assert.Null(_shop.SongEnded(Play(_career, 0, 3), _career)!.Extra);
         Assert.Equal("+$20 in the tip jar", _shop.SongEnded(Play(_career, 0, 5), _career)!.Extra);
         Assert.Equal("Tip jar: $50 (+$50)", _shop.TipJar);
+        Assert.True(_shop.Enter(new[] { _career }));
+        Assert.Equal("Tip jar: $50", _shop.TipJar); // it is not news in the shop, or after that
+        Assert.Equal("+$30 in the tip jar", _shop.SongEnded(Play(_career, 1, 3), _career)!.Extra);
+        Assert.Equal("Tip jar: $80 (+$30)", _shop.TipJar);
         _shop.SongStarts();
-        Assert.Equal("Tip jar: $50", _shop.TipJar);
+        Assert.Equal("Tip jar: $80", _shop.TipJar);
         Assert.Null(_shop.SongEnded(null, _career));
 
         var failed = _career.SongEnded(_career[Level.Hard].Slots.First().Song, Level.Hard, End(3) with { Failed = true });
@@ -270,7 +313,7 @@ public sealed class ShopKeeperTests : IDisposable
         Assert.Equal(new Worn("bell", null, null), Shop().Looks);
     }
 
-    /// <summary>Its file cannot be read. The songs would not be there after a restart, and paid again.</summary>
+    /// <summary>Its file cannot be read, so it forgets the songs. The shop should not pay for those.</summary>
     [Fact]
     public void A_career_that_is_not_saved_pays_nothing()
     {
@@ -298,6 +341,8 @@ public sealed class ShopKeeperTests : IDisposable
         Assert.Contains("Garage is yours", _messages.Text);
         _shop.Take();
         Assert.Contains("Stage Tour's own lane again", _messages.Text);
+        Assert.True(_shop.Press(MenuButton.Down, MenuPhase.Press));
+        Assert.Equal("", _messages.Text); // it was about the one before
         _shop.Leave();
         Assert.Equal((null, ShopStep.Nothing, false), (_shop.Page, _shop.Take(), _shop.Press(MenuButton.Down, MenuPhase.Press)));
     }

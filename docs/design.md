@@ -227,10 +227,10 @@ Career songs earn money, and the player spends it on looks in a shop that all ca
 
 - $10 for each new star, counted for each song and difficulty, and $50 for each boss, once for all difficulties. What is in the jar is never saved. It is what the careers are worth, minus what was paid for what the player owns. So progress from before the update counts, nothing can be paid twice, and two files cannot disagree.
 - `shop.json` also has the most that each career was ever worth. Without that, the money of a career would go when its file is deleted or damaged, when its songs are gone, or in the build without the Guitar Hero careers. A career that is begun again pays when it goes beyond that.
-- A career that cannot be saved pays nothing for now. What was passed in it would be gone after a restart, and the song would pay again.
+- A career that cannot be saved pays nothing for now. What was passed in it is forgotten after a restart, and the shop should not pay for something that the career will forget.
 - The file has what was paid for each thing. If an update changes a price, that is for who does not have it yet. What this version of the mod does not know stays in the file, and still counts as paid.
 - If the file and its backup cannot be read, the shop is closed and writes nothing until that is solved. The careers go on, and what they earn is counted later, because it follows from them.
-- The first green on something for sale only asks, and for a moment after that green does nothing, so two quick taps buy nothing. A strum or red means no.
+- The first green on something for sale only asks, and for a moment after that green does nothing, so two quick taps buy nothing. Any other button means no.
 - Trophies are free. They are the player's from the first win on, also if the career is not there any more. A trophy of a boss in a career that is not there is not shown, unless the player has it.
 - What the player buys is only a look, never an advantage. It is always the mod's own, never something that Stage Tour sells or keeps locked. Songs that are not part of a career keep the game's own looks.
 - A window shows the selected look on a piece of highway with notes of all five colours, also if it is locked: wanting it is the point. The rest of the highway is what the player wears, and Stage Power is only on for a look of that kind. Without a lane of ours it is a plain dark one, because the game's own picture is not copied.
@@ -246,7 +246,7 @@ What one time through a career pays, on one difficulty and with its bosses:
 | Guitar Hero II | 48 | 0 | $1,440 | $1,920 | $2,400 |
 | Guitar Hero III | 42 | 3 | $1,410 | $1,830 | $2,250 |
 
-The cheapest thing costs $250, which is nine songs with three stars: a first evening. Everything together costs $5,350, so The Last Signal once buys most of it, and even five stars everywhere do not buy all of it.
+The cheapest thing costs $250, which is nine songs with three stars: a first evening. Everything together costs $5,350, so The Last Signal once, on one difficulty, buys most of it, and even five stars everywhere do not buy all of it. Other difficulties and careers pay for the rest.
 
 ## Looks
 

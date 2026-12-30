@@ -2,7 +2,7 @@ using StageHero.Looks;
 
 namespace StageHero.Shop;
 
-/// <summary>Everything in the shop. For now that is the looks. What else there will be, such as guitars, only needs a kind and its items here.</summary>
+/// <summary>Everything in the shop. That is the looks. Anything else would also need its own picture in the shop and its own place in a song.</summary>
 public static class ShopCatalogue
 {
     /// <summary>In the order of the page.</summary>

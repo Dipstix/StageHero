@@ -7,6 +7,16 @@ using Xunit;
 
 namespace StageHero.Tests;
 
+/// <summary>For tests that need only one thing of it.</summary>
+internal static class ShopBookSteps
+{
+    public static int Earn(this ShopBook book, string career, int worth) => book.Earn(new[] { (career, worth) }, Array.Empty<string>()).Added;
+
+    public static IReadOnlyList<string> Win(this ShopBook book, params string[] trophies) => book.Earn(Array.Empty<(string, int)>(), trophies).Won;
+
+    public static bool Buy(this ShopBook book, string id, int price) => book.Buy("Lane", id, price);
+}
+
 public sealed class ShopBookTests : IDisposable
 {
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"StageHero tests {Guid.NewGuid()}");
@@ -43,8 +53,9 @@ public sealed class ShopBookTests : IDisposable
         Assert.True(book.Buy("lane", 300));
         Assert.False(book.Buy("lane", 100)); // they have it
         Assert.False(book.Buy("notes", 201));
-        Assert.Equal((200, true, false), (book.Money, Open().Owns("lane"), Open().Owns("notes")));
-        Assert.Equal(200, Open().Money);
+        Assert.Equal((200, true, false, "lane"), (Open().Money, Open().Owns("lane"), Open().Owns("notes"), Open().Worn("Lane")));
+        Assert.True(book.Buy("notes", 200)); // all that is left
+        Assert.Equal(0, book.Money);
     }
 
     /// <summary>The career was deleted or damaged, or belongs to the other version of the mod.</summary>
@@ -66,17 +77,18 @@ public sealed class ShopBookTests : IDisposable
     public void Trophies_are_free_and_stay()
     {
         var book = Open();
-        Assert.Equal(new[] { "bell" }, book.Win(new[] { "bell" }));
-        Assert.Empty(book.Win(new[] { "bell" }));
-        Assert.Empty(book.Win(Array.Empty<string>()));
-        Assert.Equal((true, 0), (Open().Owns("bell"), Open().Money));
+        book.Earn("career", 100);
+        Assert.Equal(new[] { "bell" }, book.Win("bell"));
+        Assert.Empty(book.Win("bell"));
+        Assert.Empty(book.Win());
+        Assert.Equal((true, 100), (Open().Owns("bell"), Open().Money));
     }
 
     [Fact]
     public void The_player_wears_one_thing_of_each_kind_and_only_their_own()
     {
         var book = Open();
-        book.Win(new[] { "a", "b", "c" });
+        book.Win("a", "b", "c");
         book.Wear("Lane", "a");
         book.Wear("Notes", "c");
         book.Wear("Lane", "not theirs");
@@ -84,6 +96,27 @@ public sealed class ShopBookTests : IDisposable
         book.Wear("Lane", "b");
         book.Wear("Notes", null);
         Assert.Equal(("b", null), (Open().Worn("Lane"), Open().Worn("Notes")));
+    }
+
+    /// <summary>Such as after someone has changed the file.</summary>
+    [Fact]
+    public void What_the_player_does_not_have_is_not_worn()
+    {
+        Write("{ \"Version\": 1, \"Earned\": {}, \"Owned\": {}, \"Worn\": { \"Lane\": \"garage\" } }");
+        Assert.Null(Open().Worn("Lane"));
+    }
+
+    [Fact]
+    public void Each_step_is_saved_once()
+    {
+        Directory.CreateDirectory(File + ".tmp"); // so that every try to save is an error
+        var book = Open();
+        book.Earn(new[] { ("career", 500), ("guitar-hero-3", 100) }, new[] { "bell" });
+        Assert.Single(_errors);
+        book.Buy("Lane", "lane", 100);
+        Assert.Equal((2, "lane"), (_errors.Count, book.Worn("Lane")));
+        book.Earn(new[] { ("career", 500) }, new[] { "bell" });
+        Assert.Equal(2, _errors.Count);
     }
 
     [Fact]
@@ -118,11 +151,12 @@ public sealed class ShopBookTests : IDisposable
         Write(contents);
 
         var again = Open();
-        Assert.Contains("backup", again.Problem);
+        Assert.Contains("backup", again.LoadProblem);
         Assert.Equal((true, false, 500), (again.IsOpen, again.Owns("lane"), again.Money)); // the price is back with it
         Assert.Contains("damaged", _errors.Single());
         Assert.True(again.Buy("lane", 300));
-        Assert.Null(again.Problem);
+        Assert.Contains("backup", again.LoadProblem); // the player may not have seen it yet
+        Assert.Null(again.SaveProblem);
     }
 
     [Fact]
@@ -132,9 +166,9 @@ public sealed class ShopBookTests : IDisposable
         Write(newer);
         var book = Open();
         Assert.False(book.IsOpen);
-        Assert.Contains("closed", book.Problem);
+        Assert.Contains("closed", book.LoadProblem);
         Assert.Equal(0, book.Earn("career", 500));
-        Assert.Empty(book.Win(new[] { "bell" }));
+        Assert.Empty(book.Win("bell"));
         Assert.False(book.Buy("free", 0));
         book.Wear("Lane", null);
         Assert.Equal((0, null, newer), (book.Money, book.Worn("Lane"), System.IO.File.ReadAllText(File)));
@@ -146,7 +180,7 @@ public sealed class ShopBookTests : IDisposable
         Directory.CreateDirectory(File + ".tmp"); // so that nothing can be written there
         var book = Open();
         Assert.Equal(100, book.Earn("career", 100));
-        Assert.Contains("not being saved", book.Problem);
+        Assert.Contains("not being saved", book.SaveProblem);
         Assert.Equal(100, book.Money);
     }
 
@@ -155,6 +189,9 @@ public sealed class ShopBookTests : IDisposable
     [InlineData(90, "$90")]
     [InlineData(12500, "$12,500")]
     public void Money_looks_the_same_in_every_language(int dollars, string expected) => Assert.Equal(expected, Tips.Money(dollars));
+
+    [Fact]
+    public void Five_stars_is_the_most_that_a_song_pays_for() => Assert.Equal(50 + 0 + 30 + 100, Tips.For(new[] { 6, -1, 3 }, 2));
 
     [Fact]
     public void A_page_says_what_is_in_the_jar_and_what_is_new()
@@ -188,17 +225,17 @@ public sealed class CareerWorthTests : IDisposable
     public void Each_new_star_pays_on_each_difficulty()
     {
         var book = Open();
-        Assert.Equal(0, book.Worth);
+        Assert.Equal(0, WorthOf(book));
         Play(book, Level.Hard, Song(book, Level.Hard, 0), 3);
-        Assert.Equal(30, book.Worth);
+        Assert.Equal(30, WorthOf(book));
         Play(book, Level.Hard, Song(book, Level.Hard, 0), 2); // worse than before
-        Assert.Equal(30, book.Worth);
+        Assert.Equal(30, WorthOf(book));
         Play(book, Level.Hard, Song(book, Level.Hard, 0), 5);
-        Assert.Equal(50, book.Worth);
+        Assert.Equal(50, WorthOf(book));
         Play(book, Level.Easy, Song(book, Level.Easy, 0), 4);
-        Assert.Equal((90, 90), (book.Worth, Open().Worth));
+        Assert.Equal((90, 90), (WorthOf(book), WorthOf(Open())));
         book.SongEnded(Song(book, Level.Hard, 1), Level.Hard, End(5) with { Failed = true });
-        Assert.Equal(90, book.Worth);
+        Assert.Equal(90, WorthOf(book));
     }
 
     [Fact]
@@ -206,9 +243,9 @@ public sealed class CareerWorthTests : IDisposable
     {
         var book = Open();
         Play(book, Level.Hard, Boss(book, Level.Hard), 3);
-        Assert.Equal(80, book.Worth);
+        Assert.Equal(80, WorthOf(book));
         Play(book, Level.Expert, Boss(book, Level.Expert), 3);
-        Assert.Equal(110, book.Worth);
+        Assert.Equal(110, WorthOf(book));
     }
 
     [Fact]
@@ -216,7 +253,7 @@ public sealed class CareerWorthTests : IDisposable
     {
         var book = Open();
         foreach (var slot in book[Level.Hard].Stages[0].Slots) Play(book, Level.Hard, slot.Song, 3);
-        Assert.Equal(book.Worth, Open(TestSongs.Make(95).Skip(5).ToList()).Worth);
+        Assert.Equal(WorthOf(book), WorthOf(Open(TestSongs.Make(95).Skip(5).ToList())));
     }
 
     /// <summary>The prices in the shop follow from these.</summary>
@@ -228,8 +265,10 @@ public sealed class CareerWorthTests : IDisposable
     {
         var book = Open();
         foreach (var slot in book[Level.Hard].Slots.ToList()) Play(book, Level.Hard, slot.Song, stars);
-        Assert.Equal(expected, book.Worth);
+        Assert.Equal(expected, WorthOf(book));
     }
+
+    private static int WorthOf(CareerBook book) => ShopKeeper.WorthOf(book);
 
     private static Song Song(CareerBook book, Level level, int place) => book[level].Slots.ElementAt(place).Song;
 

@@ -28,6 +28,7 @@ public static class ShopTexts
     {
         ItemState.Worn => "Take off",
         ItemState.Owned => "Put on",
+        ItemState.Locked => "Locked",
         _ => page.IsAsking ? "Yes, buy it" : "Buy",
     };
 

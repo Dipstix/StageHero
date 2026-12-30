@@ -434,6 +434,7 @@ internal sealed class SongListPanel
     private void ToggleGuitarTest()
     {
         _guitarTest.Toggle(Time.unscaledTimeAsDouble);
+        _shop.Refuse();
         // The pages do not hear about those that are let go during the test.
         foreach (var picker in _pickers) picker.ForgetHeldButtons();
         _setlists?.ForgetHeldButtons();

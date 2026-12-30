@@ -38,19 +38,22 @@ public sealed class ShopBook
             else IsNew = true;
             if (problem is null) return;
             logError($"The saved shop could not be read, so its backup is used. {problem.Message}");
-            Problem = "What you have from the shop could not be read, so its backup is used. The last thing you bought may be missing, and then its price is back.";
+            LoadProblem = "What you have from the shop could not be read, so its backup is used. Your last change may be missing.";
         }
         catch (Exception error)
         {
             // Saving now would replace a file that someone may still be able to repair.
             IsOpen = false;
             logError($"The saved shop could not be read, so it is closed until this is solved and the game is restarted. {error.Message}");
-            Problem = "What you have from the shop could not be read, so it is closed. Restart to try again, or see BepInEx\\LogOutput.log.";
+            LoadProblem = "What you have from the shop could not be read, so it is closed. Restart to try again, or see BepInEx\\LogOutput.log.";
         }
     }
 
-    /// <summary>What the player should know about their file, or null.</summary>
-    public string? Problem { get; private set; }
+    /// <summary>What the player should know about how their file was read, or null.</summary>
+    public string? LoadProblem { get; }
+
+    /// <summary>Why the last change is not saved, or null if it is.</summary>
+    public string? SaveProblem { get; private set; }
 
     /// <summary>There was no file yet.</summary>
     public bool IsNew { get; }
@@ -61,38 +64,37 @@ public sealed class ShopBook
     /// <summary>What is in the tip jar.</summary>
     public int Money => (int)Math.Clamp(_earned.Values.Sum(each => (long)each) - _owned.Values.Sum(each => (long)each), 0, int.MaxValue);
 
-    /// <summary>Puts what is new in the tip jar.</summary>
-    /// <param name="career">The name of its file.</param>
-    /// <param name="worth">What all of it is worth now, as <see cref="Tips.For"/> says.</param>
-    /// <returns>How much went in.</returns>
-    public int Earn(string career, int worth)
+    /// <summary>Puts what is new in the tip jar, and gives the player what they have won. That stays theirs, also if the career is not there any more.</summary>
+    /// <param name="careers">Each with the name of its file, and what all of it is worth now, as <see cref="Tips.For"/> says.</param>
+    /// <param name="trophies">All that they have won so far.</param>
+    /// <returns>How much went in, and which trophies are new.</returns>
+    public (int Added, IReadOnlyList<string> Won) Earn(IEnumerable<(string Career, int Worth)> careers, IEnumerable<string> trophies)
     {
-        if (!IsOpen) return 0;
-        var added = worth - _earned.GetValueOrDefault(career);
-        if (added <= 0) return 0;
-        _earned[career] = worth;
-        Save();
-        return added;
+        if (!IsOpen) return (0, Array.Empty<string>());
+        var added = 0;
+        foreach (var (career, worth) in careers)
+        {
+            var more = worth - _earned.GetValueOrDefault(career);
+            if (more <= 0) continue;
+            _earned[career] = worth;
+            added += more;
+        }
+
+        var won = trophies.Where(id => _owned.TryAdd(id, 0)).ToList();
+        if (added > 0 || won.Count > 0) Save();
+        return (added, won);
     }
 
     public bool Owns(string id) => _owned.ContainsKey(id);
 
+    /// <summary>Pays for something and puts it on.</summary>
     /// <returns>False if the player has it already or cannot pay for it.</returns>
-    public bool Buy(string id, int price)
+    public bool Buy(string kind, string id, int price)
     {
         if (!IsOpen || Owns(id) || price < 0 || price > Money) return false;
-        _owned[id] = price;
+        (_owned[id], _worn[kind]) = (price, id);
         Save();
         return true;
-    }
-
-    /// <summary>Gives the player what they have won. It stays theirs, also if the career is not there any more.</summary>
-    /// <returns>The new ones.</returns>
-    public IReadOnlyList<string> Win(IEnumerable<string> trophies)
-    {
-        var won = IsOpen ? trophies.Where(id => _owned.TryAdd(id, 0)).ToList() : new List<string>();
-        if (won.Count > 0) Save();
-        return won;
     }
 
     /// <summary>The Id of what the player wears of this kind, or null for what the game itself has. It can be something that this version does not know.</summary>
@@ -112,12 +114,12 @@ public sealed class ShopBook
         try
         {
             _file.Save(new SavedShop(CurrentVersion, _earned, _owned, _worn));
-            Problem = null;
+            SaveProblem = null;
         }
         catch (Exception error)
         {
             _logError($"The shop could not be saved. {error}");
-            Problem = "What you have from the shop is not being saved! See BepInEx\\LogOutput.log.";
+            SaveProblem = "What you have from the shop is not being saved! See BepInEx\\LogOutput.log.";
         }
     }
 

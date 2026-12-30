@@ -42,9 +42,9 @@ public sealed class ShopKeeper
     /// <summary>Counts what was done in these careers before, such as in an older version. Tells the player what is wrong with their file, or that this is new.</summary>
     public void Open(IReadOnlyList<CareerBook> careers) => Try(() =>
     {
-        foreach (var career in careers) Count(career);
-        if (_book.Problem is { } problem) _notice.Show(problem, Tone.Problem, 20);
-        else if (_book.IsNew && Money > 0) _notice.Show(ShopTexts.Welcome(Money), Tone.Good, 20);
+        Count(careers);
+        if ((_book.LoadProblem ?? _book.SaveProblem) is { } problem) _notice.Show(problem, Tone.Problem, 20);
+        else if (_book.IsNew && Money > 0 && _items.Count > 0) _notice.Show(ShopTexts.Welcome(Money), Tone.Good, 20);
     });
 
     /// <summary>What the player wears of a kind, or null for what the game itself has.</summary>
@@ -60,7 +60,7 @@ public sealed class ShopKeeper
         if (moment is not { Passed: true }) return moment;
         Try(() =>
         {
-            var (added, trophies) = Count(career);
+            var (added, trophies) = Count(new[] { career });
             _newTips += added; // a song can be played again from the stage
             moment = moment with { Extra = Tips.Added(added, trophies.Select(item => item.Name)) };
         });
@@ -85,12 +85,13 @@ public sealed class ShopKeeper
 
         if (Page is { Kinds.Count: > 0 })
         {
-            if (_book.Problem is { } problem) _notice.Show(problem, Tone.Problem, 20);
+            _newTips = 0; // they are here to spend it
+            if (_book.SaveProblem is { } problem) _notice.Show(problem, Tone.Problem, 20);
             return true;
         }
 
         Page = null;
-        _notice.Show(_book.IsOpen ? ShopTexts.Empty : _book.Problem!, _book.IsOpen ? Tone.Plain : Tone.Problem);
+        _notice.Show(_book.IsOpen ? ShopTexts.Empty : _book.LoadProblem!, _book.IsOpen ? Tone.Plain : Tone.Problem);
         return false;
     }
 
@@ -115,7 +116,7 @@ public sealed class ShopKeeper
             var (item, kind) = (page.Item, page.Kind);
             step = page.Take();
             if (step == ShopStep.Bought) _log($"Bought '{item.Id}' for {Tips.Money(item.Price)}. {Tips.Money(Money)} is left.");
-            if (_book.Problem is { } problem && step is not (ShopStep.Nothing or ShopStep.Asked)) _notice.Show(problem, Tone.Problem, 20);
+            if (_book.SaveProblem is { } problem && step is not (ShopStep.Nothing or ShopStep.Asked)) _notice.Show(problem, Tone.Problem, 20);
             else if (ShopTexts.After(step, item, kind) is { } text) _notice.Show(text, step == ShopStep.Bought ? Tone.Good : Tone.Plain);
             else _notice.Clear();
         });
@@ -129,13 +130,16 @@ public sealed class ShopKeeper
     /// <returns>False if the page cannot be shown, and then it is closed.</returns>
     public bool Show(Action<ShopPage, int> draw) => Page is { } page && Try(() => draw(page, Money));
 
-    /// <summary>Puts what is new in a career in the tip jar, and gives the player their trophies. If the career is not being saved, that waits until it is.</summary>
-    private (int Added, IReadOnlyList<ShopItem> Trophies) Count(CareerBook career)
+    /// <summary>What everything that the player did in a career is worth.</summary>
+    public static int WorthOf(CareerBook career) => Tips.For(career.Stars, career.Bosses.Count(boss => boss.IsBeaten));
+
+    /// <summary>Puts what is new in these careers in the tip jar, and gives the player their trophies. For a career that is not being saved, that waits until it is.</summary>
+    private (int Added, IReadOnlyList<ShopItem> Trophies) Count(IEnumerable<CareerBook> careers)
     {
-        if (!career.IsSaved) return (0, Array.Empty<ShopItem>());
-        var beaten = career.Bosses.Where(boss => boss.IsBeaten).Select(boss => boss.Id).ToHashSet();
-        var won = _book.Win(_items.Where(item => item.Boss is { } boss && beaten.Contains(boss)).Select(item => item.Id));
-        return (_book.Earn(career.Campaign.Key, career.Worth), _items.Where(item => won.Contains(item.Id)).ToList());
+        var saved = careers.Where(career => career.IsSaved).ToList();
+        var beaten = saved.SelectMany(career => career.Bosses).Where(boss => boss.IsBeaten).Select(boss => boss.Id).ToHashSet();
+        var (added, won) = _book.Earn(saved.Select(career => (career.Campaign.Key, WorthOf(career))), _items.Where(item => item.Boss is { } boss && beaten.Contains(boss)).Select(item => item.Id));
+        return (added, _items.Where(item => won.Contains(item.Id)).ToList());
     }
 
     /// <returns>False if it failed, now or before.</returns>

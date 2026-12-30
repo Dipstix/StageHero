@@ -69,7 +69,7 @@ public sealed class ShopPage
             case MenuButton.Right or MenuButton.Blue when isPress: Turn(1); break;
         }
 
-        if (before != (_kind, Selected, IsAsking)) IsAsking = false; // the question was about something else
+        if (isPress && button != MenuButton.Green) IsAsking = false; // whatever they want, it is not to buy this now
         return before != (_kind, Selected, IsAsking);
     }
 
@@ -90,8 +90,7 @@ public sealed class ShopPage
             case ItemState.ForSale when !asked:
                 IsAsking = true;
                 return ShopStep.Asked;
-            case ItemState.ForSale when _book.Buy(item.Id, item.Price):
-                _book.Wear(item.Kind, item.Id);
+            case ItemState.ForSale when _book.Buy(item.Kind, item.Id, item.Price):
                 return ShopStep.Bought;
             default:
                 return ShopStep.Nothing;

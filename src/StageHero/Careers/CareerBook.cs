@@ -1,6 +1,5 @@
 namespace StageHero.Careers;
 
-using StageHero.Shop;
 using StageHero.Songs; // in here because the game has a namespace called Song, which would win over ours
 
 /// <summary>The player's careers, one for each difficulty. A career is saved from its first passed song or scene on.</summary>
@@ -63,8 +62,8 @@ public sealed class CareerBook
         .Where(stage => stage.Story.Figure is not null)
         .Select(stage => new StageBoss(stage.Story.Figure!, stage.Story.BossName!, (stage.IsBeaten ? stage.Story.AboutBeaten : null) ?? stage.Story.About, _campaign.Name, stage.IsBeaten));
 
-    /// <summary>What the crowd has paid for all of it in total, also for songs that the game no longer has.</summary>
-    public int Worth => Tips.For(_saved.Values.SelectMany(career => career.Stars.Values), Bosses.Count(boss => boss.IsBeaten));
+    /// <summary>The most stars of each passed song on each difficulty, also of songs that the game no longer has.</summary>
+    public IEnumerable<int> Stars => _saved.Values.SelectMany(career => career.Stars.Values);
 
     /// <summary>Counts a song that was played to its end.</summary>
     /// <param name="end">How it went, or null if that could not be read.</param>

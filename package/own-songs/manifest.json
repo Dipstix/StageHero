@@ -1,6 +1,6 @@
 {
   "name": "Stage_Hero_Own_Songs",
-  "version_number": "0.10.0",
+  "version_number": "0.11.0",
   "website_url": "https://github.com/Dipstix/StageHero",
   "description": "Stage Hero plus the full careers of Guitar Hero I, II and III, for songs you already own. No songs included. Install this instead of Stage Hero.",
   "dependencies": [

@@ -71,7 +71,7 @@ Before you start a career for the first time, you pick who plays for you in it: 
 
 ## Fill your tip jar
 
-The crowd leaves money for a good show. You spend it in the **Shop**, at the bottom of the first page, next to the setlists.
+The crowd leaves money for a good show. You spend it in the **Shop**, at the bottom of the first page, next to the setlists. Tips are play money: nothing here costs real money.
 
 - Each new star in a career song puts **$10** in the tip jar, on every difficulty. So a song with three stars pays $30, and if you play it again with five, $20 more. The first win against each boss puts in **$50**. After the song you see on stage how much it was, and the page of the career says what is in the jar.
 - All careers fill the same jar. What you had played before there was a tip jar counts too.
@@ -80,7 +80,8 @@ The crowd leaves money for a good show. You spend it in the **Shop**, at the bot
 - A thing with a padlock is a **trophy**. Beat its boss on any difficulty, and it is yours for free. Bosses that you beat before count too.
 - Everything in the shop is made for Stage Hero and only changes how things look. It never makes a song easier, and has nothing to do with what Stage Tour itself sells or keeps locked.
 - Setlists and quickplay pay nothing, and there everything looks as always.
-- What you have is in `%APPDATA%\StageHero\shop.json`, with a backup next to it. If you delete a career, your money and your things stay, and playing it again only pays for the stars that you did not have before.
+- What you have is in `%APPDATA%\StageHero\shop.json`, with a backup next to it. If you delete a career, your money and your things stay, and playing it again pays once you get further than you were.
+- To start the shop over, close the game and delete both `shop.json` and `shop.json.bak`. Then you own nothing but your trophies, and all that your careers have earned is back in the jar.
 
 ## Play setlists
 
