@@ -60,6 +60,10 @@ public static class PowerArt
         }
     }
 
+    /// <summary>The light in all places of a line across the lane, which is a lot quicker than one by one.</summary>
+    /// <param name="across">0 is the middle of the lane.</param>
+    public static void DrawLine(string id, double ahead, PowerMoment moment, ReadOnlySpan<double> across, Span<Glow> line) => Lines[id](ahead, moment, across, line);
+
     /// <summary>The light in one place.</summary>
     public static Glow At(string id, double across, double ahead, PowerMoment moment)
     {

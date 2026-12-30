@@ -16,22 +16,13 @@ public sealed class LookArts
     public LookArts(bool pulses)
     {
         _all = LaneArt.Ids.ToDictionary(id => id, id => new LookArt { Floor = () => FloorOf(id) });
-        _all["power.signal"] = new LookArt { Light = Pulse(new SignalPulse(pulses)) };
+        foreach (var id in PowerArt.Ids) _all[id] = new LookArt { Light = seconds => LightOf(id, PowerMoment.Shown(seconds, BeatsASecond, isCalm: !pulses)) };
     }
 
     /// <summary>What there is to show of a look, by its Id, or null if there is nothing yet.</summary>
     public LookArt? Of(string id) => _all.GetValueOrDefault(id);
 
-    private static Func<double, Paint> Pulse(SignalPulse pulse)
-    {
-        var last = 0.0;
-        return seconds =>
-        {
-            pulse.Update(isOn: true, seconds * BeatsASecond, BeatsASecond, seconds - last);
-            last = seconds;
-            return pulse.Light;
-        };
-    }
+    private static LightLine? LightOf(string id, PowerMoment moment) => moment.Strength > 0 ? (away, across, line) => PowerArt.DrawLine(id, away, moment, across, line) : null;
 
     /// <summary>Half of the picture for the highway is next to the lane, and the smallest copies are for further away than the window shows. So this only keeps the rest.</summary>
     private static Floor FloorOf(string id)

@@ -11,6 +11,7 @@ public enum LookWindowState
 /// <summary>
 /// Keeps the picture of the selected look moving while the shop is open. All the work is done on another thread, one picture at a time,
 /// and only finished ones are given to the game. If it fails with a look, that one has no picture until the game is restarted, and can still be bought.
+/// If that is the lane that the player wears, the others are shown on the usual one.
 /// </summary>
 public sealed class LookWindow
 {
@@ -63,14 +64,15 @@ public sealed class LookWindow
         }
 
         if (_work is { IsCompleted: true }) Finish();
-        if (_failed.Contains(scene) || _artOf(scene.Selected) is null)
+        PrepareFloor(scene.Lane);
+        var floor = scene.Lane is null ? null : _floors.GetValueOrDefault(scene.Lane);
+        if (_failed.Contains(scene) || _artOf(scene.Selected) is null || scene.Selected == scene.Lane && floor is { HasFailed: true })
         {
             State = LookWindowState.Nothing;
             return;
         }
 
-        PrepareFloor(scene.Lane);
-        if (_work is null && now >= _nextFrame && (scene.Lane is null || _floors.TryGetValue(scene.Lane, out var floor) && floor.Work.IsCompleted)) Begin(scene, now);
+        if (_work is null && now >= _nextFrame && (scene.Lane is null || floor is { Work.IsCompleted: true })) Begin(scene, now);
         if (_work is { IsCompleted: true }) Finish();
         if (State == LookWindowState.Nothing || _shown != scene && now - _wantedSince >= Grace) State = LookWindowState.Loading;
     }
@@ -79,7 +81,7 @@ public sealed class LookWindow
     {
         var lane = scene.Lane is { } id ? _floors[id] : null;
         (_working, _nextFrame) = (scene, now + Frame);
-        _work = _run(() => LaneFrame.Draw(lane?.Take(), ArtOf(scene.Power)?.Light?.Invoke(now), ArtOf(scene.Notes)?.Note, now, _pixels));
+        _work = _run(() => LaneFrame.Draw(lane?.Floor, ArtOf(scene.Power)?.Light?.Invoke(now), ArtOf(scene.Notes)?.Note, now, _pixels));
     }
 
     private void Finish()
@@ -96,13 +98,16 @@ public sealed class LookWindow
         catch (Exception error)
         {
             _failed.Add(scene);
-            _logError($"There is no picture of '{scene.Selected}' in the shop until the game is restarted, because it failed. The rest of the shop works. {error}");
+            LogFailure(scene.Selected, error);
         }
     }
+
+    private void LogFailure(string id, Exception error) => _logError($"There is no picture of '{id}' in the shop until the game is restarted, because it failed. The rest of the shop works. {error}");
 
     /// <summary>Starts on the next floor, and first on the one that is needed now. They are kept until the game closes.</summary>
     private void PrepareFloor(string? needed)
     {
+        foreach (var (id, floor) in _floors) if (floor.TakeError() is { } error) LogFailure(id, error);
         if (_floors.Values.Any(floor => !floor.Work.IsCompleted)) return;
         var next = needed is not null && !_floors.ContainsKey(needed) ? needed : _lanes.FirstOrDefault(id => !_floors.ContainsKey(id));
         if (next is not null) _floors[next] = new FloorWork(ArtOf(next)?.Floor, _run);
@@ -112,18 +117,24 @@ public sealed class LookWindow
 
     private sealed class FloorWork
     {
-        private Floor? _floor;
+        private bool _isLogged;
 
         /// <param name="make">Null if there is no such floor, and then it is the usual one.</param>
-        public FloorWork(Func<Floor>? make, Func<Action, Task> run) => Work = make is null ? Task.CompletedTask : run(() => _floor = make());
+        public FloorWork(Func<Floor>? make, Func<Action, Task> run) => Work = make is null ? Task.CompletedTask : run(() => Floor = make());
 
         public Task Work { get; }
 
-        /// <summary>Throws if it could not be made.</summary>
-        public Floor? Take()
+        /// <summary>Null for the usual one, also if it could not be made.</summary>
+        public Floor? Floor { get; private set; }
+
+        public bool HasFailed => Work.IsFaulted;
+
+        /// <summary>Why it could not be made, but only the first time.</summary>
+        public Exception? TakeError()
         {
-            Work.GetAwaiter().GetResult();
-            return _floor;
+            if (!HasFailed || _isLogged) return null;
+            _isLogged = true;
+            return Work.Exception!.GetBaseException();
         }
     }
 }

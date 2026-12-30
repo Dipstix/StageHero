@@ -36,14 +36,16 @@ public static class LaneFrame
     /// <summary>The game gives all notes the same colour while Stage Power is on.</summary>
     private static readonly (byte, byte, byte) InPower = (255, 176, 58);
 
-    /// <param name="light">What Stage Power does to the lane, or null while it is off.</param>
+    private static readonly double[] ToLight = Enumerable.Range(0, 256).Select(value => LaneArt.ToLight(value)).ToArray();
+    private static readonly byte[] FromLight = Enumerable.Range(0, 1 << 14).Select(light => (byte)Math.Round(LaneArt.FromLight(light / (double)((1 << 14) - 1)))).ToArray();
+
+    /// <param name="light">The light of Stage Power on the lane, or null while it is off.</param>
     /// <param name="note">See <see cref="LookArt.Note"/>. Null is the usual note.</param>
     /// <param name="pixels">Gets red, green, blue and alpha of each point, with the lowest row first.</param>
-    public static void Draw(Floor? floor, Paint? light, Func<int, double, double, (byte Red, byte Green, byte Blue)>? note, double seconds, byte[] pixels)
+    public static void Draw(Floor? floor, LightLine? light, Func<int, double, double, (byte Red, byte Green, byte Blue)>? note, double seconds, byte[] pixels)
     {
         var moved = seconds * Speed;
-        var inLight = (InLight(light?.Red ?? 1), InLight(light?.Green ?? 1), InLight(light?.Blue ?? 1));
-        for (var row = 0; row < Height; row++) DrawRow(floor, inLight, moved, row, pixels);
+        for (var row = 0; row < Height; row++) DrawRow(floor, light, moved, row, pixels);
         foreach (var (fret, away) in Notes.Select(each => (each.Fret, Away: Around(each.Along - moved + 0.7, Long) - 0.7)).OrderByDescending(each => each.Away))
         {
             var color = light is null ? Frets[fret] : InPower;
@@ -65,13 +67,18 @@ public static class LaneFrame
 
     private static double RowAt(double away) => 2 * Height * away / (Long + away);
 
-    private static void DrawRow(Floor? floor, (byte[] Red, byte[] Green, byte[] Blue) inLight, double moved, int row, byte[] pixels)
+    private static void DrawRow(Floor? floor, LightLine? light, double moved, int row, byte[] pixels)
     {
         var scale = ScaleAt(row + 0.5);
-        var line = floor is null ? null : new FloorLine(floor, AwayAt(row + 0.5) + moved, AwayAt(row + 1) - AwayAt(row));
+        var away = AwayAt(row + 0.5);
+        var line = floor is null ? null : new FloorLine(floor, away + moved, AwayAt(row + 1) - AwayAt(row));
+        Span<double> places = stackalloc double[Width];
+        for (var i = 0; i < Width; i++) places[i] = (i + 0.5 - Width / 2.0) / scale;
+        Span<Glow> glows = light is null ? default : new Glow[Width];
+        light?.Invoke(away, places, glows);
         for (var (column, at) = (0, row * Width * 4); column < Width; column++, at += 4)
         {
-            var across = (column + 0.5 - Width / 2.0) / scale;
+            var across = places[column];
             var side = Math.Abs(across);
             var cover = Math.Clamp((HalfRail - side) * scale + 0.5, 0, 1);
             pixels[at + 3] = (byte)(255 * cover);
@@ -81,7 +88,13 @@ public static class LaneFrame
             else
             {
                 var (r, g, b) = line?.At(across) ?? (Plain, Plain, Plain);
-                (pixels[at], pixels[at + 1], pixels[at + 2]) = (inLight.Red[r], inLight.Green[g], inLight.Blue[b]);
+                if (light is not null)
+                {
+                    var (color, part) = glows[column];
+                    (r, g, b) = (Lit(r, color.Red, part), Lit(g, color.Green, part), Lit(b, color.Blue, part));
+                }
+
+                (pixels[at], pixels[at + 1], pixels[at + 2]) = ((byte)r, (byte)g, (byte)b);
             }
 
             var toString = Math.Abs(across - Math.Clamp(Math.Round(across), -2, 2));
@@ -142,10 +155,10 @@ public static class LaneFrame
         pixels[at + 3] = (byte)(pixels[at + 3] + (255 - pixels[at + 3]) * part);
     }
 
-    private static double Around(double value, double length) => value - length * Math.Floor(value / length);
+    /// <summary>The same as <see cref="Glow.On"/>, but quick enough to do it for every point.</summary>
+    private static int Lit(int under, double over, double part) => FromLight[(int)((ToLight[under] * (1 - part) + ToLight[(int)(Math.Clamp(over, 0, 255) + 0.5)] * part) * (FromLight.Length - 1) + 0.5)];
 
-    /// <summary>What each part of a colour becomes in another light.</summary>
-    private static byte[] InLight(double light) => Enumerable.Range(0, 256).Select(value => (byte)Math.Round(Math.Min(255, LaneArt.FromLight(LaneArt.ToLight(value) * light)))).ToArray();
+    private static double Around(double value, double length) => value - length * Math.Floor(value / length);
 
     /// <summary>One line across a floor. Far away, where many rows of its picture fall on one line, it reads a smaller copy.</summary>
     private sealed class FloorLine

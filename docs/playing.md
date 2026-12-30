@@ -81,7 +81,7 @@ The crowd leaves money for a good show. You spend it in the **Shop**, at the bot
 - Everything in the shop is made for Stage Hero and only changes how things look. It never makes a song easier, and has nothing to do with what Stage Tour itself sells or keeps locked.
 - Setlists and quickplay pay nothing, and there everything looks as always.
 - What you have is in `%APPDATA%\StageHero\shop.json`, with a backup next to it. If you delete a career, your money and your things stay, and playing it again pays once you get further than you were.
-- To start the shop over, close the game and delete both `shop.json` and `shop.json.bak`. Then you own nothing but your trophies, and all that your careers have earned is back in the jar.
+- To start the shop over, close the game and delete both `shop.json` and `shop.json.bak`. Then you own nothing but your trophies, and all that your careers are worth now is back in the jar.
 
 ## Play setlists
 

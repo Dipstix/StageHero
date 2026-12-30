@@ -47,12 +47,23 @@ public class LaneFrameTests
     }
 
     [Fact]
-    public void A_light_changes_the_lane_and_nothing_outside_it()
+    public void A_light_lies_on_the_lane_and_nowhere_else()
     {
+        // Blue on the left half, more than 2 away.
         var floor = MakeFloor((_, _) => (40, 40, 40));
-        var (usual, lit) = (Draw(floor), Draw(floor, light: new Paint(0.5, 1, 3)));
-        var (before, after) = (At(usual, 400, 20), At(lit, 400, 20));
-        Assert.True(after.Red < before.Red && after.Green == before.Green && after.Blue > before.Blue);
+        var (usual, lit) = (Draw(floor), Draw(floor, light: (away, across, line) =>
+        {
+            for (var i = 0; i < line.Length; i++) line[i] = new Glow(new Paint(20, 40, 200), across[i] < 0 && away > 2 ? 0.5 : 0);
+        }));
+        var (before, after) = (At(usual, 400, 220), At(lit, 400, 220));
+        var expected = new Glow(new Paint(20, 40, 200), 0.5).On(Paint.Grey(40));
+        Assert.Equal((40, 40, 40), (before.Red, before.Green, before.Blue));
+        Assert.InRange(after.Red, expected.Red - 1, expected.Red + 1);
+        Assert.InRange(after.Green, expected.Green - 1, expected.Green + 1);
+        Assert.InRange(after.Blue, expected.Blue - 1, expected.Blue + 1);
+        Assert.Equal(At(usual, 560, 220), At(lit, 560, 220)); // the right half
+        Assert.Equal(At(usual, 400, 20), At(lit, 400, 20)); // nearer
+        Assert.Equal(At(usual, 110, 60), At(lit, 110, 60)); // the rail
         Assert.Equal(0, At(lit, 5, 5).Alpha);
     }
 
@@ -79,7 +90,7 @@ public class LaneFrameTests
         return new Floor(new PicturePixels(width, height, bytes, 1), length, AcrossAt);
     }
 
-    private static byte[] Draw(Floor? floor = null, Paint? light = null, Func<int, double, double, (byte, byte, byte)>? note = null, double seconds = 0)
+    private static byte[] Draw(Floor? floor = null, LightLine? light = null, Func<int, double, double, (byte, byte, byte)>? note = null, double seconds = 0)
     {
         var pixels = new byte[LaneFrame.Width * LaneFrame.Height * 4];
         LaneFrame.Draw(floor, light, note, seconds, pixels);
@@ -195,13 +206,25 @@ public class LookWindowTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void The_signal_pulses_in_the_window_unless_the_player_does_not_want_that(bool pulses)
+    public void Every_light_moves_in_the_window_and_begins_again_unless_the_player_does_not_want_that(bool pulses)
     {
-        var light = new LookArts(pulses).Of("power.signal")!.Light!;
-        for (var i = 0; i < 60; i++) light(1000 + i / 30.0); // until it is up
-        var blue = Enumerable.Range(60, 60).Select(i => light(1000 + i / 30.0).Blue).ToList();
-        Assert.True(blue.Min() > 1);
-        Assert.Equal(pulses, blue.Max() - blue.Min() > 0.5);
+        var arts = new LookArts(pulses);
+        Assert.All(PowerArt.Ids, id =>
+        {
+            var times = Enumerable.Range(0, 20 * 30).Select(i => arts.Of(id)!.Light!(1000 + i / 30.0)).ToList();
+            var there = times.Where(light => light is not null).ToList();
+            Assert.Equal(pulses, there.Count < times.Count); // it is off for a moment
+            Assert.InRange(there.Count, times.Count / 2, times.Count);
+            Assert.Equal(pulses, there.Select(light => At(light!)).Distinct().Count() > 20);
+            Assert.True(there.Max(light => At(light!).Strength) > 0.3);
+        });
+
+        static Glow At(LightLine light)
+        {
+            var line = new Glow[1];
+            light(3, new[] { 0.4 }, line);
+            return line[0];
+        }
     }
 
     [Fact]
@@ -231,6 +254,23 @@ public class LookWindowTests
         Assert.Contains("no paint", _errors.Single());
         _window.Update(Lane("a"), 6);
         Assert.Equal(LookWindowState.Shown, _window.State);
+    }
+
+    [Fact]
+    public void A_worn_lane_that_fails_is_named_once_and_the_other_looks_are_shown_without_it()
+    {
+        _art["bad"] = new LookArt { Floor = () => throw new InvalidOperationException("no paint") };
+        _art["power"] = new LookArt { Light = _ => null };
+        for (var now = 1; now < 5; now++) _window.Update(new LookScene("power", "bad", null, "power"), now);
+        Assert.Equal(LookWindowState.Shown, _window.State);
+        Assert.Contains("'bad'", _errors.Single());
+
+        _window.Update(Lane("bad"), 6);
+        _window.Update(Lane("bad"), 7);
+        Assert.Equal(LookWindowState.Nothing, _window.State);
+        Assert.Single(_errors);
+        for (var now = 8; now < 10; now++) _window.Update(Lane("a"), now);
+        Assert.Equal((LookWindowState.Shown, 1), (_window.State, _errors.Count));
     }
 
     private void MakeFloors()

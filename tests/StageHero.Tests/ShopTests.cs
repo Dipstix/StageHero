@@ -190,8 +190,16 @@ public sealed class ShopBookTests : IDisposable
     [InlineData(12500, "$12,500")]
     public void Money_looks_the_same_in_every_language(int dollars, string expected) => Assert.Equal(expected, Tips.Money(dollars));
 
-    [Fact]
-    public void Five_stars_is_the_most_that_a_song_pays_for() => Assert.Equal(50 + 0 + 30 + 100, Tips.For(new[] { 6, -1, 3 }, 2));
+    [Theory]
+    [InlineData(6, 50)]
+    [InlineData(5, 50)]
+    [InlineData(3, 30)]
+    [InlineData(-1, 0)]
+    public void A_song_pays_for_none_to_five_stars(int stars, int expected)
+    {
+        Assert.Equal(expected, Tips.For(new[] { stars }, 0));
+        Assert.Equal(expected + 30 + 100, Tips.For(new[] { stars, 3 }, 2));
+    }
 
     [Fact]
     public void A_page_says_what_is_in_the_jar_and_what_is_new()
