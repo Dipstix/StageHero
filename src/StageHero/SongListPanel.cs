@@ -17,7 +17,7 @@ namespace StageHero;
 /// Opens and closes the mod's pages, and passes them the menu buttons while they are open. On the first one, with
 /// <see cref="CampaignMenu"/> and <see cref="CampaignMenuView"/>, the player chooses a campaign or the setlists. On the page of
 /// a campaign <see cref="SongPicker"/> decides what each button does, and <see cref="SongListView"/> draws it. The setlists
-/// are in <see cref="SetlistPages"/>, and who plays in a campaign in <see cref="CharacterPicker"/>.
+/// are in <see cref="SetlistPages"/>, who plays in a campaign in <see cref="CharacterPicker"/>, and the shop in <see cref="ShopKeeper"/>.
 /// </summary>
 internal sealed class SongListPanel
 {
@@ -41,13 +41,13 @@ internal sealed class SongListPanel
     private readonly CharacterView _characterView = new();
     private readonly PreviewStage _previewStage = new();
     private readonly Preview _preview;
+    private readonly ShopKeeper _shop;
+    private readonly ShopView _shopView = new();
     private readonly SetlistView _setlistView = new();
     private readonly SetlistEditorView _editorView = new();
 
     private readonly List<CareerBook> _allCareers = new();
     private readonly List<SongPicker> _pickers = new();
-    private ShopBook? _shop; // null until the page is opened for the first time
-    private int _newTips; // from the last song
     private CampaignMenu? _menu; // null until the page is opened for the first time
     private SetlistPages? _setlists; // null until they are opened, and for good if they have failed
     private bool _setlistsFailed;
@@ -75,6 +75,7 @@ internal sealed class SongListPanel
         _story = new StoryPanel(_green, showsScenes);
         _characters = new CharacterPicker(ReadCloset, CharacterReader.NameOf, saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
         _preview = new Preview(_previewStage, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
+        _shop = new ShopKeeper(ShopCatalogue.Kinds, ShopCatalogue.Items, saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
         GameHooks.MenuInput = OnMenuInput;
         GameHooks.SongFailed = () =>
         {
@@ -144,7 +145,7 @@ internal sealed class SongListPanel
         var greenWorks = !_green.IsUp(now);
         if (_state.IsOpen && _page == ModPage.Setlists) TrySetlists(setlists => Show(setlists, greenWorks, now));
         else HideSetlists();
-        if (_state.IsOpen && _page == ModPage.Start) _menuView.Show(_menu!, _pickers, _menu!.IsOnSetlists ? null : _characters.OnStage(_allCareers[_menu.Selected].Campaign), _notice, greenWorks, now);
+        if (_state.IsOpen && _page == ModPage.Start) _menuView.Show(_menu!, _pickers, _menu!.Campaign is { } selected ? _characters.OnStage(_allCareers[selected].Campaign) : null, _shop.TipJar, _notice, greenWorks, now);
         else _menuView.Hide();
         _preview.Update(_state.IsOpen && _page == ModPage.Characters ? _characters.Page : null, now);
         if (_state.IsOpen && _page == ModPage.Characters)
@@ -154,8 +155,15 @@ internal sealed class SongListPanel
         }
 
         if (!_state.IsOpen || _page != ModPage.Characters) _characterView.Hide();
+        if (!_state.IsOpen || _page != ModPage.Shop) _shopView.Hide();
+        else if (!_shop.Show((page, money) => _shopView.Show(page, money, _notice, greenWorks, now)))
+        {
+            _shopView.Hide();
+            GoTo(ModPage.Start, now);
+        }
+
         _story.Update(IsInSongs, now);
-        if (IsInSongs && !_story.IsOn) _view.Show(Picker, _venuesAreOff, _notice, greenWorks, Careers.IsSaved, Tips.InJar(_shop!.Money, _newTips), now);
+        if (IsInSongs && !_story.IsOn) _view.Show(Picker, _venuesAreOff, _notice, greenWorks, Careers.IsSaved, _shop.TipJar, now);
         else _view.Hide();
     }
 
@@ -172,6 +180,7 @@ internal sealed class SongListPanel
         _menuView.Hide();
         HideSetlists();
         _characterView.Hide();
+        _shopView.Hide();
         _preview.Release();
         _story.Forget();
         _entry.Remove();
@@ -202,12 +211,9 @@ internal sealed class SongListPanel
                 }
             }
 
-            _shop = new ShopBook(_saves, Plugin.Logger.LogError);
-            foreach (var career in _allCareers) CountTips(career);
-            if (_shop.Problem is { } shopProblem) problem ??= shopProblem;
-            else if (_shop is { IsNew: true, Money: > 0 }) _notice.Show($"New: a tip jar! For all that you have played there is {Tips.Money(_shop.Money)} in it. Spend it in the shop, below the careers.", Tone.Good, 20);
+            _shop.Open(_allCareers);
             _menu = new CampaignMenu(_allCareers.Count);
-            _player.SongEnded = (choice, end) => WithTips(Careers.SongEnded(choice.Song, choice.Level, end)); // the campaign cannot change during a song
+            _player.SongEnded = (choice, end) => _shop.SongEnded(Careers.SongEnded(choice.Song, choice.Level, end), Careers); // the campaign cannot change during a song
             _player.BattleLost = choice => Careers.BattleLost(choice.Song, choice.Level);
         }
 
@@ -239,17 +245,6 @@ internal sealed class SongListPanel
         _allCareers.Add(careers);
     }
 
-    /// <summary>Puts what is new in a career in the tip jar. If the career is not being saved that waits, or it would never be paid.</summary>
-    private int CountTips(CareerBook career) => career.IsSaved ? _shop!.Earn(career.Campaign.Key, career.Worth) : 0;
-
-    private EndMoment? WithTips(EndMoment? moment)
-    {
-        if (moment is not { Passed: true }) return moment;
-        var added = CountTips(Careers);
-        _newTips += added; // a song can be played again from the stage
-        return moment with { Tips = added };
-    }
-
     private void ShowCampaign()
     {
         _page = ModPage.Campaign;
@@ -261,6 +256,7 @@ internal sealed class SongListPanel
     {
         _story.Close();
         _characters.Close();
+        _shop.Leave();
         _state.Close();
         _notice.Clear(); // it would go on over the game's own pages
         _entry.Select();
@@ -328,7 +324,9 @@ internal sealed class SongListPanel
                 break;
             case MenuStep.BackToStart:
                 Sounds?.PlayBackSound();
+                if (_shop.Refuse()) break;
                 _characters.Close();
+                _shop.Leave();
                 _page = ModPage.Start;
                 _notice.Clear(); // it was about the page that was open
                 break;
@@ -358,6 +356,12 @@ internal sealed class SongListPanel
                 break;
             case MenuStep.MoveInCharacters:
                 if (_characters.Press(button, phase)) Sounds?.PlayNavigateSound();
+                break;
+            case MenuStep.TakeInShop:
+                TakeInShop(Time.unscaledTimeAsDouble);
+                break;
+            case MenuStep.MoveInShop:
+                if (_shop.Press(button, phase)) Sounds?.PlayNavigateSound();
                 break;
             case MenuStep.PlaySet:
                 PlaySet(Time.unscaledTimeAsDouble);
@@ -443,15 +447,22 @@ internal sealed class SongListPanel
                 return;
             }
 
-            _campaign = _menu.Selected;
+            if (_menu.Campaign is not { } chosen)
+            {
+                if (_shop.Enter(_allCareers)) GoTo(ModPage.Shop, now);
+                else _green.Raise(now);
+                return;
+            }
+
+            _campaign = chosen;
             GoTo(_characters.Enter(Careers.Campaign), now);
             return;
         }
 
-        if (button == MenuButton.Yellow && phase == MenuPhase.Press && !_menu!.IsOnSetlists && _characters.Works)
+        if (button == MenuButton.Yellow && phase == MenuPhase.Press && _menu!.Campaign is { } campaign && _characters.Works)
         {
             Sounds?.PlaySubmitSound();
-            _campaign = _menu.Selected;
+            _campaign = campaign;
             GoTo(_characters.Change(Careers.Campaign), now);
             return;
         }
@@ -459,6 +470,15 @@ internal sealed class SongListPanel
         var before = _menu!.Selected;
         _menu.Press(button, phase);
         if (before != _menu.Selected) Sounds?.PlayNavigateSound();
+    }
+
+    private void TakeInShop(double now)
+    {
+        if (!_green.Allows(now)) return;
+        var step = _shop.Take();
+        if (step == ShopStep.Nothing) Sounds?.PlayErrorSound();
+        else Sounds?.PlaySubmitSound();
+        if (step != ShopStep.Nothing) _green.Raise(now); // a second tap must not buy anything, or take off what was just put on
     }
 
     private void GoTo(ModPage page, double now)
@@ -495,7 +515,7 @@ internal sealed class SongListPanel
     private void Start(SongChoice choice)
     {
         if (HasProblem()) return; // it may have come up during a scene
-        _newTips = 0;
+        _shop.SongStarts();
         _player.Start(choice, Time.unscaledTimeAsDouble, _characters.CastFor(Careers.Campaign));
         _state.Close();
     }

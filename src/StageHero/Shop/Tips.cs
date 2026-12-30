@@ -20,8 +20,14 @@ public static class Tips
     /// <summary>Such as "$1,250".</summary>
     public static string Money(int dollars) => string.Format(CultureInfo.InvariantCulture, "${0:N0}", dollars);
 
-    /// <summary>What the player reads on stage after a song.</summary>
-    public static string Added(int dollars) => $"+{Money(dollars)} in the tip jar";
+    /// <summary>What the player reads on stage after a song, or null if it brought nothing.</summary>
+    /// <param name="trophies">The names of the ones that they won.</param>
+    public static string? Added(int dollars, IEnumerable<string> trophies)
+    {
+        var parts = trophies.Select(name => $"New trophy: {name}").ToList();
+        if (dollars > 0) parts.Insert(0, $"+{Money(dollars)} in the tip jar");
+        return parts.Count == 0 ? null : string.Join("  |  ", parts);
+    }
 
     /// <summary>What is in it, for the top of a page.</summary>
     /// <param name="added">How much of that is from the last song.</param>

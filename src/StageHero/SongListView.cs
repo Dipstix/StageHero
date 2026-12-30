@@ -35,23 +35,23 @@ internal sealed class SongListView
     }
 
     /// <summary>Shows the page. Working it out again takes a while, so that is only done if it changed, or once a second for what the game had not loaded yet.</summary>
-    /// <param name="tips">What is in the tip jar.</param>
-    public void Show(SongPicker picker, bool venuesAreOff, Notice notice, bool greenWorks, bool isSaved, string tips, double now)
+    /// <param name="tipJar">What is in it, or null if nobody knows.</param>
+    public void Show(SongPicker picker, bool venuesAreOff, Notice notice, bool greenWorks, bool isSaved, string? tipJar, double now)
     {
-        var wanted = (picker.Slot, picker.Career, picker.Venue, venuesAreOff, notice.Read(), greenWorks, isSaved, tips, (Screen.width, Screen.height, (long)now));
+        var wanted = (picker.Slot, picker.Career, picker.Venue, venuesAreOff, notice.Read(), greenWorks, isSaved, tipJar, (Screen.width, Screen.height, (long)now));
         if (wanted.Equals(_drawn)) return;
         _drawn = wanted;
-        Draw(picker, venuesAreOff, notice, greenWorks, isSaved, tips);
+        Draw(picker, venuesAreOff, notice, greenWorks, isSaved, tipJar);
     }
 
-    private void Draw(SongPicker picker, bool venuesAreOff, Notice notice, bool greenWorks, bool isSaved, string tips)
+    private void Draw(SongPicker picker, bool venuesAreOff, Notice notice, bool greenWorks, bool isSaved, string? tipJar)
     {
         _sheet.Begin();
         _left = (_sheet.Width - ContentWidth) / 2f;
         var career = picker.Career;
 
         PageParts.Background(_sheet);
-        DrawTop(picker, isSaved, tips);
+        DrawTop(picker, isSaved, tipJar);
         DrawStages(career, picker.Slot?.Stage ?? 1);
         DrawList(picker);
         if (picker.Slot is { } slot)
@@ -73,13 +73,12 @@ internal sealed class SongListView
         _sheet.End();
     }
 
-    private void DrawTop(SongPicker picker, bool isSaved, string tips)
+    private void DrawTop(SongPicker picker, bool isSaved, string? tipJar)
     {
         var career = picker.Career;
-        var progress = $"{picker.PassedOn(career.Level)} of {career.Slots.Count()} songs";
         var isComplete = career.Stages.All(career.IsCleared);
         var text = !isSaved ? "Your progress is not being saved! See BepInEx\\LogOutput.log."
-            : $"{(isComplete ? $"Career complete on {career.Level}, {progress}" : $"{progress} passed on {career.Level}")}  |  {tips}";
+            : $"{(isComplete ? "Career complete! " : "")}{picker.PassedOn(career.Level)} of {career.Slots.Count()} songs {(isComplete ? "" : "passed ")}on {career.Level}{(tipJar is null ? "" : $"  |  {tipJar}")}";
         PageParts.Heading(_sheet, _left, career.Campaign.Name, text, isSaved ? Colors.Text : Colors.Orange, isComplete);
     }
 

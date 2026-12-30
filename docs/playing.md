@@ -69,6 +69,18 @@ Before you start a career for the first time, you pick who plays for you in it: 
 - Is your pick no longer unlocked? Then your usual character or guitar is on stage. Your pick comes back when you unlock it again, unless you choose something else on this page.
 - Your picks are in `%APPDATA%\StageHero\band.json`. To be asked again, close the game and delete both `band.json` and `band.json.bak`.
 
+## Fill your tip jar
+
+The crowd leaves money for a good show. You spend it in the **Shop**, at the bottom of the first page, next to the setlists.
+
+- Each new star in a career song puts **$10** in the tip jar, on every difficulty. So a song with three stars pays $30, and if you play it again with five, $20 more. The first win against each boss puts in **$50**. After the song you see on stage how much it was, and the page of the career says what is in the jar.
+- All careers fill the same jar. What you had played before there was a tip jar counts too.
+- In the shop, **blue** goes to the next kind of thing, such as notes, and strumming goes through what there is. **Green** buys something: it asks first, and a second green pays. Then you have it on stage in every career. Press **green** on what you have to put it on or take it off.
+- A thing with a padlock is a **trophy**. Beat its boss on any difficulty, and it is yours for free. Bosses that you beat before count too.
+- Everything in the shop is made for Stage Hero and only changes how things look. It never makes a song easier, and has nothing to do with what Stage Tour itself sells or keeps locked.
+- Setlists and quickplay pay nothing, and there everything looks as always.
+- What you have is in `%APPDATA%\StageHero\shop.json`, with a backup next to it. If you delete a career, your money and your things stay, and playing it again only pays for the stars that you did not have before.
+
 ## Play setlists
 
 Open **Stage Hero**, strum to **Setlists** at the bottom of its first page, and press **green**. The game goes from song to song by itself: after the results of one, the next begins.

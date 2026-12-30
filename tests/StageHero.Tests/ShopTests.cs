@@ -1,4 +1,6 @@
 using StageHero.Careers;
+using StageHero.Looks;
+using StageHero.Play;
 using StageHero.Shop;
 using StageHero.Songs;
 using Xunit;
@@ -159,7 +161,9 @@ public sealed class ShopBookTests : IDisposable
     {
         Assert.Equal("Tip jar: $1,240", Tips.InJar(1240, 0));
         Assert.Equal("Tip jar: $1,240 (+$30)", Tips.InJar(1240, 30));
-        Assert.Equal("+$30 in the tip jar", Tips.Added(30));
+        Assert.Null(Tips.Added(0, Array.Empty<string>()));
+        Assert.Equal("+$30 in the tip jar", Tips.Added(30, Array.Empty<string>()));
+        Assert.Equal("+$80 in the tip jar  |  New trophy: Building site", Tips.Added(80, new[] { "Building site" }));
     }
 
     private void Write(string contents)

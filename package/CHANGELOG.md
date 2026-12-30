@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0
+
+- The tip jar: each new star in a career song puts $10 in it, on every difficulty, and the first win against each boss puts in $50. All that you have played before this update counts
+- The shop: spend your tips on looks for your lane, your notes and Stage Power, all made for Stage Hero. Some are trophies: beat their boss, and they are yours for free. You find it on the first page, next to the setlists. It is about looks only, and nothing in it makes a song easier
+
 ## 0.10.0
 
 - The Last Signal tells its story: a scene before the first stage and after each boss, from a garage without fans to a show for the whole planet. Have you already begun? Then it goes on after your next boss. Hold orange and press yellow to read a scene again. Set `ShowScenes` to `false` if you do not want new ones to show by themselves
