@@ -48,6 +48,7 @@ A black window opens with the game. **Leave it open.** The first start can take 
 - **Two bonus tweaks:** no intro videos, and frets that stay lit while you hold them. Both can be turned off in the settings.
 - **Stuck on loading?** Restart the game. Its sound sometimes fails to start, also without mods.
 - **Found a bug?** [Tell me on GitHub](https://github.com/Dipstix/StageHero/issues) and add `BepInEx\LogOutput.log` from your mod manager's profile folder. Read it first: it can have your Windows user name in it.
+- **Need a hand, or beat a boss?** Come and tell us on [Discord](https://discord.gg/nHmNpwCXbk).
 - **Sharing it, or making a modpack?** Go for it. Just credit **dipstix** and link to [the GitHub page](https://github.com/Dipstix/StageHero).
 
 **Coming next:** a shop for gear and upgrades, and old-school stages.
