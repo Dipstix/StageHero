@@ -227,13 +227,18 @@ Our own looks for the highway, for the notes and for Stage Power. They change wh
 
 | Ready | Kind | What it is |
 |---|---|---|
-| Garage floor | Lane | Oil stains, scuffs, and a cable under bits of old tape |
-| Building site | Lane | Concrete with rust and worn warning paint. The Foreman plays on it |
+| Garage floor | Lane | A light slab with a big oil stain, an orange cable under bits of tape, and a guitar drawn with chalk |
+| Dead channel | Lane | A television that lost its picture: soft noise, torn bands, and "NO SIGNAL" |
+| Dive bar boards | Lane | Warm boards with gaps, nails, scratches and what is left of some drinks |
+| Building site | Lane | Pale concrete between two bands of warning paint, with the tracks of a digger. The Foreman plays on it |
+| Stained glass | Lane | A church window with pointed arches in deep colours. The Choirmaster plays on it |
+| Gold record | Lane | Golden records that are wider than the lane, with a piece of the label. Goldie plays on it |
 | The Signal | Stage Power | The lane slowly swells and fades in the blue of the signal, with the beat |
 
 - They are only in the songs of our careers. Setlists, quickplay and online rooms keep the game's own look, because scores are compared there. Nothing goes into the player's profile or the game's saves.
 - The game has no looks like these, so none of ours can stand in for something it sells. All pictures are drawn by our own code from nothing, while the song loads (`LaneArt`). There are no picture files.
-- Notes come first. A lane is at most 45 of 255 bright on average and 90 at its brightest, also at the top of a pulse. It has no colour that is near that of a note, nothing bright that is as big as one, no line across that looks like a beat, and no light along the edges, because that means something in a battle. The tests check this for every lane.
+- Notes come first. On a screen the cap of a note is about 200 of 255 bright and its colour about as strong, and the game's own floor is about 35. Our lanes are at most 65 on average, and 122 in any shape as big as a part of a note. A lane can have colours, but no piece of it as big as a note comes near the colour of one. Nothing across it looks like a beat, and its edges are not lighter than the rest, because light there means something in a battle. The tests check this for every lane.
+- A shop can show a small picture of a lane with `LaneArt.DrawSmall`, which is quicker than the real one.
 - The pulse comes on every beat, every second one or every fourth, so that there are never more than three in two seconds. With `PulsingLane` set to `false` the light stays as it is while Stage Power is on. Notes and frets have the colours that the game gives them then.
 - If a lane does not fit after a game update, all highways have the game's own look until the next start. The log says so, and the song goes on.
 - To try a look, make a file `looks-test.json` next to the saved careers, with for example `{ "lane": "lane.garage", "power": "power.signal" }`. It is read again for each song.

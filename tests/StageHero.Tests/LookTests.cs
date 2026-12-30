@@ -72,7 +72,7 @@ public class LanePlanTests
 
     [Theory]
     [InlineData("keith")]
-    [InlineData("choirmaster")] // their lane is still to be made
+    [InlineData("headliner")]
     [InlineData("somebody new")]
     public void Other_bosses_play_on_the_games_own_lane(string boss) => Assert.Null(LanePlan.For(Worn.Nothing, boss, isOnline: false).Boss);
 
