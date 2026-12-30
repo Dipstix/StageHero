@@ -1,4 +1,6 @@
 using StageHero.Figures;
+using StageHero.Look;
+using StageHero.Shop;
 using Xunit;
 
 namespace StageHero.Tests;
@@ -41,6 +43,32 @@ public class GuitarTests
         Assert.InRange(neck.Min(place => place.Y), -0.045f, -0.025f);
         Assert.InRange(neck.Max(place => place.Y), 0.025f, 0.045f);
         Assert.InRange(neck.Max(place => place.Z), 0.075f, 0.095f);
+    }
+
+    /// <summary>All of them have the head on the right, and lie in the middle of the picture for the whole turn.</summary>
+    [Theory]
+    [MemberData(nameof(Guitars))]
+    public void The_picture_in_the_shop_has_the_whole_guitar_from_all_sides(string boss)
+    {
+        var white = PicturePixels.Drawn(4, 4, pixels => Array.Fill(pixels, (byte)255));
+        var black = PicturePixels.Drawn(4, 4, _ => { });
+        var frame = new GuitarFrame(GuitarShape.Of(ModelOf(boss)), white, black);
+        var pixels = new byte[LaneFrame.Width * LaneFrame.Height * 4];
+        var counts = new List<int>();
+        for (var part = 0; part < 4; part++)
+        {
+            frame.Draw(100 + part * GuitarFrame.Turn / 4, pixels);
+            var there = Enumerable.Range(0, pixels.Length / 4).Where(i => pixels[i * 4 + 3] > 0).Select(i => (Column: i % LaneFrame.Width, Row: i / LaneFrame.Width)).ToList();
+            counts.Add(there.Count);
+            Assert.InRange(there.Min(at => at.Column), 5, 250);
+            Assert.InRange(there.Max(at => at.Column), LaneFrame.Width - 250, LaneFrame.Width - 6);
+            Assert.InRange(there.Min(at => at.Row), 3, LaneFrame.Height / 2);
+            Assert.InRange(there.Max(at => at.Row), LaneFrame.Height / 2, LaneFrame.Height - 4);
+            Assert.True(there.Count(at => at.Column < LaneFrame.Width / 2) > there.Count(at => at.Column >= LaneFrame.Width / 2));
+        }
+
+        Assert.True(counts[0] > counts.Max() * 0.95); // it starts from the front
+        Assert.True(counts.Min() < counts[0] * 0.9);
     }
 
     [Fact]

@@ -27,4 +27,7 @@ public sealed record LookArt
 
     /// <summary>For notes: the colour of a point on top of one. It gets the fret, where 0 is green, and how far the point is from the middle, to the right and up, where 1 is the edge.</summary>
     public Func<int, double, double, (byte Red, byte Green, byte Blue)>? Note { get; init; }
+
+    /// <summary>For something that does not lie on a lane: paints the whole picture for a time in seconds, in the size of a <see cref="LaneFrame"/>. It is only asked for one at a time.</summary>
+    public Action<double, byte[]>? Whole { get; init; }
 }

@@ -70,8 +70,11 @@ public sealed class ShopKeeper
     /// <summary>What the player wears of the looks, for a career song.</summary>
     public Worn Looks => new(Worn(ShopCatalogue.IdOf(LookKind.Lane)), Worn(ShopCatalogue.IdOf(LookKind.Notes)), Worn(ShopCatalogue.IdOf(LookKind.Power)));
 
-    /// <summary>What the window in the shop shows, or null while the shop is closed or if this is not a look.</summary>
-    public LookScene? Scene => Page is { } page && LookCatalogue.All.FirstOrDefault(look => look.Id == page.Item.Id) is { } look ? LookScene.For(look, Looks) : null;
+    /// <summary>The guitar that the player has in career songs, or null for the one of their character. One that this version of the mod does not have counts as none.</summary>
+    public ShopItem? Guitar => Worn(ShopCatalogue.Guitar) is { } id ? _items.FirstOrDefault(item => item.Id == id && item.Kind == ShopCatalogue.Guitar) : null;
+
+    /// <summary>What the window in the shop shows, or null while the shop is closed.</summary>
+    public LookScene? Scene => Page is not { } page ? null : LookCatalogue.All.FirstOrDefault(look => look.Id == page.Item.Id) is { } look ? LookScene.For(look, Looks) : new LookScene(page.Item.Id, null, null, null);
 
     /// <summary>The player goes into the shop.</summary>
     /// <returns>False if they cannot, and then they hear why.</returns>

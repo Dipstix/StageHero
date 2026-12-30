@@ -11,7 +11,7 @@ namespace StageHero.Characters;
 /// <remarks>It has a hook of its own. When a game update breaks this, the performer has their usual guitar.</remarks>
 internal static class GuitarOnStage
 {
-    /// <summary>For trying out the guitars before the shop has them, such as "kickflip". It is an environment variable, so that players have no file or setting that they do not need.</summary>
+    /// <summary>For trying out a guitar without the shop, such as "kickflip". It is an environment variable, so that players have no file or setting that they do not need.</summary>
     private const string Variable = "STAGEHERO_GUITAR";
 
     private static SongPlayer? _player;
@@ -31,7 +31,7 @@ internal static class GuitarOnStage
     private static void AfterPerformer(GuitaristPerformerTemplate __instance)
     {
         if (_player is not { Active: true, Profile: { } profile } || _player.Cast is { Pick.Boss: not null }) return;
-        if (GuitarFit.Find(Environment.GetEnvironmentVariable(Variable)) is not { } fit) return;
+        if ((GuitarFit.Find(Environment.GetEnvironmentVariable(Variable)) ?? GuitarFit.Find(_player.WornGuitar())) is not { } fit) return;
         try
         {
             if (__instance.GetComponent<PersonaProfileReference>()?.Profile?.Pointer != profile.Pointer) return;

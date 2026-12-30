@@ -209,6 +209,7 @@ public sealed class ShopBookTests : IDisposable
         Assert.Null(Tips.Added(0, Array.Empty<string>()));
         Assert.Equal("+$30 in the tip jar", Tips.Added(30, Array.Empty<string>()));
         Assert.Equal("+$80 in the tip jar  |  New trophy: Building site", Tips.Added(80, new[] { "Building site" }));
+        Assert.Equal("New trophies: Building site, The shovel", Tips.Added(0, new[] { "Building site", "The shovel" }));
     }
 
     private void Write(string contents)

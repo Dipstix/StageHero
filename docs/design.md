@@ -271,16 +271,17 @@ Our own looks for the highway, for the notes and for Stage Power. They change wh
 - If a lane does not fit after a game update, all highways have the game's own look until the next start. The log says so, and the song goes on.
 - The pulse is made with the game's own colour for the lane, or with brighter pictures if a version of the game does not have that. To try the second way, start the game with the environment variable `STAGEHERO_PULSE_BY` set to `Picture`, or to `Both` for turns.
 
-### Guitars *(proposed)*
+### Guitars
 
-The guitars of the bosses are trophies too: free once you have beaten them, and your own character plays them in the songs of our careers.
+The guitars of the bosses are trophies too: free once the player has beaten them, and then the player's own character can have them in the songs of our careers. None of them is for sale.
 
 - Every figure holds its guitar with the bone that the game's instrument is, so the guitar comes off without a part of the boss (`GuitarShape`). It hangs on the player's usual instrument, which is hidden.
 - The game knows for each of its instruments and each size of body how it hangs and where the left hand goes. `GuitarFit` says for each of ours which one it is held like, and what has to change after that. So the hands are the same whatever guitar the player has in Stage Tour.
-- Someone who plays as a boss keeps the guitar of that boss.
-- Keith's is left out, because a trophy needs a shape of its own. The three of Guitar Hero III are only in the build for your own songs, like the bosses.
+- The character page has a guitar for each career, and the shop has one for all of them. The one from the shop is played, and what was picked on that page stays saved under it. Both pages say so in the line below, and the first page names the guitar. Someone who plays as a boss keeps the guitar of that boss.
+- In the window of the shop the guitar turns around its neck. That is painted by the mod from the same model and pictures (`GuitarFrame`), on the other thread like the lanes, so it takes nothing from the game. The front stays for longer than the back.
+- The three of Guitar Hero III are only in the build for your own songs, like the bosses.
 - If anything fails, the player has their usual guitar in that song. Nothing goes into the profile.
-- To try one before it is in the shop, start the game with the environment variable `STAGEHERO_GUITAR` set to the name of a boss's files, such as `kickflip`. With `kickflip SG` it is held like an instrument of the game whose name starts with SG.
+- To try one without the shop, start the game with the environment variable `STAGEHERO_GUITAR` set to the name of a boss's files, such as `kickflip`. With `kickflip SG` it is held like an instrument of the game whose name starts with SG.
 
 ## Setlists
 
@@ -349,7 +350,7 @@ Stage Tour is a Unity 6000.3.19f1 IL2CPP game. These were read from build 273822
 | Look at the boss | A `CinemachineCamera` of our own with a very high priority goes before all of the venue's cameras (works in the game) |
 | Hide a change of move | The game gives everyone in the band another move at each camera cut of the chart. Added songs have no cuts of their own, so the mod makes them from the beats (works in the game) |
 | Put a boss on stage | After `GuitaristPerformerTemplate.OnInitialized`, hang our own model on the bones of the performer who is not the player, and on their `GuitarAndBassCosmeticInfo` (works in the game). The game's bodies come in several pieces with axes of their own, and some have no toes |
-| Give the player another guitar | After the same method, hide what is below `GuitarAndBassCosmeticInfo` and hang our own model there. The hands follow `GuitaristPersonaTemplate.SpawnedInstrumentName` when `IKAnimator.Initialize` and `ApplyInstrumentOffsets` are called again *(untested)* |
+| Give the player another guitar | After the same method, hide what is below `GuitarAndBassCosmeticInfo` and hang our own model there. The hands follow `GuitaristPersonaTemplate.SpawnedInstrumentName` when `IKAnimator.Initialize` and `ApplyInstrumentOffsets` are called again (works in the game) |
 | Show a character on our own page | A copy of the menu's `GuitaristPersonaTemplate`, which the spawners in `MenuBackground` hold, with `Initialize` for the character and the guitar. Destroying it gives back what it loaded (works in the game) |
 | Let another character play | Change the character and the guitar that `PerformerSpawner.Spawn` gets. It is called for everyone in the band, with a profile only for real players (works in the game) |
 | Show the boss | `VenueCameraManager.ActivateRandomCamera` chooses each shot, and `ActivateCamera` shows it. Both only know "a guitarist", and in a battle there are two. Each brings cameras of their own, which the game takes out of them and ties to one of their bones with a `ParentConstraint`: the camera itself, or what it follows. That is how the mod knows whose they are. Of the 27 that a boss has in most venues, it uses the ones that show them well in all seven venues. The others are in a wall or behind a pillar there, or have the face behind the crowd meter (works in the game) |

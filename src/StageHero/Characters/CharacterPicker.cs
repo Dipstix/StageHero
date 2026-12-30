@@ -18,7 +18,7 @@ public sealed class CharacterPicker
     private readonly Action<string> _logError;
     private PickBook? _book;
     private Closet? _closet;
-    private (Campaign Campaign, Pick? Pick, string Text)? _onStage;
+    private (Campaign Campaign, Pick? Pick, string? Guitar, string Text)? _onStage;
     private ModPage _next; // where green leads
     private string? _kept;
     private bool _hasFailed;
@@ -35,6 +35,9 @@ public sealed class CharacterPicker
         _log = log;
         _logError = logError;
     }
+
+    /// <summary>The name of the guitar that the player has from the shop, or null. It goes before the one that they picked.</summary>
+    public Func<string?> GuitarFromShop { get; set; } = () => null;
 
     /// <summary>The player can pick someone.</summary>
     public bool Works => !_hasFailed && _book is not null && _closet is not null;
@@ -57,8 +60,9 @@ public sealed class CharacterPicker
     {
         if (!Works) return null;
         var pick = _book![campaign];
-        if (_onStage is { } known && known.Campaign == campaign && known.Pick == pick) return known.Text;
-        return Try(() => _onStage = (campaign, pick, CharacterTexts.OnStage(campaign, pick, _closet!, _nameOf))) ? _onStage!.Value.Text : null;
+        var guitar = GuitarFromShop();
+        if (_onStage is { } known && known.Campaign == campaign && known.Pick == pick && known.Guitar == guitar) return known.Text;
+        return Try(() => _onStage = (campaign, pick, guitar, CharacterTexts.OnStage(campaign, pick, _closet!, _nameOf, guitar))) ? _onStage!.Value.Text : null;
     }
 
     /// <summary>Who plays in the songs of this campaign, or null for the same people as always.</summary>
@@ -73,7 +77,7 @@ public sealed class CharacterPicker
         if (pick is null && _closet!.People.Count > 0) return Open(campaign, ModPage.Campaign);
         Try(() =>
         {
-            if (CharacterTexts.Missing(pick, _closet!, _nameOf) is { } reason) _notice.Show(reason, Tone.Plain, 12);
+            if (CharacterTexts.Missing(pick, _closet!, _nameOf, GuitarFromShop()) is { } reason) _notice.Show(reason, Tone.Plain, 12);
         });
         return ModPage.Campaign;
     }
@@ -115,7 +119,7 @@ public sealed class CharacterPicker
     /// <param name="draw">Gets the page and the line below it.</param>
     /// <returns>The page to go to, which is another one if this one cannot be shown.</returns>
     public ModPage Show(bool venuesAreOff, Action<CharacterPage, string> draw) =>
-        Page is { } page && Try(() => draw(page, CharacterTexts.Hint(page, _kept, venuesAreOff))) ? ModPage.Characters : _next;
+        Page is { } page && Try(() => draw(page, CharacterTexts.Hint(page, _kept, venuesAreOff, GuitarFromShop()))) ? ModPage.Characters : _next;
 
     private ModPage Open(Campaign campaign, ModPage next)
     {

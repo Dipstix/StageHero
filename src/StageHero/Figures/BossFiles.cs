@@ -25,6 +25,9 @@ public sealed class BossFiles
 
     public Timings Times { get; }
 
+    /// <summary>This build has the files of this boss.</summary>
+    public static bool Has(string name) => typeof(BossFiles).Assembly.GetManifestResourceInfo(PathOf(name, "figure")) is not null;
+
     /// <param name="unpacks">Also unpacks the pictures. The game can do that itself, but only on its main thread, where it takes longer than a frame.</param>
     /// <param name="stop">Looked at between the files.</param>
     public static BossFiles Read(string name, bool unpacks, CancellationToken stop = default)
@@ -61,5 +64,7 @@ public sealed class BossFiles
         return new BossTexture(property, kind, isColor, packed, pixels);
     }
 
-    private static Stream Open(string name, string kind) => typeof(BossFiles).Assembly.GetManifestResourceStream($"StageHero.Figures.{name}.{kind}") ?? throw new FileNotFoundException($"This build has no '{kind}' for '{name}'.");
+    private static Stream Open(string name, string kind) => typeof(BossFiles).Assembly.GetManifestResourceStream(PathOf(name, kind)) ?? throw new FileNotFoundException($"This build has no '{kind}' for '{name}'.");
+
+    private static string PathOf(string name, string kind) => $"StageHero.Figures.{name}.{kind}";
 }

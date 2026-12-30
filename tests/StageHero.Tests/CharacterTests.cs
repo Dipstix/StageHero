@@ -370,6 +370,21 @@ public class CharacterTextsTests
         Assert.Equal("On stage in The Last Signal: your usual character, because your pick is no longer unlocked.", OnStage(new Pick("unknown", "g")));
     }
 
+    /// <summary>It goes before the one that they picked, so it does not matter whether they still have that. A boss plays only their own.</summary>
+    [Fact]
+    public void The_guitar_from_the_shop_is_named_too()
+    {
+        Assert.Equal("On stage in The Last Signal: your usual character. Guitar: The shovel.", OnStage(null, "The shovel"));
+        Assert.Equal("On stage in The Last Signal: Eve. Guitar: The shovel.", OnStage(new Pick("e", "gone"), "The shovel"));
+        Assert.Null(CharacterTexts.Missing(new Pick("e", "gone"), Closet, NameOf, "The shovel"));
+        Assert.NotNull(CharacterTexts.Missing(new Pick("z", "gone"), Closet, NameOf, "The shovel"));
+
+        var closet = Closet with { Bosses = new[] { new StageBoss("keith", "Keith", "", "Tour", IsBeaten: true) } };
+        var keith = new Pick(null, null, "keith");
+        Assert.Equal("On stage in The Last Signal: Keith.", CharacterTexts.OnStage(Campaign.TheLastSignal, keith, closet, NameOf, "The shovel"));
+        Assert.DoesNotContain("The shovel", CharacterTexts.Hint(new CharacterPage(Campaign.TheLastSignal, closet, keith), null, venuesAreOff: false, "The shovel"));
+    }
+
     [Fact]
     public void The_player_hears_why_their_pick_does_not_play()
     {
@@ -385,8 +400,11 @@ public class CharacterTextsTests
     public void Everything_fits_in_its_line()
     {
         static string LongestName(string id) => "Fraser Strathmore - Rustbelt Drifter";
+        const string LongestGuitar = "Six-string deck";
         var picks = new[] { new Pick("f2", "gone"), new Pick("gone", null) };
         Assert.All(picks, pick => Assert.InRange(CharacterTexts.OnStage(Campaign.TheLastSignal, pick, Closet, LongestName).Length, 1, MostLetters));
+        Assert.All(picks, pick => Assert.InRange(CharacterTexts.OnStage(Campaign.TheLastSignal, pick, Closet, LongestName, LongestGuitar).Length, 1, MostLetters));
+        Assert.InRange(CharacterTexts.Hint(Page(new Pick("f1", null), 1), null, false, LongestGuitar).Length, 1, MostLetters);
         Assert.All(picks, pick => Assert.InRange(CharacterTexts.Missing(pick, Closet, LongestName)!.Length, 1, MostLetters));
         Assert.All(picks, pick => Assert.InRange(CharacterTexts.Kept(pick, Closet, LongestName)!.Length, 1, MostLetters));
     }
@@ -404,6 +422,7 @@ public class CharacterTextsTests
         Assert.Contains("Venues are off", CharacterTexts.Hint(first, null, venuesAreOff: true));
         Assert.Contains("change this at any time", CharacterTexts.Hint(first, null, venuesAreOff: false));
         Assert.Contains("next kind of guitar", CharacterTexts.Hint(Page(new Pick("f1", null), guitars: 13), null, venuesAreOff: false));
+        Assert.Contains("\"The shovel\" from the shop", CharacterTexts.Hint(Page(new Pick("f1", null), guitars: 13), null, venuesAreOff: false, "The shovel"));
         Assert.Equal("", CharacterTexts.Hint(Page(new Pick("f1", null), guitars: 12), null, venuesAreOff: false));
         Assert.Equal("", CharacterTexts.Hint(Page(new Pick(null, null), guitars: 13), null, venuesAreOff: false)); // yellow does nothing on the first row
     }
@@ -489,7 +508,7 @@ public class CharacterTextsTests
     private static CharacterPage Page(Pick? old, int guitars) =>
         new(Campaign.TheLastSignal, Closet with { Guitars = Enumerable.Range(1, guitars).Select(i => new OwnedGuitar($"{i}", $"{i}", "V")).ToList() }, old);
 
-    private static string OnStage(Pick? pick) => CharacterTexts.OnStage(Campaign.TheLastSignal, pick, Closet, NameOf);
+    private static string OnStage(Pick? pick, string? fromShop = null) => CharacterTexts.OnStage(Campaign.TheLastSignal, pick, Closet, NameOf, fromShop);
 
     private static string? Missing(Pick? pick) => CharacterTexts.Missing(pick, Closet, NameOf);
 

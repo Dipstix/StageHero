@@ -15,6 +15,8 @@ public static class CharacterTexts
     /// <summary>In the window, when it cannot show this boss. They can still be picked.</summary>
     public const string NoPicture = "No picture of them now";
 
+    public const string VenuesAreOff = "Venues are off in the game's settings, so you do not see anyone on stage.";
+
     private const string NotUnlocked = "no longer unlocked";
     private const string NotHere = "not available now"; // their career is not there, such as in the other version of the mod
 
@@ -30,20 +32,23 @@ public static class CharacterTexts
 
     /// <summary>Who plays in this campaign, for the page where the player chooses one.</summary>
     /// <param name="nameOf">The name of a character that the player does not have, or null if the game does not know it.</param>
-    public static string OnStage(Campaign campaign, Pick? pick, Closet closet, Func<string, string?> nameOf)
+    /// <param name="fromShop">The name of the guitar that the player has from the shop, or null. It goes before the one that they picked here, but a boss plays only their own.</param>
+    public static string OnStage(Campaign campaign, Pick? pick, Closet closet, Func<string, string?> nameOf, string? fromShop = null)
     {
         var where = $"On stage in {campaign.Name}: ";
+        var guitar = fromShop is null ? "" : $" Guitar: {fromShop}.";
         if (pick?.Boss is { } boss) return closet.FindBoss(boss) is { } beaten ? $"{where}{beaten.Name}." : $"{where}your usual character, because {(NameOf(boss, closet) is { } name ? $"{name} is {NotUnlocked}" : $"the boss you picked is {NotHere}")}.";
-        if (pick?.Character is not { } id) return $"{where}your usual character.";
+        if (pick?.Character is not { } id) return $"{where}your usual character.{guitar}";
         if (closet.Find(id) is not var (person, place)) return $"{where}your usual character, because {nameOf(id) ?? "your pick"} is {NotUnlocked}.";
         var outfit = person.Outfits.Count > 1 ? $", {person.Outfits[place].Name}" : "";
-        return $"{where}{person.Name}{outfit}{(HasGuitar(pick, closet) ? "" : $", with your usual guitar, because your pick is {NotUnlocked}")}.";
+        return $"{where}{person.Name}{outfit}{(fromShop is not null || HasGuitar(pick, closet) ? "" : $", with your usual guitar, because your pick is {NotUnlocked}")}.{guitar}";
     }
 
     /// <summary>What to tell a player who goes to a campaign where their pick cannot play, or null if everything is fine.</summary>
     /// <param name="nameOf">As in <see cref="OnStage"/>.</param>
-    public static string? Missing(Pick? pick, Closet closet, Func<string, string?> nameOf) =>
-        Gone(pick, closet, nameOf) is var (name, why, what) ? $"{name} is {why}, so you have your usual {what}. Go back and press yellow to change it." : null;
+    /// <param name="fromShop">As in <see cref="OnStage"/>. With one, it does not matter that the guitar they picked is gone.</param>
+    public static string? Missing(Pick? pick, Closet closet, Func<string, string?> nameOf, string? fromShop = null) =>
+        Gone(pick is not null && fromShop is not null ? pick with { Guitar = null } : pick, closet, nameOf) is var (name, why, what) ? $"{name} is {why}, so you have your usual {what}. Go back and press yellow to change it." : null;
 
     /// <summary>The same for the page where they can pick another.</summary>
     /// <param name="nameOf">As in <see cref="OnStage"/>.</param>
@@ -58,11 +63,13 @@ public static class CharacterTexts
 
     /// <summary>The line below the page, with what matters most.</summary>
     /// <param name="kept">What <see cref="Kept"/> gave.</param>
-    public static string Hint(CharacterPage page, string? kept, bool venuesAreOff)
+    /// <param name="fromShop">As in <see cref="OnStage"/>.</param>
+    public static string Hint(CharacterPage page, string? kept, bool venuesAreOff, string? fromShop = null)
     {
         if (page is { IsLocked: true, Boss: { } boss }) return $"Beat {boss.Name} to play as them.";
         if (kept is not null) return kept;
-        if (venuesAreOff) return "Venues are off in the game's settings, so you do not see anyone on stage.";
+        if (venuesAreOff) return VenuesAreOff;
+        if (fromShop is not null && page.Boss is null) return $"You play \"{fromShop}\" from the shop, not the guitar you pick here. To change that, take it off in the shop.";
         if (page.IsFirstTime) return "You can change this at any time: press yellow on the first page.";
         return page.Person is not null && page.GuitarCount > ManyGuitars + 1 ? "Hold orange and press yellow to go to the next kind of guitar." : ""; // one is for the player's own
     }

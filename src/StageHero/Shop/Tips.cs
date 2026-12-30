@@ -24,8 +24,10 @@ public static class Tips
     /// <param name="trophies">The names of the ones that they won.</param>
     public static string? Added(int dollars, IEnumerable<string> trophies)
     {
-        var parts = trophies.Select(name => $"New trophy: {name}").ToList();
-        if (dollars > 0) parts.Insert(0, $"+{Money(dollars)} in the tip jar");
+        var names = trophies.ToList();
+        var parts = new List<string>();
+        if (dollars > 0) parts.Add($"+{Money(dollars)} in the tip jar");
+        if (names.Count > 0) parts.Add($"New {(names.Count == 1 ? "trophy" : "trophies")}: {string.Join(", ", names)}");
         return parts.Count == 0 ? null : string.Join("  |  ", parts);
     }
 

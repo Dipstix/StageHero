@@ -1,4 +1,6 @@
 using StageHero.Careers;
+using StageHero.Characters;
+using StageHero.Figures;
 using StageHero.Looks;
 using StageHero.Play;
 using StageHero.Shop;
@@ -38,7 +40,7 @@ public sealed class ShopPageTests : IDisposable
     {
         var page = Page();
         Assert.Equal((ShopStep.Asked, true, 500), (page.Take(), page.IsAsking, _book.Money));
-        Assert.Contains("Buy Garage for $200?", ShopTexts.Hint(page));
+        Assert.Contains("Buy Garage for $200?", ShopTexts.Hint(page, venuesAreOff: false));
         Assert.Equal((ShopStep.Bought, false, 300), (page.Take(), page.IsAsking, _book.Money));
         Assert.Equal((ItemState.Worn, page.Item), (page.StateOf(page.Item), page.WornOf(page.Kind)));
         Assert.Equal((ShopStep.TookOff, ItemState.Owned), (page.Take(), page.StateOf(page.Item)));
@@ -137,6 +139,14 @@ public sealed class ShopPageTests : IDisposable
         Assert.Null(Page().WornOf(Kinds[0]));
     }
 
+    [Fact]
+    public void The_page_says_how_the_guitars_go_together_with_the_characters()
+    {
+        var page = new ShopPage(_book, ShopCatalogue.Kinds, ShopCatalogue.Guitars.Take(1), new[] { new StageBoss("keith", "Keith", "", "Tour", IsBeaten: true) });
+        Assert.Equal((ShopTexts.HowGuitarsWork, CharacterTexts.VenuesAreOff), (ShopTexts.Hint(page, venuesAreOff: false), ShopTexts.Hint(page, venuesAreOff: true)));
+        Assert.Equal(ShopTexts.OnlyCareers, ShopTexts.Hint(Page(), venuesAreOff: true)); // the lanes are there without venues
+    }
+
     private ShopPage Page() => new(_book, Kinds, Items, new[] { new StageBoss("keith", "Keith", "", "Tour", IsBeaten: false) });
 }
 
@@ -145,9 +155,21 @@ public class ShopCatalogueTests
     /// <summary>One line on the page, at its size.</summary>
     private const int MostLetters = 132;
 
-    private static readonly IReadOnlyList<ShopItem> All = ShopCatalogue.From(LookCatalogue.All);
+    private static readonly IReadOnlyList<ShopItem> All = ShopCatalogue.From(LookCatalogue.All).Concat(ShopCatalogue.Guitars).ToList();
 
     private static readonly int[] Prices = All.Where(item => item.Boss is null).Select(item => item.Price).OrderBy(price => price).ToArray();
+
+    private static IEnumerable<(StageStory Stage, string Career)> Bosses => new[] { (Campaign.TheLastSignal.Stages, Campaign.TheLastSignal.Name), (Gh3Story.Tiers, "Guitar Hero III") }
+        .SelectMany(career => career.Item1.Where(stage => stage.Figure is not null).Select(stage => (stage, career.Item2)));
+
+    /// <summary>Its Id is what the player's file has, so it can never change.</summary>
+    [Fact]
+    public void Every_boss_leaves_their_guitar()
+    {
+        Assert.Equal(Bosses.Select(boss => (boss.Stage.Figure, $"guitar.{boss.Stage.Figure}")), ShopCatalogue.Guitars.Select(guitar => (guitar.Boss, guitar.Id)));
+        Assert.Equal(GuitarFit.All.Select(fit => fit.Boss), ShopCatalogue.Guitars.Select(guitar => guitar.Boss!));
+        Assert.All(ShopCatalogue.Guitars, guitar => Assert.InRange(guitar.About.Length, 1, 60));
+    }
 
     [Fact]
     public void Only_looks_that_are_ready_are_in_the_shop()
@@ -185,7 +207,7 @@ public class ShopCatalogueTests
         try
         {
             var book = new ShopBook(folder, _ => { });
-            var bosses = Campaign.TheLastSignal.Stages.Select(stage => new StageBoss(stage.Figure!, stage.BossName!, "", Campaign.TheLastSignal.Name, false)).ToList();
+            var bosses = Bosses.Select(boss => new StageBoss(boss.Stage.Figure!, boss.Stage.BossName!, "", boss.Career, false)).ToList();
             foreach (var item in All)
             {
                 var page = new ShopPage(book, ShopCatalogue.Kinds, new[] { item }, bosses);
@@ -206,7 +228,7 @@ public class ShopCatalogueTests
     public void The_texts_fit_on_one_line()
     {
         var texts = All.SelectMany(item => new[] { ShopStep.Bought, ShopStep.PutOn, ShopStep.TookOff }.Select(step => ShopTexts.After(step, item, ShopCatalogue.Kinds.Single(kind => kind.Id == item.Kind))!))
-            .Concat(new[] { ShopTexts.OnlyCareers, ShopTexts.Closed, ShopTexts.Empty, ShopTexts.Welcome(12500) });
+            .Concat(new[] { ShopTexts.OnlyCareers, ShopTexts.HowGuitarsWork, ShopTexts.Closed, ShopTexts.Empty, ShopTexts.Welcome(12500) });
         Assert.All(texts, text => Assert.InRange(text.Length, 1, MostLetters));
         Assert.Contains($"${Tips.PerStar} ", ShopTexts.HowToEarn);
         Assert.EndsWith($"${Tips.PerBoss}.", ShopTexts.HowToEarn);
@@ -313,6 +335,21 @@ public sealed class ShopKeeperTests : IDisposable
         Assert.Equal(new Worn("bell", null, null), Shop().Looks);
     }
 
+    [Fact]
+    public void The_guitar_of_a_boss_is_on_stage_until_it_is_taken_off_and_only_if_this_version_has_it()
+    {
+        _shop = Shop(ShopCatalogue.Guitars.Take(1).ToList());
+        _shop.Open(new[] { _career });
+        var boss = _career[Level.Hard].Slots.First(slot => slot.Kind == SlotKind.Boss).Song;
+        _shop.SongEnded(_career.SongEnded(boss, Level.Hard, End(3)), _career);
+        Assert.Null(_shop.Guitar);
+        Assert.True(_shop.Enter(new[] { _career }));
+        Assert.Equal((ShopStep.PutOn, "keith"), (_shop.Take(), _shop.Guitar!.Boss));
+        Assert.Null(Shop().Guitar);
+        Assert.Equal(ShopStep.TookOff, _shop.Take());
+        Assert.Null(_shop.Guitar);
+    }
+
     /// <summary>Its file cannot be read, so it forgets the songs. The shop should not pay for those.</summary>
     [Fact]
     public void A_career_that_is_not_saved_pays_nothing()
@@ -332,7 +369,7 @@ public sealed class ShopKeeperTests : IDisposable
         _shop.Open(new[] { _career });
         Assert.Null(_shop.Scene);
         Assert.True(_shop.Enter(new[] { _career }));
-        Assert.Null(_shop.Scene); // nothing in this shop is a look
+        Assert.Equal(new LookScene("garage", null, null, null), _shop.Scene); // it is not a look, so nothing is around it
         Assert.Equal((ShopStep.Asked, ""), (_shop.Take(), _messages.Text));
         Assert.True(_shop.Refuse());
         Assert.False(_shop.Refuse());

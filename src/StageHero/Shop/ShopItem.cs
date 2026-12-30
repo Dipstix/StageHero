@@ -4,7 +4,8 @@ namespace StageHero.Shop;
 /// <param name="Id">What the player's file calls it. This never changes.</param>
 /// <param name="Name">What the page calls it, such as "Lanes".</param>
 /// <param name="Usual">What the player has without one, such as "Stage Tour's own lane".</param>
-public sealed record ShopKind(string Id, string Name, string Usual);
+/// <param name="Without">The same in short, for the list of what they wear.</param>
+public sealed record ShopKind(string Id, string Name, string Usual, string Without = "As in Stage Tour");
 
 /// <summary>One thing in the shop. All of them are the mod's own, never something that the game sells or keeps locked.</summary>
 /// <param name="Id">What the player's file calls it. This never changes.</param>

@@ -4,23 +4,39 @@ namespace StageHero.Shop;
 
 using StageHero.Looks; // in here because there is a namespace called Look, which would win over the type
 
-/// <summary>The only place where the shop asks the looks for their art.</summary>
+/// <summary>The only place where the shop asks the looks and the guitars for their art.</summary>
 public sealed class LookArts
 {
     /// <summary>How fast the song in the window is.</summary>
     private const double BeatsASecond = 1.2;
 
     private readonly Dictionary<string, LookArt> _all;
+    private readonly Func<string, GuitarFrame> _open;
+    private (string Boss, GuitarFrame Frame)? _guitar; // only the last one, because each takes 25 MB
 
     /// <param name="pulses">False for a light that does not pulse.</param>
-    public LookArts(bool pulses)
+    /// <param name="open">Reads the guitar of a boss. This is called on another thread.</param>
+    public LookArts(bool pulses, Func<string, GuitarFrame> open)
     {
+        _open = open;
         _all = LaneArt.Ids.ToDictionary(id => id, id => new LookArt { Floor = () => FloorOf(id) });
         foreach (var id in PowerArt.Ids) _all[id] = new LookArt { Light = seconds => LightOf(id, PowerMoment.Shown(seconds, BeatsASecond, isCalm: !pulses)) };
+        foreach (var guitar in ShopCatalogue.Guitars) _all[guitar.Id] = new LookArt { Whole = (seconds, pixels) => FrameOf(guitar.Boss!).Draw(seconds, pixels) };
     }
 
     /// <summary>What there is to show of a look, by its Id, or null if there is nothing yet.</summary>
     public LookArt? Of(string id) => _all.GetValueOrDefault(id);
+
+    private GuitarFrame FrameOf(string boss)
+    {
+        if (_guitar?.Boss != boss)
+        {
+            _guitar = null; // two at once are not needed
+            _guitar = (boss, _open(boss));
+        }
+
+        return _guitar.Value.Frame;
+    }
 
     private static LightLine? LightOf(string id, PowerMoment moment) => moment.Strength > 0 ? (away, across, line) => PowerArt.DrawLine(id, away, moment, across, line) : null;
 

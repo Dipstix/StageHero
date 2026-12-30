@@ -188,7 +188,7 @@ public class LookWindowTests
     [Fact]
     public void The_real_looks_have_art_that_is_the_same_as_on_the_highway()
     {
-        var arts = new LookArts(pulses: true);
+        var arts = new LookArts(pulses: true, _ => throw new InvalidOperationException());
         Assert.All(LookCatalogue.Ready, look => Assert.NotNull(arts.Of(look.Id)));
         Assert.Null(arts.Of("notes.unknown"));
 
@@ -208,7 +208,7 @@ public class LookWindowTests
     [InlineData(false)]
     public void Every_light_moves_in_the_window_and_begins_again_unless_the_player_does_not_want_that(bool pulses)
     {
-        var arts = new LookArts(pulses);
+        var arts = new LookArts(pulses, _ => throw new InvalidOperationException());
         Assert.All(PowerArt.Ids, id =>
         {
             var times = Enumerable.Range(0, 20 * 30).Select(i => arts.Of(id)!.Light!(1000 + i / 30.0)).ToList();
@@ -225,6 +225,15 @@ public class LookWindowTests
             light(3, new[] { 0.4 }, line);
             return line[0];
         }
+    }
+
+    [Fact]
+    public void Something_without_a_lane_has_the_whole_picture_and_moves_too()
+    {
+        var times = new List<double>();
+        _art["guitar"] = new LookArt { Whole = (seconds, pixels) => { times.Add(seconds); Assert.Equal(LaneFrame.Width * LaneFrame.Height * 4, pixels.Length); } };
+        for (var frame = 0; frame < 10; frame++) _window.Update(new LookScene("guitar", null, null, null), 1 + frame * 0.1);
+        Assert.Equal((LookWindowState.Shown, 10, 10), (_window.State, _shown, times.Distinct().Count()));
     }
 
     [Fact]

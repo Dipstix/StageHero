@@ -81,7 +81,7 @@ public sealed class LookWindow
     {
         var lane = scene.Lane is { } id ? _floors[id] : null;
         (_working, _nextFrame) = (scene, now + Frame);
-        _work = _run(() => LaneFrame.Draw(lane?.Floor, ArtOf(scene.Power)?.Light?.Invoke(now), ArtOf(scene.Notes)?.Note, now, _pixels));
+        _work = _run(ArtOf(scene.Selected)?.Whole is { } whole ? () => whole(now, _pixels) : () => LaneFrame.Draw(lane?.Floor, ArtOf(scene.Power)?.Light?.Invoke(now), ArtOf(scene.Notes)?.Note, now, _pixels));
     }
 
     private void Finish()

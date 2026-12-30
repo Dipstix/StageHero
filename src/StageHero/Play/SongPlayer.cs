@@ -119,6 +119,9 @@ internal sealed class SongPlayer
     /// <summary>The same for the guitar of a boss that the player had.</summary>
     public Action? ClearPlayersGuitar { get; set; }
 
+    /// <summary>The boss whose guitar the player has from the shop, or null.</summary>
+    public Func<string?> WornGuitar { get; set; } = () => null;
+
     /// <summary>What the highways look like, or null if that is always the game's own.</summary>
     public LanesOnStage? Lanes { get; set; }
 

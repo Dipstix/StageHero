@@ -78,9 +78,12 @@ internal sealed class SongListPanel
         _story = new StoryPanel(_green, showsScenes);
         _characters = new CharacterPicker(ReadCloset, CharacterReader.NameOf, saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
         _preview = new Preview(_previewStage, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
-        _shop = new ShopKeeper(ShopCatalogue.Kinds, ShopCatalogue.Items, saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
-        _lookWindow = new LookWindow(new LookArts(pulses).Of, _lookPicture.Show, Plugin.Logger.LogError, ShopCatalogue.Lanes);
+        var guitars = player.ClearPlayersGuitar is null ? Enumerable.Empty<ShopItem>() : ShopGuitars.Ready; // without that, they would never be on stage
+        _shop = new ShopKeeper(ShopCatalogue.Kinds, ShopCatalogue.Items.Concat(guitars).ToList(), saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
+        _lookWindow = new LookWindow(new LookArts(pulses, ShopGuitars.Open).Of, _lookPicture.Show, Plugin.Logger.LogError, ShopCatalogue.Lanes);
         if (player.Lanes is { } lanes) lanes.Wears = () => _shop.Looks;
+        player.WornGuitar = () => _shop.Guitar?.Boss;
+        _characters.GuitarFromShop = () => _shop.Guitar?.Name;
         GameHooks.MenuInput = OnMenuInput;
         GameHooks.SongFailed = () =>
         {
@@ -162,7 +165,7 @@ internal sealed class SongListPanel
         if (!_state.IsOpen || _page != ModPage.Characters) _characterView.Hide();
         _lookWindow.Update(_state.IsOpen && _page == ModPage.Shop ? _shop.Scene : null, now);
         if (!_state.IsOpen || _page != ModPage.Shop) _shopView.Hide();
-        else if (!_shop.Show((page, money) => _shopView.Show(page, money, _lookWindow.State, _lookPicture.Picture, _notice, greenWorks, now)))
+        else if (!_shop.Show((page, money) => _shopView.Show(page, money, _lookWindow.State, _lookPicture.Picture, _venuesAreOff, _notice, greenWorks, now)))
         {
             _shopView.Hide();
             GoTo(ModPage.Start, now);

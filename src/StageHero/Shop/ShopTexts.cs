@@ -1,3 +1,5 @@
+using StageHero.Characters;
+
 namespace StageHero.Shop;
 
 /// <summary>What the shop says.</summary>
@@ -5,6 +7,9 @@ public static class ShopTexts
 {
     /// <summary>What shows no looks and pays nothing.</summary>
     public const string OnlyCareers = "Only career songs pay, and only they show your looks. Setlists and quickplay do neither.";
+
+    /// <summary>The character page has a guitar for each career too. This one goes first.</summary>
+    public const string HowGuitarsWork = "In career songs you play this in place of the guitar on the character page. If you play as a boss, you play theirs.";
 
     public const string HowToEarn = "Each new star in a career song puts $10 in the tip jar, on every difficulty. The first win against each boss puts in $50.";
 
@@ -47,7 +52,12 @@ public static class ShopTexts
     }
 
     /// <summary>The line below the page.</summary>
-    public static string Hint(ShopPage page) => page.IsAsking ? $"Buy {page.Item.Name} for {Tips.Money(page.Item.Price)}? Press green again, or red for no." : OnlyCareers;
+    public static string Hint(ShopPage page, bool venuesAreOff)
+    {
+        if (page.IsAsking) return $"Buy {page.Item.Name} for {Tips.Money(page.Item.Price)}? Press green again, or red for no.";
+        if (page.Kind.Id != ShopCatalogue.Guitar) return OnlyCareers;
+        return venuesAreOff ? CharacterTexts.VenuesAreOff : HowGuitarsWork;
+    }
 
     /// <param name="step">What green did.</param>
     /// <param name="item">The one that it was about.</param>

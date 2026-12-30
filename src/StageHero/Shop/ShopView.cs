@@ -20,7 +20,7 @@ internal sealed class ShopView
     }
 
     /// <summary>Shows the page. Like the campaign page it is only worked out again if it changed, or once a second. The picture moves by itself.</summary>
-    public void Show(ShopPage page, int money, LookWindowState window, Texture? picture, Notice notice, bool greenWorks, double now)
+    public void Show(ShopPage page, int money, LookWindowState window, Texture? picture, bool venuesAreOff, Notice notice, bool greenWorks, double now)
     {
         var state = page.StateOf(page.Item);
         var wanted = (page.Item, state, page.IsAsking, money, window, notice.Read(), greenWorks, (Screen.width, Screen.height, (long)now));
@@ -44,9 +44,9 @@ internal sealed class ShopView
         _sheet.Box(earn, Colors.Panel, Colors.Line);
         _sheet.Text(new Rect(earn.x + 24f, earn.y + 10f, earn.width - 48f, earn.height - 12f), ShopTexts.HowToEarn, Typeface.Body, 24, Colors.Dim, TextAnchor.UpperLeft, wrap: true);
 
-        if (page.IsAsking) PageParts.Message(_sheet, left, ShopTexts.Hint(page), (new Color(0.16f, 0.09f, 0.015f, 0.97f), Colors.Orange, Icon.Green));
+        if (page.IsAsking) PageParts.Message(_sheet, left, ShopTexts.Hint(page, venuesAreOff), (new Color(0.16f, 0.09f, 0.015f, 0.97f), Colors.Orange, Icon.Green));
         else if (notice.Text != "") PageParts.Message(_sheet, left, notice.Text, Notice.Look(notice.Tone));
-        else PageParts.Hint(_sheet, left, ShopTexts.Hint(page));
+        else PageParts.Hint(_sheet, left, ShopTexts.Hint(page, venuesAreOff));
 
         PageParts.Buttons(_sheet, left,
             ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), (ShopTexts.Green(page), greenWorks && state is not (ItemState.Locked or ItemState.TooDear), new[] { Icon.Green }),
@@ -106,7 +106,7 @@ internal sealed class ShopView
 
     private void DrawWorn(ShopPage page, Rect box)
     {
-        const float pitch = 46f;
+        var pitch = Math.Min(46f, 144f / page.Kinds.Count);
         _sheet.Box(box, Colors.Panel, Colors.Line);
         _sheet.Text(new Rect(box.x + 24f, box.y + 10f, box.width - 48f, 40f), "IN YOUR CAREERS NOW", Typeface.Title, 32, Colors.Dim);
         for (var i = 0; i < page.Kinds.Count; i++)
@@ -115,7 +115,7 @@ internal sealed class ShopView
             var worn = page.WornOf(kind);
             var y = box.y + 52f + i * pitch;
             _sheet.Text(new Rect(box.x + 24f, y, 200f, pitch), kind.Name, Typeface.Body, 27, Colors.Dim);
-            _sheet.Text(new Rect(box.x + 224f, y, box.width - 248f, pitch), worn?.Name ?? "As in Stage Tour", Typeface.Body, 27, worn is null ? Colors.Text : Color.white);
+            _sheet.Text(new Rect(box.x + 224f, y, box.width - 248f, pitch), worn?.Name ?? kind.Without, Typeface.Body, 27, worn is null ? Colors.Text : Color.white);
         }
     }
 }

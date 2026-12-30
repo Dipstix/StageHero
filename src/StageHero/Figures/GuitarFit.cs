@@ -22,11 +22,12 @@ public sealed record GuitarFit(string Boss, string HeldLike, Shift Hang = defaul
     /// <summary>A guitar with six strings and a short neck.</summary>
     private const string SixStrings = "LPCustom";
 
-    /// <summary>All of them were built around the same neck, so they start out the same. Keith's is not here, because a trophy needs a shape of its own.</summary>
+    /// <summary>All of them were built around the same neck, so all are held the same.</summary>
     public static IReadOnlyList<GuitarFit> All { get; } = new GuitarFit[]
     {
-        new("lorraine", SixStrings),
+        new("keith", SixStrings),
         new("kickflip", SixStrings),
+        new("lorraine", SixStrings),
         new("foreman", SixStrings),
         new("choirmaster", SixStrings),
         new("goldie", SixStrings),
