@@ -1,4 +1,3 @@
-using StageHero.Figures;
 using UnityEngine;
 
 namespace StageHero.Play;
@@ -20,9 +19,13 @@ internal sealed class ClearView
     /// <summary>The parts of the picture that have to be free, from the chest of the boss, in metres.</summary>
     private static readonly (float Side, float Up)[] Seen = { (0f, 0f), (0f, 0.45f), (0f, -0.6f), (-0.4f, 0.1f), (0.4f, 0.1f) };
 
+    private readonly Func<Renderer, bool> _isTheirs;
     private readonly List<Renderer[]> _things = new();
     private readonly List<Renderer> _hidden = new();
     private double _nextLook;
+
+    /// <param name="isTheirs">Whether this is something that the boss has brought, which always stays.</param>
+    public ClearView(Func<Renderer, bool> isTheirs) => _isTheirs = isTheirs;
 
     /// <summary>Remembers what is around the boss. This takes a moment, so it is only done once in a song.</summary>
     /// <param name="own">The boss with everything that is theirs.</param>
@@ -33,7 +36,7 @@ internal sealed class ClearView
         _things.Clear();
         var near = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)
             .Where(part => (part.TryCast<MeshRenderer>() != null || part.TryCast<SkinnedMeshRenderer>() != null) && part.enabled)
-            .Where(part => Vector3.Distance(part.bounds.center, own.position) < Around && part.bounds.size.magnitude < Largest && !part.transform.IsChildOf(own) && !BossFigure.IsOurs(part));
+            .Where(part => Vector3.Distance(part.bounds.center, own.position) < Around && part.bounds.size.magnitude < Largest && !part.transform.IsChildOf(own) && !_isTheirs(part));
 
         foreach (var group in near.GroupBy(WhatItBelongsTo))
         {

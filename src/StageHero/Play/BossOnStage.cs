@@ -23,15 +23,20 @@ internal sealed class BossOnStage : IBossOnStage
     private static BossOnStage? _stage;
     private readonly SongPlayer _player;
     private readonly Spotlight _spotlight = new();
-    private readonly BossCamera _camera = new();
+    private readonly BossCamera _camera;
     private readonly BossMoves _moves = new();
+    private BossFigure? _figure;
     private Performer? _boss;
     private double? _restsAt;
     private double? _beatenAt;
     private bool _isActing;
     private bool _hasEnded;
 
-    private BossOnStage(SongPlayer player) => _player = player;
+    private BossOnStage(SongPlayer player)
+    {
+        _player = player;
+        _camera = new BossCamera(part => _figure?.Brought(part) == true);
+    }
 
     /// <summary>Throws if the game no longer has what this needs.</summary>
     public static void Apply(SongPlayer player)
@@ -64,7 +69,7 @@ internal sealed class BossOnStage : IBossOnStage
         (_boss, _restsAt, _isActing, _beatenAt) = (null, null, false, null);
         _moves.Reset();
         if (figure is not null) return;
-        try { BossFigure.Clear(); }
+        try { ClearFigure(); }
         catch (Exception error) { Plugin.Logger.LogError($"The boss of the last song could not be cleared away. {error}"); }
     }
 
@@ -127,8 +132,17 @@ internal sealed class BossOnStage : IBossOnStage
     private void PutOn(GuitaristPerformerTemplate performer)
     {
         if (performer.GetComponent<PersonaProfileReference>() is not { } who || _spotlight.FigureFor(who.Profile?.Pointer) is not { } figure) return;
-        BossFigure.PutOn(performer.transform, figure);
+        ClearFigure();
+        _figure = new BossFigure(performer.transform, figure);
+        _figure.BringSet();
+        _figure.PutOn();
         _boss = new Performer(performer);
+    }
+
+    private void ClearFigure()
+    {
+        _figure?.Clear();
+        _figure = null;
     }
 
     /// <summary>The place in the band to show next, or null if the game can choose.</summary>

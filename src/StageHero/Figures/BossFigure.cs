@@ -7,10 +7,11 @@ namespace StageHero.Figures;
 
 /// <summary>
 /// Turns one of the game's performers into a boss. The game still moves the bones and the instrument, and we hang our own model
-/// on them in place of the performer's. Behind it stands what the boss has brought along. The figure goes with the performer when the
-/// game clears the stage. The rest, and what it is all made of, stays until the next boss or <see cref="Clear"/>.
+/// on them in place of the performer's. Behind it can stand what the boss has brought along. The figure goes with the performer when the
+/// game clears the stage. The rest, and what it is all made of, stays until <see cref="Clear"/>. There can be more than one at a time.
 /// </summary>
-internal static class BossFigure
+/// <remarks>Everything that can go wrong comes before <see cref="PutOn"/>, which is the first to change the performer.</remarks>
+internal sealed class BossFigure
 {
     /// <summary>What a model calls the instrument. For us that is one more bone.</summary>
     private const string Guitar = "Guitar";
@@ -39,41 +40,61 @@ internal static class BossFigure
         ("_Highlight_1_direction", new Vector4(1.95f, -2.68f, 5.06f)), ("_SSS_light_direction", new Vector4(0.73f, 1.62f, 0.28f)),
     };
 
-    private static readonly List<Object> Made = new();
+    private readonly List<Object> _made = new();
+    private readonly string _name;
+    private readonly Transform _performer;
+    private readonly List<SkinnedMeshRenderer> _skins;
+    private readonly GuitarAndBassCosmeticInfo _instrument;
+    private readonly SkinnedMeshRenderer _body;
+    private readonly SkinnedMeshRenderer? _shadow;
+    private readonly Transform[] _bones;
+    private readonly Mesh _mesh;
+    private readonly Material _look;
+    private (Mesh Mesh, Material Look)? _set;
 
     /// <param name="performer">With the skeleton and the instrument somewhere below it.</param>
     /// <param name="name">The name of the files of the figure.</param>
-    public static void PutOn(Transform performer, string name)
+    public BossFigure(Transform performer, string name)
     {
-        Clear();
-        var skins = performer.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(skin => skin.sharedMesh != null).ToList();
-        var instrument = performer.GetComponentInChildren<GuitarAndBassCosmeticInfo>(true) ?? throw new InvalidOperationException($"The performer has no instrument for '{name}'.");
+        (_performer, _name) = (performer, name);
+        _skins = performer.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(skin => skin.sharedMesh != null).ToList();
+        _instrument = performer.GetComponentInChildren<GuitarAndBassCosmeticInfo>(true) ?? throw new InvalidOperationException($"The performer has no instrument for '{name}'.");
         var model = Read(name);
 
         // The people of the game are in one piece or in several. The main one is the piece with the most of our bones.
-        var pieces = skins.OrderByDescending(skin => skin.bones.Count(bone => bone != null && model.Bones.Contains(bone.name))).ThenByDescending(skin => skin.sharedMesh.vertexCount).ToList();
-        var body = pieces.FirstOrDefault(skin => !IsShadow(skin)) ?? throw new InvalidOperationException($"The performer has no body for '{name}'.");
-        var (bones, rest) = BonesOf(pieces.Prepend(body).ToList(), model, performer, instrument.transform);
-        var shadow = pieces.FirstOrDefault(IsShadow);
-
-        // Everything that can go wrong comes before the performer changes.
-        var (mesh, look) = (Shape(name, model, rest), Paint(name, body.sharedMaterial));
-        var (set, lookOfSet) = (Shape($"{name}-set", Read($"{name}-set"), new[] { Matrix4x4.identity }), Paint($"{name}-set", body.sharedMaterial));
-
-        var figure = Hang(mesh, bones, body, look);
-        if (shadow != null) Hang(mesh, bones, shadow, shadow.sharedMaterial);
-        foreach (var skin in skins) skin.enabled = false;
-        foreach (var part in instrument.GetComponentsInChildren<MeshRenderer>(true)) part.enabled = false;
-        figure.name = $"Stage Hero: {name}";
-        PutBehind(performer, set, body, lookOfSet);
-        if (shadow != null) PutBehind(performer, set, shadow, shadow.sharedMaterial);
+        var pieces = _skins.OrderByDescending(skin => skin.bones.Count(bone => bone != null && model.Bones.Contains(bone.name))).ThenByDescending(skin => skin.sharedMesh.vertexCount).ToList();
+        _body = pieces.FirstOrDefault(skin => !IsShadow(skin)) ?? throw new InvalidOperationException($"The performer has no body for '{name}'.");
+        (_bones, var rest) = BonesOf(pieces.Prepend(_body).ToList(), model, performer, _instrument.transform);
+        _shadow = pieces.FirstOrDefault(IsShadow);
+        try { (_mesh, _look) = (Shape(name, model, rest), Paint(name, _body.sharedMaterial)); }
+        catch
+        {
+            Clear(); // nobody else can
+            throw;
+        }
     }
 
-    /// <summary>Takes away what is left of the last boss.</summary>
-    public static void Clear()
+    /// <summary>Lets them bring what stands behind them. Call this before <see cref="PutOn"/>.</summary>
+    public void BringSet() => _set = (Shape($"{_name}-set", Read($"{_name}-set"), new[] { Matrix4x4.identity }), Paint($"{_name}-set", _body.sharedMaterial));
+
+    /// <summary>The performer is this boss from now on.</summary>
+    public void PutOn()
     {
-        foreach (var old in Made.Where(old => old != null)) Object.Destroy(old);
-        Made.Clear();
+        var figure = Hang(_mesh, _bones, _body, _look);
+        if (_shadow != null) Hang(_mesh, _bones, _shadow, _shadow.sharedMaterial);
+        foreach (var skin in _skins) skin.enabled = false;
+        foreach (var part in _instrument.GetComponentsInChildren<MeshRenderer>(true)) part.enabled = false;
+        figure.name = $"Stage Hero: {_name}";
+        if (_set is not var (set, look)) return;
+        PutBehind(set, _body, look);
+        if (_shadow != null) PutBehind(set, _shadow, _shadow.sharedMaterial);
+    }
+
+    /// <summary>Takes away all that is left of this boss.</summary>
+    public void Clear()
+    {
+        foreach (var old in _made.Where(old => old != null)) Object.Destroy(old);
+        _made.Clear();
     }
 
     private static FigureModel Read(string name)
@@ -105,7 +126,7 @@ internal static class BossFigure
 
     private static Matrix4x4 Turned(System.Numerics.Matrix4x4 m) => new(new Vector4(m.M11, m.M12, m.M13, m.M14), new Vector4(m.M21, m.M22, m.M23, m.M24), new Vector4(m.M31, m.M32, m.M33, m.M34), new Vector4(m.M41, m.M42, m.M43, m.M44));
 
-    private static Mesh Shape(string name, FigureModel model, Matrix4x4[] rest)
+    private Mesh Shape(string name, FigureModel model, Matrix4x4[] rest)
     {
         var atRest = rest.Select(matrix => matrix.inverse).ToArray();
         var places = new Vector3[model.Points.Count];
@@ -156,15 +177,15 @@ internal static class BossFigure
         return skin;
     }
 
-    /// <summary>Whether it is the set of a boss.</summary>
-    public static bool IsOurs(Renderer part) => Made.Any(thing => thing != null && thing.Pointer == part.gameObject.Pointer);
+    /// <summary>Whether it is their set.</summary>
+    public bool Brought(Renderer part) => _made.Any(thing => thing != null && thing.Pointer == part.gameObject.Pointer);
 
     /// <summary>A set does not walk around with the performer.</summary>
-    private static void PutBehind(Transform performer, Mesh set, Renderer like, Material material)
+    private void PutBehind(Mesh set, Renderer like, Material material)
     {
         var thing = Keep(new GameObject(set.name) { layer = like.gameObject.layer });
-        thing.transform.SetParent(performer.parent, false);
-        thing.transform.SetPositionAndRotation(performer.position, performer.rotation);
+        thing.transform.SetParent(_performer.parent, false);
+        thing.transform.SetPositionAndRotation(_performer.position, _performer.rotation);
         thing.AddComponent<MeshFilter>().sharedMesh = set;
         var renderer = thing.AddComponent<MeshRenderer>();
         renderer.sharedMaterial = material;
@@ -173,7 +194,7 @@ internal static class BossFigure
     }
 
     /// <summary>The game's own material with our textures, so that it is lit like everyone else on the stage.</summary>
-    private static Material Paint(string name, Material like)
+    private Material Paint(string name, Material like)
     {
         var material = Keep(new Material(like) { name = $"Stage Hero {name}" });
         if (material.shader.name != FullShader)
@@ -192,7 +213,7 @@ internal static class BossFigure
         return material;
     }
 
-    private static Texture2D Texture(string name, string kind, bool isColor)
+    private Texture2D Texture(string name, string kind, bool isColor)
     {
         using var file = File(name, kind);
         var bytes = new MemoryStream();
@@ -202,9 +223,9 @@ internal static class BossFigure
         return texture;
     }
 
-    private static T Keep<T>(T made) where T : Object
+    private T Keep<T>(T made) where T : Object
     {
-        Made.Add(made);
+        _made.Add(made);
         return made;
     }
 
