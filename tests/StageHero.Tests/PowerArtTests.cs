@@ -53,7 +53,8 @@ public class PowerArtTests
     public void It_can_be_seen_from_the_first_moment_to_the_last(string id)
     {
         var moments = Play(new PowerClock(true), 6, time => time * 2, _ => 2, onFor: 5);
-        Assert.All(moments.Skip(20).Take(270), moment => Assert.InRange(Places().Max(place => Brightness(PowerArt.At(id, place.Across, place.Ahead, moment).On(Floor))), 0.12, 1)); // the floor has 0.02
+        var everywhere = (from ahead in Enumerable.Range(0, 12) from across in Enumerable.Range(-24, 49) select (Across: across * 0.1, Ahead: -2 + ahead * 1.9)).ToList(); // also between the usual places, for thin lines
+        Assert.All(moments.Skip(20).Take(270), moment => Assert.InRange(everywhere.Max(place => Brightness(PowerArt.At(id, place.Across, place.Ahead, moment).On(Floor))), 0.12, 1)); // the floor has 0.02
         Assert.All(Places(), place => Assert.Equal(0, PowerArt.At(id, place.Across, place.Ahead, moments[^1]).Strength));
     }
 
@@ -113,6 +114,16 @@ public class PowerArtTests
         double LightAt(double pulses) => Brightness(PowerArt.At("power.signal", 0, 0, new PowerMoment(1, 5, pulses, false)).On(Floor));
         Assert.True(LightAt(4) > 2 * LightAt(4.5));
         Assert.True(LightAt(4) > LightAt(3.85) && LightAt(4) > LightAt(4.15));
+    }
+
+    /// <summary>In a battle, light and lightning at the edges of a highway tell the player something.</summary>
+    [Fact]
+    public void Feedback_stays_in_the_middle()
+    {
+        foreach (var moment in Play(new PowerClock(true), 5, time => time * 2, _ => 2, onFor: 5).Where((_, i) => i % 5 == 0))
+        {
+            for (var ahead = -3.0; ahead < 28; ahead += 0.7) Assert.All(new[] { -2.4, 2.4 }, side => Assert.InRange(Brightness(PowerArt.At("power.feedback", side, ahead, moment).On(Floor)), 0, 0.03));
+        }
     }
 
     [Fact]

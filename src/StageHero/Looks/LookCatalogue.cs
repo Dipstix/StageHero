@@ -12,8 +12,8 @@ public static class LookCatalogue
         new("lane.glass", LookKind.Lane, "Stained glass", "The choir's own window, with the lights down low.", TrophyOf: "choirmaster") { IsReady = true },
         new("lane.gold", LookKind.Lane, "Gold record", "It went gold. Goldie would like it back.", TrophyOf: "goldie") { IsReady = true },
         new("power.signal", LookKind.Power, "The Signal", "Your lane pulses with the signal while Stage Power is on.", Price: 300) { IsReady = true },
-        new("power.bluefire", LookKind.Power, "Blue static fire", "Stage Power burns blue and white.", Price: 400),
-        new("power.feedback", LookKind.Power, "Feedback", "Lightning runs down both edges when Stage Power starts.", Price: 500),
+        new("power.bluefire", LookKind.Power, "Blue static fire", "Stage Power burns blue, with static in the flames.", Price: 400) { IsReady = true },
+        new("power.feedback", LookKind.Power, "Feedback", "Your amp howls, and you can see it all along your lane.", Price: 500) { IsReady = true },
         new("notes.vinyl", LookKind.Notes, "Vinyl", "Notes with the grooves of an old record.", Price: 350),
         new("notes.picks", LookKind.Notes, "Worn picks", "Scratched and matt, like the pick you never lose.", Price: 250),
     };

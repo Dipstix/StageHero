@@ -234,6 +234,8 @@ Our own looks for the highway, for the notes and for Stage Power. They change wh
 | Stained glass | Lane | A church window with pointed arches in deep colours. The Choirmaster plays on it |
 | Gold record | Lane | Golden records that are wider than the lane, with a piece of the label. Goldie plays on it |
 | The Signal | Stage Power | The signal of the mod as broad blue bars all along the lane. It shoots from the frets to the far end, and then its waves come back, one for each pulse |
+| Blue static fire | Stage Power | Flames from the player's end, violet outside and pale inside, with bits of static. They roar up the whole lane once, and then flare up on every pulse |
+| Feedback | Stage Power | The howl of an amplifier as a green wave that stands in the middle of the lane, and grows from the middle outwards once in two pulses. It keeps away from the edges, where light means something in a battle |
 
 - They are only in the songs of our careers. Setlists, quickplay and online rooms keep the game's own look, because scores are compared there. Nothing goes into the player's profile or the game's saves.
 - The game has no looks like these, so none of ours can stand in for something it sells. All pictures are drawn by our own code from nothing, while the song loads (`LaneArt`). There are no picture files.

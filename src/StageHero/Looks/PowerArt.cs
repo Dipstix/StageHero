@@ -40,6 +40,8 @@ public static class PowerArt
     private static readonly Dictionary<string, PowerLine> Lines = new()
     {
         ["power.signal"] = SignalBars.Draw,
+        ["power.bluefire"] = StaticFire.Draw,
+        ["power.feedback"] = FeedbackWave.Draw,
     };
 
     private static readonly double[] Across = Places(Width);
