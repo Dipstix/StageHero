@@ -101,6 +101,44 @@ public class PreviewCameraTests
     }
 
     [Fact]
+    public void Someone_who_jumps_aside_faster_than_the_camera_goes_stays_inside()
+    {
+        var camera = Watch(new PreviewFrame(-0.6f, 0.6f, 1.5f));
+        for (var i = 1; i <= 30; i++)
+        {
+            var jump = Math.Min(0.4f, 2f * i * Frame);
+            var now = new PreviewFrame(-0.6f + jump, 0.6f + jump, 1.5f);
+            camera.Follow(now, Frame);
+            var (left, right, _) = camera.InPicture(now);
+            Assert.InRange(left, 0.015f, 0.5f);
+            Assert.InRange(right, 0.5f, 0.985f);
+        }
+    }
+
+    [Fact]
+    public void The_camera_does_not_hurry_while_nobody_is_near_the_edge()
+    {
+        var camera = Watch(new PreviewFrame(-0.3f, 0.3f, 1.8f));
+        for (var i = 0; i < 60; i++)
+        {
+            var before = camera.Lens.Middle;
+            camera.Follow(new PreviewFrame(-0.05f, 0.55f, 1.8f), Frame);
+            Assert.InRange(Math.Abs(camera.Lens.Middle - before), 0, PreviewCamera.Fastest * Frame + 0.0001f);
+        }
+    }
+
+    [Fact]
+    public void The_first_picture_knows_how_much_further_someone_goes_than_their_guide()
+    {
+        var camera = new PreviewCamera(Wide);
+        var (all, guide) = (new PreviewFrame(-0.7f, 0.5f, 1.8f), new PreviewFrame(-0.3f, 0.4f, 1.6f));
+        camera.Begin(new[] { all });
+        camera.Learn(all, guide);
+        camera.Follow(guide, Frame);
+        Assert.Equal(-0.1f, camera.Lens.Middle, 3);
+    }
+
+    [Fact]
     public void The_camera_comes_to_rest_where_someone_stands_still_again()
     {
         var camera = Watch(new PreviewFrame(-0.4f, 0.4f, 1.8f));
@@ -130,6 +168,14 @@ public class PreviewCameraTests
         Assert.InRange(frame.Left, 0.49f, 0.5f);
         Assert.InRange(frame.Right, 0.5f, 0.52f);
         Assert.InRange(frame.Top, 1.88f, 1.93f);
+    }
+
+    /// <summary>The camera is 6.314 m away, 0.1 m aside, and looks 6 degrees down at 0.86 m above the feet.</summary>
+    [Fact]
+    public void A_point_in_front_of_the_body_looks_bigger()
+    {
+        var frame = Look(new Vector3[] { new(0.3f, 1, 0.4f) }, new PreviewLens(0, 0.1f, 2));
+        Assert.Equal((0.314, 0.314, 0.9642), (Math.Round(frame.Left, 4), Math.Round(frame.Right, 4), Math.Round(frame.Top, 4)));
     }
 
     /// <summary>The neck of the guitar is on the side of -X, and in front of the body.</summary>

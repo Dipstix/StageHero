@@ -8,7 +8,7 @@ Remember working your way up through **Guitar Hero I, II and III**? Now do it in
 
 - **The original careers**, tier by tier, encores and all
 - **The guitar battles are back.** Lefty flip, broken string, whammy bar: the lot
-- **New faces:** Jon Protello, Count Chopula and Hal Fyre
+- **New faces:** Jon Protello, Count Chopula and Hal Fyre. Beat a boss, one of these three too, and you can play as them
 - **All of Stage Hero too:** 95 songs from the game, seven more bosses, a story, your own character and setlists, no extra songs needed
 - **No risk to your saves.** Careers leave your scores, XP, achievements and leaderboards as they are
 

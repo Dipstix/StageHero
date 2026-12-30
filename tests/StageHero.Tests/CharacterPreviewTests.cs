@@ -234,6 +234,16 @@ public class CharacterPreviewTests
         Assert.Equal((1, 1), (_errors.Count, _stage.Most));
     }
 
+    [Fact]
+    public void A_boss_who_fails_after_the_player_went_on_says_nothing_about_the_next_one()
+    {
+        Run(Keith, 0.5);
+        _stage.Broken = nameof(IPreviewStage.Check);
+        _preview.Update(true, Ada, _now);
+        Assert.Contains("no picture of the boss 'keith'", _errors.Single());
+        Assert.Equal(PreviewState.Loading, _preview.State);
+    }
+
     /// <summary>What is done in a frame only shows in how late the next one comes.</summary>
     [Fact]
     public void The_slowest_frame_counts_all_the_work_up_to_the_first_picture()

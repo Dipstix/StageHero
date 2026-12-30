@@ -110,7 +110,7 @@ public sealed class Preview
             if (_there is { Boss: not null } boss && TryClear())
             {
                 _failed.Add(boss);
-                State = boss == _wanted ? PreviewState.Failed : PreviewState.Loading;
+                State = PreviewState.Loading; // the next frame says that it failed, if the player is still on them
                 _logError($"Preview: no picture of {NameOf(boss)} until the game is restarted, because it failed. They can still be picked. {error}");
                 return;
             }

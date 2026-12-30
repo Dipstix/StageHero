@@ -1,6 +1,6 @@
 # Nexus Mods page
 
-A draft to copy into the upload form. Nothing here is published yet.
+The texts of [the page on Nexus Mods](https://www.nexusmods.com/stagetour/mods/33). Change them here first, and then copy them into the form there.
 
 ## Fields
 
@@ -41,19 +41,22 @@ The main file plus the careers of Guitar Hero I, II and III, for songs you alrea
 
 1. `banner.png` as the header
 2. `career.jpg` as the main image
-3. `bosses.jpg`, `gh-bosses.jpg`, `intro.jpg`, `attack.jpg`, `gh-battle.jpg`, `lights-out.jpg`, `win.jpg`, `gh-careers.jpg`, `gh-career.jpg`, `menu.jpg`
+3. `character.jpg`, `story.jpg`, `bosses.jpg`, `gh-bosses.jpg`, `intro.jpg`, `attack.jpg`, `gh-battle.jpg`, `lights-out.jpg`, `win.jpg`, `setlists.jpg`, `gh-careers.jpg`, `gh-career.jpg`, `menu.jpg`
 
 Captions to paste with them:
 
 - `career.jpg`: Your career: seven stages on every difficulty
+- `character.jpg`: Pick who plays for you. Beat a boss, and you can play as them
+- `story.jpg`: A story between the stages, from a garage to a show for the whole planet
 - `bosses.jpg`: Six of the seven bosses. You meet the last one yourself
 - `intro.jpg`: Every boss has something to say to you first
 - `attack.jpg`: Load attacks with Stage Power phrases, and bring a boss to their knees
 - `lights-out.jpg`: Noise-Complaint Keith: cuts the lights while you play
 - `win.jpg`: Win the crowd, and win the battle
+- `setlists.jpg`: Just want to play? A random song, a random set or your own list
 - `gh-bosses.jpg`: The three bosses of the Guitar Hero III career, for players with their own songs (the optional file)
 - `gh-battle.jpg`: Guitar battle against Hal Fyre
-- `gh-careers.jpg`: Choose your career. The Guitar Hero ones are in the optional file, and need your own songs
+- `gh-careers.jpg`: Choose a career, or play a setlist. The Guitar Hero ones are in the optional file, and need your own songs
 - `gh-career.jpg`: The Guitar Hero III career, with your own songs
 - `menu.jpg`: Right in the main menu
 
