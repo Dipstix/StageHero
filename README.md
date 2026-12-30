@@ -42,6 +42,10 @@ You play all of them from the main menu, with your guitar from start to finish, 
 
 **Fill your tip jar.** Career songs earn tips, and the [shop](docs/playing.md#fill-your-tip-jar) turns them into new looks for your lane, your notes and Stage Power. Each boss you beat leaves you their guitar: a shovel, a skateboard, a satellite dish. It is all play money, and nothing in the shop makes a song easier.
 
+| Beat the boss, take the guitar | Play it your way |
+|---|---|
+| ![The shop page: the guitars of all seven bosses are trophies, and the diamond star turns in the window. The tip jar has 5,100 dollars](docs/images/shop.jpg) | ![A song during Stage Power, with a lane like a gold record, notes with the grooves of vinyl, and blue fire over the lane](docs/images/looks.jpg) |
+
 Just want to play? **Setlists** gives you a random song, a random set, or your own list of songs in a row, and there your scores count as always.
 
 | Pick who plays for you | Or just play some songs |

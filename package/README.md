@@ -19,6 +19,8 @@ Stage Tour has the songs. Stage Hero gives you a reason to play them: **a proper
 
 ![Pick your character: Kid Kickflip, live in the window](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/character.jpg)
 
+![The shop, with the guitars of all seven bosses](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/shop.jpg)
+
 ![Six of the bosses on stage](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/bosses.jpg)
 
 ## Win the crowd

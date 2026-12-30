@@ -41,12 +41,14 @@ The main file plus the careers of Guitar Hero I, II and III, for songs you alrea
 
 1. `banner.png` as the header
 2. `career.jpg` as the main image
-3. `character.jpg`, `story.jpg`, `bosses.jpg`, `gh-bosses.jpg`, `intro.jpg`, `attack.jpg`, `gh-battle.jpg`, `lights-out.jpg`, `win.jpg`, `setlists.jpg`, `gh-careers.jpg`, `gh-career.jpg`, `menu.jpg`
+3. `character.jpg`, `shop.jpg`, `looks.jpg`, `story.jpg`, `bosses.jpg`, `gh-bosses.jpg`, `intro.jpg`, `attack.jpg`, `gh-battle.jpg`, `lights-out.jpg`, `win.jpg`, `setlists.jpg`, `gh-careers.jpg`, `gh-career.jpg`, `menu.jpg`
 
 Captions to paste with them:
 
 - `career.jpg`: Your career: seven stages on every difficulty
 - `character.jpg`: Pick who plays for you. Beat a boss, and you can play as them
+- `shop.jpg`: Every boss you beat leaves you their guitar
+- `looks.jpg`: New looks from the shop: a gold record, vinyl notes and blue fire
 - `story.jpg`: A story between the stages, from a garage to a show for the whole planet
 - `bosses.jpg`: Six of the seven bosses. You meet the last one yourself
 - `intro.jpg`: Every boss has something to say to you first
