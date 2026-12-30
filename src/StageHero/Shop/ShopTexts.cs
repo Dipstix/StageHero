@@ -12,6 +12,8 @@ public static class ShopTexts
 
     public const string Empty = "There is nothing in the shop yet. What is in the tip jar stays there.";
 
+    public const string PictureComes = "The picture is on its way";
+
     /// <summary>The short text at the end of a line.</summary>
     public static string Tag(ShopPage page, ShopItem item) => page.StateOf(item) switch
     {

@@ -16,6 +16,9 @@ public static class ShopCatalogue
     /// <summary>Those that can be shown. For each kind the cheapest is the first, and the trophies are the last.</summary>
     public static IReadOnlyList<ShopItem> Items { get; } = From(LookCatalogue.Ready);
 
+    /// <summary>The Ids of the lanes among them.</summary>
+    public static IEnumerable<string> Lanes => Items.Where(item => item.Kind == IdOf(LookKind.Lane)).Select(item => item.Id);
+
     public static IReadOnlyList<ShopItem> From(IEnumerable<Looks.Look> looks) => looks
         .OrderBy(look => look.TrophyOf is not null).ThenBy(look => look.Price)
         .Select(look => new ShopItem(look.Id, IdOf(look.Kind), look.Name, look.About, look.Price ?? 0, look.TrophyOf)).ToList();

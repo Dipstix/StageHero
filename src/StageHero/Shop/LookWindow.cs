@@ -26,7 +26,8 @@ public sealed class LookWindow
     private readonly Func<Action, Task> _run;
     private readonly byte[] _pixels = new byte[LaneFrame.Width * LaneFrame.Height * 4]; // only used by the work, or while there is none
     private readonly HashSet<LookScene> _failed = new();
-    private Dictionary<string, Floor?> _floors = new(); // the same
+    private readonly IReadOnlyList<string> _lanes;
+    private readonly Dictionary<string, FloorWork> _floors = new();
     private LookScene? _wanted;
     private double _wantedSince;
     private LookScene? _shown;
@@ -36,12 +37,14 @@ public sealed class LookWindow
 
     /// <param name="artOf">What there is to show of a look, by its Id, or null.</param>
     /// <param name="show">Gives a picture to the game, in the size of a <see cref="LaneFrame"/>. The points in it change after that.</param>
+    /// <param name="lanes">The Ids of all lanes in the shop. They are drawn one after the other while the player looks around, because that takes a second for each.</param>
     /// <param name="run">Does work on another thread.</param>
-    public LookWindow(Func<string, LookArt?> artOf, Action<byte[]> show, Action<string> logError, Func<Action, Task>? run = null)
+    public LookWindow(Func<string, LookArt?> artOf, Action<byte[]> show, Action<string> logError, IEnumerable<string> lanes, Func<Action, Task>? run = null)
     {
         _artOf = artOf;
         _show = show;
         _logError = logError;
+        _lanes = lanes.ToList();
         _run = run ?? Task.Run;
     }
 
@@ -55,7 +58,6 @@ public sealed class LookWindow
         if (scene != _wanted) (_wanted, _wantedSince, _nextFrame) = (scene, now, now);
         if (scene is null)
         {
-            _floors = new Dictionary<string, Floor?>(); // they need a lot of memory
             State = LookWindowState.Nothing;
             return;
         }
@@ -67,16 +69,17 @@ public sealed class LookWindow
             return;
         }
 
-        if (_work is null && now >= _nextFrame) Begin(scene, now);
+        PrepareFloor(scene.Lane);
+        if (_work is null && now >= _nextFrame && (scene.Lane is null || _floors.TryGetValue(scene.Lane, out var floor) && floor.Work.IsCompleted)) Begin(scene, now);
         if (_work is { IsCompleted: true }) Finish();
         if (State == LookWindowState.Nothing || _shown != scene && now - _wantedSince >= Grace) State = LookWindowState.Loading;
     }
 
     private void Begin(LookScene scene, double now)
     {
-        var floors = _floors; // the shop can be closed before this is done
+        var lane = scene.Lane is { } id ? _floors[id] : null;
         (_working, _nextFrame) = (scene, now + Frame);
-        _work = _run(() => LaneFrame.Draw(FloorOf(scene.Lane, floors), ArtOf(scene.Power)?.Light?.Invoke(now), ArtOf(scene.Notes)?.Note, now, _pixels));
+        _work = _run(() => LaneFrame.Draw(lane?.Take(), ArtOf(scene.Power)?.Light?.Invoke(now), ArtOf(scene.Notes)?.Note, now, _pixels));
     }
 
     private void Finish()
@@ -97,11 +100,30 @@ public sealed class LookWindow
         }
     }
 
-    private Floor? FloorOf(string? id, Dictionary<string, Floor?> floors)
+    /// <summary>Starts on the next floor, and first on the one that is needed now. They are kept until the game closes.</summary>
+    private void PrepareFloor(string? needed)
     {
-        if (id is null) return null;
-        return floors.TryGetValue(id, out var floor) ? floor : floors[id] = ArtOf(id)?.Floor?.Invoke();
+        if (_floors.Values.Any(floor => !floor.Work.IsCompleted)) return;
+        var next = needed is not null && !_floors.ContainsKey(needed) ? needed : _lanes.FirstOrDefault(id => !_floors.ContainsKey(id));
+        if (next is not null) _floors[next] = new FloorWork(ArtOf(next)?.Floor, _run);
     }
 
     private LookArt? ArtOf(string? id) => id is null ? null : _artOf(id);
+
+    private sealed class FloorWork
+    {
+        private Floor? _floor;
+
+        /// <param name="make">Null if there is no such floor, and then it is the usual one.</param>
+        public FloorWork(Func<Floor>? make, Func<Action, Task> run) => Work = make is null ? Task.CompletedTask : run(() => _floor = make());
+
+        public Task Work { get; }
+
+        /// <summary>Throws if it could not be made.</summary>
+        public Floor? Take()
+        {
+            Work.GetAwaiter().GetResult();
+            return _floor;
+        }
+    }
 }

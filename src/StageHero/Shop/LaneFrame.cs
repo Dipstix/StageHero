@@ -1,3 +1,5 @@
+using StageHero.Looks;
+
 namespace StageHero.Shop;
 
 /// <summary>
@@ -13,7 +15,7 @@ public static class LaneFrame
     private const int Plain = 30;
 
     // In the measure of the highway, in which a fret is 1 wide.
-    private const double HalfLane = 2.52;
+    private const double HalfLane = LaneArt.HalfWidth;
     private const double HalfRail = 2.65;
     private const double NoteSize = 0.44; // from its middle to its edge
     private const double NoteHeight = 0.17;
@@ -37,7 +39,7 @@ public static class LaneFrame
     /// <param name="light">What Stage Power does to the lane, or null while it is off.</param>
     /// <param name="note">See <see cref="LookArt.Note"/>. Null is the usual note.</param>
     /// <param name="pixels">Gets red, green, blue and alpha of each point, with the lowest row first.</param>
-    public static void Draw(Floor? floor, (double Red, double Green, double Blue)? light, Func<int, double, double, (byte Red, byte Green, byte Blue)>? note, double seconds, byte[] pixels)
+    public static void Draw(Floor? floor, Paint? light, Func<int, double, double, (byte Red, byte Green, byte Blue)>? note, double seconds, byte[] pixels)
     {
         var moved = seconds * Speed;
         var inLight = (InLight(light?.Red ?? 1), InLight(light?.Green ?? 1), InLight(light?.Blue ?? 1));
@@ -142,12 +144,8 @@ public static class LaneFrame
 
     private static double Around(double value, double length) => value - length * Math.Floor(value / length);
 
-    /// <summary>What each part of a colour becomes in another light. That is worked out in real light, or the dark parts would change too much.</summary>
-    private static byte[] InLight(double light) => Enumerable.Range(0, 256).Select(value =>
-    {
-        var real = light * Math.Pow(value / 255.0, 2.2);
-        return (byte)Math.Round(255 * Math.Pow(Math.Clamp(real, 0, 1), 1 / 2.2));
-    }).ToArray();
+    /// <summary>What each part of a colour becomes in another light.</summary>
+    private static byte[] InLight(double light) => Enumerable.Range(0, 256).Select(value => (byte)Math.Round(Math.Min(255, LaneArt.FromLight(LaneArt.ToLight(value) * light)))).ToArray();
 
     /// <summary>One line across a floor. Far away, where many rows of its picture fall on one line, it reads a smaller copy.</summary>
     private sealed class FloorLine

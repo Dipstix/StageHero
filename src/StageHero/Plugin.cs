@@ -1,6 +1,7 @@
 using BepInEx;
 using BepInEx.Unity.IL2CPP;
 using StageHero.Careers;
+using StageHero.Looks;
 using StageHero.Play;
 using StageHero.Songs;
 using UnityEngine.InputSystem;
@@ -52,6 +53,10 @@ public sealed class Plugin : BasePlugin
             "Tweaks", "SteadyFrets", true,
             "Frets that are held down stay lit and down, instead of jumping up with each strum and hit.").Value;
 
+        var pulses = Config.Bind(
+            "Looks", "PulsingLane", true,
+            "With some looks your highway slowly pulses while Stage Power is on, never more than three times in two seconds. Set this to false for a light that stays as it is.").Value;
+
         // Away from the game folder, so that removing the mod or the game does not take the player's career with it.
         var saves = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "StageHero");
 
@@ -67,10 +72,10 @@ public sealed class Plugin : BasePlugin
 
         try
         {
-            var player = new SongPlayer();
+            var player = new SongPlayer { Lanes = new LanesOnStage(pulses) };
             GameHooks.Apply(player);
             GameHooks.Keys = new[] { listKey, panelKey };
-            parts.AddCareers(player, new SongListPanel(library, player, listKey, guitarTest, notice, saves, keepsNotes: !bossesChangeNotes, showScenes), playPreviews);
+            parts.AddCareers(player, new SongListPanel(library, player, listKey, guitarTest, notice, saves, keepsNotes: !bossesChangeNotes, showScenes, pulses), playPreviews);
         }
         catch (Exception error)
         {

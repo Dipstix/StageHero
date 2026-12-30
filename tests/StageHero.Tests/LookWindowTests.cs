@@ -50,7 +50,7 @@ public class LaneFrameTests
     public void A_light_changes_the_lane_and_nothing_outside_it()
     {
         var floor = MakeFloor((_, _) => (40, 40, 40));
-        var (usual, lit) = (Draw(floor), Draw(floor, light: (0.5, 1, 3)));
+        var (usual, lit) = (Draw(floor), Draw(floor, light: new Paint(0.5, 1, 3)));
         var (before, after) = (At(usual, 400, 20), At(lit, 400, 20));
         Assert.True(after.Red < before.Red && after.Green == before.Green && after.Blue > before.Blue);
         Assert.Equal(0, At(lit, 5, 5).Alpha);
@@ -79,7 +79,7 @@ public class LaneFrameTests
         return new Floor(new PicturePixels(width, height, bytes, 1), length, AcrossAt);
     }
 
-    private static byte[] Draw(Floor? floor = null, (double, double, double)? light = null, Func<int, double, double, (byte, byte, byte)>? note = null, double seconds = 0)
+    private static byte[] Draw(Floor? floor = null, Paint? light = null, Func<int, double, double, (byte, byte, byte)>? note = null, double seconds = 0)
     {
         var pixels = new byte[LaneFrame.Width * LaneFrame.Height * 4];
         LaneFrame.Draw(floor, light, note, seconds, pixels);
@@ -108,7 +108,7 @@ public class LookWindowTests
     public LookWindowTests()
     {
         foreach (var id in new[] { "a", "b" }) _art[id] = new LookArt { Floor = () => { _floors++; return LaneFrameTests.MakeFloor((_, _) => (1, 2, 3)); } };
-        _window = new LookWindow(id => _art.GetValueOrDefault(id), _ => _shown++, _errors.Add, Run);
+        _window = new LookWindow(id => _art.GetValueOrDefault(id), _ => _shown++, _errors.Add, new[] { "a", "b" }, Run);
     }
 
     [Theory]
@@ -122,7 +122,7 @@ public class LookWindowTests
     public void It_moves_at_an_even_pace_and_makes_each_floor_once()
     {
         for (var frame = 0; frame < 120; frame++) _window.Update(Lane("a"), frame / 120.0);
-        Assert.Equal((LookWindowState.Shown, 1), (_window.State, _floors));
+        Assert.Equal((LookWindowState.Shown, 2), (_window.State, _floors)); // the other one is made for later
         Assert.InRange(_shown, 25, 31);
         _window.Update(Lane("b"), 1.1);
         _window.Update(Lane("a"), 1.2);
@@ -133,6 +133,7 @@ public class LookWindowTests
     public void The_picture_before_does_not_stay_for_long()
     {
         _window.Update(Lane("a"), 0);
+        _window.Update(Lane("a"), 0.01); // makes the other floor
         _isSlow = true;
         _window.Update(Lane("b"), 1);
         Assert.Equal(LookWindowState.Shown, _window.State);
@@ -146,9 +147,10 @@ public class LookWindowTests
     [Fact]
     public void Only_one_picture_is_made_at_a_time_and_a_late_one_is_not_shown()
     {
+        MakeFloors();
         _isSlow = true;
-        _window.Update(Lane("a"), 0);
-        _window.Update(Lane("b"), 1);
+        _window.Update(Lane("a"), 1);
+        _window.Update(Lane("b"), 1.1);
         _window.Update(Lane("b"), 2);
         Assert.Equal((LookWindowState.Loading, 1), (_window.State, _waiting.Count));
         _waiting[0].SetResult();
@@ -157,7 +159,53 @@ public class LookWindowTests
     }
 
     [Fact]
-    public void Closing_the_shop_forgets_the_floors_also_in_the_middle_of_the_work()
+    public void Floors_are_made_one_by_one_with_the_one_that_is_needed_first()
+    {
+        _isSlow = true;
+        _window.Update(Lane("b"), 0);
+        _window.Update(Lane("a"), 1); // the player went on
+        Assert.Equal((LookWindowState.Loading, 1), (_window.State, _floors));
+        _waiting[0].SetResult();
+        _window.Update(Lane("a"), 2);
+        Assert.Equal((LookWindowState.Loading, 2, 0), (_window.State, _floors, _shown));
+        _isSlow = false;
+        _waiting[1].SetResult();
+        _window.Update(Lane("a"), 3);
+        Assert.Equal((LookWindowState.Shown, 2, 1), (_window.State, _floors, _shown));
+    }
+
+    [Fact]
+    public void The_real_looks_have_art_that_is_the_same_as_on_the_highway()
+    {
+        var arts = new LookArts(pulses: true);
+        Assert.All(LookCatalogue.Ready, look => Assert.NotNull(arts.Of(look.Id)));
+        Assert.Null(arts.Of("notes.unknown"));
+
+        var (floor, whole) = (arts.Of("lane.garage")!.Floor!(), LaneArt.Draw("lane.garage"));
+        Assert.InRange(floor.Pixels.Bytes.Length, 1, whole.Bytes.Length * 0.6);
+        Assert.InRange(floor.AcrossAt(0), -LaneArt.HalfWidth - 0.1, -LaneArt.HalfWidth);
+        Assert.InRange(floor.AcrossAt(floor.Pixels.Width - 1), LaneArt.HalfWidth, LaneArt.HalfWidth + 0.15);
+        foreach (var (column, row) in new[] { (0, 0), (100, 700), (floor.Pixels.Width - 1, LaneArt.Height - 1) })
+        {
+            var inWhole = Enumerable.Range(0, LaneArt.Width).Single(each => Math.Abs(LaneArt.AcrossAt(each) - floor.AcrossAt(column)) < 1e-9);
+            Assert.Equal(whole.Bytes.Skip((row * LaneArt.Width + inWhole) * 4).Take(3), floor.Pixels.Bytes.Skip((row * floor.Pixels.Width + column) * 4).Take(3));
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_signal_pulses_in_the_window_unless_the_player_does_not_want_that(bool pulses)
+    {
+        var light = new LookArts(pulses).Of("power.signal")!.Light!;
+        for (var i = 0; i < 60; i++) light(1000 + i / 30.0); // until it is up
+        var blue = Enumerable.Range(60, 60).Select(i => light(1000 + i / 30.0).Blue).ToList();
+        Assert.True(blue.Min() > 1);
+        Assert.Equal(pulses, blue.Max() - blue.Min() > 0.5);
+    }
+
+    [Fact]
+    public void The_shop_can_be_closed_in_the_middle_of_the_work_and_keeps_its_floors()
     {
         _isSlow = true;
         _window.Update(Lane("a"), 0);
@@ -165,7 +213,7 @@ public class LookWindowTests
         _waiting[0].SetResult();
         _isSlow = false;
         _window.Update(null, 2);
-        Assert.Equal((LookWindowState.Nothing, 0), (_window.State, _shown));
+        Assert.Equal((LookWindowState.Nothing, 0, 1), (_window.State, _shown, _floors));
         _window.Update(Lane("a"), 3);
         _window.Update(Lane("a"), 4);
         Assert.Equal((LookWindowState.Shown, 2), (_window.State, _floors));
@@ -183,6 +231,12 @@ public class LookWindowTests
         Assert.Contains("no paint", _errors.Single());
         _window.Update(Lane("a"), 6);
         Assert.Equal(LookWindowState.Shown, _window.State);
+    }
+
+    private void MakeFloors()
+    {
+        for (var now = 0.0; _floors < 2; now += 0.01) _window.Update(Lane("a"), now);
+        _shown = 0;
     }
 
     private static LookScene Lane(string id) => new(id, id, null, null);

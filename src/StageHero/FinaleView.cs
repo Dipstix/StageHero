@@ -53,7 +53,7 @@ internal sealed class FinaleView
         else
         {
             if (!moment.Passed) _sheet.Fill(new Rect(0f, 0f, width, _sheet.Height), new Color(0f, 0f, 0f, 0.35f));
-            var band = height + (moment.Extra is not null && moment.Size == MomentSize.Song ? 44f : 0f); // there is no room for one more line in a small one
+            var band = height + (moment.Extra is null ? 0f : 44f); // one more line
             _sheet.Fill(new Rect(0f, top, width, band), new Color(0.005f, 0.008f, 0.02f, layout.Darkness));
             if (layout.Edge is { } edge)
             {
@@ -88,7 +88,7 @@ internal sealed class FinaleView
         else
         {
             // There is no band behind the last one, so this makes a soft shadow.
-            if (moment.Size == MomentSize.Career) for (var i = 0; i < 8; i++) _sheet.Fill(new Rect(0f, middle - 48f - i * 9f, _sheet.Width, 90f + i * 18f), new Color(0f, 0f, 0f, 0.14f * strength));
+            if (moment.Size == MomentSize.Career) for (var i = 0; i < 8; i++) _sheet.Fill(new Rect(0f, middle - 48f - i * 9f, _sheet.Width, (moment.Extra is null ? 90f : 134f) + i * 18f), new Color(0f, 0f, 0f, 0.14f * strength));
             _sheet.Text(area, moment.Detail.ToUpperInvariant(), Typeface.Title, 84, new Color(Colors.Orange.r, Colors.Orange.g, Colors.Orange.b, strength), TextAnchor.MiddleCenter);
         }
 

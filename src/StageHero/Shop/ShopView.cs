@@ -97,6 +97,7 @@ internal sealed class ShopView
         {
             const int bars = 24;
             var strength = isLoading ? 0.25f : 0.1f;
+            if (isLoading) _sheet.Text(new Rect(window.x, window.center.y + 50f, window.width, 40f), ShopTexts.PictureComes, Typeface.Body, 26, Colors.Dim, TextAnchor.MiddleCenter);
             Signal.Draw(_sheet, new Rect(window.center.x - 120f, window.center.y - 40f, 240f, 80f), bars, 4f, (_, place) => PageParts.Faded(Signal.ColorAt(place), strength));
         }
 

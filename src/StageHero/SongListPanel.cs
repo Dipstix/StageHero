@@ -65,7 +65,8 @@ internal sealed class SongListPanel
     /// <param name="saves">The folder for the player's progress.</param>
     /// <param name="keepsNotes">The bosses may not change what the player has to play.</param>
     /// <param name="showsScenes">The story is told between the stages.</param>
-    public SongListPanel(SongLibrary library, SongPlayer player, Hotkey key, GuitarPanel guitarTest, Notice notice, string saves, bool keepsNotes, bool showsScenes)
+    /// <param name="pulses">False for looks with a light that does not pulse.</param>
+    public SongListPanel(SongLibrary library, SongPlayer player, Hotkey key, GuitarPanel guitarTest, Notice notice, string saves, bool keepsNotes, bool showsScenes, bool pulses)
     {
         _library = library;
         _player = player;
@@ -78,7 +79,8 @@ internal sealed class SongListPanel
         _characters = new CharacterPicker(ReadCloset, CharacterReader.NameOf, saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
         _preview = new Preview(_previewStage, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
         _shop = new ShopKeeper(ShopCatalogue.Kinds, ShopCatalogue.Items, saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
-        _lookWindow = new LookWindow(LookArts.Of, _lookPicture.Show, Plugin.Logger.LogError);
+        _lookWindow = new LookWindow(new LookArts(pulses).Of, _lookPicture.Show, Plugin.Logger.LogError, ShopCatalogue.Lanes);
+        if (player.Lanes is { } lanes) lanes.Wears = () => _shop.Looks;
         GameHooks.MenuInput = OnMenuInput;
         GameHooks.SongFailed = () =>
         {

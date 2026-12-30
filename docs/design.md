@@ -234,7 +234,7 @@ Career songs earn money, and the player spends it on looks in a shop that all ca
 - Trophies are free. They are the player's from the first win on, also if the career is not there any more. A trophy of a boss in a career that is not there is not shown, unless the player has it.
 - What the player buys is only a look, never an advantage. It is always the mod's own, never something that Stage Tour sells or keeps locked. Songs that are not part of a career keep the game's own looks.
 - A window shows the selected look on a piece of highway with notes of all five colours, also if it is locked: wanting it is the point. The rest of the highway is what the player wears, and Stage Power is only on for a look of that kind. Without a lane of ours it is a plain dark one, because the game's own picture is not copied.
-- That window is painted from the art of the looks itself, so there are no second pictures that could differ. The mod does that point by point on another thread, 30 times a second and only while the shop is open, and the game only gets the finished picture. A new lane takes about a second the first time. If a look fails there, it has no picture and can still be bought.
+- That window is painted from the art of the looks itself, so there are no second pictures that could differ. The mod does that point by point on another thread, 30 times a second and only while the shop is open, and the game only gets the finished picture. A lane takes about a second to draw. The selected one is the first, the others follow while the player looks around, and all of them are kept until the game closes. Until a lane is there, the window says that it is on its way. If a look fails there, it has no picture and can still be bought.
 - After the song, a small line on stage says how much it was and which trophy came with it. The news on the career page is long enough already, so the page only has the amount in its top line.
 
 What one time through a career pays, on one difficulty and with its bosses:
@@ -247,6 +247,23 @@ What one time through a career pays, on one difficulty and with its bosses:
 | Guitar Hero III | 42 | 3 | $1,410 | $1,830 | $2,250 |
 
 The cheapest thing costs $250, which is nine songs with three stars: a first evening. Everything together costs $5,350, so The Last Signal once buys most of it, and even five stars everywhere do not buy all of it.
+
+## Looks
+
+Our own looks for the highway, for the notes and for Stage Power. They change what a song looks like, and never how it plays. The player can wear one of each kind. Bosses can have a lane of their own, which the player gets as a trophy for beating them. The list is in `LookCatalogue`. A look that is not ready yet cannot be seen or won. The player buys and chooses them in [the shop](#the-tip-jar-and-the-shop).
+
+| Ready | Kind | What it is |
+|---|---|---|
+| Garage floor | Lane | Oil stains, scuffs, and a cable under bits of old tape |
+| Building site | Lane | Concrete with rust and worn warning paint. The Foreman plays on it |
+| The Signal | Stage Power | The lane slowly swells and fades in the blue of the signal, with the beat |
+
+- They are only in the songs of our careers. Setlists, quickplay and online rooms keep the game's own look, because scores are compared there. Nothing goes into the player's profile or the game's saves.
+- The game has no looks like these, so none of ours can stand in for something it sells. All pictures are drawn by our own code from nothing, while the song loads (`LaneArt`). There are no picture files.
+- Notes come first. A lane is at most 45 of 255 bright on average and 90 at its brightest, also at the top of a pulse. It has no colour that is near that of a note, nothing bright that is as big as one, no line across that looks like a beat, and no light along the edges, because that means something in a battle. The tests check this for every lane.
+- The pulse comes on every beat, every second one or every fourth, so that there are never more than three in two seconds. With `PulsingLane` set to `false` the light stays as it is while Stage Power is on. Notes and frets have the colours that the game gives them then.
+- If a lane does not fit after a game update, all highways have the game's own look until the next start. The log says so, and the song goes on.
+- The pulse is made with the game's own colour for the lane, or with brighter pictures if a version of the game does not have that. To try the second way, start the game with the environment variable `STAGEHERO_PULSE_BY` set to `Picture`, or to `Both` for turns.
 
 ## Setlists
 
@@ -306,6 +323,9 @@ Stage Tour is a Unity 6000.3.19f1 IL2CPP game. These were read from build 273822
 | Change all notes | Change the modifiers of the profile only while `GameplayManager.Awake` sets the song up, for example `AllTaps`, `AllStrums` or `DoubleNotes`. In `GameplayParameters.GlobalModifiers` these do nothing. Most of the flags that sound like live effects are only labels, and the game's boss effects in `RebirthCommon.Engine.BossMods` need its Tour mode |
 | Change the crowd and Stage Power meters | `IEngineControl.GetConfig()` has `HealthBar`, with the points for a hit, a miss and a stray strum, and `StarPowerProvider` (works in the game). After taking Stage Power, call `CheckForUnavailable`, or it still looks ready to use |
 | Darken only the venue | The notes, scores and menus are in an overlay canvas with order 0, so a canvas below that is over the venue only |
+| Give one highway another floor | `HighwayMaterial._trackMesh` is its renderer, and all highways share one material. The game reads the property block before it writes how far the lane has moved, so a `_Diffuse` of our own in there should stay *(untested)*. The alpha of that picture makes the lane darker, and black at 255, so it has to be 0 (read in the shader) |
+| Change the light on that floor | `_HighwayWoodTint` in the same block. The shader multiplies only the floor by it, and not the metal around it (read in the shader, *untested*) |
+| Know where the beat is | `Chart.BeatMap.TimeToBeats` *(untested)* |
 | Change the speed of the notes | `Highway._trackSpeedMultiplier` (works in the game) |
 | Let a song begin earlier | Set `EngineConfig.START_TIME` before `GameplayManager.Awake`, and put it back once `_songStarted` is true (works in the game) |
 | Look at the boss | A `CinemachineCamera` of our own with a very high priority goes before all of the venue's cameras (works in the game) |
