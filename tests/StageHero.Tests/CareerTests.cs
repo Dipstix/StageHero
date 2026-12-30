@@ -644,6 +644,31 @@ public sealed class CareerBookTests : IDisposable
     }
 
     [Fact]
+    public void The_player_can_be_the_same_bosses_if_those_keep_their_notes()
+    {
+        CareerBook Keeping() => new(Campaign.TheLastSignal.KeepingNotes(), TestSongs.Make(95), new CareerFile(File, 7), _errors.Add);
+        Assert.Equal(Open().Bosses, Keeping().Bosses);
+
+        Play(Keeping(), Level.Hard, "s13", 3);
+        Assert.Equal("keith", Open().Bosses.Single(boss => boss.IsBeaten).Id); // the setting was changed in between
+        Assert.Equal(Open().Bosses, Keeping().Bosses);
+    }
+
+    [Fact]
+    public void After_a_scene_the_news_still_says_who_the_player_can_be()
+    {
+        var book = Open();
+        book.SceneTold(Level.Hard);
+        Assert.DoesNotContain(book.Bosses, boss => boss.IsBeaten); // a scene alone is saved too
+
+        foreach (var i in Enumerable.Range(0, 9)) Play(book, Level.Hard, $"s{i}", 3);
+        Play(book, Level.Hard, "s13", 3);
+        Assert.NotNull(book.DueScene(Level.Hard));
+        book.SceneTold(Level.Hard);
+        Assert.Equal("Noise-Complaint Keith", book.TakeNews()!.NewBoss);
+    }
+
+    [Fact]
     public void A_beaten_boss_tells_what_became_of_them()
     {
         var book = Open();

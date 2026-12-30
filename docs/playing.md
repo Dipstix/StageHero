@@ -51,7 +51,7 @@ Back to [Stage Hero](../README.md)
 - A song counts from the moment the stage says so. Quitting after that does not lose it.
 - Songs are played at their stage's venue. Another venue you pick with yellow (without orange) stays until you go to another stage.
 - Career songs do not count in Stage Tour: no scores, XP, unlocks, achievements or leaderboards. Songs you start from the game's own menus count there as usual, but not in the career.
-- Your career is saved in `%APPDATA%\StageHero\career.json`, away from the game's saves. It stays there if you remove the mod or the game. To start this career again, close the game and delete both `career.json` and `career.json.bak`.
+- Your career is saved in `%APPDATA%\StageHero\career.json`, away from the game's saves. It stays there if you remove the mod or the game. To start this career again, close the game and delete both `career.json` and `career.json.bak`. You then have to beat its bosses again before you can play as them.
 - A backup is kept next to it as `career.json.bak`, and Stage Hero uses that by itself if the save is lost or damaged. If neither can be read, it says so and saves nothing, so that nothing is overwritten.
 - Songs that a game update adds join the stage they fit as secret songs. The other songs stay in their stages, and a song you passed keeps counting if an update removes it.
 - It is for one player on lead guitar, outside online parties. If something is in the way, a message on the screen says what to do.

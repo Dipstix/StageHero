@@ -37,6 +37,8 @@ Tour deals you a new run every time. Stage Hero gives you careers you keep, with
 
 You play all of them from the main menu, with your guitar from start to finish, on Easy, Medium, Hard and Expert. Each difficulty has its own progress. Career songs leave your scores, XP, achievements and the leaderboards alone.
 
+**Pick your character** for each career, from everyone you have unlocked in Stage Tour. A window shows them live, with their guitar. Beat a boss, and you can [play as them](docs/playing.md#pick-your-character) too.
+
 Just want to play? **Setlists** gives you a random song, a random set, or your own list of songs in a row, and there your scores count as always.
 
 Also in it: a preview of each song, a guitar test, and two tweaks for the whole game: no intro videos, and frets that stay lit while you hold them.
@@ -50,8 +52,7 @@ Start in a garage with the easiest songs. Pass enough of them, and the boss of t
 - **Seven stages** over seven venues, from easy to hard, and four secret songs
 - **A story between them**: watch your fans, your cash and that strange signal grow
 - **Seven boss battles**: each boss steps up on stage, says what they think of you, and plays the song against you on a highway of their own. You both send attacks, and there is one crowd: win it over
-- **Your own character**: pick who follows you through the stages, from everyone you have unlocked in Stage Tour. A window shows them live, with their guitar. Beat a boss, and you can play as them too
-- **A trick for every boss** that changes how you play their song, and their own guitars and scenery. Rather keep your notes as they are? A setting takes care of that
+- **A trick for every boss** that changes how you play their song, and their own guitars and scenery
 
 ![Six of the bosses with their guitars on stage: Noise-Complaint Keith, Kid Kickflip, Last Call Lorraine, The Foreman, The Choirmaster and Goldie Platinum](docs/images/bosses.jpg)
 
@@ -70,7 +71,7 @@ Do you have the songs of **Guitar Hero I, II or III**, from your own discs or as
 - **The original order**: every tier and encore where it was, with a page, unlocks and stars for each career
 - **Guitar battles**: the three bosses of Guitar Hero III play their half of the song against you. Win attacks, send them with a tilt, and empty their rock meter before the time runs out
 - **Six attacks**: amp overload, difficulty up, double notes, lefty flip, broken string and whammy bar
-- **New characters**: meet Jon Protello, Count Chopula and Hal Fyre, with a stage set for each of them. Beat them, and you can play as them in every career
+- **New characters**: meet Jon Protello, Count Chopula and Hal Fyre, with a stage set for each of them
 - **One game is enough**: each career opens as soon as all its songs are there
 
 ![The three bosses of the Guitar Hero III career on stage: Jon Protello, a robot made of an amplifier and a television, Count Chopula, a vampire with a guitar like a coffin, and Hal Fyre, a burning skeleton with horns](docs/images/gh-bosses.jpg)

@@ -74,7 +74,7 @@ Stage Tour has the songs. Stage Hero gives you a reason to play them: [b]a prope
 [*][b]7 boss battles.[/b] They get their own highway, and they fight dirty
 [*][b]4 secret songs[/b], if you clear every song around them
 [*][b]A story between the stages.[/b] From a garage with no fans to a show for the whole planet
-[*][b]Your own character.[/b] Pick who follows you through the stages, and see them live before you do. Beat a boss, and you can play as them
+[*][b]Your own character.[/b] Pick who plays for you, and see them live while you choose. Beat a boss, and you can play as them too
 [*][b]Setlists.[/b] A random song, a random set, or your own songs in a row
 [*][b]Easy to Expert[/b], each with its own career
 [*][b]No risk to your saves.[/b] Careers leave your scores, XP, achievements and leaderboards as they are
@@ -86,7 +86,7 @@ Same song, same crowd, two highways. Nail Stage Power phrases to load attacks, t
 They hit back. Keith cuts the lights. Lorraine calls last orders on your attacks. Goldie paid the crowd to boo you.
 
 [size=5][b]Got your own Guitar Hero songs?[/b][/size]
-Grab the optional file [b]Stage Hero - Own Songs[/b] instead. It is this mod [b]plus the full careers of Guitar Hero I, II and III[/b], guitar battles included. Face [b]Jon Protello[/b], [b]Count Chopula[/b] and [b]Hal Fyre[/b], and play as them once you beat them. You bring the songs, it brings the rest: [url=https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md]here is how[/url].
+Grab the optional file [b]Stage Hero - Own Songs[/b] instead. It is this mod [b]plus the full careers of Guitar Hero I, II and III[/b], guitar battles included. Face [b]Jon Protello[/b], [b]Count Chopula[/b] and [b]Hal Fyre[/b]. You bring the songs, it brings the rest: [url=https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md]here is how[/url].
 
 [size=5][b]Install[/b][/size]
 [list=1]
