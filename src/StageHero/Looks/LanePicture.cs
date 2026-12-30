@@ -4,7 +4,7 @@ using Object = UnityEngine.Object;
 
 namespace StageHero.Looks;
 
-/// <summary>The picture of one of our lanes in the game. It is drawn on another thread while the song loads.</summary>
+/// <summary>The picture of one of our lanes, or of our notes, in the game. It is drawn on another thread while the song loads.</summary>
 internal sealed class LanePicture
 {
     /// <summary>How many brighter ones there are for a pulse that is made with pictures.</summary>
@@ -32,7 +32,7 @@ internal sealed class LanePicture
         {
             if (_usual is not null || _pixels is not { IsCompleted: true } drawn) return _usual;
             _usual = Make(drawn.GetAwaiter().GetResult(), _id);
-            _pixels = null; // the graphics card has it now, and it is 5 MB
+            _pixels = null; // the graphics card has it now, and it is 5 MB, or 22 for notes
             return _usual;
         }
     }
@@ -40,7 +40,7 @@ internal sealed class LanePicture
     /// <summary>Starts on the brighter ones. They need a lot of memory, so this is only for when they are needed.</summary>
     public void PrepareBrighter() => _lit ??= Brighter(_pixels ?? Start());
 
-    private Task<PicturePixels> Start() => Task.Run(() => LaneArt.Draw(_id));
+    private Task<PicturePixels> Start() => Task.Run(() => NoteArt.Ids.Contains(_id) ? NoteArt.Draw(_id) : LaneArt.Draw(_id));
 
     private static Task<PicturePixels[]> Brighter(Task<PicturePixels> drawing) => Task.Run(async () =>
     {
@@ -68,7 +68,7 @@ internal sealed class LanePicture
         var picture = Pictures.From(pixels, isColor: true);
         picture.name = name;
         picture.wrapMode = TextureWrapMode.Repeat;
-        picture.anisoLevel = 8; // like the game's own: the lane is seen from the side, and would be a blur further away
+        picture.anisoLevel = 8; // like the game's own: it is all seen from the side, and would be a blur further away
         return picture;
     }
 }

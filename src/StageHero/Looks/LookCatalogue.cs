@@ -14,8 +14,8 @@ public static class LookCatalogue
         new("power.signal", LookKind.Power, "The Signal", "Your lane pulses with the signal while Stage Power is on.", Price: 300) { IsReady = true },
         new("power.bluefire", LookKind.Power, "Blue static fire", "Stage Power burns blue, with static in the flames.", Price: 400) { IsReady = true },
         new("power.feedback", LookKind.Power, "Feedback", "Your amp howls, and you can see it all along your lane.", Price: 500) { IsReady = true },
-        new("notes.vinyl", LookKind.Notes, "Vinyl", "Notes with the grooves of an old record.", Price: 350),
-        new("notes.picks", LookKind.Notes, "Worn picks", "Scratched and matt, like the pick you never lose.", Price: 250),
+        new("notes.vinyl", LookKind.Notes, "Vinyl", "Notes with the grooves of an old record.", Price: 350) { IsReady = true },
+        new("notes.picks", LookKind.Notes, "Worn picks", "Scratched and matt, like the pick you never lose.", Price: 250) { IsReady = true },
     };
 
     /// <summary>What the player can see, buy or win.</summary>
