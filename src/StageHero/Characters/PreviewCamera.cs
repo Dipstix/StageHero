@@ -19,6 +19,9 @@ public sealed class PreviewCamera
     /// <summary>How far they turn by themselves to each side of how they stand at first, in degrees. This is a guess on the safe side.</summary>
     private const float Dance = 10f;
 
+    /// <summary>Room for leaning to one side, which the first pose does not show. Without it the two widest bosses touched the edges.</summary>
+    private const float Lean = 1.05f;
+
     /// <summary>How much of the height of the window someone fills if they are all shown as big as they can be.</summary>
     private const float Fill = 0.88f;
 
@@ -57,7 +60,7 @@ public sealed class PreviewCamera
     public void Begin(IReadOnlyCollection<PreviewFrame> sides)
     {
         var (width, top) = (sides.Max(side => side.Width), sides.Max(side => side.Top));
-        var least = Math.Max(top / (1f - PreviewLens.Floor - Edge), width / _shape / (1f - 2f * Edge));
+        var least = Math.Max(top / (1f - PreviewLens.Floor - Edge), width * Lean / _shape / (1f - 2f * Edge));
         Lens = new PreviewLens(Turned, 0f, Math.Min(Most, Math.Max(least, (top / Fill + Usual) / 2f)));
         (_isNew, _speed, Nearest) = (true, 0f, 1f);
     }
