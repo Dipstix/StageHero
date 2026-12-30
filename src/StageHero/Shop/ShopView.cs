@@ -106,14 +106,14 @@ internal sealed class ShopView
 
     private void DrawWorn(ShopPage page, Rect box)
     {
-        var pitch = Math.Min(46f, 144f / page.Kinds.Count);
+        var pitch = Math.Min(46f, 140f / page.Kinds.Count);
         _sheet.Box(box, Colors.Panel, Colors.Line);
         _sheet.Text(new Rect(box.x + 24f, box.y + 10f, box.width - 48f, 40f), "IN YOUR CAREERS NOW", Typeface.Title, 32, Colors.Dim);
         for (var i = 0; i < page.Kinds.Count; i++)
         {
             var kind = page.Kinds[i];
             var worn = page.WornOf(kind);
-            var y = box.y + 52f + i * pitch;
+            var y = box.y + 50f + i * pitch;
             _sheet.Text(new Rect(box.x + 24f, y, 200f, pitch), kind.Name, Typeface.Body, 27, Colors.Dim);
             _sheet.Text(new Rect(box.x + 224f, y, box.width - 248f, pitch), worn?.Name ?? kind.Without, Typeface.Body, 27, worn is null ? Colors.Text : Color.white);
         }

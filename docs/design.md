@@ -246,7 +246,7 @@ What one time through a career pays, on one difficulty and with its bosses:
 | Guitar Hero II | 48 | 0 | $1,440 | $1,920 | $2,400 |
 | Guitar Hero III | 42 | 3 | $1,410 | $1,830 | $2,250 |
 
-The cheapest thing costs $250, which is nine songs with three stars: a first evening. Everything together costs $4,050. So The Last Signal once, on one difficulty and with three stars everywhere, buys about three quarters of it. Four or five stars, another difficulty or another career pay for the rest.
+The cheapest thing costs $250, which is nine songs with three stars: a first evening. Everything together costs $5,350. So The Last Signal once, on one difficulty, buys 60 % of it with three stars everywhere and 78 % with four, and even five do not buy all of it. Other difficulties and careers pay for the rest.
 
 ## Looks
 

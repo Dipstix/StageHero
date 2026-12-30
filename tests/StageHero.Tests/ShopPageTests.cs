@@ -194,9 +194,9 @@ public class ShopCatalogueTests
     {
         var fair = Tips.For(Enumerable.Repeat(3, 95), 7);
         var perfect = Tips.For(Enumerable.Repeat(5, 95), 7);
-        Assert.InRange(fair, Prices.Sum() / 2, Prices.Sum());
-        Assert.InRange(fair, 0, ShopCatalogue.Items.Sum(item => item.Price) - 1); // also while some looks are still to be made
-        Assert.True(perfect < Prices.Sum());
+        var all = ShopCatalogue.Items.Sum(item => item.Price); // only what is really for sale
+        Assert.InRange(fair, all / 2, all);
+        Assert.True(perfect < all);
     }
 
     /// <summary>For everything in the catalogue, in each state that it can be in.</summary>

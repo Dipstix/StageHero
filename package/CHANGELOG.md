@@ -3,7 +3,7 @@
 ## 0.11.0
 
 - The tip jar: each new star in a career song puts $10 in it, on every difficulty, and the first win against each boss puts in $50. All that you have played before this update counts
-- The shop: spend your tips on looks for your lane and Stage Power, all made for Stage Hero. Some are trophies: beat their boss, and they are yours for free. You find it on the first page, next to the setlists. It is about looks only, and nothing in it makes a song easier. Tips are play money: nothing here costs real money
+- The shop: spend your tips on looks for your lane, your notes and Stage Power, all made for Stage Hero. Some are trophies: beat their boss, and they are yours for free. You find it on the first page, next to the setlists. It is about looks only, and nothing in it makes a song easier. Tips are play money: nothing here costs real money
 - The guitar of every boss is a trophy too. Put it on in the shop, and your character plays it in every career song: a shovel, a skateboard or a satellite dish
 - Noise-Complaint Keith has a new guitar, made of ear defenders
 
