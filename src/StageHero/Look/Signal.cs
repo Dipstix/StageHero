@@ -10,12 +10,7 @@ internal static class Signal
 
     /// <summary>How tall a bar of the moving signal is, from 0 to 1.</summary>
     /// <param name="place">Where the bar is, from 0 on the left to 1 on the right.</param>
-    public static float Height(float place, float time)
-    {
-        var waves = 0.5 * Math.Sin(place * 23 + time * 7) + 0.3 * Math.Sin(place * 57 - time * 11) + 0.2 * Math.Sin(place * 91 + time * 17);
-        var middle = Math.Sin(place * Math.PI); // strongest in the middle, nothing at the ends
-        return (float)(middle * middle * (0.35 + 0.65 * Math.Abs(waves)));
-    }
+    public static float Height(float place, float time) => (float)SignalWave.Height(place, time);
 
     /// <summary>From blue on the left to orange on the right.</summary>
     public static Color ColorAt(float place) => Color.Lerp(Colors.Blue, Colors.Orange, Math.Clamp(place * 2f - 0.5f, 0f, 1f));

@@ -15,10 +15,12 @@ internal sealed class LanesOnStage
 {
     private const double CheckAfter = 2;
 
+    private readonly PowerClock _clock;
     private readonly SignalPulse _pulse;
     private readonly Dictionary<string, LanePicture> _pictures = new();
     private readonly List<DressedLane> _lanes = new();
     private readonly HashSet<IntPtr> _known = new();
+    private LaneLight? _light;
     private LanePlan _plan = LanePlan.Nothing;
     private PulseBy _pulseBy;
     private double _shownFor;
@@ -31,7 +33,7 @@ internal sealed class LanesOnStage
     private bool _isOff;
 
     /// <param name="pulses">False for a light that does not pulse.</param>
-    public LanesOnStage(bool pulses) => _pulse = new SignalPulse(pulses);
+    public LanesOnStage(bool pulses) => (_clock, _pulse) = (new PowerClock(pulses), new SignalPulse(pulses));
 
     /// <summary>What the player wears. It is asked once, when a song starts.</summary>
     public Func<Worn>? Wears { get; set; }
@@ -66,6 +68,9 @@ internal sealed class LanesOnStage
         (_shownFor, _nextSearch, _isChecked) = (0, 0, false);
         (_timesOn, _wasOn, _sawTop) = (0, false, false);
         _pulse.Reset();
+        _clock.Reset();
+        _light?.Destroy();
+        _light = null;
     }
 
     /// <summary>Call this every frame of the song.</summary>
@@ -111,14 +116,30 @@ internal sealed class LanesOnStage
             var before = lane.Read();
             if (look is not null) lane.Wear(_pictures[look.Id].Usual!);
             Plugin.Logger.LogInfo($"{NameOf(look)} is on {WhoseIs(lane)}. Before that it had {before}.");
+            if (!isBosses && _plan.Power is { } power && _pulseBy == PulseBy.Auto) AddLight(power, lane);
         }
 
         if (_known.Count > 0) _nextSearch = _shownFor + 0.5;
     }
 
+    /// <summary>If the game does not let us draw on the lane, there is still the pulse of its colour.</summary>
+    private void AddLight(Look power, DressedLane lane)
+    {
+        _light?.Destroy(); // of a highway that was there before
+        _light = null;
+        try { if (PowerArt.Ids.Contains(power.Id)) _light = new LaneLight(power.Id, lane.Renderer); }
+        catch (Exception error) { Plugin.Logger.LogWarning($"There can be no light on the lane, so only its colour changes with Stage Power. {error}"); }
+    }
+
     private void Pulse(GameplayManager gameplay, DressedLane lane)
     {
         var isOn = lane.Highway.PowerActive;
+        if (_light is not null)
+        {
+            Shine(gameplay, _light, isOn);
+            return;
+        }
+
         if (!isOn && !_wasOn && _pulse.Level == 0) return;
         var (beat, speed) = BeatOf(gameplay);
         if (isOn && !_wasOn) Start(lane, speed);
@@ -134,6 +155,32 @@ internal sealed class LanesOnStage
         }
 
         if (!isOn && _pulse.Level == 0) Plugin.Logger.LogInfo($"Stage Power is over, and {WhoseIs(lane)} has {lane.Read()}.");
+    }
+
+    private void Shine(GameplayManager gameplay, LaneLight light, bool isOn)
+    {
+        if (!isOn && !_wasOn) return;
+        try
+        {
+            var (beat, speed) = BeatOf(gameplay);
+            _clock.Update(isOn, beat, speed, Time.unscaledDeltaTime);
+            light.Show(_clock.Now);
+            if (isOn && !_wasOn) (_sawTop, _timesOn) = (false, _timesOn + 1);
+            _wasOn = isOn || _clock.Now.Strength > 0;
+            if (!_sawTop && _clock.Now.Since > 0.5)
+            {
+                _sawTop = true;
+                Plugin.Logger.LogInfo($"Stage Power is on ({_timesOn}), at {speed:0.00} beats a second. The player's lane has {light.Read()}.");
+            }
+
+            if (!_wasOn) Plugin.Logger.LogInfo("Stage Power is over, and so is the light on the lane.");
+        }
+        catch (Exception error)
+        {
+            Plugin.Logger.LogWarning($"The light on the lane does not work, so only its colour changes with Stage Power in this song. {error}");
+            light.Destroy();
+            (_light, _wasOn) = (null, false);
+        }
     }
 
     private void Start(DressedLane lane, double speed)

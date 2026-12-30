@@ -1,8 +1,8 @@
 namespace StageHero.Looks;
 
 /// <summary>
-/// The light of The Signal: while Stage Power is on, the lane swells and fades with the beat, in the blue of the signal. It is calm on purpose.
-/// It never gets bright, and there are at most three pulses in two seconds, however fast the song is.
+/// The simple form of The Signal, which only changes the light on the lane. It is for when the game does not let us draw on the lane.
+/// It is calm on purpose, and never gets bright.
 /// </summary>
 public sealed class SignalPulse
 {
@@ -12,16 +12,15 @@ public sealed class SignalPulse
     /// <summary>The usual lane.</summary>
     public static readonly Paint Off = new(1, 1, 1);
 
-    private const double MostASecond = 1.5;
     private const double Low = 0.25; // between two pulses, so that it does not look as if Stage Power were over
     private const double Steady = 0.55; // for players who do not want it to pulse
     private const double Fastest = 3.5; // the light goes all the way up or down in a bit less than a third of a second
 
     private readonly bool _pulses;
-    private int _beats = 1;
+    private readonly PowerClock _clock;
 
     /// <param name="pulses">False for a light that stays as it is for as long as Stage Power is on.</param>
-    public SignalPulse(bool pulses) => _pulses = pulses;
+    public SignalPulse(bool pulses) => (_pulses, _clock) = (pulses, new PowerClock(pulses));
 
     /// <summary>From 0 for the usual lane to 1 for the top of a pulse.</summary>
     public double Level { get; private set; }
@@ -31,25 +30,19 @@ public sealed class SignalPulse
 
     public static Paint At(double level) => Off.Under(Top, level);
 
-    /// <param name="isOn">Stage Power is on.</param>
-    /// <param name="beat">How many beats of the song are over, also parts of one.</param>
-    /// <param name="beatsASecond">How fast the song is now.</param>
-    /// <param name="passed">In seconds, since last time.</param>
+    /// <inheritdoc cref="PowerClock.Update"/>
     public void Update(bool isOn, double beat, double beatsASecond, double passed)
     {
-        var goal = !isOn ? 0 : _pulses ? Low + (1 - Low) * Swell(beat, beatsASecond) : Steady;
-        var most = Fastest * Math.Clamp(passed, 0, 0.1); // also when the song jumps back after a pause
+        _clock.Update(isOn, beat, beatsASecond, passed);
+        var goal = !isOn ? 0 : _pulses ? Low + (1 - Low) * (0.5 + 0.5 * Math.Cos(2 * Math.PI * _clock.Now.Pulses)) : Steady;
+        var most = Fastest * Math.Clamp(passed, 0, 0.1);
         Level += Math.Clamp(goal - Level, -most, most);
     }
 
     /// <summary>For the next song.</summary>
-    public void Reset() => (Level, _beats) = (0, 1);
-
-    private double Swell(double beat, double beatsASecond)
+    public void Reset()
     {
-        // Every beat, every second one or every fourth, which stays the same unless the song gets a lot faster or slower.
-        while (_beats < 64 && beatsASecond / _beats > MostASecond) _beats *= 2;
-        while (_beats > 1 && beatsASecond / _beats < MostASecond / 3) _beats /= 2;
-        return 0.5 + 0.5 * Math.Cos(2 * Math.PI * beat / _beats);
+        _clock.Reset();
+        Level = 0;
     }
 }
