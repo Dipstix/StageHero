@@ -254,14 +254,20 @@ Our own looks for the highway, for the notes and for Stage Power. They change wh
 
 | Ready | Kind | What it is |
 |---|---|---|
-| Garage floor | Lane | Oil stains, scuffs, and a cable under bits of old tape |
-| Building site | Lane | Concrete with rust and worn warning paint. The Foreman plays on it |
-| The Signal | Stage Power | The lane slowly swells and fades in the blue of the signal, with the beat |
+| Garage floor | Lane | A light slab with a big oil stain, an orange cable under bits of tape, and a guitar drawn with chalk |
+| Dead channel | Lane | A television that lost its picture: soft noise, torn bands, and "NO SIGNAL" |
+| Dive bar boards | Lane | Warm boards with gaps, nails, scratches and what is left of some drinks |
+| Building site | Lane | Pale concrete between two bands of warning paint, with the tracks of a digger. The Foreman plays on it |
+| Stained glass | Lane | A church window with pointed arches in deep colours. The Choirmaster plays on it |
+| Gold record | Lane | Golden records that are wider than the lane, with a piece of the label. Goldie plays on it |
+| The Signal | Stage Power | The signal of the mod as broad blue bars all along the lane. It shoots from the frets to the far end, and then its waves come back, one for each pulse |
 
 - They are only in the songs of our careers. Setlists, quickplay and online rooms keep the game's own look, because scores are compared there. Nothing goes into the player's profile or the game's saves.
 - The game has no looks like these, so none of ours can stand in for something it sells. All pictures are drawn by our own code from nothing, while the song loads (`LaneArt`). There are no picture files.
-- Notes come first. A lane is at most 45 of 255 bright on average and 90 at its brightest, also at the top of a pulse. It has no colour that is near that of a note, nothing bright that is as big as one, no line across that looks like a beat, and no light along the edges, because that means something in a battle. The tests check this for every lane.
-- The pulse comes on every beat, every second one or every fourth, so that there are never more than three in two seconds. With `PulsingLane` set to `false` the light stays as it is while Stage Power is on. Notes and frets have the colours that the game gives them then.
+- Notes come first. On a screen the cap of a note is about 200 of 255 bright and its colour about as strong, and the game's own floor is about 35. Our lanes are at most 65 on average, and 122 in any shape as big as a part of a note. A lane can have colours, but no piece of it as big as a note comes near the colour of one. Nothing across it looks like a beat, and its edges are not lighter than the rest, because light there means something in a battle. The tests check this for every lane.
+- A shop can show a small picture of a lane with `LaneArt.DrawSmall`, which is quicker than the real one.
+- Looks for Stage Power are light that lies over the floor and under the notes, on any lane, also the game's own (`PowerArt`, `LaneLight`). They are drawn by our own code on another thread, a small picture for every frame. If the game does not let us do that, the lane only gets a blue light that swells and fades.
+- They pulse on every beat, every second one or every fourth, so that there are never more than three in two seconds. No place on the lane has more than two flashes in a second, also not at the start, and nothing gets near white. The tests check this for songs of every speed. With `PulsingLane` set to `false` nothing moves or pulses. Notes and frets have the colours that the game gives them then.
 - If a lane does not fit after a game update, all highways have the game's own look until the next start. The log says so, and the song goes on.
 - The pulse is made with the game's own colour for the lane, or with brighter pictures if a version of the game does not have that. To try the second way, start the game with the environment variable `STAGEHERO_PULSE_BY` set to `Picture`, or to `Both` for turns.
 
@@ -336,6 +342,7 @@ Stage Tour is a Unity 6000.3.19f1 IL2CPP game. These were read from build 273822
 | Darken only the venue | The notes, scores and menus are in an overlay canvas with order 0, so a canvas below that is over the venue only |
 | Give one highway another floor | `HighwayMaterial._trackMesh` is its renderer, and all highways share one material. The game reads the property block before it writes how far the lane has moved, so a `_Diffuse` of our own in there should stay *(untested)*. The alpha of that picture makes the lane darker, and black at 255, so it has to be 0 (read in the shader) |
 | Change the light on that floor | `_HighwayWoodTint` in the same block. The shader multiplies only the floor by it, and not the metal around it (read in the shader, *untested*) |
+| Draw over the floor and under the notes | A flat mesh of our own on the object of the lane, 0.02 above it, on its layer and with its rendering layers, drawn with `Graphic.defaultGraphicMaterial` at 2790. The game has its solos in the same way at 2800. Notes and frets write depth and the lane fades by depth, so both should work by themselves *(read in the files, untested)* |
 | Know where the beat is | `Chart.BeatMap.TimeToBeats` *(untested)* |
 | Change the speed of the notes | `Highway._trackSpeedMultiplier` (works in the game) |
 | Let a song begin earlier | Set `EngineConfig.START_TIME` before `GameplayManager.Awake`, and put it back once `_songStarted` is true (works in the game) |

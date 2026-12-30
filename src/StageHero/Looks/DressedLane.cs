@@ -42,6 +42,9 @@ internal sealed class DressedLane
     /// <summary>The light on the lane can be changed without another picture.</summary>
     public bool CanBeTinted { get; }
 
+    /// <summary>What draws the lane.</summary>
+    public MeshRenderer Renderer => _renderer;
+
     /// <summary>The highway is still on stage.</summary>
     public bool IsThere => _renderer != null && Highway != null;
 
