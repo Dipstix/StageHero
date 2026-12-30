@@ -20,7 +20,7 @@ public sealed class PreviewCamera
     private const float Dance = 10f;
 
     /// <summary>Room for leaning to one side, which the first pose does not show. Without it the two widest bosses touched the edges.</summary>
-    private const float Lean = 1.05f;
+    private const float Lean = 1.08f;
 
     /// <summary>How much of the height of the window someone fills if they are all shown as big as they can be.</summary>
     private const float Fill = 0.88f;

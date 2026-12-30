@@ -67,7 +67,7 @@ public class PreviewCameraTests
         }
 
         Assert.InRange(camera.Nearest, 0.005f, 0.2f);
-        Assert.InRange(People[name].Max(point => point.Y) / height, 0.78f, 0.91f);
+        Assert.InRange(People[name].Max(point => point.Y) / height, 0.76f, 0.91f);
     }
 
     [Fact]
