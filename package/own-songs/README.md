@@ -6,16 +6,22 @@ Remember working your way up through **Guitar Hero I, II and III**? Now do it in
 
 ![Choose your career](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-careers.jpg)
 
-- **The original careers**, tier by tier, encores and all
+- **The original careers**, tier by tier, encores and all, each with a painted page of its own
 - **The guitar battles are back.** Lefty flip, broken string, whammy bar: the lot
-- **New faces:** Jon Protello, Count Chopula and Hal Fyre. Beat a boss, one of these three too, and you can play as them
-- **All of Stage Hero too:** 95 songs from the game, seven more bosses, a story, your own character, a shop and setlists, no extra songs needed
-- **Tips and trophies.** Every career fills your tip jar for the shop, and all ten bosses leave you their guitar
+- **New faces:** Jon Protello, Count Chopula and Hal Fyre. Beat them, take their guitars, and play as them
 - **No risk to your saves.** Careers leave your scores, XP, achievements and leaderboards as they are
 
 ![Jon Protello, Count Chopula and Hal Fyre](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-bosses.jpg)
 
 ![A guitar battle against Hal Fyre](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-battle.jpg)
+
+## And all of Stage Hero too
+
+![Four highways from the shop in motion](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/lanes.webp)
+
+No extra songs needed for this part: **The Last Signal**, a career with 95 songs from the game, a painted story with sounds and a moving camera, and seven more bosses who fight back. Every career fills your tip jar, and the shop turns it into living highways, new notes and Stage Powers. All ten bosses leave you their guitar.
+
+![Four painted scenes of the story](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/story.jpg)
 
 ## Set it up
 
@@ -32,7 +38,7 @@ A black window opens with the game. **Leave it open.** The first start can take 
 
 ## Good to know
 
-- **This is a beta** for one player on lead guitar, tested with a five-fret guitar on Windows.
+- **This is a beta** for one player on lead guitar, tested with a five-fret guitar on one Windows PC. Slower PCs and AMD graphics cards are not tested yet, so please tell me how it runs on yours.
 - **Flashing lights** in some boss battles. Those cannot be turned off, but the looks from the shop can: set `PulsingLane` to `false` in the settings, and they no longer pulse with the song. [More about this](https://github.com/Dipstix/StageHero/blob/main/docs/playing.md#flashing-lights).
 - **Not in the menu?** Press **F9**. **F8** tests your guitar.
 - **Hate it when bosses mess with your notes?** Turn that off with `ChangeYourNotes` in the settings.

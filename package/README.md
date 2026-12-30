@@ -2,34 +2,52 @@
 
 ### Seven stages. Seven bosses. One strange signal in your amp.
 
-Stage Tour has the songs. Stage Hero gives you a reason to play them: **a proper career**, from a garage to the biggest stage there is.
+Stage Tour has the songs. Stage Hero turns them into **a whole career**: a painted story, bosses who fight back, a shop full of living highways, and an ending you have to earn.
+
+![Four highways from the shop in motion](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/lanes.webp)
+
+## From a garage to the whole planet
+
+*Your garage. Tuesday. One guitar. One amp, found in the trash. No fans. It hums when it's unplugged. That's probably fine.*
+
+![Four painted scenes of the story](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/story.jpg)
+
+- **95 songs** in **7 stages**, all from the game, from easy to brutal
+- **A story in 8 painted scenes**, with a moving camera, sounds, and a taste of the song that comes next
+- **4 secret songs**, if you clear every song around them
+- **A crowd with wishes.** Play what it asks for, and it pays extra
+- **Easy to Expert**, each with its own career
 
 ![The career page](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/career.jpg)
 
-- **95 songs**, all from the game, from easy to brutal
-- **7 boss battles.** They get their own highway, and they fight dirty
-- **4 secret songs**, if you clear every song around them
-- **A story between the stages.** Painted scenes with sound, from a garage with no fans to a show for the whole planet
-- **Your own character.** Pick who plays for you, and see them live while you choose. Beat a boss, and you can play as them too
-- **A tip jar and a shop.** Earn tips on stage, play what the crowd asks for, and spend them on new lanes, notes and Stage Power looks. No real money, no easier songs, just style
-- **Boss guitars.** Beat a boss, and their guitar is yours: a shovel, a skateboard, a satellite dish
-- **Setlists.** A random song, a random set, or your own songs in a row
-- **Easy to Expert**, each with its own career
-- **No risk to your saves.** Careers leave your scores, XP, achievements and leaderboards as they are
-
-![Pick your character: Kid Kickflip, live in the window](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/character.jpg)
-
-![The shop, with the guitars of all seven bosses](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/shop.jpg)
-
-![Six of the bosses on stage](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/bosses.jpg)
-
-## Win the crowd
+## Bosses who fight back
 
 Same song, same crowd, two highways. Nail Stage Power phrases to load attacks, then **tilt to fire**. Break their strings, kill their frets, and watch them drop to their knees.
 
-They hit back. Keith cuts the lights. Lorraine calls last orders on your attacks. Goldie paid the crowd to boo you.
+They hit back. Keith cuts the lights. Lorraine calls last orders on your attacks. Goldie paid the crowd to boo you. Lose, and they will tell you what they thought of it.
+
+![Six of the seven bosses on stage](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/bosses.jpg)
 
 ![A boss battle against The Choirmaster](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/attack.jpg)
+
+## Get paid. Spend it badly.
+
+Stars, requests and boss wins fill your tip jar. The shop empties it.
+
+![Event horizon in the shop](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/shop.jpg)
+
+- **8 living highways**: a town that wakes up under your notes, a black hole that swallows them, something huge in the deep that likes the song
+- **3 sets of notes and 3 Stage Powers**: spinning vinyl, lightning in a bottle, amps that rise and howl
+- **7 boss guitars.** Beat a boss, and their guitar is yours: a shovel, a skateboard, a golden harp
+- **No real money, no easier songs.** Just style
+
+## Be anyone. Even the boss.
+
+Pick who plays for you, and see them live while you choose. Beat a boss, and you can play as them too. Just want to play? **Setlists** give you a random song, a random set, or your own list in a row.
+
+![Pick your character: Kid Kickflip, live in the window](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/character.jpg)
+
+**No risk to your saves.** Careers leave your scores, XP, achievements and leaderboards as they are.
 
 ## Got your own Guitar Hero songs?
 
@@ -47,7 +65,7 @@ A black window opens with the game. **Leave it open.** The first start can take 
 
 ## Good to know
 
-- **This is a beta** for one player on lead guitar, tested with a five-fret guitar on Windows.
+- **This is a beta** for one player on lead guitar, tested with a five-fret guitar on one Windows PC. Slower PCs and AMD graphics cards are not tested yet, so please tell me how it runs on yours.
 - **Flashing lights** in some boss battles. Those cannot be turned off, but the looks from the shop can: set `PulsingLane` to `false` in the settings, and they no longer pulse with the song. [More about this](https://github.com/Dipstix/StageHero/blob/main/docs/playing.md#flashing-lights).
 - **Not in the menu?** Press **F9**. **F8** tests your guitar.
 - **Hate it when bosses mess with your notes?** Turn that off with `ChangeYourNotes` in the settings.

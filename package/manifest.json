@@ -2,7 +2,7 @@
   "name": "Stage_Hero",
   "version_number": "0.11.0",
   "website_url": "https://github.com/Dipstix/StageHero",
-  "description": "The career Stage Tour is missing. 95 songs, seven stages, and seven bosses who fight dirty. For lead guitar, from Easy to Expert.",
+  "description": "A whole career for Stage Tour: 95 songs, a painted story, seven bosses who fight back, and a shop full of living highways. For lead guitar, from Easy to Expert.",
   "dependencies": [
     "BepInEx-BepInExPack_IL2CPP-6.0.788"
   ]

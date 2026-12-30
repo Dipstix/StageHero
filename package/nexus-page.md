@@ -16,7 +16,7 @@ The texts of [the page on Nexus Mods](https://www.nexusmods.com/stagetour/mods/3
 **Summary**
 
 ```
-The career Stage Tour is missing. 95 songs, seven stages, and seven bosses who fight dirty. Got your own Guitar Hero songs? Play those careers too.
+A whole career for Stage Tour: 95 songs, a painted story, seven bosses who fight back, and a shop full of living highways. Got your own Guitar Hero songs? Play those careers too.
 ```
 
 **How AI was used** (Nexus asks for this)
@@ -41,25 +41,27 @@ The main file plus the careers of Guitar Hero I, II and III, for songs you alrea
 
 1. `banner.png` as the header
 2. `career.jpg` as the main image
-3. `character.jpg`, `shop.jpg`, `looks.jpg`, `story.jpg`, `bosses.jpg`, `gh-bosses.jpg`, `intro.jpg`, `attack.jpg`, `gh-battle.jpg`, `lights-out.jpg`, `win.jpg`, `setlists.jpg`, `gh-careers.jpg`, `gh-career.jpg`, `menu.jpg`
+3. `story.jpg`, `shop.jpg`, `looks.jpg`, `bosses.jpg`, `intro.jpg`, `attack.jpg`, `win.jpg`, `trophy.jpg`, `character.jpg`, `gh-bosses.jpg`, `gh-battle.jpg`, `gh-careers.jpg`, `gh-career.jpg`, `setlists.jpg`, `menu.jpg`
+
+Take the pictures of older versions off the page. `lanes.webp` moves, and the description below shows it by itself.
 
 Captions to paste with them:
 
 - `career.jpg`: Your career: seven stages on every difficulty
-- `character.jpg`: Pick who plays for you. Beat a boss, and you can play as them
-- `shop.jpg`: Every boss you beat leaves you their guitar
-- `looks.jpg`: New looks from the shop: a gold record, vinyl notes and blue fire
-- `story.jpg`: A story between the stages, from a garage to a show for the whole planet
+- `story.jpg`: A painted story between the stages, from a garage to the whole planet
+- `shop.jpg`: Eight living highways in the shop. This one eats your notes
+- `looks.jpg`: Event horizon in a song: a black hole, vinyl notes and blue static fire
 - `bosses.jpg`: Six of the seven bosses. You meet the last one yourself
 - `intro.jpg`: Every boss has something to say to you first
 - `attack.jpg`: Load attacks with Stage Power phrases, and bring a boss to their knees
-- `lights-out.jpg`: Noise-Complaint Keith: cuts the lights while you play
 - `win.jpg`: Win the crowd, and win the battle
-- `setlists.jpg`: Just want to play? A random song, a random set or your own list
+- `trophy.jpg`: Beat a boss, and their guitar is yours
+- `character.jpg`: Pick who plays for you. Beat a boss, and you can play as them
 - `gh-bosses.jpg`: The three bosses of the Guitar Hero III career, for players with their own songs (the optional file)
 - `gh-battle.jpg`: Guitar battle against Hal Fyre
-- `gh-careers.jpg`: Choose a career, or play a setlist. The Guitar Hero ones are in the optional file, and need your own songs
+- `gh-careers.jpg`: Choose a career, play a setlist, or spend your tips. The Guitar Hero careers are in the optional file, and need your own songs
 - `gh-career.jpg`: The Guitar Hero III career, with your own songs
+- `setlists.jpg`: Just want to play? A random song, a random set or your own list
 - `menu.jpg`: Right in the main menu
 
 **Permissions**, to match the MIT licence: others may change it, use parts of it and upload it elsewhere, as long as they credit you with a link to the GitHub page, and keep the licence.
@@ -72,25 +74,45 @@ Paste this with the editor in BBCode mode.
 [center][size=6][b]STAGE HERO[/b][/size]
 [size=4][color=#ff9e29]Seven stages. Seven bosses. One strange signal in your amp.[/color][/size][/center]
 
-Stage Tour has the songs. Stage Hero gives you a reason to play them: [b]a proper career[/b], from a garage to the biggest stage there is.
+Stage Tour has the songs. Stage Hero turns them into [b]a whole career[/b]: a painted story, bosses who fight back, a shop full of living highways, and an ending you have to earn.
+
+[center][img]https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/lanes.webp[/img][/center]
+
+[size=5][b]From a garage to the whole planet[/b][/size]
+[i]Your garage. Tuesday. One guitar. One amp, found in the trash. No fans. It hums when it's unplugged. That's probably fine.[/i]
+
+[center][img]https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/story.jpg[/img][/center]
 
 [list]
-[*][b]95 songs[/b], all from the game, from easy to brutal
-[*][b]7 boss battles.[/b] They get their own highway, and they fight dirty
+[*][b]95 songs in 7 stages[/b], all from the game, from easy to brutal
+[*][b]A story in 8 painted scenes[/b], with a moving camera, sounds, and a taste of the song that comes next
 [*][b]4 secret songs[/b], if you clear every song around them
-[*][b]A story between the stages.[/b] Painted scenes with sound, from a garage with no fans to a show for the whole planet
-[*][b]Your own character.[/b] Pick who plays for you, and see them live while you choose. Beat a boss, and you can play as them too
-[*][b]A tip jar and a shop.[/b] Earn tips on stage, play what the crowd asks for, and spend them on new lanes, notes and Stage Power looks. No real money, no easier songs, just style
-[*][b]Boss guitars.[/b] Beat a boss, and their guitar is yours: a shovel, a skateboard, a satellite dish
-[*][b]Setlists.[/b] A random song, a random set, or your own songs in a row
+[*][b]A crowd with wishes.[/b] Play what it asks for, and it pays extra
 [*][b]Easy to Expert[/b], each with its own career
 [*][b]No risk to your saves.[/b] Careers leave your scores, XP, achievements and leaderboards as they are
 [/list]
 
-[size=5][b]Win the crowd[/b][/size]
+[size=5][b]Bosses who fight back[/b][/size]
+[center][img]https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/bosses.jpg[/img][/center]
+
 Same song, same crowd, two highways. Nail Stage Power phrases to load attacks, then [b]tilt to fire[/b]. Break their strings, kill their frets, and watch them drop to their knees.
 
-They hit back. Keith cuts the lights. Lorraine calls last orders on your attacks. Goldie paid the crowd to boo you.
+They hit back. Keith cuts the lights. Lorraine calls last orders on your attacks. Goldie paid the crowd to boo you. Lose, and they will tell you what they thought of it.
+
+[size=5][b]Get paid. Spend it badly.[/b][/size]
+Stars, requests and boss wins fill your tip jar. The shop empties it.
+
+[center][img]https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/shop.jpg[/img][/center]
+
+[list]
+[*][b]8 living highways:[/b] a town that wakes up under your notes, a black hole that swallows them, something huge in the deep that likes the song
+[*][b]3 sets of notes and 3 Stage Powers:[/b] spinning vinyl, lightning in a bottle, amps that rise and howl
+[*][b]7 boss guitars.[/b] Beat a boss, and their guitar is yours: a shovel, a skateboard, a golden harp
+[*][b]No real money, no easier songs.[/b] Just style
+[/list]
+
+[size=5][b]Be anyone. Even the boss.[/b][/size]
+Pick who plays for you, and see them live while you choose. Beat a boss, and you can play as them too. Just want to play? [b]Setlists[/b] give you a random song, a random set, or your own list in a row.
 
 [size=5][b]Got your own Guitar Hero songs?[/b][/size]
 Grab the optional file [b]Stage Hero - Own Songs[/b] instead. It is this mod [b]plus the full careers of Guitar Hero I, II and III[/b], guitar battles included. Face [b]Jon Protello[/b], [b]Count Chopula[/b] and [b]Hal Fyre[/b]. You bring the songs, it brings the rest: [url=https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md]here is how[/url].
@@ -107,7 +129,7 @@ A black window opens with the game. [b]Leave it open.[/b] The first start can ta
 
 [size=5][b]Good to know[/b][/size]
 [list]
-[*][b]This is a beta[/b] for one player on lead guitar, tested with a five-fret guitar on Windows
+[*][b]This is a beta[/b] for one player on lead guitar, tested with a five-fret guitar on one Windows PC. Slower PCs and AMD graphics cards are not tested yet, so please tell me how it runs on yours
 [*][b]Flashing lights[/b] in some boss battles. Those cannot be turned off, but the looks from the shop can: set PulsingLane to false in BepInEx\config\com.stagehero.mod.cfg, and they no longer pulse with the song. [url=https://github.com/Dipstix/StageHero/blob/main/docs/playing.md#flashing-lights]More about this[/url]
 [*][b]Not in the menu?[/b] Press F9. F8 tests your guitar
 [*][b]Hate it when bosses mess with your notes?[/b] Turn that off with ChangeYourNotes in BepInEx\config\com.stagehero.mod.cfg

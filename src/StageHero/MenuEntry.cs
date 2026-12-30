@@ -18,8 +18,8 @@ namespace StageHero;
 internal sealed class MenuEntry
 {
     private const string Name = "Stage Hero";
-    private const string TheLastSignal = "Play your way from a garage to the biggest stage there is. Seven stages, seven bosses, and a strange signal in your amp.";
-    private const string NoChanges = "Careers do not change your Stage Tour scores, XP or achievements.";
+    private const string TheLastSignal = "Play your way from a garage to the biggest stage there is. Seven stages, seven bosses, and one strange signal.";
+    private const string NoChanges = "Your scores, XP and achievements stay as they are.";
 
     // The menu has room for six items as the game makes them. Seven fit when they are a little less tall.
     private const float ItemHeight = 90f;

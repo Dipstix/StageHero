@@ -8,7 +8,7 @@
 - Requests: the crowd wants to hear a song again that you have passed, and pays $30 for it. Look for the word REQUEST in the list of your career. They never ask for more than one star above your best, and there is always a next one
 - Eight lanes that are worlds of their own: a town that wakes up under your notes, a black hole that swallows them, or something huge in the deep that likes the song
 - Three sets of notes and three looks for Stage Power, all made for Stage Hero. Everything in the shop is about looks only, and nothing in it makes a song easier
-- The guitar of every boss is a trophy. Put it on in the shop, and your character plays it in every career song: a shovel, a skateboard or a satellite dish. Some bosses leave you their lane too
+- The guitar of every boss is a trophy. Put it on in the shop, and your character plays it in every career song: a shovel, a skateboard or a golden harp. Some bosses leave you their lane too
 
 **The story**
 

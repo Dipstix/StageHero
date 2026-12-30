@@ -2,13 +2,16 @@
 
 <p align="center">
 <b>One career. Seven bosses. One strange signal in your amp.</b><br>
-Stage Hero gives <b>Stage Tour</b> on PC the career mode it does not have.<br>
-Do you have your own Guitar Hero songs? A second download has the careers of <b>Guitar Hero I, II and III</b> too, with three more bosses.
+Stage Hero turns <b>Stage Tour</b> on PC into a full career: 95 songs, a painted story, boss battles,<br>
+a shop full of living highways, and an ending you have to earn.
 </p>
 
 <p align="center">
-<a href="https://github.com/Dipstix/StageHero/releases/latest"><b>⬇ Download</b></a> ·
+<a href="https://github.com/Dipstix/StageHero/releases"><b>⬇ Download</b></a> ·
 <a href="#install">Install</a> ·
+<a href="#from-a-garage-to-the-whole-planet">The career</a> ·
+<a href="#bosses-who-fight-back">Bosses</a> ·
+<a href="#get-paid-spend-it-badly">The shop</a> ·
 <a href="#play">Play</a> ·
 <a href="#the-guitar-hero-careers">Guitar Hero careers</a> ·
 <a href="#coming-next">Coming next</a> ·
@@ -22,64 +25,96 @@ Also on <a href="https://www.nexusmods.com/stagetour/mods/33">Nexus Mods</a> ·
 <a href="https://thunderstore.io/c/stage-tour/p/Stix/Stage_Hero_Own_Songs/">Thunderstore, Own Songs</a>
 </p>
 
-![The first page of Stage Hero: The Last Signal, Guitar Hero, Guitar Hero II and Guitar Hero III side by side, each with its stages or tiers and how many songs are passed. Setlists are below them](docs/images/gh-careers.jpg)
+![Four highways from the shop in motion: every note you hit falls into a black hole, something huge swims under the notes, panes of stained glass light up, and pale faces watch from a dead television channel](docs/images/lanes.webp)
 
-*The Last Signal is ready to play. The Guitar Hero careers need your own songs.*
+*Four of the eight highways you can win or buy. All of them are alive, and all of them listen to how you play.*
 
-Tour deals you a new run every time. Stage Hero gives you careers you keep, with a fixed order, unlocks, bosses and saved progress.
+The game's own Tour mode deals you a new run every time. **Stage Hero gives you a career you keep**, with a start, a middle, seven people who want you to stop, and an end.
 
-| | The Last Signal | The Guitar Hero careers |
-|---|---|---|
-| **What** | A new career with a story of its own | The careers of Guitar Hero I, II and III, with their tiers and encores |
-| **Songs** | 95, all from Stage Tour itself | 30, 48 and 42, **from your own copies** |
-| **Bosses** | Seven, each with a trick | Three guitar battles in Guitar Hero III |
-| **You need** | Only the game | Your own songs, in the Clone Hero format |
-| **Download** | The normal zip | The zip that ends with `-own-songs`. It has The Last Signal too |
+| 95 songs | 7 stages | 7 boss battles | 8 painted scenes | 8 living highways | 4 difficulties |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| all from Stage Tour, from easy to brutal | from a garage to a festival | each with a trick of their own | with sounds, music and a moving camera | plus notes, Stage Powers and boss guitars | each with its own progress |
 
-You play all of them from the main menu, with your guitar from start to finish, on Easy, Medium, Hard and Expert. Each difficulty has its own progress. Career songs leave your scores, XP, achievements and the leaderboards alone.
+**One evening on tour:**
 
-**Pick your character** for each career, from everyone you have unlocked in Stage Tour. Beat a boss, and you can [play as them](docs/playing.md#pick-your-character) too.
+1. **Play your way up.** Pass the songs of a stage, collect stars, and watch the tips drop into your jar.
+2. **Give the crowd what it wants.** It asks for songs you have played before, and pays extra for them.
+3. **Get a note from the boss.** They have heard you. They are not happy.
+4. **Beat them on stage**, in front of one crowd that has to choose between you.
+5. **Take their guitar home**, and play as the boss from now on, if you like.
+6. **See what happens next.** The story goes on, the next venue opens, and the static in your amp gets louder.
 
-**Fill your tip jar.** Career songs earn tips, requests from the crowd earn more, and the [shop](docs/playing.md#fill-your-tip-jar) turns them into new looks for your lane, your notes and Stage Power. Each boss you beat leaves you their guitar: a shovel, a skateboard, a satellite dish. It is all play money, and nothing in the shop makes a song easier.
+All of it runs from the main menu, with your guitar from start to finish. Careers leave your scores, XP, achievements and the leaderboards alone.
 
-| Beat the boss, take the guitar | Play it your way |
-|---|---|
-| ![The shop page: the guitars of all seven bosses are trophies, and a skateboard with strings turns in the window. The tip jar has 5,100 dollars](docs/images/shop.jpg) | ![A song during Stage Power, with a lane like a gold record, notes with the grooves of vinyl, and blue fire over the lane](docs/images/looks.jpg) |
+## From a garage to the whole planet
 
-Just want to play? **Setlists** gives you a random song, a random set, or your own list of songs in a row, and there your scores count as always.
+*Your garage. Tuesday. One guitar. One amp, found in the trash. No fans. The amp hums when it's off. It hums when it's unplugged. That's probably fine.*
 
-| Pick who plays for you | Or just play some songs |
-|---|---|
-| ![The character page: Kid Kickflip, a boss who is beaten, plays a skateboard guitar in the window. The bosses after them in the list are still locked](docs/images/character.jpg) | ![The setlists page: a random set of five songs, 22 minutes, from easy to hard](docs/images/setlists.jpg) |
+![Four painted scenes of the story: a guitarist practices in a garage in the rain, Noise-Complaint Keith measures the noise at your door, a crane lifts a tour bus with a chimney, and a bus full of singers drives past a billboard with your face on it](docs/images/story.jpg)
 
-Also in it: a preview of each song, a guitar test, and two tweaks for the whole game: no intro videos, and frets that stay lit while you hold them.
-
-## The Last Signal
-
-Start in a garage with the easiest songs. Pass enough of them, and the boss of the stage turns up with a trick of their own. Beat them to open the next stage, and find out who is sending that signal.
+That is how **The Last Signal** begins. After every boss the story goes on in a painted scene with a moving camera, its own sounds, and a taste of the song that comes next: a van that only turns left, a sandwich named after you, a choir that joins the tour. Seven venues later the whole planet is listening, and maybe not only this planet. The last page shows your own tour in numbers.
 
 ![The Stage Hero career page: stage 3 is nearly done, and its boss, Last Call Lorraine, is waiting](docs/images/career.jpg)
 
-- **Seven stages** over seven venues, from easy to hard, and four secret songs
-- **A story between them**: a painted scene with its own sounds after every boss, from a garage without fans to a show for the whole planet
-- **Seven boss battles**: each boss steps up on stage, says what they think of you, and plays the song against you on a highway of their own. You both send attacks, and there is one crowd: win it over
-- **A trick for every boss** that changes how you play their song, and their own guitars and scenery
+- **Seven stages** over seven venues, from easy to hard, each with its own songs, boss and part of the story
+- **Four secret songs**, if you clear every song around them
+- **A preview of every song** while you choose, and an end of a song that counts your stars and tips one by one
 
-![A scene of the story after stage 3: They named a sandwich after you. You have 14,300 fans, the same van with a new door, and The Foreman is next](docs/images/story.jpg)
+## Bosses who fight back
 
 ![Six of the bosses with their guitars on stage: Noise-Complaint Keith, Kid Kickflip, Last Call Lorraine, The Foreman, The Choirmaster and Goldie Platinum](docs/images/bosses.jpg)
 
 *Six of the seven bosses. You meet the last one yourself.*
 
-| Meet the boss | Tilt to send your attacks |
+Each boss steps up on stage, tells you what they think of you, and plays the song against you on a highway of their own. Finish Stage Power phrases to load attacks, **tilt your guitar to fire**, and win over the crowd before the last note.
+
+They hit back. Keith cuts the lights. Lorraine calls last orders on your attacks. Goldie paid the crowd to boo you. And they remember you: come back after a loss, and they have something to say about it.
+
+| They call you out | You break their strings |
 |---|---|
-| ![Noise-Complaint Keith points at you in front of their door. The words say: stage 1, turn it down! That's it. I'm pulling the plug! Short circuit: when the highway glows, the lights go out](docs/images/intro.jpg) | ![The Choirmaster stands between the two highways, in front of a stained glass window. All five frets of the boss are crossed out, and the sign above them says dead frets](docs/images/attack.jpg) |
-| **Watch out for their tricks: Keith cuts the lights** | **Win the crowd, and win the battle** |
-| ![The stage is dark, and the far end of both highways is black. Noise-Complaint Keith plays between them, in front of a green door. The words say: broken string loaded! Tilt or press Stage Power to send it!](docs/images/lights-out.jpg) | ![The crowd is yours! Kid Kickflip is on their knees between the two highways, in front of a sign about skating](docs/images/win.jpg) |
+| ![Kid Kickflip on stage with a skateboard for a guitar. The words say: stage 2, dropping in. Try to keep up, old-timer!](docs/images/intro.jpg) | ![The Choirmaster stands between the two highways, in front of a stained glass window. All five frets of the boss are crossed out, and the sign above them says dead frets](docs/images/attack.jpg) |
+| **You win the crowd** | **You keep their guitar** |
+| ![The crowd is yours! Kid Kickflip is on their knees between the two highways, in front of a sign about skating](docs/images/win.jpg) | ![A trophy page: the guitar of Noise-Complaint Keith, made of ear defenders, turns in a spotlight. You can play as Keith now, and there is more in the tip jar](docs/images/trophy.jpg) |
+
+## Get paid. Spend it badly.
+
+Stars, requests and boss wins fill your tip jar, and the [shop](docs/playing.md#fill-your-tip-jar) empties it. Everything in it moves while you look at it, and even more when you play on it.
+
+![The shop: eight lanes in a list, and Event horizon, a black hole that pulls your notes in, turns in the window](docs/images/shop.jpg)
+
+- **Eight highways.** Main street wakes up under your notes. In the Dive bar every hit lights a bottle. On the Dead channel nobody is watching, and something watches you. The tower of the Building site grows with your streak
+- **Three sets of notes**: worn picks, spinning vinyl, and lightning in a bottle
+- **Three Stage Powers**: amps that rise and howl, a radio tower that answers, and fire that burns blue
+- **Boss guitars** that no real shop would sell you: a shovel, a skateboard, a golden harp. Seven in The Last Signal, and three more in Guitar Hero III
+
+![Event horizon in a real song, with vinyl notes and Stage Power on: the lane bends around a black hole, and blue fire burns along its edges](docs/images/looks.jpg)
+
+*The same highway in a song, with vinyl notes and Blue static fire.*
+
+It is all play money. Nothing costs real money, and nothing makes a song easier.
+
+## Be anyone. Even the boss.
+
+| Pick who plays for you | Or just play some songs |
+|---|---|
+| ![The character page: Kid Kickflip, a boss who is beaten, plays a skateboard guitar in the window. The bosses after them in the list are still locked](docs/images/character.jpg) | ![The setlists page: a random song, a random set, or a new setlist of your own](docs/images/setlists.jpg) |
+
+**Pick a character** for each career, from everyone you have unlocked in Stage Tour, and see them live while you choose. Beat a boss, and you can [play as them](docs/playing.md#pick-your-character) too.
+
+**Just want to play?** [Setlists](docs/playing.md#play-setlists) give you a random song, a random set, or your own list in a row, and there your scores count as always.
 
 ## The Guitar Hero careers
 
-Do you have the songs of **Guitar Hero I, II or III**, from your own discs or as your own Clone Hero charts? Then play those careers from start to finish in Stage Tour.
+Remember working your way up? Do you have the songs of **Guitar Hero I, II or III**, from your own discs or as your own Clone Hero charts? Then play those careers from start to finish in Stage Tour, next to The Last Signal.
+
+![The first page of Stage Hero: The Last Signal, Guitar Hero, Guitar Hero II and Guitar Hero III side by side, each with its stages or tiers and how many songs are passed. Setlists and the shop are below them](docs/images/gh-careers.jpg)
+
+| | The Last Signal | The Guitar Hero careers |
+|---|---|---|
+| **Songs** | 95, all from Stage Tour itself | 30, 48 and 42, **from your own copies** |
+| **Bosses** | Seven, each with a trick | Three guitar battles in Guitar Hero III |
+| **You need** | Only the game | Your own songs, in the Clone Hero format |
+| **Download** | The normal zip | The zip that ends with `-own-songs`. It has The Last Signal too |
 
 - **The original order**: every tier and encore where it was, with a page, unlocks and stars for each career
 - **Guitar battles**: the three bosses of Guitar Hero III play their half of the song against you. Win attacks, send them with a tilt, and empty their rock meter before the time runs out
@@ -105,7 +140,7 @@ Is a song missing? The note in that folder lists what it could not find. The [Gu
 **Stage Hero comes with no Guitar Hero songs**, and cannot help you to download any. *Guitar Hero is a trademark of its owner, who has nothing to do with this mod.*
 
 > [!NOTE]
-> This is a **beta** for one player on lead guitar, outside online parties. It was made and tested on Windows with a five-fret guitar controller, and with versions 6.0.788 and 6.0.794 of the BepInEx pack.
+> This is a **beta** for one player on lead guitar, outside online parties. It was made and tested on Windows with a five-fret guitar controller, and with versions 6.0.788 and 6.0.794 of the BepInEx pack. Slower PCs and AMD graphics cards are not tested yet, so please [tell me](https://github.com/Dipstix/StageHero/issues) how it runs on yours.
 
 > [!WARNING]
 > **Flashing lights.** In some boss battles notes flicker, lightning strikes and the stage goes dark. Be careful if you are sensitive to flashing light. The guide says [what you can turn off](docs/playing.md#flashing-lights), and what you cannot.
@@ -120,7 +155,7 @@ You need Stage Tour on Steam for Windows.
 
 1. **Open your game folder.** In Steam, right-click Stage Tour and choose **Manage → Browse local files**.
 2. **Add BepInEx**, which loads mods. Get it from [BepInExPack IL2CPP](https://thunderstore.io/c/stage-tour/p/BepInEx/BepInExPack_IL2CPP/): press **Download**, open the folder `BepInExPack` in the zip, and drag **everything in it** into the game folder. *Already using mods? Skip this step.*
-3. **Add Stage Hero.** [Download it](https://github.com/Dipstix/StageHero/releases/latest): take the normal zip, or the one that ends with `-own-songs` if you want [the Guitar Hero careers](#the-guitar-hero-careers) too. Open it, and drag its `BepInEx` folder into the game folder too.
+3. **Add Stage Hero.** [Download it](https://github.com/Dipstix/StageHero/releases): take the normal zip, or the one that ends with `-own-songs` if you want [the Guitar Hero careers](#the-guitar-hero-careers) too. Open it, and drag its `BepInEx` folder into the game folder too.
 4. **Start the game from Steam.** A black text window opens every time. **Leave it open**: closing it closes the game. The first start, and the first one after a game update, needs the internet and can take a few minutes.
 
 <details>
