@@ -5,7 +5,7 @@ namespace StageHero.Figures;
 /// <summary>Only the guitar out of the model of a boss, in the axes of the instrument that a performer of the game holds.</summary>
 public sealed class GuitarShape
 {
-    private GuitarShape(Vector3[] places, Vector3[] normals, Vector2[] texturePlaces, int[] corners) => (Places, Normals, TexturePlaces, Corners) = (places, normals, texturePlaces, corners);
+    internal GuitarShape(Vector3[] places, Vector3[] normals, Vector2[] texturePlaces, int[] corners) => (Places, Normals, TexturePlaces, Corners) = (places, normals, texturePlaces, corners);
 
     public Vector3[] Places { get; }
 

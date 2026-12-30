@@ -53,8 +53,7 @@ internal sealed class BossFigure
         _instrument = performer.GetComponentInChildren<GuitarAndBassCosmeticInfo>(true) ?? throw new InvalidOperationException($"The performer has no instrument for '{_name}'.");
         var model = files.Model;
 
-        // The people of the game are in one piece or in several. The main one is the piece with the most of our bones.
-        var pieces = _skins.OrderByDescending(skin => skin.bones.Count(bone => bone != null && model.Bones.Contains(bone.name))).ThenByDescending(skin => skin.sharedMesh.vertexCount).ToList();
+        var pieces = FigureMaker.MainFirst(_skins, model);
         _body = pieces.FirstOrDefault(skin => !FigureMaker.IsShadow(skin)) ?? throw new InvalidOperationException($"The performer has no body for '{_name}'.");
         (_bones, _atRest) = BonesOf(pieces.Prepend(_body).ToList(), model, performer, _instrument.transform);
         _shadow = pieces.FirstOrDefault(FigureMaker.IsShadow);

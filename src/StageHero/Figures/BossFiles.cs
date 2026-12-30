@@ -33,11 +33,7 @@ public sealed class BossFiles
     public static BossFiles Read(string name, bool unpacks, CancellationToken stop = default)
     {
         var times = new Timings();
-        var model = times.Of("model", () =>
-        {
-            using var file = Open(name, "figure");
-            return FigureModel.Read(file);
-        });
+        var model = times.Of("model", () => ReadModel(name));
         var textures = new List<BossTexture>();
         foreach (var (property, kind, isColor) in Kinds)
         {
@@ -48,12 +44,22 @@ public sealed class BossFiles
         return new BossFiles(name, model, textures, times);
     }
 
-    private static BossTexture ReadTexture(string name, string property, string kind, bool isColor, bool unpacks, Timings times)
+    public static FigureModel ReadModel(string name)
+    {
+        using var file = Open(name, "figure");
+        return FigureModel.Read(file);
+    }
+
+    /// <summary>One of the pictures, as it is in the file.</summary>
+    public static byte[] ReadPicture(string name, string kind)
     {
         using var file = Open(name, kind);
-        var bytes = new MemoryStream();
-        file.CopyTo(bytes);
-        var packed = bytes.ToArray();
+        return new BinaryReader(file).ReadBytes((int)file.Length);
+    }
+
+    private static BossTexture ReadTexture(string name, string property, string kind, bool isColor, bool unpacks, Timings times)
+    {
+        var packed = ReadPicture(name, kind);
         PicturePixels? pixels = null;
         if (unpacks)
         {

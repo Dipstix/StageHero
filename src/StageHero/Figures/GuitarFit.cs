@@ -1,23 +1,12 @@
-using System.Numerics;
-
 namespace StageHero.Figures;
-
-/// <summary>Moves something a little.</summary>
-/// <param name="Place">In metres.</param>
-/// <param name="Turn">In degrees around each axis.</param>
-public readonly record struct Shift(Vector3 Place, Vector3 Turn);
 
 /// <summary>
 /// How a performer holds the guitar of a boss. The game has numbers for each of its own instruments and each size of body: how the
-/// instrument hangs, and where the left hand goes on the low and on the high frets. So a guitar of ours says which of those it is most like,
-/// and what has to change after that.
+/// instrument hangs, and where the left hand goes on the low and on the high frets. So a guitar of ours says which of those it is most like.
 /// </summary>
 /// <param name="Boss">The name of the files with the guitar in them.</param>
 /// <param name="HeldLike">How the name of the game's instrument starts.</param>
-/// <param name="Hang">Of the whole instrument.</param>
-/// <param name="LowFrets">Of the left hand near the head.</param>
-/// <param name="HighFrets">Of the left hand near the body.</param>
-public sealed record GuitarFit(string Boss, string HeldLike, Shift Hang = default, Shift LowFrets = default, Shift HighFrets = default)
+public sealed record GuitarFit(string Boss, string HeldLike)
 {
     /// <summary>A guitar with six strings and a short neck.</summary>
     private const string SixStrings = "LPCustom";

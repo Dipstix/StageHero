@@ -15,8 +15,8 @@ public enum LookWindowState
 /// </summary>
 public sealed class LookWindow
 {
-    /// <summary>How many seconds a picture stays.</summary>
-    private const double Frame = 1 / 30.0;
+    /// <summary>How many seconds a picture stays. A guitar turns slowly, and its pictures are more work.</summary>
+    private const double Frame = 1 / 30.0, WholeFrame = 1 / 20.0;
 
     /// <summary>For how long the picture of the look before may still be there, so that nothing flickers if the next one is quick. Only the highway stays: a guitar under the name of another would be wrong.</summary>
     public const double Grace = 0.12;
@@ -24,6 +24,7 @@ public sealed class LookWindow
     private readonly Func<string, LookArt?> _artOf;
     private readonly Action<byte[]> _show;
     private readonly Action<string> _logError;
+    private readonly Action? _forget;
     private readonly Func<Action, Task> _run;
     private readonly byte[] _pixels = new byte[LaneFrame.Width * LaneFrame.Height * 4]; // only used by the work, or while there is none
     private readonly HashSet<LookScene> _failed = new();
@@ -35,17 +36,20 @@ public sealed class LookWindow
     private Task? _work;
     private LookScene? _working;
     private double _nextFrame;
+    private bool _mustForget;
 
     /// <param name="artOf">What there is to show of a look, by its Id, or null.</param>
     /// <param name="show">Gives a picture to the game, in the size of a <see cref="LaneFrame"/>. The points in it change after that.</param>
     /// <param name="lanes">The Ids of all lanes in the shop. They are drawn one after the other while the player looks around, because that takes a second for each.</param>
+    /// <param name="forget">Gives back the memory that is only needed while the shop is open. The floors stay.</param>
     /// <param name="run">Does work on another thread.</param>
-    public LookWindow(Func<string, LookArt?> artOf, Action<byte[]> show, Action<string> logError, IEnumerable<string> lanes, Func<Action, Task>? run = null)
+    public LookWindow(Func<string, LookArt?> artOf, Action<byte[]> show, Action<string> logError, IEnumerable<string> lanes, Action? forget = null, Func<Action, Task>? run = null)
     {
         _artOf = artOf;
         _show = show;
         _logError = logError;
         _lanes = lanes.ToList();
+        _forget = forget;
         _run = run ?? Task.Run;
     }
 
@@ -55,15 +59,17 @@ public sealed class LookWindow
     /// <param name="scene">What to show, or null while the shop is closed.</param>
     public void Update(LookScene? scene, double now)
     {
-        if (scene is null && _wanted is null) return;
+        if (scene is null && !_mustForget) return;
         if (scene != _wanted) (_wanted, _wantedSince, _nextFrame) = (scene, now, now);
+        if (_work is { IsCompleted: true }) Finish();
+        _mustForget = scene is not null || _work is not null;
         if (scene is null)
         {
             State = LookWindowState.Nothing;
+            if (!_mustForget) _forget?.Invoke(); // not before the work is done, because that still uses it
             return;
         }
 
-        if (_work is { IsCompleted: true }) Finish();
         PrepareFloor(scene.Lane);
         var floor = scene.Lane is null ? null : _floors.GetValueOrDefault(scene.Lane);
         if (_failed.Contains(scene) || _artOf(scene.Selected) is null || scene.Selected == scene.Lane && floor is { HasFailed: true })
@@ -80,9 +86,10 @@ public sealed class LookWindow
     private void Begin(LookScene scene, double now)
     {
         var lane = scene.Lane is { } id ? _floors[id] : null;
-        (_working, _nextFrame) = (scene, now + Frame);
+        var whole = ArtOf(scene.Selected)?.Whole;
+        (_working, _nextFrame) = (scene, now + (whole is null ? Frame : WholeFrame));
         var since = now - _wantedSince;
-        _work = _run(ArtOf(scene.Selected)?.Whole is { } whole ? () => whole(since, _pixels) : () => LaneFrame.Draw(lane?.Floor, ArtOf(scene.Power)?.Light?.Invoke(now), ArtOf(scene.Notes)?.Note, now, _pixels));
+        _work = _run(whole is not null ? () => whole(since, _pixels) : () => LaneFrame.Draw(lane?.Floor, ArtOf(scene.Power)?.Light?.Invoke(now), ArtOf(scene.Notes)?.Note, now, _pixels));
     }
 
     private void Finish()

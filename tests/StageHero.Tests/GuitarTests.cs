@@ -1,3 +1,4 @@
+using System.Numerics;
 using StageHero.Figures;
 using StageHero.Look;
 using StageHero.Shop;
@@ -52,7 +53,7 @@ public class GuitarTests
     {
         var white = PicturePixels.Drawn(4, 4, pixels => Array.Fill(pixels, (byte)255));
         var black = PicturePixels.Drawn(4, 4, _ => { });
-        var frame = new GuitarFrame(GuitarShape.Of(ModelOf(boss)), white, black);
+        var frame = new GuitarFrame(GuitarShape.Of(ModelOf(boss)), white, black, new GuitarRoom());
         var pixels = new byte[LaneFrame.Width * LaneFrame.Height * 4];
         var counts = new List<int>();
         foreach (var part in new[] { 0, 1 / 3.0, 1 / 2.0, 2 / 3.0 })
@@ -69,6 +70,35 @@ public class GuitarTests
 
         Assert.True(counts[0] > counts.Max() * 0.95); // it starts from the front
         Assert.True(counts.Min() < counts[0] * 0.9);
+    }
+
+    /// <summary>The left half of its colours is red and the right half green, and each triangle has one of them.</summary>
+    [Theory]
+    [InlineData(0.1f, false)]
+    [InlineData(0.1f, true)]
+    [InlineData(0, false)] // a part as thin as paper: only one side looks this way
+    [InlineData(0, true)]
+    public void What_is_nearest_is_seen(float redIsNearer, bool redComesFirst)
+    {
+        var red = new[] { new Vector3(-0.5f, -0.2f, redIsNearer), new Vector3(0.5f, -0.2f, redIsNearer), new Vector3(0, 0.3f, redIsNearer) };
+        var green = redIsNearer > 0 ? red.Select(place => place with { Z = 0 }) : red.Reverse();
+        var places = red.Concat(green).ToArray();
+        var dots = Enumerable.Range(0, 6).Select(i => new Vector2(i < 3 ? 0.1f : 0.9f, 0.5f)).ToArray();
+        var guitar = new GuitarShape(places, Enumerable.Repeat(Vector3.UnitZ, 6).ToArray(), dots, redComesFirst ? new[] { 0, 1, 2, 3, 4, 5 } : new[] { 3, 4, 5, 0, 1, 2 });
+        var colors = PicturePixels.Drawn(4, 4, pixels => { for (var i = 0; i < 16; i++) pixels[i * 4 + (i % 4 < 2 ? 0 : 1)] = 150; });
+        var frame = new GuitarFrame(guitar, colors, PicturePixels.Drawn(4, 4, _ => { }), new GuitarRoom());
+        var pixels = new byte[LaneFrame.Width * LaneFrame.Height * 4];
+        Assert.True(IsRed(0));
+        if (redIsNearer > 0) Assert.False(IsRed(GuitarFrame.Turn / 2)); // from the back
+
+        bool IsRed(double seconds)
+        {
+            frame.Draw(seconds, pixels);
+            var at = (LaneFrame.Height / 2 * LaneFrame.Width + LaneFrame.Width / 2) * 4;
+            Assert.Equal(255, pixels[at + 3]);
+            Assert.NotEqual(pixels[at], pixels[at + 1]);
+            return pixels[at] > pixels[at + 1];
+        }
     }
 
     [Fact]

@@ -37,6 +37,10 @@ internal sealed class FigureMaker
 
     public static bool IsShadow(Renderer renderer) => renderer.sharedMaterial != null && renderer.sharedMaterial.shader.name.Contains("Shadow", StringComparison.Ordinal);
 
+    /// <summary>The people of the game are in one piece or in several. The main one is the piece with the most of our bones, and not the one with the most points, which can be the hair.</summary>
+    public static List<SkinnedMeshRenderer> MainFirst(IEnumerable<SkinnedMeshRenderer> pieces, FigureModel model) =>
+        pieces.OrderByDescending(piece => piece.bones.Count(bone => bone != null && model.Bones.Contains(bone.name))).ThenByDescending(piece => piece.sharedMesh.vertexCount).ToList();
+
     /// <summary>A whole list at once, for two types that are the same numbers in the same order.</summary>
     public static Il2CppStructArray<TGame> ForGame<TOurs, TGame>(TOurs[] ours) where TOurs : struct where TGame : unmanaged
     {

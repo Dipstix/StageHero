@@ -80,7 +80,8 @@ internal sealed class SongListPanel
         _preview = new Preview(_previewStage, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
         var guitars = player.ClearPlayersGuitar is null ? Enumerable.Empty<ShopItem>() : ShopGuitars.Ready; // without that, they would never be on stage
         _shop = new ShopKeeper(ShopCatalogue.Kinds, ShopCatalogue.Items.Concat(guitars).ToList(), saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
-        _lookWindow = new LookWindow(new LookArts(pulses, ShopGuitars.Open).Of, _lookPicture.Show, Plugin.Logger.LogError, ShopCatalogue.Lanes);
+        var arts = new LookArts(pulses, ShopGuitars.Open);
+        _lookWindow = new LookWindow(arts.Of, _lookPicture.Show, Plugin.Logger.LogError, ShopCatalogue.Lanes, arts.Forget);
         if (player.Lanes is { } lanes) lanes.Wears = () => _shop.Looks;
         player.WornGuitar = () => _shop.Guitar?.Boss;
         _characters.GuitarFromShop = () => _shop.Guitar?.Name;
@@ -158,7 +159,7 @@ internal sealed class SongListPanel
         _preview.Update(_state.IsOpen && _page == ModPage.Characters ? _characters.Page : null, now);
         if (_state.IsOpen && _page == ModPage.Characters)
         {
-            var next = _characters.Show(_venuesAreOff, (page, hint) => _characterView.Show(page, hint, _preview.State, _previewStage, _notice, greenWorks, now));
+            var next = _characters.Show(_venuesAreOff, (page, hint) => _characterView.Show(page, hint, _shop.Guitar?.Name, _preview.State, _previewStage, _notice, greenWorks, now));
             if (next != ModPage.Characters) GoTo(next, now);
         }
 

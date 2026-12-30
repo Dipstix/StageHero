@@ -10,11 +10,11 @@ internal static class ShopGuitars
     public static IEnumerable<ShopItem> Ready => ShopCatalogue.Guitars.Where(guitar => BossFiles.Has(guitar.Boss!));
 
     /// <summary>Reads the guitar of a boss for its picture, on any thread.</summary>
-    public static GuitarFrame Open(string boss)
+    public static GuitarFrame Open(string boss, GuitarRoom room)
     {
-        var files = BossFiles.Read(boss, unpacks: false);
-        return new GuitarFrame(GuitarShape.Of(files.Model), Picture("color.jpg"), Picture("glow.jpg"));
-
-        PicturePixels Picture(string kind) => PicturePixels.Unpack(files.Textures.Single(texture => texture.Kind == kind).File);
+        var color = PicturePixels.UnpackHalf(BossFiles.ReadPicture(boss, "color.jpg"), room.Color);
+        var glow = PicturePixels.UnpackHalf(BossFiles.ReadPicture(boss, "glow.jpg"), room.Glow);
+        (room.Color, room.Glow) = (color.Bytes, glow.Bytes);
+        return new GuitarFrame(GuitarShape.Of(BossFiles.ReadModel(boss)), color, glow, room);
     }
 }

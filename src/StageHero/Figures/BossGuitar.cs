@@ -10,9 +10,6 @@ namespace StageHero.Figures;
 /// <remarks>Everything that can go wrong comes before <see cref="PutOn"/>, or is taken back by it.</remarks>
 internal sealed class BossGuitar
 {
-    // What the game calls the places that move the instrument and the left hand.
-    private const string Hang = "GuitarIK_base_offset", LowFrets = "GuitarIK_lowerfret_offset", HighFrets = "GuitarIK_upperfret_offset";
-
     /// <summary>How many there are now, for the log. More than one during a song, or any after it, would be a mistake.</summary>
     public static int Count { get; private set; }
 
@@ -23,7 +20,6 @@ internal sealed class BossGuitar
     private readonly Renderer[] _usual;
     private readonly SkinnedMeshRenderer _body;
     private readonly SkinnedMeshRenderer? _shadow;
-    private readonly (Transform Thing, Shift Shift)[] _shifts;
     private readonly Timings _times = new();
     private readonly Mesh _mesh;
     private readonly Material _look;
@@ -35,17 +31,14 @@ internal sealed class BossGuitar
         (_performer, _fit) = (performer, fit);
         _instrument = (performer.GetComponentInChildren<GuitarAndBassCosmeticInfo>(true) ?? throw new InvalidOperationException("The performer has no instrument.")).transform;
         _usual = _instrument.GetComponentsInChildren<Renderer>(true).Where(part => part.enabled).ToArray();
-        var skins = performer.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(skin => skin.sharedMesh != null && !skin.transform.IsChildOf(_instrument)).OrderByDescending(skin => skin.sharedMesh.vertexCount).ToList();
+        var files = BossFiles.Read(fit.Boss, unpacks: false);
+        var skins = FigureMaker.MainFirst(performer.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(skin => skin.sharedMesh != null && !skin.transform.IsChildOf(_instrument)), files.Model);
         _body = skins.FirstOrDefault(skin => !FigureMaker.IsShadow(skin)) ?? throw new InvalidOperationException("The performer has no body.");
         _shadow = skins.FirstOrDefault(FigureMaker.IsShadow);
-        var all = performer.GetComponentsInChildren<Transform>(true);
-        _shifts = new[] { (Hang, fit.Hang), (LowFrets, fit.LowFrets), (HighFrets, fit.HighFrets) }
-            .Select(shift => (all.FirstOrDefault(thing => thing.name == shift.Item1) ?? throw new InvalidOperationException($"The performer has no {shift.Item1}."), shift.Item2)).ToArray();
 
         (_isThere, Count) = (true, Count + 1);
         try
         {
-            var files = BossFiles.Read(fit.Boss, unpacks: false);
             _mesh = _times.Of("mesh", () => MeshOf(GuitarShape.Of(files.Model)));
             _look = _maker.Paint(fit.Boss, _body.sharedMaterial);
             _times.Of("textures", () => { foreach (var texture in files.Textures) _look.SetTexture(texture.Property, _maker.TextureOf(fit.Boss, texture)); });
@@ -71,12 +64,6 @@ internal sealed class BossGuitar
         try
         {
             HoldLike(_fit.HeldLike);
-            foreach (var (thing, (place, turn)) in _shifts)
-            {
-                thing.localPosition += new Vector3(place.X, place.Y, place.Z);
-                thing.localEulerAngles += new Vector3(turn.X, turn.Y, turn.Z);
-            }
-
             _maker.Place(_mesh, _body, _look).SetParent(_instrument, false);
             if (_shadow != null) _maker.Place(_mesh, _shadow, _shadow.sharedMaterial).SetParent(_instrument, false);
             foreach (var part in _usual) part.enabled = false;

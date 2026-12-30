@@ -145,6 +145,17 @@ public sealed class ShopPageTests : IDisposable
         var page = new ShopPage(_book, ShopCatalogue.Kinds, ShopCatalogue.Guitars.Take(1), new[] { new StageBoss("keith", "Keith", "", "Tour", IsBeaten: true) });
         Assert.Equal((ShopTexts.HowGuitarsWork, CharacterTexts.VenuesAreOff), (ShopTexts.Hint(page, venuesAreOff: false), ShopTexts.Hint(page, venuesAreOff: true)));
         Assert.Equal(ShopTexts.OnlyCareers, ShopTexts.Hint(Page(), venuesAreOff: true)); // the lanes are there without venues
+        Assert.DoesNotContain("You play", ShopTexts.HowGuitarsWork); // it is also there for a guitar that is locked
+    }
+
+    /// <summary>Some names are more than one thing, such as "Ear defenders".</summary>
+    [Fact]
+    public void What_green_did_is_said_without_counting_the_things()
+    {
+        var item = ShopCatalogue.Guitars[0];
+        var kind = ShopCatalogue.Kinds.Single(kind => kind.Id == item.Kind);
+        Assert.Equal($"On stage from your next career song on: {item.Name}.", ShopTexts.After(ShopStep.PutOn, item, kind));
+        Assert.Equal($"Yours, and on stage from your next career song on: {item.Name}.", ShopTexts.After(ShopStep.Bought, item, kind));
     }
 
     private ShopPage Page() => new(_book, Kinds, Items, new[] { new StageBoss("keith", "Keith", "", "Tour", IsBeaten: false) });
@@ -376,7 +387,7 @@ public sealed class ShopKeeperTests : IDisposable
         Assert.False(_shop.Refuse());
         _shop.Take();
         Assert.Equal((ShopStep.Bought, 20), (_shop.Take(), _shop.Money));
-        Assert.Contains("Garage is yours", _messages.Text);
+        Assert.Equal("Yours, and on stage from your next career song on: Garage.", _messages.Text);
         _shop.Take();
         Assert.Contains("Stage Tour's own lane again", _messages.Text);
         Assert.True(_shop.Press(MenuButton.Down, MenuPhase.Press));

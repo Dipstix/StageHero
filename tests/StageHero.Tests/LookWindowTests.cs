@@ -1,3 +1,4 @@
+using StageHero.Figures;
 using StageHero.Look;
 using StageHero.Looks;
 using StageHero.Shop;
@@ -124,11 +125,12 @@ public class LookWindowTests
     private bool _isSlow;
     private int _shown;
     private int _floors;
+    private int _forgotten;
 
     public LookWindowTests()
     {
         foreach (var id in new[] { "a", "b" }) _art[id] = new LookArt { Floor = () => { _floors++; return LaneFrameTests.MakeFloor((_, _) => (1, 2, 3)); } };
-        _window = new LookWindow(id => _art.GetValueOrDefault(id), _ => _shown++, _errors.Add, new[] { "a", "b" }, Run);
+        _window = new LookWindow(id => _art.GetValueOrDefault(id), _ => _shown++, _errors.Add, new[] { "a", "b" }, () => _forgotten++, Run);
     }
 
     [Theory]
@@ -197,7 +199,7 @@ public class LookWindowTests
     [Fact]
     public void The_real_looks_have_art_that_is_the_same_as_on_the_highway()
     {
-        var arts = new LookArts(pulses: true, _ => throw new InvalidOperationException());
+        var arts = new LookArts(pulses: true, (_, _) => throw new InvalidOperationException());
         Assert.All(LookCatalogue.Ready, look => Assert.NotNull(arts.Of(look.Id)));
         Assert.Null(arts.Of("notes.unknown"));
 
@@ -217,7 +219,7 @@ public class LookWindowTests
     [InlineData(false)]
     public void Every_light_moves_in_the_window_and_begins_again_unless_the_player_does_not_want_that(bool pulses)
     {
-        var arts = new LookArts(pulses, _ => throw new InvalidOperationException());
+        var arts = new LookArts(pulses, (_, _) => throw new InvalidOperationException());
         Assert.All(PowerArt.Ids, id =>
         {
             var times = Enumerable.Range(0, 20 * 30).Select(i => arts.Of(id)!.Light!(1000 + i / 30.0)).ToList();
@@ -263,6 +265,67 @@ public class LookWindowTests
         Assert.Equal(LookWindowState.Shown, _window.State);
         _window.Update(Lane("a"), 3);
         Assert.Equal(LookWindowState.Loading, _window.State);
+    }
+
+    [Fact]
+    public void A_lane_is_never_seen_under_the_name_of_a_guitar()
+    {
+        _art["guitar"] = new LookArt { Whole = (_, _) => { } };
+        MakeFloors();
+        _window.Update(Lane("a"), 1);
+        Assert.Equal(LookWindowState.Shown, _window.State);
+        _isSlow = true;
+        _window.Update(new LookScene("guitar", null, null, null), 2);
+        Assert.Equal(LookWindowState.Loading, _window.State);
+    }
+
+    [Fact]
+    public void A_guitar_gets_fewer_pictures_because_each_is_more_work()
+    {
+        _art["guitar"] = new LookArt { Whole = (_, _) => { } };
+        for (var frame = 0; frame < 120; frame++) _window.Update(new LookScene("guitar", null, null, null), frame / 120.0);
+        Assert.InRange(_shown, 17, 21);
+    }
+
+    [Fact]
+    public void Each_guitar_has_its_own_picture_and_all_share_the_memory_until_the_shop_closes()
+    {
+        var opened = new List<(string Boss, GuitarRoom Room)>();
+        var place = new System.Numerics.Vector3[] { new(0, 0, 0), new(1, 0, 0), new(0, 1, 0) };
+        var dots = PicturePixels.Drawn(4, 4, _ => { });
+        var arts = new LookArts(pulses: true, (boss, room) =>
+        {
+            opened.Add((boss, room));
+            return new GuitarFrame(new GuitarShape(place, place, new System.Numerics.Vector2[3], new[] { 0, 1, 2 }), dots, dots, room);
+        });
+        var (keith, goldie) = (arts.Of("guitar.keith")!.Whole!, arts.Of("guitar.goldie")!.Whole!);
+        var pixels = new byte[LaneFrame.Width * LaneFrame.Height * 4];
+        foreach (var paint in new[] { keith, keith, goldie, goldie }) paint(0, pixels);
+        Assert.Equal(new[] { "keith", "goldie" }, opened.Select(guitar => guitar.Boss));
+        Assert.Same(opened[0].Room, opened[1].Room);
+
+        arts.Forget();
+        goldie(0, pixels);
+        Assert.Equal("goldie", opened[2].Boss);
+        Assert.NotSame(opened[0].Room, opened[2].Room);
+    }
+
+    [Fact]
+    public void What_only_the_open_shop_needs_is_forgotten_once_and_never_during_the_work()
+    {
+        _window.Update(null, 0);
+        Assert.Equal(0, _forgotten); // there was nothing yet
+        _isSlow = true;
+        _window.Update(Lane("a"), 1);
+        _waiting[0].SetResult(); // the floor
+        _window.Update(Lane("a"), 2);
+        _window.Update(null, 3);
+        _window.Update(null, 4);
+        Assert.Equal(0, _forgotten); // the picture is still being made
+        foreach (var work in _waiting.Skip(1)) work.SetResult();
+        _window.Update(null, 5);
+        _window.Update(null, 6);
+        Assert.Equal((1, 0), (_forgotten, _shown));
     }
 
     [Fact]

@@ -22,9 +22,10 @@ internal sealed class CharacterView
 
     /// <summary>Shows the page. Like the campaign page it is only worked out again if it changed, or once a second.</summary>
     /// <param name="hint">The line below the page while there is no message.</param>
-    public void Show(CharacterPage page, string hint, PreviewState preview, PreviewStage stage, Notice notice, bool greenWorks, double now)
+    /// <param name="fromShop">The name of the guitar that the player has from the shop, or null.</param>
+    public void Show(CharacterPage page, string hint, string? fromShop, PreviewState preview, PreviewStage stage, Notice notice, bool greenWorks, double now)
     {
-        var wanted = (page, page.Selected, page.Pick, hint, preview, notice.Read(), greenWorks, (Screen.width, Screen.height, (long)now));
+        var wanted = (page, page.Selected, page.Pick, (hint, fromShop), preview, notice.Read(), greenWorks, (Screen.width, Screen.height, (long)now));
         if (wanted.Equals(_drawn)) return;
         _drawn = wanted;
 
@@ -40,7 +41,7 @@ internal sealed class CharacterView
 
         var side = new Rect(left + PageParts.ContentWidth - PageParts.SideWidth, PageParts.ListTop, PageParts.SideWidth, PageParts.Bottom - PageParts.ListTop - ChoicesHeight - 8f);
         DrawPerson(page, side);
-        DrawChoices(page, new Rect(side.x, side.yMax + 8f, side.width, ChoicesHeight));
+        DrawChoices(page, fromShop, new Rect(side.x, side.yMax + 8f, side.width, ChoicesHeight));
         if (notice.Text != "") PageParts.Message(_sheet, left, notice.Text, Notice.Look(notice.Tone));
         else PageParts.Hint(_sheet, left, hint);
 
@@ -113,14 +114,15 @@ internal sealed class CharacterView
     }
 
     /// <summary>The outfit and the guitar, each next to the button that changes it.</summary>
-    private void DrawChoices(CharacterPage page, Rect box)
+    private void DrawChoices(CharacterPage page, string? fromShop, Rect box)
     {
         _sheet.Box(box, Colors.Panel, Colors.Line);
-        var (outfit, guitar) = page.Boss is null ? page.Names : (CharacterTexts.OwnOutfit, CharacterTexts.OwnGuitar);
-        var usual = page.Boss is null ? "From Stage Tour" : "Only this one";
-        DrawChoice(Icon.Blue, page.CanChangeOutfit, "OUTFIT", outfit, page.Person is { } person ? $"{page.OutfitNumber} of {person.Outfits.Count}" : usual, box.y + 6f, 44f);
+        var outfit = page.Boss is null ? page.Names.Outfit : CharacterTexts.OwnOutfit;
+        var (guitar, from, pick) = CharacterTexts.Guitar(page, fromShop);
+        DrawChoice(Icon.Blue, page.CanChangeOutfit, "OUTFIT", outfit, page.Person is { } person ? $"{page.OutfitNumber} of {person.Outfits.Count}" : page.Boss is null ? CharacterTexts.AsUsual : CharacterTexts.OnlyThis, box.y + 6f, 44f);
         _sheet.Fill(new Rect(box.x + 24f, box.y + 92f, box.width - 48f, 2f), Colors.Line);
-        DrawChoice(Icon.Yellow, page.CanChangeGuitar, "GUITAR", guitar, page.Person is null ? usual : page.Guitar is null ? "Your usual one" : $"{page.GuitarNumber} of {page.GuitarCount}", box.y + 100f, 78f);
+        DrawChoice(Icon.Yellow, page.CanChangeGuitar, "GUITAR", guitar, from, box.y + 100f, 78f);
+        if (pick is not null) _sheet.Text(new Rect(box.x + 88f, box.y + 168f, box.width - 112f, 52f), pick, Typeface.Body, 22, Colors.Dim, TextAnchor.UpperLeft, wrap: true);
 
         // The names of some guitars are long, so there is room for two lines.
         void DrawChoice(Icon button, bool works, string label, string name, string note, float y, float height)

@@ -254,6 +254,11 @@ def _room(body, uvs):
     much = np.bincount(piece, np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / 2, count)
     least = 14 * much.sum() * 1.7 / SIZE ** 2
     room *= np.clip(np.sqrt(least / np.maximum(1e-14, much)), 1.0, 5.0)[piece]
+    # The strings of a guitar are long and narrow. They need some dots across them, or they would be black in places
+    low, high = np.full((count, 2), np.inf, np.float32), np.full((count, 2), -np.inf, np.float32)
+    np.minimum.at(low, np.repeat(piece, 3), flat.reshape(-1, 2)), np.maximum.at(high, np.repeat(piece, 3), flat.reshape(-1, 2))
+    across = much[piece] / np.maximum(1e-9, np.linalg.norm(high - low, axis=1)[piece]) * SIZE / math.sqrt(much.sum() * 1.7)
+    room = np.where(held & (front <= 0.3), room * np.clip(3 / np.maximum(1e-6, across), 1.0, 4.0), room)
     print(f"RESULT the face has {(uvs.reshape(-1, 3, 2)[head > 0.5].size)} corners, {np.mean(room < 0.5):.2f} of the triangles are hardly seen")
     return room
 

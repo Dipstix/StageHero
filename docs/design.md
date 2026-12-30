@@ -281,12 +281,12 @@ Our own looks for the highway, for the notes and for Stage Power. They change wh
 The guitars of the bosses are trophies too: free once the player has beaten them, and then the player's own character can have them in the songs of our careers. None of them is for sale.
 
 - Every figure holds its guitar with the bone that the game's instrument is, so the guitar comes off without a part of the boss (`GuitarShape`). It hangs on the player's usual instrument, which is hidden.
-- The game knows for each of its instruments and each size of body how it hangs and where the left hand goes. `GuitarFit` says for each of ours which one it is held like, and what has to change after that. So the hands are the same whatever guitar the player has in Stage Tour.
-- The character page has a guitar for each career, and the shop has one for all of them. The one from the shop is played, and what was picked on that page stays saved under it. Both pages say so in the line below, and the first page names the guitar. Someone who plays as a boss keeps the guitar of that boss.
-- In the window of the shop the guitar turns around its neck. That is painted by the mod from the same model and pictures (`GuitarFrame`), on the other thread like the lanes, so it takes nothing from the game. It starts with the front each time that it is selected, and the back passes quickly.
+- The game knows for each of its instruments and each size of body how it hangs and where the left hand goes. `GuitarFit` says for each of ours which one it is held like. So the hands are the same whatever guitar the player has in Stage Tour.
+- The character page has a guitar for each career, and the shop has one for all of them. The one from the shop is played, and what was picked on that page stays saved under it. Both pages say so in the line below, the character page shows the one from the shop with the pick under it, and the first page names the guitar. Someone who plays as a boss keeps the guitar of that boss.
+- In the window of the shop the guitar turns around its neck. That is painted by the mod from the same model and pictures (`GuitarFrame`), on the other thread like the lanes, 20 times a second. That takes about a quarter of one core and 17 MB, and the memory is given back when the shop closes. It starts with the front each time that it is selected, and the back passes quickly.
 - The three of Guitar Hero III are only in the build for your own songs, like the bosses.
 - If anything fails, the player has their usual guitar in that song. Nothing goes into the profile.
-- To try one without the shop, start the game with the environment variable `STAGEHERO_GUITAR` set to the name of a boss's files, such as `kickflip`. With `kickflip SG` it is held like an instrument of the game whose name starts with SG.
+- To try one without the shop, start the game with the environment variable `STAGEHERO_GUITAR` set to the name of a boss's files, such as `kickflip`. With `kickflip SG` it is held like an instrument of the game whose name starts with SG. This goes before the guitar from the shop, and it also works for the guitar of a boss that is not beaten yet.
 
 ## Setlists
 

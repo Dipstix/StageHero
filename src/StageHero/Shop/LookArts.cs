@@ -11,12 +11,13 @@ public sealed class LookArts
     private const double BeatsASecond = 1.2;
 
     private readonly Dictionary<string, LookArt> _all;
-    private readonly Func<string, GuitarFrame> _open;
-    private (string Boss, GuitarFrame Frame)? _guitar; // only the last one, because each takes 25 MB
+    private readonly Func<string, GuitarRoom, GuitarFrame> _open;
+    private (string Boss, GuitarFrame Frame)? _guitar; // only the last one, because they share the room
+    private GuitarRoom? _room;
 
     /// <param name="pulses">False for a light that does not pulse.</param>
     /// <param name="open">Reads the guitar of a boss. This is called on another thread.</param>
-    public LookArts(bool pulses, Func<string, GuitarFrame> open)
+    public LookArts(bool pulses, Func<string, GuitarRoom, GuitarFrame> open)
     {
         _open = open;
         _all = LaneArt.Ids.ToDictionary(id => id, id => new LookArt { Floor = () => FloorOf(id) });
@@ -28,14 +29,17 @@ public sealed class LookArts
     /// <summary>What there is to show of a look, by its Id, or null if there is nothing yet.</summary>
     public LookArt? Of(string id) => _all.GetValueOrDefault(id);
 
+    /// <summary>Gives back the memory for the guitar. Only while none is painted.</summary>
+    public void Forget() => (_guitar, _room) = (null, null);
+
     private static (byte, byte, byte) ColorOf(Paint paint) => ((byte)paint.Red, (byte)paint.Green, (byte)paint.Blue);
 
     private GuitarFrame FrameOf(string boss)
     {
         if (_guitar?.Boss != boss)
         {
-            _guitar = null; // two at once are not needed
-            _guitar = (boss, _open(boss));
+            _guitar = null; // if the next one fails, its room does not have this one any more
+            _guitar = (boss, _open(boss, _room ??= new GuitarRoom()));
         }
 
         return _guitar.Value.Frame;

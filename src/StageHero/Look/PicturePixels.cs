@@ -18,7 +18,36 @@ public sealed record PicturePixels(int Width, int Height, byte[] Bytes, int Copi
 
     /// <summary>Throws if it is not a picture, or if Windows cannot do this.</summary>
     /// <param name="file">A PNG or JPG file.</param>
-    public static PicturePixels Unpack(byte[] file)
+    public static PicturePixels Unpack(byte[] file) => Open(file, (picture, width, height) =>
+    {
+        var (length, copies) = SizeOf(width, height);
+        var pixels = new byte[length];
+        CopyTo(pixels, picture, 0, width, height);
+        SwapRedAndBlue(pixels.AsSpan(0, width * height * 4));
+        AddSmaller(pixels, width, height);
+        return new PicturePixels(width, height, pixels, copies);
+    });
+
+    /// <summary>The same picture, half as wide and high and without smaller copies. It goes through the big one in strips, so that takes hardly any memory of ours.</summary>
+    /// <param name="room">Bytes to use again, or null. If they are too few, the picture gets its own.</param>
+    public static PicturePixels UnpackHalf(byte[] file, byte[]? room) => Open(file, (picture, width, height) =>
+    {
+        const int strip = 32;
+        var (halfWidth, halfHeight) = (width / 2, height / 2);
+        var pixels = room is not null && room.Length >= halfWidth * halfHeight * 4 ? room : new byte[halfWidth * halfHeight * 4];
+        var rows = new byte[width * strip * 4];
+        for (var low = 0; low < halfHeight; low += strip / 2)
+        {
+            var count = Math.Min(strip / 2, halfHeight - low);
+            CopyTo(rows, picture, height - (low + count) * 2, width, count * 2);
+            SwapRedAndBlue(rows);
+            Halve(rows, 0, width, count * 2, pixels, low * halfWidth * 4);
+        }
+
+        return new PicturePixels(halfWidth, halfHeight, pixels, 1);
+    });
+
+    private static PicturePixels Open(byte[] file, Func<IntPtr, int, int, PicturePixels> read)
     {
         Check(Started.Value);
         var stream = SHCreateMemStream(file, (uint)file.Length);
@@ -29,12 +58,7 @@ public sealed record PicturePixels(int Width, int Height, byte[] Bytes, int Copi
             Check(GdipCreateBitmapFromStream(stream, out picture));
             Check(GdipGetImageWidth(picture, out var width));
             Check(GdipGetImageHeight(picture, out var height));
-            var (length, copies) = SizeOf(width, height);
-            var pixels = new byte[length];
-            CopyTo(pixels, picture, width, height);
-            SwapRedAndBlue(pixels.AsSpan(0, width * height * 4));
-            AddSmaller(pixels, width, height);
-            return new PicturePixels(width, height, pixels, copies);
+            return read(picture, width, height);
         }
         finally
         {
@@ -66,7 +90,8 @@ public sealed record PicturePixels(int Width, int Height, byte[] Bytes, int Copi
         return (bytes, copies);
     }
 
-    private static void CopyTo(byte[] pixels, IntPtr picture, int width, int height)
+    /// <param name="top">The first row to copy, counted from the highest one.</param>
+    private static void CopyTo(byte[] pixels, IntPtr picture, int top, int width, int height)
     {
         var pinned = GCHandle.Alloc(pixels, GCHandleType.Pinned);
         try
@@ -74,8 +99,8 @@ public sealed record PicturePixels(int Width, int Height, byte[] Bytes, int Copi
             // Windows has the highest row first, so it begins at our last one and goes back.
             var stride = width * 4;
             var data = new BitmapData { Width = width, Height = height, Stride = -stride, Format = WithAlpha, Start = pinned.AddrOfPinnedObject() + stride * (height - 1) };
-            var all = new Area { Width = width, Height = height };
-            Check(GdipBitmapLockBits(picture, ref all, Read | IntoOurs, WithAlpha, ref data));
+            var area = new Area { Y = top, Width = width, Height = height };
+            Check(GdipBitmapLockBits(picture, ref area, Read | IntoOurs, WithAlpha, ref data));
             Check(GdipBitmapUnlockBits(picture, ref data));
         }
         finally { pinned.Free(); }
@@ -92,21 +117,25 @@ public sealed record PicturePixels(int Width, int Height, byte[] Bytes, int Copi
         while (width > 1 || height > 1)
         {
             var to = from + width * height * 4;
-            var (nextWidth, nextHeight) = (Math.Max(1, width / 2), Math.Max(1, height / 2));
-            var (right, up) = (width > 1 ? 4 : 0, height > 1 ? width * 4 : 0);
-            for (var y = 0; y < nextHeight; y++)
-            {
-                var source = from + y * 2 * width * 4;
-                var target = to + y * nextWidth * 4;
-                for (var x = 0; x < nextWidth; x++, source += 8, target += 4)
-                for (var part = 0; part < 4; part++)
-                {
-                    var at = source + part;
-                    pixels[target + part] = (byte)(pixels[at] + pixels[at + right] + pixels[at + up] + pixels[at + right + up] + 2 >> 2);
-                }
-            }
+            Halve(pixels, from, width, height, pixels, to);
+            (from, width, height) = (to, Math.Max(1, width / 2), Math.Max(1, height / 2));
+        }
+    }
 
-            (from, width, height) = (to, nextWidth, nextHeight);
+    private static void Halve(byte[] pixels, int from, int width, int height, byte[] smaller, int to)
+    {
+        var (nextWidth, nextHeight) = (Math.Max(1, width / 2), Math.Max(1, height / 2));
+        var (right, up) = (width > 1 ? 4 : 0, height > 1 ? width * 4 : 0);
+        for (var y = 0; y < nextHeight; y++)
+        {
+            var source = from + y * 2 * width * 4;
+            var target = to + y * nextWidth * 4;
+            for (var x = 0; x < nextWidth; x++, source += 8, target += 4)
+            for (var part = 0; part < 4; part++)
+            {
+                var at = source + part;
+                smaller[target + part] = (byte)(pixels[at] + pixels[at + right] + pixels[at + up] + pixels[at + right + up] + 2 >> 2);
+            }
         }
     }
 

@@ -9,7 +9,7 @@ public static class ShopTexts
     public const string OnlyCareers = "Only career songs pay, and only they show your looks. Setlists and quickplay do neither.";
 
     /// <summary>The character page has a guitar for each career too. This one goes first.</summary>
-    public const string HowGuitarsWork = "In career songs you play this in place of the guitar on the character page. If you play as a boss, you play theirs.";
+    public const string HowGuitarsWork = "The guitar you put on here is played in career songs, in place of the one on the character page. A boss plays their own.";
 
     public const string HowToEarn = "Each new star in a career song puts $10 in the tip jar, on every difficulty. The first win against each boss puts in $50.";
 
@@ -43,8 +43,8 @@ public static class ShopTexts
         var item = page.Item;
         return page.StateOf(item) switch
         {
-            ItemState.Worn => $"You have this on stage in every career. Without it you have {page.Kind.Usual}.",
-            ItemState.Owned => $"{(item.Boss is null ? "This is yours" : page.BossOf(item) is { } boss ? $"Your trophy for beating {boss.Name}" : "This trophy is yours")}. Put it on to see it in every career.",
+            ItemState.Worn => $"You have this on stage in career songs. Without it you have {page.Kind.Usual}.",
+            ItemState.Owned => $"{(item.Boss is null ? "This is yours" : page.BossOf(item) is { } boss ? $"Your trophy for beating {boss.Name}" : "This trophy is yours")}. Put it on to see it in career songs.",
             ItemState.Locked => $"Beat {page.BossOf(item)!.Name} in {page.BossOf(item)!.Career}, on any difficulty, and this trophy is yours.",
             ItemState.TooDear => $"{Tips.Money(item.Price)}. You need {Tips.Money(item.Price - money)} more.",
             _ => $"{Tips.Money(item.Price)}. Then {Tips.Money(money - item.Price)} is left in the tip jar.",
@@ -64,8 +64,8 @@ public static class ShopTexts
     /// <returns>What to tell the player, or null for nothing.</returns>
     public static string? After(ShopStep step, ShopItem item, ShopKind kind) => step switch
     {
-        ShopStep.Bought => $"{item.Name} is yours, and it is on stage from your next career song on.",
-        ShopStep.PutOn => $"{item.Name} is on stage from your next career song on.",
+        ShopStep.Bought => $"Yours, and on stage from your next career song on: {item.Name}.",
+        ShopStep.PutOn => $"On stage from your next career song on: {item.Name}.",
         ShopStep.TookOff => $"You have {kind.Usual} again.",
         _ => null,
     };

@@ -115,6 +115,25 @@ public class FigureTests
         Assert.Equal(new byte[] { 0, 0, 255, 255, 255, 255, 255, 255, 255, 0, 0, 255, 0, 255, 0, 255, 128, 128, 128, 255 }, picture.Bytes);
     }
 
+    /// <summary>The same as the first smaller copy of the whole one, also in a room that is too big.</summary>
+    [Theory]
+    [InlineData("keith.color.jpg")]
+    [InlineData("keith.kinds.png")]
+    public void A_picture_can_be_unpacked_at_half_its_size(string name)
+    {
+        var assembly = typeof(FigureTests).Assembly;
+        using var file = assembly.GetManifestResourceStream(assembly.GetManifestResourceNames().Single(each => each.EndsWith(name, StringComparison.Ordinal)))!;
+        var bytes = new BinaryReader(file).ReadBytes((int)file.Length);
+        var whole = PicturePixels.Unpack(bytes);
+        var length = whole.Width / 2 * (whole.Height / 2) * 4;
+        var room = new byte[length + 10];
+        var half = PicturePixels.UnpackHalf(bytes, room);
+        Assert.Same(room, half.Bytes);
+        Assert.Equal((whole.Width / 2, whole.Height / 2, 1), (half.Width, half.Height, half.Copies));
+        Assert.True(whole.Bytes.AsSpan(whole.Width * whole.Height * 4, length).SequenceEqual(room.AsSpan(0, length)));
+        Assert.Equal(length, PicturePixels.UnpackHalf(bytes, new byte[10]).Bytes.Length);
+    }
+
     [Fact]
     public void Another_file_is_not_a_picture() => Assert.Throws<InvalidDataException>(() => PicturePixels.Unpack(new byte[100]));
 

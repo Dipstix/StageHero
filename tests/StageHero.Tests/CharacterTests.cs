@@ -365,9 +365,9 @@ public class CharacterTextsTests
         Assert.Equal("On stage in The Last Signal: your usual character.", OnStage(new Pick(null, null)));
         Assert.Equal("On stage in The Last Signal: Fraser Strathmore, Rustbelt Drifter.", OnStage(new Pick("f2", "g")));
         Assert.Equal("On stage in The Last Signal: Eve.", OnStage(new Pick("e", null)));
-        Assert.Equal("On stage in The Last Signal: Eve, with your usual guitar, because your pick is no longer unlocked.", OnStage(new Pick("e", "gone")));
-        Assert.Equal("On stage in The Last Signal: your usual character, because Zed - Night Owl is no longer unlocked.", OnStage(new Pick("z", "g")));
-        Assert.Equal("On stage in The Last Signal: your usual character, because your pick is no longer unlocked.", OnStage(new Pick("unknown", "g")));
+        Assert.Equal("On stage in The Last Signal: Eve, with your usual guitar, because your pick is locked.", OnStage(new Pick("e", "gone")));
+        Assert.Equal("On stage in The Last Signal: your usual character, because Zed - Night Owl is locked.", OnStage(new Pick("z", "g")));
+        Assert.Equal("On stage in The Last Signal: your usual character, because your pick is locked.", OnStage(new Pick("unknown", "g")));
     }
 
     /// <summary>It goes before the one that they picked, so it does not matter whether they still have that. A boss plays only their own.</summary>
@@ -376,13 +376,33 @@ public class CharacterTextsTests
     {
         Assert.Equal("On stage in The Last Signal: your usual character. Guitar: The shovel.", OnStage(null, "The shovel"));
         Assert.Equal("On stage in The Last Signal: Eve. Guitar: The shovel.", OnStage(new Pick("e", "gone"), "The shovel"));
+        Assert.Equal("On stage in The Last Signal: your usual character, because Zed - Night Owl is locked. Guitar: The shovel.", OnStage(new Pick("z", "g"), "The shovel"));
+        Assert.Equal("On stage in The Last Signal: your usual character, because the boss you picked is not available now. Guitar: The shovel.", OnStage(new Pick(null, null, "gone"), "The shovel"));
         Assert.Null(CharacterTexts.Missing(new Pick("e", "gone"), Closet, NameOf, "The shovel"));
         Assert.NotNull(CharacterTexts.Missing(new Pick("z", "gone"), Closet, NameOf, "The shovel"));
 
         var closet = Closet with { Bosses = new[] { new StageBoss("keith", "Keith", "", "Tour", IsBeaten: true) } };
         var keith = new Pick(null, null, "keith");
         Assert.Equal("On stage in The Last Signal: Keith.", CharacterTexts.OnStage(Campaign.TheLastSignal, keith, closet, NameOf, "The shovel"));
-        Assert.DoesNotContain("The shovel", CharacterTexts.Hint(new CharacterPage(Campaign.TheLastSignal, closet, keith), null, venuesAreOff: false, "The shovel"));
+        var page = new CharacterPage(Campaign.TheLastSignal, closet, keith);
+        Assert.DoesNotContain("The shovel", CharacterTexts.Hint(page, null, venuesAreOff: false, "The shovel"));
+        Assert.Equal((CharacterTexts.OwnGuitar, CharacterTexts.OnlyThis, null), CharacterTexts.Guitar(page, "The shovel"));
+    }
+
+    [Fact]
+    public void The_page_shows_the_guitar_that_is_played_and_the_pick_under_it()
+    {
+        var (first, person, usual) = (Page(new Pick(null, null), 2), Page(new Pick("f1", null), 2), Page(null, 2).Names.Guitar);
+        Assert.Equal((usual, "From Stage Tour", null), CharacterTexts.Guitar(first, null));
+        Assert.Equal(("The shovel", "From the shop", null), CharacterTexts.Guitar(first, "The shovel"));
+        Assert.Equal((usual, "Your usual one", null), CharacterTexts.Guitar(person, null));
+        Assert.Equal(("The shovel", "From the shop", $"Your pick: {usual}"), CharacterTexts.Guitar(person, "The shovel"));
+        person.Press(MenuButton.Yellow, MenuPhase.Press);
+        Assert.Equal((person.Names.Guitar, $"2 of {person.GuitarCount}", null), CharacterTexts.Guitar(person, null));
+        Assert.Equal($"Your pick: {person.Names.Guitar}", CharacterTexts.Guitar(person, "The shovel").Pick);
+
+        Assert.Contains("not the guitar you pick here", CharacterTexts.Hint(person, null, false, "The shovel"));
+        Assert.Equal("You play \"The shovel\" from the shop. To change that, take it off in the shop.", CharacterTexts.Hint(first, null, false, "The shovel"));
     }
 
     [Fact]
@@ -401,7 +421,7 @@ public class CharacterTextsTests
     {
         static string LongestName(string id) => "Fraser Strathmore - Rustbelt Drifter";
         const string LongestGuitar = "Six-string deck";
-        var picks = new[] { new Pick("f2", "gone"), new Pick("gone", null) };
+        var picks = new[] { new Pick("f2", "gone"), new Pick("gone", null), new Pick(null, null, "gone") };
         Assert.All(picks, pick => Assert.InRange(CharacterTexts.OnStage(Campaign.TheLastSignal, pick, Closet, LongestName).Length, 1, MostLetters));
         Assert.All(picks, pick => Assert.InRange(CharacterTexts.OnStage(Campaign.TheLastSignal, pick, Closet, LongestName, LongestGuitar).Length, 1, MostLetters));
         Assert.InRange(CharacterTexts.Hint(Page(new Pick("f1", null), 1), null, false, LongestGuitar).Length, 1, MostLetters);
@@ -441,7 +461,7 @@ public class CharacterTextsTests
     {
         var closet = Closet with { Bosses = new[] { new StageBoss("keith", "Keith", "About Keith.", "The Last Signal", true), new StageBoss("goldie", "Goldie", "About Goldie.", "Another", false) } };
         Assert.Equal("On stage in The Last Signal: Keith.", CharacterTexts.OnStage(Campaign.TheLastSignal, new Pick(null, null, "keith"), closet, NameOf));
-        Assert.Equal("On stage in The Last Signal: your usual character, because Goldie is no longer unlocked.", CharacterTexts.OnStage(Campaign.TheLastSignal, new Pick(null, null, "goldie"), closet, NameOf));
+        Assert.Equal("On stage in The Last Signal: your usual character, because Goldie is locked.", CharacterTexts.OnStage(Campaign.TheLastSignal, new Pick(null, null, "goldie"), closet, NameOf));
         Assert.Null(CharacterTexts.Missing(new Pick(null, null, "keith"), closet, NameOf));
         Assert.StartsWith("Goldie is no longer unlocked, so you have your usual character.", CharacterTexts.Missing(new Pick(null, null, "goldie"), closet, NameOf));
 
@@ -720,7 +740,7 @@ public sealed class CharacterPickerTests : IDisposable
         _picker.Refresh();
         Assert.Equal(ModPage.Campaign, _picker.Enter(Career));
         Assert.StartsWith("Ada - Night Owl is no longer unlocked", _messages.Text);
-        Assert.Equal("On stage in The Last Signal: your usual character, because Ada - Night Owl is no longer unlocked.", _picker.OnStage(Career));
+        Assert.Equal("On stage in The Last Signal: your usual character, because Ada - Night Owl is locked.", _picker.OnStage(Career));
 
         _picker.Change(Career);
         Assert.Equal("", _messages.Text); // or it would hide the line of the page
@@ -823,6 +843,40 @@ public sealed class CharacterPickerTests : IDisposable
         _closet = _closet with { Bosses = Array.Empty<StageBoss>() }; // the game no longer lets them be on stage
         _picker.Refresh();
         Assert.Null(_picker.CastFor(Another));
+
+        // So their usual character plays, with the guitar from the shop.
+        _picker.GuitarFromShop = () => "The shovel";
+        Assert.EndsWith("your usual character, because the boss you picked is not available now. Guitar: The shovel.", _picker.OnStage(Another));
+    }
+
+    [Fact]
+    public void The_first_page_follows_the_shop()
+    {
+        string? guitar = null;
+        _picker.GuitarFromShop = () => guitar;
+        Pick("ada");
+        Assert.Equal("On stage in The Last Signal: Ada, Original outfit.", _picker.OnStage(Career));
+        guitar = "The shovel";
+        Assert.Equal("On stage in The Last Signal: Ada, Original outfit. Guitar: The shovel.", _picker.OnStage(Career));
+        guitar = "Diamond star";
+        Assert.EndsWith("Guitar: Diamond star.", _picker.OnStage(Career));
+    }
+
+    [Fact]
+    public void A_picked_guitar_that_is_gone_only_matters_without_one_from_the_shop()
+    {
+        _picker.Enter(Career);
+        Press(MenuButton.Down);
+        Press(MenuButton.Yellow);
+        _picker.Take();
+        _closet = _closet with { Guitars = Array.Empty<OwnedGuitar>() };
+        _picker.Refresh();
+        _picker.GuitarFromShop = () => "The shovel";
+        _picker.Enter(Career);
+        Assert.Equal("", _messages.Text);
+        _picker.GuitarFromShop = () => null;
+        _picker.Enter(Career);
+        Assert.StartsWith("The guitar you picked is no longer unlocked", _messages.Text);
     }
 
     private void AssertIsOff(CharacterPicker picker)

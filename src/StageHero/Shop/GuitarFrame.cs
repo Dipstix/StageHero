@@ -4,6 +4,18 @@ using StageHero.Look;
 
 namespace StageHero.Shop;
 
+/// <summary>What the picture of a guitar needs in memory, about 17 MB. The next guitar uses it again, so that going through the list does not take that much each time.</summary>
+public sealed class GuitarRoom
+{
+    internal float[] Near { get; } = new float[GuitarFrame.Width * GuitarFrame.Height]; // how near the guitar is at each point, or 0 where it is not
+
+    internal int[] Corners { get; } = new int[GuitarFrame.Width * GuitarFrame.Height]; // where the triangle begins that is seen there
+
+    public byte[]? Color { get; set; }
+
+    public byte[]? Glow { get; set; }
+}
+
 /// <summary>
 /// Paints a guitar that turns around its neck, in the size of a <see cref="LaneFrame"/>. Like that one it does not need the game, so it can be
 /// done on any thread. It keeps what it needs for a picture, so it can only make one at a time.
@@ -16,7 +28,7 @@ public sealed class GuitarFrame
     private const double Lingers = 0.85; // how much slower than on average it is at the front, and how much faster at the back
 
     private const int Fine = 2; // each point is the middle of so many, across and up
-    private const int Width = LaneFrame.Width * Fine, Height = LaneFrame.Height * Fine;
+    internal const int Width = LaneFrame.Width * Fine, Height = LaneFrame.Height * Fine;
     private const float EyeFrom = 5; // in metres
 
     // Towards the light, and to what is halfway between that and the eye.
@@ -29,13 +41,16 @@ public sealed class GuitarFrame
     private readonly float _scale;
     private readonly Vector3[] _places; // on the picture, with how near they are
     private readonly Vector3[] _normals;
-    private readonly float[] _near = new float[Width * Height];
-    private readonly int[] _corners = new int[Width * Height]; // where the triangle begins that is seen there
+    private readonly float[] _near;
+    private readonly int[] _corners;
+    private readonly (int Left, int Right)[] _covered = new (int, int)[LaneFrame.Height]; // the columns of each row with a part of the guitar
 
     /// <param name="color">The picture of its colours.</param>
     /// <param name="glow">The picture of what shines by itself.</param>
-    public GuitarFrame(GuitarShape guitar, PicturePixels color, PicturePixels glow)
+    /// <param name="room">Must not be in use for another guitar any more.</param>
+    public GuitarFrame(GuitarShape guitar, PicturePixels color, PicturePixels glow, GuitarRoom room)
     {
+        (_near, _corners) = (room.Near, room.Corners);
         (_guitar, _color, _glow) = (guitar, color, glow);
         (_places, _normals) = (new Vector3[guitar.Places.Length], new Vector3[guitar.Places.Length]);
         var (low, high) = (guitar.Places.Aggregate(Vector3.Min), guitar.Places.Aggregate(Vector3.Max));
@@ -51,9 +66,11 @@ public sealed class GuitarFrame
         var part = 2 * Math.PI * seconds / Turn;
         PlacePoints(Matrix4x4.CreateRotationX((float)(part - Lingers * Math.Sin(part))));
         Array.Clear(_near);
+        Array.Clear(pixels);
+        Array.Fill(_covered, (LaneFrame.Width, -1));
         for (var corner = 0; corner < _guitar.Corners.Length; corner += 3) Cover(corner);
         for (var row = 0; row < LaneFrame.Height; row++)
-        for (var column = 0; column < LaneFrame.Width; column++) Paint(column, row, pixels);
+        for (var column = _covered[row].Left; column <= _covered[row].Right; column++) Paint(column, row, pixels);
     }
 
     /// <summary>Seen from the front, the instrument has its head on the right.</summary>
@@ -75,17 +92,33 @@ public sealed class GuitarFrame
         var (a, b, c) = CornersOf(corner);
         var size = (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
         if (Math.Abs(size) < 1e-6f) return;
+        var behind = size > 0 ? 0.001f : 0; // for the back of something: some parts are as thin as paper, and then the side that looks this way must win
         var (left, right) = ((int)Math.Max(0, Math.Min(a.X, Math.Min(b.X, c.X))), (int)Math.Min(Width - 1, Math.Max(a.X, Math.Max(b.X, c.X))));
         var (low, high) = ((int)Math.Max(0, Math.Min(a.Y, Math.Min(b.Y, c.Y))), (int)Math.Min(Height - 1, Math.Max(a.Y, Math.Max(b.Y, c.Y))));
         var (stepB, stepC) = ((c.Y - a.Y) / size, (a.Y - b.Y) / size);
         for (var y = low; y <= high; y++)
         {
+            var covered = _covered[y / Fine];
+            _covered[y / Fine] = (Math.Min(covered.Left, left / Fine), Math.Max(covered.Right, right / Fine));
             var (ofB, ofC) = Shares(a, b, c, size, left, y);
-            for (var (x, at) = (left, y * Width + left); x <= right; x++, at++, ofB += stepB, ofC += stepC)
+            var (from, to) = (0f, (float)(right - left));
+            KeepWhere(ofB, stepB);
+            KeepWhere(ofC, stepC);
+            KeepWhere(1 - ofB - ofC, -stepB - stepC);
+            var near = a.Z + (b.Z - a.Z) * ofB + (c.Z - a.Z) * ofC - behind;
+            var stepNear = (b.Z - a.Z) * stepB + (c.Z - a.Z) * stepC;
+            for (var x = (int)MathF.Ceiling(from); x <= to; x++)
             {
-                if (ofB < 0 || ofC < 0 || ofB + ofC > 1) continue;
-                var near = a.Z + (b.Z - a.Z) * ofB + (c.Z - a.Z) * ofC;
-                if (near > _near[at]) (_near[at], _corners[at]) = (near, corner);
+                var (at, here) = (y * Width + left + x, near + stepNear * x);
+                if (here > _near[at]) (_near[at], _corners[at]) = (here, corner);
+            }
+
+            // Leaves out the points where this is less than 0.
+            void KeepWhere(float first, float step)
+            {
+                if (step > 0) from = Math.Max(from, -first / step);
+                else if (step < 0) to = Math.Min(to, -first / step);
+                else if (first < 0) to = -1;
             }
         }
     }
@@ -103,8 +136,9 @@ public sealed class GuitarFrame
             count++;
         }
 
+        if (count == 0) return;
         var at = (row * LaneFrame.Width + column) * 4;
-        if (count > 0) sum = Vector3.Min(sum / count, new Vector3(255));
+        sum = Vector3.Min(sum / count, new Vector3(255));
         (pixels[at], pixels[at + 1], pixels[at + 2], pixels[at + 3]) = ((byte)sum.X, (byte)sum.Y, (byte)sum.Z, (byte)(255 * count / (Fine * Fine)));
     }
 
@@ -137,9 +171,10 @@ public sealed class GuitarFrame
     {
         var (x, y) = (Math.Clamp(dot.X * picture.Width - 0.5f, 0, picture.Width - 1.001f), Math.Clamp(dot.Y * picture.Height - 0.5f, 0, picture.Height - 1.001f));
         var (left, low) = ((int)x, (int)y);
-        var at = (low * picture.Width + left) * 4;
-        return Vector3.Lerp(Vector3.Lerp(Dot(at), Dot(at + 4), x - left), Vector3.Lerp(Dot(at + picture.Width * 4), Dot(at + picture.Width * 4 + 4), x - left), y - low);
-
-        Vector3 Dot(int from) => new(picture.Bytes[from], picture.Bytes[from + 1], picture.Bytes[from + 2]);
+        var (right, up) = (x - left, y - low);
+        var lower = picture.Bytes.AsSpan((low * picture.Width + left) * 4, 8);
+        var upper = picture.Bytes.AsSpan(((low + 1) * picture.Width + left) * 4, 8);
+        var (a, b, c, d) = ((1 - right) * (1 - up), right * (1 - up), (1 - right) * up, right * up);
+        return new Vector3(lower[0] * a + lower[4] * b + upper[0] * c + upper[4] * d, lower[1] * a + lower[5] * b + upper[1] * c + upper[5] * d, lower[2] * a + lower[6] * b + upper[2] * c + upper[6] * d);
     }
 }
