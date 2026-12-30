@@ -83,7 +83,7 @@ These steps follow the manual of Onyx. We have not tried them with a disc oursel
 Open `READ ME - your songs.txt` in `Guitar Hero Songs`. Each time the game starts, Stage Hero writes in it what it found, and which songs are missing or cannot be read. If you use a folder of your own, look for the same in `BepInEx\LogOutput.log`.
 
 - **The songs are missing, but you do have them.** Stage Hero knows a song by its title and artist in `song.ini`, or by the `unlock_id` that some copies have. It should not matter which tool made them, but the title and artist have to be the original ones. For the bosses of Guitar Hero III the title is enough.
-- **A song cannot be read, or has no guitar part for every difficulty.** Then its chart is damaged or not a whole one. Add a copy with Easy, Medium, Hard and Expert. The other one can stay. For a boss, the copy also needs the boss's part, which is the rhythm guitar.
+- **A song cannot be read, or has no guitar part for every difficulty.** Then its chart is damaged or not a whole one. Add a copy with Easy, Medium, Hard and Expert. The other one can stay. For a boss, the copy also needs the boss's part, which is the rhythm guitar, and Stage Power phrases for you.
 - **Nothing is found at all.** Check that each song is a folder and not a zip.
 
 ## Play

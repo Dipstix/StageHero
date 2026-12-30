@@ -72,7 +72,7 @@ public sealed class SongCopiesTests : IDisposable
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void The_note_has_everything_that_is_wrong_at_once(bool isCommonBroken)
+    public void The_note_says_what_the_longer_version_lacks(bool isCommonBroken)
     {
         var (longer, shorter) = (SongsOf(GhSetlists.Gh2), SongsOf(GhSetlists.Gh2OnPlayStation));
         var only = longer.Except(shorter).First();
