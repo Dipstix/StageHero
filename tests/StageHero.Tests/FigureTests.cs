@@ -78,6 +78,8 @@ public class FigureTests
             var (first, all) = (holds[0], shape.Holds[i]);
             Assert.InRange(Vector3.Distance(Vector3.Transform(new Vector3(first.Place.X, first.Place.Y, first.Place.Z), model.Rests[first.Bone]), shape.Places[i]), 0, 0.002f);
             Assert.True(shape.Normals[i].Length() is 0 or > 0.99f and < 1.01f); // a few points at sharp edges have none
+            var normal = Vector3.TransformNormal(new Vector3(first.Normal.X, first.Normal.Y, first.Normal.Z), model.Rests[first.Bone]);
+            if (shape.Normals[i] != Vector3.Zero) Assert.InRange(Vector3.Dot(shape.Normals[i], Vector3.Normalize(normal)), 0.98f, 1.01f);
             Assert.Equal((first.Bone, first.Weight), (all.Bone0, all.Weight0));
             Assert.Equal(1, all.Weight0 + all.Weight1 + all.Weight2 + all.Weight3, 3);
         }

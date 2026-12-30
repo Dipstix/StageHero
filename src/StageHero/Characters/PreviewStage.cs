@@ -25,16 +25,14 @@ internal sealed class PreviewStage : IPreviewStage
     public const int Width = 520, Height = 788;
 
     private const float Wide = (float)Width / Height;
-    private const float Angle = 18f; // narrow, so that nothing looks bent
-    private const float Sway = 9f, SwayTime = 11f; // how far the camera goes around them, in degrees, and how long that takes
-    private const double Measuring = 30; // for how long their moves are measured, in seconds, because after that they only do the same again
-    private const float Tilt = 6f; // how far it looks down, so that there is a floor to see
+    private const double Measuring = 0.5; // seconds from one measurement to the next, because each takes some milliseconds
+    private const int Told = 24; // how many of them are in the log, which is 12 seconds
     private const float BackdropDistance = 20f;
     private const int ShadowLayer = 9; // the game draws these as shadows, but for our camera they are black shapes
 
     private static readonly Vector3 Place = new(0f, -2000f, 0f);
 
-    /// <summary>The performer looks along z. The first light is the main one, and the last shows their outline from behind.</summary>
+    /// <summary>With the camera at +Z. The first light is the main one, and the last shows their outline from behind.</summary>
     private static readonly (Vector3 From, Color Color, float Strength)[] Lights =
     {
         (new Vector3(1.6f, 2.7f, 2.6f), new Color(1f, 0.95f, 0.88f), 16f),
@@ -47,9 +45,11 @@ internal sealed class PreviewStage : IPreviewStage
 
     private readonly List<Renderer> _parts = new();
     private readonly List<Object> _made = new();
+    private readonly PreviewCamera _filming = new(Wide);
     private RenderTexture? _picture;
     private GameObject? _root;
     private Transform? _people;
+    private Transform? _around; // everything that stays where it is for the camera
     private Camera? _camera;
     private Mesh? _square;
     private Mesh? _pose;
@@ -61,14 +61,18 @@ internal sealed class PreviewStage : IPreviewStage
     private string _name = "";
     private string? _boss;
     private Task<BossFiles>? _files;
+    private System.Threading.CancellationTokenSource? _stopReading;
     private BossFigure? _figure;
     private IEnumerator<string>? _making;
     private int _makingFrames;
     private UniTask? _loading;
     private CancellationTokenSource? _stop;
-    private PreviewFrame? _frame;
-    private float _shownHeight, _shownMiddle;
-    private double _filmedSince, _measureAt;
+    private Transform[] _bones = Array.Empty<Transform>();
+    private Transform? _instrument;
+    private Vector3[] _corners = Array.Empty<Vector3>(); // of the room that the instrument takes, in its own axes
+    private double? _filmedSince;
+    private double _measureAt;
+    private int _measured; // how often
 
     /// <summary>What the camera sees. It is always the same one, and empty while the page is closed.</summary>
     public Texture Picture => _picture ??= new RenderTexture(2 * Width, 2 * Height, 24, RenderTextureFormat.ARGB32) { name = "Stage Hero preview", hideFlags = HideFlags.HideAndDontSave }; // twice as big, for smooth edges
@@ -86,9 +90,14 @@ internal sealed class PreviewStage : IPreviewStage
 
         _name = pick.Boss ?? character.Id;
         _boss = pick.Boss; // who needs someone of the game to be put on
-        _files = _boss is { } boss ? Task.Run(() => BossFiles.Read(boss, unpacks: true)) : null;
+        if (_boss is { } boss)
+        {
+            var stop = (_stopReading = new System.Threading.CancellationTokenSource()).Token;
+            _files = Task.Run(() => BossFiles.Read(boss, unpacks: true, stop));
+        }
+
         _makingFrames = 0;
-        _frame = null;
+        _filmedSince = null;
         _parts.Clear();
         (_unloader ??= new PreviewAssetsUnloader("StageHero")).Cancel();
         _performer = Object.Instantiate(_template, Place, Quaternion.identity, _people);
@@ -100,7 +109,11 @@ internal sealed class PreviewStage : IPreviewStage
         _loading = template.Initialize(character, guitar, GlobalVariables.Cosmetics.Cast<ICosmeticLoader>(), _stop.Token);
     }
 
-    public void Stop() => _stop?.Cancel();
+    public void Stop()
+    {
+        _stop?.Cancel();
+        _stopReading?.Cancel();
+    }
 
     public PreviewLoad Check()
     {
@@ -138,7 +151,7 @@ internal sealed class PreviewStage : IPreviewStage
             if (skin is not null) skin.updateWhenOffscreen = true; // works out by itself how much room it takes
         }
 
-        Aim(new PreviewFrame(-0.6f, 0.6f, 1.7f), 0f, 1f);
+        FindGuides();
         return PreviewLoad.Ready;
     }
 
@@ -163,22 +176,33 @@ internal sealed class PreviewStage : IPreviewStage
 
     public void Film(double now)
     {
-        var isFirst = _frame is null;
-        if (isFirst) (_filmedSince, _measureAt) = (now, now);
-        if (now >= _measureAt && now - _filmedSince < Measuring)
+        if (_filmedSince is null)
         {
-            _measureAt = now + 0.5;
-            _frame = _frame is { } known ? known.With(Measure()) : Measure();
+            (_filmedSince, _measureAt, _measured) = (now, now, 0);
+            var sides = Measure(PreviewCamera.Sides);
+            _filming.Begin(sides);
+            Describe(sides[sides.Length / 2]);
         }
 
-        if (isFirst) Describe(_frame!.Value);
-        var turn = Sway * (float)Math.Sin((now - _filmedSince) * 2 * Math.PI / SwayTime);
-        Aim(_frame!.Value, turn, isFirst ? 1f : 1f - (float)Math.Exp(-3f * Time.unscaledDeltaTime));
+        _filming.Turn(now - _filmedSince.Value);
+        var guide = MeasureGuides();
+        PreviewFrame? all = null;
+        if (now >= _measureAt)
+        {
+            _measureAt = now + Measuring;
+            all = Measure(new[] { _filming.Lens })[0];
+            _filming.Learn(all.Value, guide);
+        }
+
+        _filming.Follow(guide, Time.unscaledDeltaTime);
+        Aim();
+        if (all is { } seen && _measured++ is var before && before <= Told && before % 2 == 0) Follow(seen, now - _filmedSince.Value);
     }
 
     public void Clear()
     {
         _parts.Clear();
+        (_bones, _instrument) = (Array.Empty<Transform>(), null);
         _loading = null;
         _stop = null;
         if (_performer != null)
@@ -190,7 +214,8 @@ internal sealed class PreviewStage : IPreviewStage
 
         _performer = null;
         _figure?.Clear();
-        (_figure, _files, _making) = (null, null, null); // files that are still being read are forgotten when they are done
+        _stopReading?.Cancel();
+        (_figure, _files, _stopReading, _making) = (null, null, null, null);
     }
 
     public void Release()
@@ -199,7 +224,7 @@ internal sealed class PreviewStage : IPreviewStage
         Clear();
         foreach (var made in _made) if (made != null) Object.Destroy(made);
         _made.Clear();
-        (_root, _people, _camera, _square, _pose) = (null, null, null, null, null);
+        (_root, _people, _around, _camera, _square, _pose) = (null, null, null, null, null, null);
         if (_picture != null) _picture.Release(); // the page keeps the picture, so only its memory goes
     }
 
@@ -208,7 +233,9 @@ internal sealed class PreviewStage : IPreviewStage
         _root = Keep(new GameObject("Stage Hero preview"));
         Object.DontDestroyOnLoad(_root);
         _root.transform.position = Place;
-        _people = Add("People").transform;
+        _people = Add("People", _root.transform).transform;
+        _around = Add("Around", _root.transform).transform;
+        _around.localRotation = Quaternion.Euler(0f, -PreviewCamera.Turned, 0f); // the camera goes to their side, because the game may not expect them to be turned
         _pose = Keep(new Mesh { name = "Stage Hero pose" });
         _square = Keep(new Mesh { name = "Stage Hero square" });
         _square.vertices = new[] { new Vector3(-0.5f, -0.5f), new Vector3(-0.5f, 0.5f), new Vector3(0.5f, 0.5f), new Vector3(0.5f, -0.5f) };
@@ -216,14 +243,14 @@ internal sealed class PreviewStage : IPreviewStage
         _square.colors = Enumerable.Repeat(Color.white, 4).ToArray();
         _square.triangles = new[] { 0, 1, 2, 0, 2, 3 };
 
-        var holder = Add("Camera");
+        var holder = Add("Camera", _root.transform);
         holder.SetActive(false); // until it knows where its picture goes, or it would fill the screen for a frame
         _camera = holder.AddComponent<Camera>();
         _camera.targetTexture = Picture.Cast<RenderTexture>();
         _camera.clearFlags = CameraClearFlags.SolidColor;
         _camera.backgroundColor = new Color(0.012f, 0.016f, 0.034f);
         _camera.cullingMask = ~(1 << ShadowLayer);
-        _camera.fieldOfView = Angle;
+        _camera.fieldOfView = PreviewLens.Angle;
         _camera.nearClipPlane = 0.5f;
         _camera.farClipPlane = 30f;
         _camera.allowHDR = false;
@@ -234,16 +261,16 @@ internal sealed class PreviewStage : IPreviewStage
         if (renderer >= 0) settings.SetRenderer(renderer);
 
         // Behind the performer a soft blue light, so that dark clothes stand out, and on the floor a pool of light with their shadow in it.
-        var height = 2f * BackdropDistance * (float)Math.Tan(Angle / 2f * Mathf.Deg2Rad);
+        var height = 2f * BackdropDistance * (float)Math.Tan(PreviewLens.Angle / 2f * Mathf.Deg2Rad);
         Paint(holder.transform, Shape.Glow, new Vector3(0f, 0f, BackdropDistance), Quaternion.identity, new Vector2(1.6f * height * Wide, 1.3f * height), new Color(0.16f, 0.27f, 0.46f, 0.8f), 0);
         var flat = Quaternion.Euler(90f, 0f, 0f);
-        Paint(_root.transform, Shape.Pool, Vector3.zero, flat, new Vector2(1.7f, 1.7f), new Color(0.35f, 0.56f, 0.9f, 0.5f), 1);
-        Paint(_root.transform, Shape.Pool, Vector3.zero, flat, new Vector2(1.05f, 0.75f), new Color(0f, 0f, 0f, 0.8f), 2);
+        Paint(_around, Shape.Pool, Vector3.zero, flat, new Vector2(1.7f, 1.7f), new Color(0.35f, 0.56f, 0.9f, 0.5f), 1);
+        Paint(_around, Shape.Pool, Vector3.zero, flat, new Vector2(1.05f, 0.75f), new Color(0f, 0f, 0f, 0.8f), 2);
         holder.SetActive(true);
 
         foreach (var (from, color, strength) in Lights)
         {
-            var light = Add("Light").AddComponent<Light>(); // to all sides and without shadows, because the game has no code left to change that
+            var light = Add("Light", _around).AddComponent<Light>(); // to all sides and without shadows, because the game has no code left to change that
             light.transform.localPosition = from;
             light.range = 9f;
             light.color = color;
@@ -254,10 +281,10 @@ internal sealed class PreviewStage : IPreviewStage
         Plugin.Logger.LogInfo($"Preview: the window is {Picture.width} by {Picture.height}, with {(renderer >= 0 ? $"renderer {renderer}" : "the game's usual renderer, because the plain one was not found")}.");
     }
 
-    private GameObject Add(string name)
+    private static GameObject Add(string name, Transform on)
     {
         var thing = new GameObject(name);
-        thing.transform.SetParent(_root!.transform, false);
+        thing.transform.SetParent(on, false);
         return thing;
     }
 
@@ -299,62 +326,105 @@ internal sealed class PreviewStage : IPreviewStage
         return template;
     }
 
-    private PreviewFrame Measure()
+    /// <summary>Finds what moves like the rest and costs nothing to look at in every frame.</summary>
+    private void FindGuides()
     {
-        var all = new PreviewFrame(0f, 0f, 0f);
+        _bones = _parts.Select(part => part.TryCast<SkinnedMeshRenderer>()).Where(skin => skin is not null).SelectMany(skin => skin!.bones).Where(bone => bone != null).GroupBy(bone => bone.Pointer).Select(same => same.First()).ToArray();
+        var info = _performer!.GetComponentInChildren<GuitarAndBassCosmeticInfo>(true);
+        if (info == null) return;
+        _instrument = info.transform;
+        var toInstrument = _instrument.worldToLocalMatrix;
+        Bounds? room = null;
+        foreach (var part in info.GetComponentsInChildren<MeshRenderer>(true))
+        foreach (var corner in Corners(part.localBounds))
+        {
+            var at = toInstrument.MultiplyPoint3x4(part.transform.TransformPoint(corner));
+            var known = room ?? new Bounds(at, Vector3.zero);
+            known.Encapsulate(at);
+            room = known;
+        }
+
+        _corners = room is { } all ? Corners(all) : new[] { Vector3.zero };
+    }
+
+    private PreviewFrame MeasureGuides()
+    {
+        var points = new List<System.Numerics.Vector3>(_bones.Length + _corners.Length);
+        foreach (var bone in _bones) if (bone != null) points.Add(FromFeet(bone.position));
+        if (_instrument != null)
+        {
+            var toWorld = _instrument.localToWorldMatrix;
+            foreach (var corner in _corners) points.Add(FromFeet(toWorld.MultiplyPoint3x4(corner)));
+        }
+
+        if (points.Count == 0) points.Add(default);
+        return PreviewFrame.Of(CollectionsMarshal.AsSpan(points), System.Numerics.Matrix4x4.Identity, _filming.Lens);
+    }
+
+    /// <returns>How much room the performer takes now, from each of these sides.</returns>
+    private PreviewFrame[] Measure(IReadOnlyList<PreviewLens> lenses)
+    {
+        var all = lenses.Select(_ => PreviewFrame.Nothing).ToArray();
         foreach (var part in _parts)
         {
             if (part == null || !part.enabled || !part.gameObject.activeInHierarchy) continue;
-            all = all.With(FrameOf(part));
+            var (points, place) = PoseOf(part);
+            for (var i = 0; i < all.Length; i++) all[i] = all[i].With(PreviewFrame.Of(points, place, lenses[i]));
         }
 
-        return all;
+        return all[0].Right < all[0].Left ? lenses.Select(_ => new PreviewFrame(-0.6f, 0.6f, 1.7f)).ToArray() : all; // about as big as most, if there is nobody to see yet
     }
 
     /// <summary>For something that bends, the game only knows how much room it could take at most. That can be a fifth too much, so this works out the pose of now.</summary>
-    private PreviewFrame FrameOf(Renderer part)
+    /// <returns>The points, and from their axes to those of the feet.</returns>
+    private (System.Numerics.Vector3[] Points, System.Numerics.Matrix4x4 Place) PoseOf(Renderer part)
     {
-        if (_noPose is not null || part.TryCast<SkinnedMeshRenderer>() is not { } skin) return FrameOf(part.bounds);
+        if (_noPose is not null || part.TryCast<SkinnedMeshRenderer>() is not { } skin) return RoomOf(part);
         try
         {
             skin.BakeMesh(_pose, true);
             if (_pose!.vertexCount == 0) throw new InvalidOperationException($"'{part.name}' has no shape.");
             var m = skin.transform.localToWorldMatrix;
             var place = new System.Numerics.Matrix4x4(m.m00, m.m10, m.m20, 0f, m.m01, m.m11, m.m21, 0f, m.m02, m.m12, m.m22, 0f, m.m03 - Place.x, m.m13 - Place.y, m.m23 - Place.z, 1f); // that kind has its rows where Unity has the columns
-            return PreviewFrame.Of(MemoryMarshal.Cast<Vector3, System.Numerics.Vector3>(_pose.vertices.AsSpan()), place, Sway);
+            return (MemoryMarshal.Cast<Vector3, System.Numerics.Vector3>(_pose.vertices.AsSpan()).ToArray(), place);
         }
         catch (Exception error)
         {
             _noPose = error.Message;
-            return FrameOf(part.bounds);
+            return RoomOf(part);
         }
     }
 
-    private static PreviewFrame FrameOf(Bounds room)
+    private static (System.Numerics.Vector3[] Points, System.Numerics.Matrix4x4 Place) RoomOf(Renderer part) => (Corners(part.bounds).Select(FromFeet).ToArray(), System.Numerics.Matrix4x4.Identity);
+
+    private static System.Numerics.Vector3 FromFeet(Vector3 at) => new(at.x - Place.x, at.y - Place.y, at.z - Place.z);
+
+    private static Vector3[] Corners(Bounds room)
     {
-        var (least, most) = (room.min - Place, room.max - Place);
-        var corners = new System.Numerics.Vector3[8];
-        for (var i = 0; i < corners.Length; i++) corners[i] = new((i & 1) == 0 ? least.x : most.x, (i & 2) == 0 ? least.y : most.y, (i & 4) == 0 ? least.z : most.z);
-        return PreviewFrame.Of(corners, System.Numerics.Matrix4x4.Identity, Sway);
+        var (least, most) = (room.min, room.max);
+        return Enumerable.Range(0, 8).Select(i => new Vector3((i & 1) == 0 ? least.x : most.x, (i & 2) == 0 ? least.y : most.y, (i & 4) == 0 ? least.z : most.z)).ToArray();
     }
 
-    /// <param name="turn">How far the camera has gone around the performer, in degrees.</param>
-    /// <param name="speed">How much of the way to go, from 0 to 1.</param>
-    private void Aim(PreviewFrame frame, float turn, float speed)
+    private void Aim()
     {
-        _shownHeight = Mathf.Lerp(_shownHeight, frame.Height(Wide), speed);
-        _shownMiddle = Mathf.Lerp(_shownMiddle, frame.Middle, speed);
-        var distance = _shownHeight / 2f / (float)Math.Tan(Angle / 2f * Mathf.Deg2Rad);
-        var middle = Place + new Vector3(_shownMiddle, PreviewFrame.MiddleHeight(_shownHeight), 0f);
-        var way = Quaternion.Euler(-Tilt, turn, 0f) * Vector3.forward;
-        _camera!.transform.SetPositionAndRotation(middle + way * distance, Quaternion.LookRotation(-way));
+        var lens = _filming.Lens;
+        var middle = Place + Quaternion.Euler(0f, -lens.Turn, 0f) * Vector3.right * lens.Middle + Vector3.up * lens.MiddleHeight;
+        var way = Quaternion.Euler(-PreviewLens.Tilt, -lens.Turn, 0f) * Vector3.forward;
+        _camera!.transform.SetPositionAndRotation(middle + way * lens.Distance, Quaternion.LookRotation(-way));
+    }
+
+    /// <summary>For the log: whether someone stays inside the window, and as big as they were.</summary>
+    private void Follow(PreviewFrame seen, double seconds)
+    {
+        var (left, right, top) = _filming.InPicture(seen);
+        Plugin.Logger.LogDebug(FormattableString.Invariant($"Preview: '{_name}' after {seconds:0.0} s: from {left * 100:0.0} to {right * 100:0.0} % of the width, middle {(left + right) * 50:0.0} %, top at {top * 100:0.0} % of the height. The window shows {_filming.Lens.Height:0.00} m, moved aside by {_filming.Lens.Middle:0.00} m. Nearest to a side so far {_filming.Nearest * 100:0.0} %."));
     }
 
     /// <summary>For the log: what to look at if someone is dark, missing or cut off.</summary>
     private void Describe(PreviewFrame frame)
     {
         var parts = _parts.Where(part => part != null).ToList();
-        Plugin.Logger.LogInfo(FormattableString.Invariant($"Preview: '{_name}' is {frame.Top:0.00} m high and goes from {frame.Left:0.00} to {frame.Right:0.00}, the window shows {frame.Height(Wide):0.00} m. ") + $"Measured from {(_noPose is null ? "the pose" : $"the most room that they could take, because {_noPose}")} " +
+        Plugin.Logger.LogInfo(FormattableString.Invariant($"Preview: '{_name}' is {frame.Top:0.00} m high and goes from {frame.Left:0.00} to {frame.Right:0.00}, the window shows {_filming.Lens.Height:0.00} m. The camera follows {_bones.Length} bones{(_instrument == null ? "" : " and the instrument")}. ") + $"Measured from {(_noPose is null ? "the pose" : $"the most room that they could take, because {_noPose}")} " +
             $"{parts.Count} parts, layers {List(parts.Select(part => $"{part.gameObject.layer}"))}, light layers {List(parts.Select(part => $"{part.renderingLayerMask}"))}, shaders {List(parts.Where(part => part.sharedMaterial != null).Select(part => part.sharedMaterial.shader.name))}.");
 
         static string List(IEnumerable<string> all) => string.Join(" and ", all.Distinct());

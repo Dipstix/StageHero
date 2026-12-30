@@ -1,4 +1,3 @@
-using System.Numerics;
 using StageHero.Characters;
 using Xunit;
 
@@ -7,7 +6,6 @@ namespace StageHero.Tests;
 public class CharacterPreviewTests
 {
     private const double Frame = 0.02;
-    private const float Wide = 0.66f;
 
     private static readonly Pick Ada = new("ada", null), AdaWithRed = new("ada", "red"), Bo = new("bo", null), Usual = new(null, null), Keith = new(null, null, "keith");
 
@@ -186,63 +184,6 @@ public class CharacterPreviewTests
         Assert.Collection(_log, line => Assert.Equal("Preview: loading 'ada' with 'red'.", line), line => Assert.Matches("^Preview: 'ada' with 'red' was ready after [0-9]+[.][0-9]{2} s [(]slowest frame 20 ms[)], with 1 in the window[.]$", line));
     }
 
-    [Fact]
-    public void People_fill_the_window_and_small_ones_still_look_smaller()
-    {
-        var before = 0f;
-        foreach (var top in new[] { 1.45f, 1.6f, 1.77f, 2f, 2.4f })
-        {
-            var height = new PreviewFrame(-0.4f, 0.6f, top).Height(Wide);
-            var middle = PreviewFrame.MiddleHeight(height);
-            Assert.InRange(0f, middle - height / 2f + 0.05f, middle); // with some floor before their feet
-            Assert.True(top < middle + height / 2f);
-            Assert.InRange(top / height, 0.78f, 0.91f);
-            Assert.True(top / height > before);
-            before = top / height - 0.001f;
-        }
-    }
-
-    [Fact]
-    public void The_window_shows_more_for_a_long_guitar_but_not_without_end()
-    {
-        var frame = new PreviewFrame(-0.6f, 0.9f, 1.8f);
-        Assert.Equal(0.15f, frame.Middle, 3);
-        Assert.True(frame.Height(Wide) * Wide > 1.5f);
-        Assert.InRange(new PreviewFrame(-30f, 40f, 90f).Height(Wide), 2f, 3f);
-        Assert.InRange(new PreviewFrame(0f, 0f, 0f).Height(Wide), 0.9f, 2f);
-    }
-
-    [Fact]
-    public void The_window_has_room_for_all_that_someone_does() =>
-        Assert.Equal(new PreviewFrame(-0.5f, 0.7f, 1.9f), new PreviewFrame(-0.5f, 0.4f, 1.8f).With(new PreviewFrame(-0.2f, 0.7f, 1.9f)));
-
-    [Theory]
-    [InlineData(-9)]
-    [InlineData(0)]
-    [InlineData(9)]
-    public void Nothing_is_cut_off_while_the_camera_goes_around(double degrees)
-    {
-        // A guitar in front of the body, and organ pipes behind it.
-        var points = new Vector3[] { new(-0.85f, 1.4f, 0.4f), new(0.36f, 1.7f, -0.45f), new(0.1f, 1.8f, 0f) };
-        var frame = PreviewFrame.Of(points, Matrix4x4.Identity, 9);
-        Assert.Equal(1.8f, frame.Top);
-        var height = frame.Height(Wide);
-        var far = height / 2 / Math.Tan(9 * Math.PI / 180);
-        var (sin, cos) = (Math.Sin(degrees * Math.PI / 180), Math.Cos(degrees * Math.PI / 180));
-        foreach (var point in points)
-        {
-            var aside = ((point.X - frame.Middle) * cos - point.Z * sin) * far / (far - point.Z * cos);
-            Assert.InRange(Math.Abs(aside), 0, height * Wide / 2 - 0.01);
-        }
-    }
-
-    [Fact]
-    public void Points_are_measured_from_the_feet()
-    {
-        var frame = PreviewFrame.Of(new Vector3[] { new(0, 0, 0), new(0, 1, 0) }, Matrix4x4.CreateScale(2) * Matrix4x4.CreateTranslation(0.5f, -0.1f, 0), 9);
-        Assert.Equal((0f, 0.5f, 1.9f), (frame.Left, frame.Right, frame.Top));
-    }
-
     /// <summary>A boss is only put on in <see cref="IPreviewStage.Check"/>, so without it the player would see someone else.</summary>
     [Fact]
     public void The_next_one_is_not_ready_because_the_one_before_was()
@@ -281,11 +222,14 @@ public class CharacterPreviewTests
         Run(null, 1, isOpen: true);
         _stage.Broken = broken;
         Run(Keith, 2);
-        Assert.Equal((null, PreviewState.Loading), (_stage.There, _preview.State));
+        Assert.Equal((null, PreviewState.Failed, 1), (_stage.There, _preview.State, _stage.Stops)); // what was still going on is stopped
         Assert.Contains("no picture of the boss 'keith'", _errors.Single());
         _stage.Broken = null;
         Show(Bo);
-        Run(Keith, 2); // not tried again
+        Run(Keith, 2); // not tried again, but the player hears why there is nobody
+        Assert.Equal(PreviewState.Failed, _preview.State);
+        Run(null, Frame);
+        Assert.Equal(PreviewState.Loading, _preview.State);
         Assert.Equal(new[] { Ada, Keith, Bo }, _stage.Loads);
         Assert.Equal((1, 1), (_errors.Count, _stage.Most));
     }
@@ -304,6 +248,17 @@ public class CharacterPreviewTests
 
         Show(Bo);
         Assert.Contains("(slowest frame 20 ms)", _log[^1]);
+    }
+
+    [Fact]
+    public void The_slowest_frame_counts_the_first_picture_too()
+    {
+        _stage.Filming = () =>
+        {
+            if (_stage.Filmed == 0) _now += 0.2;
+        };
+        Show(Ada);
+        Assert.Contains("(slowest frame 220 ms)", _log[^1]);
     }
 
     private void Show(Pick pick)
@@ -332,6 +287,8 @@ public class CharacterPreviewTests
         public PreviewLoad Next { get; set; }
 
         public string? Broken { get; set; }
+
+        public Action? Filming { get; set; }
 
         public Pick? There { get; private set; }
 
@@ -381,6 +338,7 @@ public class CharacterPreviewTests
         {
             Assert.NotNull(There);
             Try(nameof(Film));
+            Filming?.Invoke();
             Filmed++;
         }
 

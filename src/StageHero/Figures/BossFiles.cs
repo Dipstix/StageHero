@@ -26,7 +26,8 @@ public sealed class BossFiles
     public Timings Times { get; }
 
     /// <param name="unpacks">Also unpacks the pictures. The game can do that itself, but only on its main thread, where it takes longer than a frame.</param>
-    public static BossFiles Read(string name, bool unpacks)
+    /// <param name="stop">Looked at between the files.</param>
+    public static BossFiles Read(string name, bool unpacks, CancellationToken stop = default)
     {
         var times = new Timings();
         var model = times.Of("model", () =>
@@ -34,7 +35,14 @@ public sealed class BossFiles
             using var file = Open(name, "figure");
             return FigureModel.Read(file);
         });
-        return new BossFiles(name, model, Kinds.Select(each => ReadTexture(name, each.Property, each.Kind, each.IsColor, unpacks, times)).ToList(), times);
+        var textures = new List<BossTexture>();
+        foreach (var (property, kind, isColor) in Kinds)
+        {
+            stop.ThrowIfCancellationRequested();
+            textures.Add(ReadTexture(name, property, kind, isColor, unpacks, times));
+        }
+
+        return new BossFiles(name, model, textures, times);
     }
 
     private static BossTexture ReadTexture(string name, string property, string kind, bool isColor, bool unpacks, Timings times)

@@ -12,6 +12,9 @@ public static class CharacterTexts
     public const string OwnGuitar = "Their own. A boss plays nothing else.";
     public const string LockedBoss = "Beat this boss to unlock";
 
+    /// <summary>In the window, when it cannot show this boss. They can still be picked.</summary>
+    public const string NoPicture = "No picture of them now";
+
     private const string NotUnlocked = "no longer unlocked";
     private const string NotHere = "not available now"; // their career is not there, such as in the other version of the mod
 
@@ -32,9 +35,9 @@ public static class CharacterTexts
         var where = $"On stage in {campaign.Name}: ";
         if (pick?.Boss is { } boss) return closet.FindBoss(boss) is { } beaten ? $"{where}{beaten.Name}." : $"{where}your usual character, because {(NameOf(boss, closet) is { } name ? $"{name} is {NotUnlocked}" : $"the boss you picked is {NotHere}")}.";
         if (pick?.Character is not { } id) return $"{where}your usual character.";
-        if (closet.Find(id) is not var (person, place)) return $"{where}your usual character, because {nameOf(id) ?? "your pick"} is no longer unlocked.";
+        if (closet.Find(id) is not var (person, place)) return $"{where}your usual character, because {nameOf(id) ?? "your pick"} is {NotUnlocked}.";
         var outfit = person.Outfits.Count > 1 ? $", {person.Outfits[place].Name}" : "";
-        return $"{where}{person.Name}{outfit}{(HasGuitar(pick, closet) ? "" : ", with your usual guitar, because your pick is no longer unlocked")}.";
+        return $"{where}{person.Name}{outfit}{(HasGuitar(pick, closet) ? "" : $", with your usual guitar, because your pick is {NotUnlocked}")}.";
     }
 
     /// <summary>What to tell a player who goes to a campaign where their pick cannot play, or null if everything is fine.</summary>
@@ -51,7 +54,7 @@ public static class CharacterTexts
     public static string About(CharacterPage page) => page.Boss?.About ?? page.Outfit?.About ?? "Your usual character and guitar. If you change them in Stage Tour, they change here too.";
 
     /// <summary>Where the pick counts, or how to unlock it.</summary>
-    public static string Follows(CharacterPage page) => page is { IsLocked: true, Boss: { } boss } ? $"You find them in {boss.Career}. Any difficulty counts, and then they can play for you in every career." : $"This is who plays in every {page.Campaign.Word} of {page.Campaign.Name}, on every difficulty.";
+    public static string Follows(CharacterPage page) => page is { IsLocked: true, Boss: { } boss } ? $"Beat them in {boss.Career}, on any difficulty. Then they can play for you in every career." : $"This is who plays in every {page.Campaign.Word} of {page.Campaign.Name}, on every difficulty.";
 
     /// <summary>The line below the page, with what matters most.</summary>
     /// <param name="kept">What <see cref="Kept"/> gave.</param>

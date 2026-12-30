@@ -7,6 +7,9 @@ public enum PreviewState
     Off,
     Loading,
     Shown,
+
+    /// <summary>This one could not be shown. The others can.</summary>
+    Failed,
 }
 
 /// <summary>How far a performer is.</summary>
@@ -82,7 +85,8 @@ public sealed class Preview
     public void Update(bool isOpen, Pick? wanted, double now)
     {
         if (State == PreviewState.Off) return;
-        if (!isOpen || wanted is not null && _failed.Contains(wanted)) wanted = null;
+        var hasFailed = isOpen && wanted is not null && _failed.Contains(wanted);
+        if (!isOpen || hasFailed) wanted = null;
         try
         {
             if (wanted != _wanted) (_wanted, _wantedSince) = (wanted, now);
@@ -99,14 +103,14 @@ public sealed class Preview
                 _stage.Film(now);
             }
 
-            State = isShown ? PreviewState.Shown : PreviewState.Loading;
+            State = isShown ? PreviewState.Shown : hasFailed ? PreviewState.Failed : PreviewState.Loading;
         }
         catch (Exception error)
         {
-            State = PreviewState.Loading;
             if (_there is { Boss: not null } boss && TryClear())
             {
                 _failed.Add(boss);
+                State = boss == _wanted ? PreviewState.Failed : PreviewState.Loading;
                 _logError($"Preview: no picture of {NameOf(boss)} until the game is restarted, because it failed. They can still be picked. {error}");
                 return;
             }

@@ -93,6 +93,12 @@ internal sealed class CharacterView
             return;
         }
 
+        if (preview == PreviewState.Failed)
+        {
+            _sheet.Text(new Rect(box.x + 24f, box.center.y - 30f, box.width - 48f, 60f), CharacterTexts.NoPicture, Typeface.Body, 28, Colors.Dim, TextAnchor.MiddleCenter);
+            return;
+        }
+
         const int bars = 24;
         Signal.Draw(_sheet, new Rect(box.center.x - 120f, box.center.y - 40f, 240f, 80f), bars, 4f, (_, place) => PageParts.Faded(Signal.ColorAt(place), 0.25f));
     }

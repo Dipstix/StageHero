@@ -435,8 +435,34 @@ public class CharacterTextsTests
         Assert.Equal("About Keith.", CharacterTexts.About(page));
         Assert.StartsWith("This is who plays", CharacterTexts.Follows(page));
         page.Press(MenuButton.Down, MenuPhase.Press);
-        Assert.StartsWith("You find them in Another. Any difficulty counts", CharacterTexts.Follows(page));
+        Assert.Equal("Beat them in Another, on any difficulty. Then they can play for you in every career.", CharacterTexts.Follows(page));
         Assert.Equal("Beat Goldie to play as them.", CharacterTexts.Hint(page, "kept", venuesAreOff: true));
+    }
+
+    /// <summary>There is room for two lines of 50 letters.</summary>
+    [Fact]
+    public void Where_a_pick_counts_and_how_to_unlock_a_boss_fits_in_its_box()
+    {
+        foreach (var campaign in GhCareer.All.Select(career => career.With(Array.Empty<StageSongs>())).Prepend(Campaign.TheLastSignal))
+        {
+            var page = new CharacterPage(campaign, Closet with { People = Array.Empty<Person>(), Bosses = new[] { new StageBoss("keith", "Keith", "", campaign.Name, false) } }, null);
+            Assert.InRange(LinesOf(CharacterTexts.Follows(page)), 1, 2);
+            page.Press(MenuButton.Down, MenuPhase.Press);
+            Assert.StartsWith("Beat them in", CharacterTexts.Follows(page));
+            Assert.InRange(LinesOf(CharacterTexts.Follows(page)), 1, 2);
+        }
+
+        static int LinesOf(string text)
+        {
+            var (lines, letters) = (1, 0);
+            foreach (var word in text.Split(' '))
+            {
+                if (letters + word.Length > 50) (lines, letters) = (lines + 1, 0);
+                letters += word.Length + 1;
+            }
+
+            return lines;
+        }
     }
 
     [Fact]
