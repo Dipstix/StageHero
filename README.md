@@ -40,6 +40,8 @@ You play all of them from the main menu, with your guitar from start to finish, 
 
 **Pick your character** for each career, from everyone you have unlocked in Stage Tour. Beat a boss, and you can [play as them](docs/playing.md#pick-your-character) too.
 
+**Fill your tip jar.** Career songs earn tips, and the [shop](docs/playing.md#fill-your-tip-jar) turns them into new looks for your lane, your notes and Stage Power. Each boss you beat leaves you their guitar: a shovel, a skateboard, a satellite dish. It is all play money, and nothing in the shop makes a song easier.
+
 Just want to play? **Setlists** gives you a random song, a random set, or your own list of songs in a row, and there your scores count as always.
 
 | Pick who plays for you | Or just play some songs |
@@ -177,9 +179,8 @@ More in the [full guide](docs/playing.md).
 
 ## Coming next
 
-These are plans, not promises, and there are no dates yet.
+This is a plan, not a promise, and there is no date yet.
 
-- **A shop**: earn money at your gigs, and spend it on gear and upgrades
 - **Old-school stages**, in the style of the plastic guitar games of the 2000s
 
 Stage Hero will never come with songs or files from another game.

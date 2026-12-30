@@ -78,6 +78,8 @@ Stage Tour has the songs. Stage Hero gives you a reason to play them: [b]a prope
 [*][b]4 secret songs[/b], if you clear every song around them
 [*][b]A story between the stages.[/b] From a garage with no fans to a show for the whole planet
 [*][b]Your own character.[/b] Pick who plays for you, and see them live while you choose. Beat a boss, and you can play as them too
+[*][b]A tip jar and a shop.[/b] Earn tips on stage, and spend them on new lanes, notes and Stage Power looks. No real money, no easier songs, just style
+[*][b]Boss guitars.[/b] Beat a boss, and their guitar is yours: a shovel, a skateboard, a satellite dish
 [*][b]Setlists.[/b] A random song, a random set, or your own songs in a row
 [*][b]Easy to Expert[/b], each with its own career
 [*][b]No risk to your saves.[/b] Careers leave your scores, XP, achievements and leaderboards as they are
@@ -114,7 +116,7 @@ A black window opens with the game. [b]Leave it open.[/b] The first start can ta
 [*][b]Sharing it, or making a modpack?[/b] Go for it. Just credit [b]dipstix[/b] and link to [url=https://github.com/Dipstix/StageHero]the GitHub page[/url]
 [/list]
 
-[b]Coming next:[/b] a shop for gear and upgrades, and old-school stages.
+[b]Coming next:[/b] old-school stages.
 
 [i]Fan-made, not by RedOctane Games. Guitar Hero is a trademark of its owner, who has nothing to do with this mod. No songs or game files included. Most of the code, texts and 3D models were made with AI (Claude), directed and playtested by me.[/i]
 ```

@@ -11,6 +11,8 @@ Stage Tour has the songs. Stage Hero gives you a reason to play them: **a proper
 - **4 secret songs**, if you clear every song around them
 - **A story between the stages.** From a garage with no fans to a show for the whole planet
 - **Your own character.** Pick who plays for you, and see them live while you choose. Beat a boss, and you can play as them too
+- **A tip jar and a shop.** Earn tips on stage, and spend them on new lanes, notes and Stage Power looks. No real money, no easier songs, just style
+- **Boss guitars.** Beat a boss, and their guitar is yours: a shovel, a skateboard, a satellite dish
 - **Setlists.** A random song, a random set, or your own songs in a row
 - **Easy to Expert**, each with its own career
 - **No risk to your saves.** Careers leave your scores, XP, achievements and leaderboards as they are
@@ -53,7 +55,7 @@ A black window opens with the game. **Leave it open.** The first start can take 
 - **Need a hand, or beat a boss?** Come and tell us on [Discord](https://discord.gg/nHmNpwCXbk).
 - **Sharing it, or making a modpack?** Go for it. Just credit **dipstix** and link to [the GitHub page](https://github.com/Dipstix/StageHero).
 
-**Coming next:** a shop for gear and upgrades, and old-school stages.
+**Coming next:** old-school stages.
 
 ---
 

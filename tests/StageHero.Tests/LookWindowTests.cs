@@ -214,6 +214,17 @@ public class LookWindowTests
         }
     }
 
+    [Fact]
+    public void Each_kind_of_notes_has_its_own_picture_in_the_window()
+    {
+        var arts = new LookArts(pulses: true, (_, _) => throw new InvalidOperationException());
+        var points = Enumerable.Range(0, 5 * 21 * 21).Select(i => (Color: i % 5, Right: i / 5 % 21 / 10.0 - 1, Up: i / 105 / 10.0 - 1)).ToList();
+        var pictures = NoteArt.Ids.ToDictionary(id => id, id => points.Select(at => arts.Of(id)!.Note!(at.Color, at.Right, at.Up)).ToList());
+
+        Assert.All(NoteArt.Ids, id => Assert.Equal(points.Select(at => NoteArt.FromAbove(id, at.Color, at.Right, at.Up)).Select(paint => ((byte)paint.Red, (byte)paint.Green, (byte)paint.Blue)), pictures[id]));
+        Assert.True(pictures["notes.vinyl"].Zip(pictures["notes.picks"]).Count(pair => pair.First != pair.Second) > points.Count / 10);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
