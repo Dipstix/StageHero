@@ -43,6 +43,17 @@ public sealed record PicturePixels(int Width, int Height, byte[] Bytes, int Copi
         }
     }
 
+    /// <summary>The same for a picture that we have drawn ourselves.</summary>
+    /// <param name="draw">Fills in red, green, blue and alpha of each pixel, with the lowest row first.</param>
+    public static PicturePixels Drawn(int width, int height, Action<byte[]> draw)
+    {
+        var (length, copies) = SizeOf(width, height);
+        var pixels = new byte[length];
+        draw(pixels);
+        AddSmaller(pixels, width, height);
+        return new PicturePixels(width, height, pixels, copies);
+    }
+
     private static (int Bytes, int Copies) SizeOf(int width, int height)
     {
         var (bytes, copies) = (width * height * 4, 1);

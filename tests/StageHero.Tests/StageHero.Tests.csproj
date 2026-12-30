@@ -13,7 +13,7 @@
     <Compile Include="..\..\src\StageHero\Audio\Synth.cs" LinkBase="Audio" />
     <Compile Include="..\..\src\StageHero\Look\AttackShapes.cs;..\..\src\StageHero\Look\PicturePixels.cs" LinkBase="Look" />
     <Compile Include="..\..\src\StageHero\Careers\*.cs" LinkBase="Careers" />
-    <Compile Include="..\..\src\StageHero\Looks\*.cs" LinkBase="Looks" />
+    <Compile Include="..\..\src\StageHero\Looks\*.cs" Exclude="..\..\src\StageHero\Looks\DressedLane.cs;..\..\src\StageHero\Looks\LanePicture.cs;..\..\src\StageHero\Looks\LanesOnStage.cs" LinkBase="Looks" />
     <Compile Include="..\..\src\StageHero\SaveFile.cs" />
     <Compile Include="..\..\src\StageHero\Setlists\*.cs" Exclude="..\..\src\StageHero\Setlists\SetPlayer.cs;..\..\src\StageHero\Setlists\SetlistView.cs;..\..\src\StageHero\Setlists\SetlistEditorView.cs" LinkBase="Setlists" />
     <Compile Include="..\..\src\StageHero\Characters\*.cs" Exclude="..\..\src\StageHero\Characters\CharacterOnStage.cs;..\..\src\StageHero\Characters\CharacterReader.cs;..\..\src\StageHero\Characters\CharacterView.cs;..\..\src\StageHero\Characters\PreviewStage.cs;..\..\src\StageHero\Characters\BossAsPlayer.cs" LinkBase="Characters" />

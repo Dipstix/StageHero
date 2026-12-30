@@ -53,3 +53,51 @@ public class LookTests
         Assert.Null(after.With(kind, null)[kind]);
     }
 }
+
+public class LanePlanTests
+{
+    [Fact]
+    public void The_player_has_what_they_wear_and_the_Foreman_brings_concrete()
+    {
+        var plan = LanePlan.For(new Worn("lane.garage", null, "power.signal"), "foreman", isOnline: false);
+        Assert.Equal(("lane.garage", "lane.site", "power.signal"), (plan.Player?.Id, plan.Boss?.Id, plan.Power?.Id));
+        Assert.Equal(new[] { "lane.garage", "lane.site" }, plan.Pictures);
+    }
+
+    [Fact]
+    public void Nothing_is_changed_for_someone_who_wears_nothing() => Assert.True(LanePlan.For(Worn.Nothing, null, isOnline: false).IsEmpty);
+
+    [Fact]
+    public void Nothing_is_changed_online() => Assert.True(LanePlan.For(new Worn("lane.garage", null, "power.signal"), "foreman", isOnline: true).IsEmpty);
+
+    [Theory]
+    [InlineData("keith")]
+    [InlineData("choirmaster")] // their lane is still to be made
+    [InlineData("somebody new")]
+    public void Other_bosses_play_on_the_games_own_lane(string boss) => Assert.Null(LanePlan.For(Worn.Nothing, boss, isOnline: false).Boss);
+
+    [Fact]
+    public void One_picture_is_enough_for_two_who_wear_the_same() =>
+        Assert.Single(LanePlan.For(new Worn("lane.site", null, null), "foreman", isOnline: false).Pictures);
+
+    [Fact]
+    public void Looks_can_be_tried_out_with_a_file()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        var problems = new List<string>();
+        try
+        {
+            Assert.Equal(Worn.Nothing, Read().Worn);
+            File.WriteAllText(Path.Combine(folder, TestLooks.FileName), "{ \"lane\": \"lane.garage\", \"power\": \"power.signal\", \"pulseBy\": \"both\" }");
+            Assert.Equal((new Worn("lane.garage", null, "power.signal"), PulseBy.Both), (Read().Worn, Read().PulseBy));
+            Assert.Empty(problems);
+            File.WriteAllText(Path.Combine(folder, TestLooks.FileName), "{ oops");
+            Assert.Equal(Worn.Nothing, Read().Worn);
+            Assert.Single(problems);
+        }
+        finally { Directory.Delete(folder, true); }
+
+        TestLooks Read() => TestLooks.Read(folder, problems.Add);
+    }
+}

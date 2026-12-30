@@ -16,6 +16,7 @@ using RebirthCommon.Parsing;
 using RebirthCommon.Parsing.Guitar;
 using StageHero.Careers;
 using StageHero.Characters;
+using StageHero.Looks;
 using StageHero.Songs;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -115,6 +116,9 @@ internal sealed class SongPlayer
     /// <summary>Takes away what is left of the boss that the player was on stage, or null if the game does not let them be one.</summary>
     public Action? ClearPlayersBoss { get; set; }
 
+    /// <summary>What the highways look like, or null if that is always the game's own.</summary>
+    public LanesOnStage? Lanes { get; set; }
+
     /// <summary>The player has paused the song, so the game's own menu is up.</summary>
     public bool IsPaused => _gameplay != null && _gameplay.Paused;
 
@@ -165,6 +169,7 @@ internal sealed class SongPlayer
         Finale.Reset();
         Intro.Forget();
         Cast = cast;
+        Lanes?.Begin(choice.Figure);
         _run.Start(choice, now);
         StartInGame(song, (VenueIndex)choice.Venue.Id);
         Plugin.Logger.LogInfo($"Starting '{choice.Song.Title}' on {choice.Level} at {choice.Venue.Name}. It will not count in Stage Tour's saves or leaderboards.");
@@ -185,6 +190,7 @@ internal sealed class SongPlayer
         {
             UpdateFinale(_gameplay, now);
             TryShow(() => UpdateStage(_gameplay, now));
+            Lanes?.Update(_gameplay, Guitars.IsBoss);
         }
         else if (GameScenes.InResults) TryShow(() =>
         {
@@ -200,6 +206,7 @@ internal sealed class SongPlayer
             TryShow(BeginAsUsual);
             Want(null);
             ClearPlayersBoss?.Invoke();
+            Lanes?.Clear();
         }
 
         return change;
@@ -214,6 +221,7 @@ internal sealed class SongPlayer
         _earlyWin = default;
         Guitars.Reset(); // after a restart
         Finale.Reset();
+        Lanes?.Forget();
 
         var server = GlobalVariables.GameServer;
         var loggedIn = server.IsLoggedIn;
