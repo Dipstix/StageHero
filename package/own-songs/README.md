@@ -8,9 +8,9 @@ Remember working your way up through **Guitar Hero I, II and III**? Now do it in
 
 - **The original careers**, tier by tier, encores and all
 - **The guitar battles are back.** Lefty flip, broken string, whammy bar: the lot
-- **New faces:** Jon Protello, Count Chopula and Hal Fyre
-- **All of Stage Hero too:** 95 songs from the game and seven more bosses, no extra songs needed
-- **No risk to your saves.** Scores, XP, achievements and leaderboards stay as they are
+- **New faces:** Jon Protello, Count Chopula and Hal Fyre. Beat a boss, one of these three too, and you can play as them
+- **All of Stage Hero too:** 95 songs from the game, seven more bosses, a story, your own character and setlists, no extra songs needed
+- **No risk to your saves.** Careers leave your scores, XP, achievements and leaderboards as they are
 
 ![Jon Protello, Count Chopula and Hal Fyre](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-bosses.jpg)
 
@@ -18,7 +18,7 @@ Remember working your way up through **Guitar Hero I, II and III**? Now do it in
 
 ## Set it up
 
-> **No songs included.** You need every song of at least one career, as Clone Hero folders with a `notes.mid`. The [guide](https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md) shows how to make them from your own discs.
+> **No songs included.** You need every song of at least one career, as Clone Hero folders with a `notes.mid` or `notes.chart`. The [guide](https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md) shows how to make them from your own discs.
 
 1. Install this **instead of** the normal Stage Hero. You keep your progress.
 2. Press **Start modded** once, then close the game.
@@ -34,6 +34,7 @@ A black window opens with the game. **Leave it open.** The first start can take 
 - **This is a beta** for one player on lead guitar, tested with a five-fret guitar on Windows.
 - **Flashing lights** in some boss battles.
 - **Not in the menu?** Press **F9**. **F8** tests your guitar.
+- **Hate it when bosses mess with your notes?** Turn that off with `ChangeYourNotes` in the settings.
 - **Stuck on loading?** Restart the game. Its sound sometimes fails to start, also without mods.
 - **Found a bug?** [Tell me on GitHub](https://github.com/Dipstix/StageHero/issues) and add `BepInEx\LogOutput.log` from your mod manager's profile folder, but never songs. Read it first: it can have your Windows user name in it.
 - **Need a hand, or beat a boss?** Come and tell us on [Discord](https://discord.gg/nHmNpwCXbk).

@@ -2,7 +2,7 @@ namespace StageHero.Careers;
 
 using StageHero.Songs; // in here because the game has a namespace called Song, which would win over ours
 
-/// <summary>The player's careers, one for each difficulty. A career is saved from its first passed song on.</summary>
+/// <summary>The player's careers, one for each difficulty. A career is saved from its first passed song or scene on.</summary>
 public sealed class CareerBook
 {
     /// <summary>After this many lost battles the player may skip the boss, as in the original.</summary>
@@ -17,6 +17,9 @@ public sealed class CareerBook
     private readonly Dictionary<(string Song, Level Level), int> _losses = new();
     private readonly bool _canSave;
     private CareerNews? _news;
+    private readonly CareerNews? _loadNews;
+    private readonly CareerNews? _storyNews;
+    private bool _openingTold;
     private (string Song, Level Level, CareerNews News)? _untoldPass;
 
     public CareerBook(Campaign campaign, IReadOnlyList<Song> songs, CareerFile file, Action<string> logError)
@@ -29,16 +32,21 @@ public sealed class CareerBook
         {
             _saved = file.Load(out var problem);
             _canSave = true;
-            if (problem is null) return;
+            if (problem is null)
+            {
+                if (_saved.Values.Any(IsFromBeforeStory)) _news = _storyNews = new("New: this career has a story now! Hold orange and press yellow to read how you got to a stage.");
+                return;
+            }
+
             logError($"The saved Stage Hero career could not be read, so its backup is used. {problem.Message}");
-            _news = new("Your saved career could not be read, so its backup is used. Your last pass may be missing.", Tone: Tone.Problem);
+            _news = _loadNews = new("Your saved career could not be read, so its backup is used. Your last pass may be missing.", Tone: Tone.Problem);
         }
         catch (Exception error)
         {
             // Saving now would replace a career that someone may still be able to repair.
             IsSaved = false;
             logError($"The saved Stage Hero career could not be read, so nothing is saved until this is solved and the game is restarted. {error.Message}");
-            _news = new("Your career could not be read, so nothing is saved now. Restart to try again, or see BepInEx\\LogOutput.log.", Tone: Tone.Problem);
+            _news = _loadNews = new("Your career could not be read, so nothing is saved now. Restart to try again, or see BepInEx\\LogOutput.log.", Tone: Tone.Problem);
         }
     }
 
@@ -48,6 +56,11 @@ public sealed class CareerBook
     public bool IsSaved { get; private set; } = true;
 
     public Career this[Level level] => _careers.TryGetValue(level, out var career) ? career : _careers[level] = new Career(_campaign, _songs, level, _saved.GetValueOrDefault(level));
+
+    /// <summary>The bosses that stand on stage in this campaign, in its order.</summary>
+    public IEnumerable<StageBoss> Bosses => _campaign.Stages.Select((story, i) => (Story: story, IsBeaten: HasBeatenBoss(i)))
+        .Where(stage => stage.Story.Figure is not null)
+        .Select(stage => new StageBoss(stage.Story.Figure!, stage.Story.BossName!, (stage.IsBeaten ? stage.Story.AboutBeaten : null) ?? stage.Story.About, _campaign.Name, stage.IsBeaten));
 
     /// <summary>Counts a song that was played to its end.</summary>
     /// <param name="end">How it went, or null if that could not be read.</param>
@@ -64,10 +77,11 @@ public sealed class CareerBook
         }
 
         var wasCleared = career.IsCleared(song);
+        var stillToBeat = Bosses.Where(boss => !boss.IsBeaten).ToList();
         var pass = career.Pass(song, end!.Value.Stars);
-        _news = before ?? pass;
-        _untoldPass = (song.Id, level, _news);
         Save(level);
+        _news = before ?? pass with { NewBoss = stillToBeat.FirstOrDefault(boss => Bosses.Any(now => now.Id == boss.Id && now.IsBeaten))?.Name };
+        _untoldPass = (song.Id, level, _news);
         return career.MomentAfter(song, passed: true, wasCleared);
     }
 
@@ -90,14 +104,48 @@ public sealed class CareerBook
         var news = _news;
         _news = null;
         _untoldPass = null;
-        return news;
+        if (news is not null && news == _storyNews)
+        {
+            SaveHowFarTheStoryIs();
+            return news;
+        }
+
+        // What went wrong with the file says enough by itself.
+        return news is null || IsSaved || news == _loadNews ? news : news with { Text = $"Your progress is not being saved! {news.Text}", Tone = Tone.Problem };
     }
+
+    /// <summary>For careers from before there was a story. After this they do not hear again that there is one.</summary>
+    private void SaveHowFarTheStoryIs()
+    {
+        foreach (var level in _saved.Keys.ToList()) _saved[level] = this[level].Save();
+        IsSaved = TrySave();
+    }
+
+    /// <summary>
+    /// The scene that the player has come to on this difficulty, or null. There is none if their career could not be read, because
+    /// it would begin the story again for someone who is half-way, and a warning goes first. The opening comes only once until
+    /// the game is closed, and not again for each difficulty that the player tries.
+    /// </summary>
+    public ScenePage? DueScene(Level level) =>
+        _canSave && _news?.Tone != Tone.Problem && this[level].DueScene is { } scene && !(scene.Cleared == 0 && _openingTold) ? scene : null;
+
+    /// <summary>The player has seen the scene that was due on this difficulty, so it does not come again.</summary>
+    public void SceneTold(Level level)
+    {
+        _openingTold |= this[level].DueScene is { Cleared: 0 };
+        this[level].SceneTold();
+        Save(level);
+    }
+
+    /// <param name="stage">Its place among the stages, from 0.</param>
+    private bool HasBeatenBoss(int stage) => _saved.Keys.Any(level => this[level].HasBeatenBoss(this[level].Stages[stage]));
+
+    private bool IsFromBeforeStory(SavedCareer career) => _campaign.Scenes is not null && career is { Told: null, Stars.Count: > 0 };
 
     private void Save(Level level)
     {
         _saved[level] = this[level].Save();
         IsSaved = TrySave();
-        if (!IsSaved) _news = _news! with { Text = $"Your progress is not being saved! {_news.Text}", Tone = Tone.Problem };
     }
 
     private bool TrySave()

@@ -22,7 +22,7 @@ Also on <a href="https://www.nexusmods.com/stagetour/mods/33">Nexus Mods</a> ·
 <a href="https://thunderstore.io/c/stage-tour/p/Stix/Stage_Hero_Own_Songs/">Thunderstore, Own Songs</a>
 </p>
 
-![Choose your career: The Last Signal, Guitar Hero, Guitar Hero II and Guitar Hero III side by side, each with its stages or tiers](docs/images/gh-careers.jpg)
+![The first page of Stage Hero: The Last Signal, Guitar Hero, Guitar Hero II and Guitar Hero III side by side, each with its stages or tiers and how many songs are passed. Setlists are below them](docs/images/gh-careers.jpg)
 
 *The Last Signal is ready to play. The Guitar Hero careers need your own songs.*
 
@@ -38,6 +38,14 @@ Tour deals you a new run every time. Stage Hero gives you careers you keep, with
 
 You play all of them from the main menu, with your guitar from start to finish, on Easy, Medium, Hard and Expert. Each difficulty has its own progress. Career songs leave your scores, XP, achievements and the leaderboards alone.
 
+**Pick your character** for each career, from everyone you have unlocked in Stage Tour. Beat a boss, and you can [play as them](docs/playing.md#pick-your-character) too.
+
+Just want to play? **Setlists** gives you a random song, a random set, or your own list of songs in a row, and there your scores count as always.
+
+| Pick who plays for you | Or just play some songs |
+|---|---|
+| ![The character page: Kid Kickflip, a boss who is beaten, plays a skateboard guitar in the window. The bosses after them in the list are still locked](docs/images/character.jpg) | ![The setlists page: a random set of five songs, 22 minutes, from easy to hard](docs/images/setlists.jpg) |
+
 Also in it: a preview of each song, a guitar test, and two tweaks for the whole game: no intro videos, and frets that stay lit while you hold them.
 
 ## The Last Signal
@@ -47,8 +55,11 @@ Start in a garage with the easiest songs. Pass enough of them, and the boss of t
 ![The Stage Hero career page: stage 3 is nearly done, and its boss, Last Call Lorraine, is waiting](docs/images/career.jpg)
 
 - **Seven stages** over seven venues, from easy to hard, and four secret songs
+- **A story between them**: a scene after every boss, from a garage without fans to a show for the whole planet
 - **Seven boss battles**: each boss steps up on stage, says what they think of you, and plays the song against you on a highway of their own. You both send attacks, and there is one crowd: win it over
 - **A trick for every boss** that changes how you play their song, and their own guitars and scenery
+
+![A scene of the story after stage 3: They named a sandwich after you. You have 14,300 fans, the same van with a new door, and The Foreman is next](docs/images/story.jpg)
 
 ![Six of the bosses with their guitars on stage: Noise-Complaint Keith, Kid Kickflip, Last Call Lorraine, The Foreman, The Choirmaster and Goldie Platinum](docs/images/bosses.jpg)
 
@@ -56,7 +67,7 @@ Start in a garage with the easiest songs. Pass enough of them, and the boss of t
 
 | Meet the boss | Tilt to send your attacks |
 |---|---|
-| ![Noise-Complaint Keith points at you in front of his door. The words say: stage 1, turn it down! That's it. I'm pulling the plug! Short circuit: when the highway glows, the lights go out](docs/images/intro.jpg) | ![The Choirmaster stands between the two highways, in front of a stained glass window. All five frets of the boss are crossed out, and the sign above them says dead frets](docs/images/attack.jpg) |
+| ![Noise-Complaint Keith points at you in front of their door. The words say: stage 1, turn it down! That's it. I'm pulling the plug! Short circuit: when the highway glows, the lights go out](docs/images/intro.jpg) | ![The Choirmaster stands between the two highways, in front of a stained glass window. All five frets of the boss are crossed out, and the sign above them says dead frets](docs/images/attack.jpg) |
 | **Watch out for their tricks: Keith cuts the lights** | **Win the crowd, and win the battle** |
 | ![The stage is dark, and the far end of both highways is black. Noise-Complaint Keith plays between them, in front of a green door. The words say: broken string loaded! Tilt or press Stage Power to send it!](docs/images/lights-out.jpg) | ![The crowd is yours! Kid Kickflip is on their knees between the two highways, in front of a sign about skating](docs/images/win.jpg) |
 
@@ -125,7 +136,7 @@ STAGE TOUR
 
 ## Play
 
-On the title screen press **green**, strum down to **Stage Hero** just below Play, and press **green** again.
+On the title screen press **green**, strum down to **Stage Hero** just below Play, and press **green** again. Then choose a career or the [setlists](docs/playing.md#play-setlists).
 
 <p align="center"><img src="docs/images/menu.jpg" width="560" alt="Stage Hero in the main menu of Stage Tour"></p>
 
@@ -133,7 +144,7 @@ On the title screen press **green**, strum down to **Stage Hero** just below Pla
 |---|---|
 | Strum | Choose a song |
 | Green / Red | Play / Back |
-| Yellow | Another venue |
+| Yellow | Another venue. On the first page: another character |
 | Blue | Another difficulty |
 | Orange + strum | Jump to another stage |
 | Start | Test your guitar |
@@ -160,6 +171,8 @@ You and the boss play the same song, side by side, for one crowd. The bar at the
 | 6. Selling Out | Goldie Platinum | A paid crowd that boos until your streak wins it over |
 | 7. The Last Signal | The Headliner | Find out |
 
+Do you want every note as it was written? Set `ChangeYourNotes` to `false`, and they do something else instead: [here is how](docs/playing.md#keep-your-notes).
+
 More in the [full guide](docs/playing.md).
 
 ## Coming next
@@ -168,7 +181,6 @@ These are plans, not promises, and there are no dates yet.
 
 - **A shop**: earn money at your gigs, and spend it on gear and upgrades
 - **Old-school stages**, in the style of the plastic guitar games of the 2000s
-- **More song formats**: songs with a `notes.chart` for the Guitar Hero careers
 
 Stage Hero will never come with songs or files from another game.
 
@@ -199,7 +211,7 @@ Press **F8**, or **Start** on the Stage Hero page. The test shows whether each f
 <details>
 <summary><b>Can it damage my save, or change my scores?</b></summary>
 
-No. Stage Hero keeps its own progress in `%APPDATA%\StageHero`, and never writes to Stage Tour's saves. Songs you start from the game's own menus count as they always do.
+No. Careers have their own progress in `%APPDATA%\StageHero`, and change nothing in Stage Tour. Songs in a setlist are normal songs of the game, so your scores there count as they always do. So do songs you start from the game's own menus.
 </details>
 
 <details>

@@ -9,11 +9,17 @@ public enum Trick
     /// <summary>Every note is a tap, and they come in faster.</summary>
     FastTaps,
 
+    /// <summary>The notes come in faster.</summary>
+    FastNotes,
+
     /// <summary>A bell rings, and then the player has to use Stage Power or lose half of it.</summary>
     LastCall,
 
-    /// <summary>Every note has to be strummed, and now and then everything counts double for the crowd.</summary>
+    /// <summary>Every note has to be strummed, and there is <see cref="Overtime"/>.</summary>
     AllStrums,
+
+    /// <summary>Now and then every mistake counts double for the crowd.</summary>
+    Overtime,
 
     /// <summary>Notes get another one next to them, so there are more chords.</summary>
     ExtraNotes,

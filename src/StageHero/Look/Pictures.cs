@@ -40,4 +40,24 @@ internal static class Pictures
         Object.Destroy(texture);
         return null;
     }
+
+    /// <summary>The same for a picture that is unpacked already, with its smaller copies. Only for Unity's main thread, but it does not take long.</summary>
+    /// <param name="isColor">As in <see cref="Read"/>.</param>
+    public static Texture2D From(PicturePixels picture, bool isColor)
+    {
+        var texture = new Texture2D(picture.Width, picture.Height, TextureFormat.RGBA32, picture.Copies, !isColor, true) { hideFlags = HideFlags.DontUnloadUnusedAsset };
+        var bytes = GCHandle.Alloc(picture.Bytes, GCHandleType.Pinned);
+        try
+        {
+            texture.LoadRawTextureData(bytes.AddrOfPinnedObject(), picture.Bytes.Length);
+            texture.Apply(false, true);
+            return texture;
+        }
+        catch
+        {
+            Object.Destroy(texture);
+            throw;
+        }
+        finally { bytes.Free(); }
+    }
 }

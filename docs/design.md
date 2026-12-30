@@ -28,12 +28,14 @@ They all use the same career system with different song lists, stories and theme
 
 The solo careers of the first three Guitar Hero games, played with the player's own copies of the songs. They are in a separate build. The core mod has no list of their songs and cannot add any, and it never runs the code of the guitar battles. Stage Hero adds the songs to the game itself. They are only read, never copied, and nothing of them is in this repo.
 
-- A career appears when all its songs are there. If some are missing it stays off, none of them are added, and the log says which. With more than one campaign, the Stage Hero page first asks which one to play.
+- A career appears when all its songs are there. If some are missing it stays off, none of them are added, and the log says which. The first page of Stage Hero has a card for each campaign.
 - The order is the original's own, and the same on every difficulty. A song is known by the `unlock_id` in its `song.ini`, or else by its title and artist. Of a song that was sold again for a later game, the copy of the career's own game comes first.
+- The player can have more than one copy of a song. After the career's own game, those with a `notes.mid` come first, because a `notes.chart` is often made by a fan and only for Expert, and then it goes by the path. If a copy cannot be read, has no notes for a difficulty, or is a boss's song without the part of the boss, the next one is tried, so an extra copy never switches a career off. Only then is a second copy read, so this costs no time at the start. The log says which copies were left out.
+- The notes are in a `notes.mid` or a `notes.chart`. Each has a reader of its own (`SongMidi` and `ChartFile`), and `SongChart` works out the times for both. If a folder has both files, the `notes.mid` counts, unless it is no good. A line in a `notes.chart` that makes no sense is left out, as in other games. These files can come from anywhere, so a damaged one must give a clear message, and never a long wait or a full memory.
 - **Guitar Hero** has 6 tiers of 5 songs, without encores or bosses. 3 of them on Easy, 4 on Medium, and all on Hard and Expert open the next tier. The original stops after the fifth tier on Easy. Ours goes on.
-- **Guitar Hero II** has 8 tiers and 8 encores: 5 songs in each tier on the Xbox 360, and 4 in another order on the PlayStation 2. The longer career comes first if the player has both. The songs needed are as in the first game, and all of them if there are only 4. The original has no encores on Easy. Ours has.
+- **Guitar Hero II** has 8 tiers and 8 encores: 5 songs in each tier on the Xbox 360, and 4 in another order on the PlayStation 2. The longer career comes first if the player has both. If one of the songs that only this one needs has no good copy, the shorter career is there instead, and the note about the songs says why. The songs needed are as in the first game, and all of them if there are only 4. The original has no encores on Easy. Ours has.
 - We know that those games ask for 3 to 5 songs, but not exactly how many on which difficulty, so these numbers are ours *(proposed)*.
-- **Guitar Hero III** has 8 tiers of 4 songs, 7 encores and 3 bosses. The three bosses usually have no `unlock_id`, so they are found by their titles. The career's own versions come first, in which the player and the boss each have half of the song. The longer versions that were sold as extras are used if those are not there.
+- **Guitar Hero III** has 8 tiers of 4 songs, 7 encores and 3 bosses. The three bosses usually have no `unlock_id`, so they are found by their titles. It takes the career's own versions, in which the player and the boss each have half of the song. The longer versions that were sold as extras usually have no part for the boss, so nobody could win a battle with them. A copy without Stage Power phrases is not used for a battle either, because then the player gets no attacks.
 - 3 of a tier's 4 songs on Easy and Medium, and all 4 on Hard and Expert, open the encore, or the boss if there is one. The encore comes after the boss and opens the next tier. Tier 8 ends with its boss. An encore stays a surprise until it opens.
 - The three bosses are guitar battles, see below.
 - Stage Tour has seven venues, so some tiers share one *(proposed)*.
@@ -56,6 +58,18 @@ At your first garage gig, your busted amp picks up a strange static that gets lo
 | 6 | Selling Out | Arena (Crestline Arena) | Goldie Platinum | Paid Crowd |
 | 7 | The Last Signal | Festival (Valleyglow Festival) | The Headliner | Final Broadcast |
 
+### The scenes
+
+The story is told in eight scenes: one before the first song, one after each boss, and the last of those is the end. Each has a title, where the band is now, four short lines, how the band is doing (fans, wheels, cash and the static), and who comes next. It is a road from rags to riches, with jokes that come back: the fans of the first stage are still in the number of the last one, the van that only turns left is still there at the end, and Keith never quite gives up. The static tells the real story. It hums, finds a beat, plays the player's own song back, turns out to be a reply, and goes quiet on the last night.
+
+- A scene comes when the player is back on the campaign page, before the news about their song. If one is due on a difficulty that they have only just switched to, it comes when they press green on a song, and then green at its end starts that song. Red goes back to the list instead.
+- The opening comes once until the game is closed, also if the player tries more difficulties, and never on one with songs passed.
+- Wheels, cash and static stay as they were one scene earlier until the last line has been read, because they would give the joke away. The signal behind the title changes at the same moment, and dies on the last night.
+- The lines come one by one, at 28 milliseconds a letter and a second extra for each. Green brings the rest at once, and then goes on. Both buttons have to be left alone for a moment first, after each press too, so that a double tap does not skip anything. A player who taps on and on gets through after two seconds at most.
+- The career file says how many scenes were told. A file from before that has none, and counts as up to date, so nobody gets a pile of old scenes. Those players get one line that says there is a story and how to read it. If more than one is due, only the last is shown. If the file cannot be read there are no scenes, and the warning about that comes at once.
+- The lines fit on one line on the screen. People in the story have no pronouns. There are no real people, brands or quotes.
+- The Guitar Hero careers have no scenes. Their story is that of the original.
+
 ## Boss battles
 
 Every boss has one trick that changes how their song is played. The campaign page says what it is. The boss's introduction says it before the song. A player who starts the song again gets no introduction, and then the name and rule are between the two highways for six seconds (three for the last boss, whose rounds are called one by one), unless they have lost to the boss before. They are also there while the song is paused. During the song nothing is drawn over the notes or above the highway, and there is as little to read as possible. A sound and a glow from behind the highway say that something happens: along both edges if it is about the notes, and behind the crowd meter or the Stage Power meter if it is about that. Orange is trouble and blue is good news. Only the bell also has words: the seconds left to use Stage Power are to the right of that meter, because the player has to act. And if there is something to count, such as a streak or the seconds of overtime, that is below the stars, with a bar. The numbers are a first guess, to be tuned on Hard by playing *(proposed)*.
@@ -64,7 +78,7 @@ Every boss has one trick that changes how their song is played. The campaign pag
 
 The boss plays the lead part too, on a second highway next to the player's, as a guest that the game plays for. There is one crowd for both, from 0 to 1, and it starts at 0.5. Each mistake moves it by 4 to 5 divided by the number of notes in the song, so a long song is as hard as a short one. Over 0.5 at the last note is a win, and at 0 the battle is lost at once.
 
-- How often the boss misses a note is 11.3 to 21.5 % on Hard, higher on Easy and Medium, and lower on Expert. On Easy and Medium each boss also has a factor of their own, because the tricks are not equally hard there. The bosses whose trick costs crowd by itself make more mistakes than the others, and the last battle is the hardest on every difficulty. The more of the crowd the player has, the more a boss concentrates, down to half as many mistakes. At three quarters that is called out once. Over 0.6 their mistakes also move the crowd less and less, down to a twentieth, or to half while an attack of the player is on them. The player's always count in full. So a clear lead is held with attacks and not by itself. After each loss they make 12 % more on Hard and Expert, 24 % more on Medium and 30 % more on Easy, for up to six losses, so nobody is stuck at one for good. While the player's Stage Power is on, 15 to 30 points come on top.
+- How often the boss misses a note is 11.3 to 21.5 % on Hard, higher on Easy and Medium, and lower on Expert. On Easy and Medium some bosses also have a factor of their own, because the tricks are not equally hard there. The bosses whose trick costs crowd by itself make more mistakes than the others, and the last battle is the hardest on every difficulty. The more of the crowd the player has, the more a boss concentrates, down to half as many mistakes. At three quarters that is called out once. Over 0.6 their mistakes also move the crowd less and less, down to a twentieth, or to half while an attack of the player is on them. The player's always count in full. So a clear lead is held with attacks and not by itself. After each loss they make 12 % more on Hard and Expert, 24 % more on Medium and 30 % more on Easy, for up to six losses, so nobody is stuck at one for good. While the player's Stage Power is on, 15 to 30 points come on top.
 - Each phrase the player finishes loads an attack, at most three, and never the same one twice in a row. Tilting the guitar or the Stage Power button sends one, the newest first: dead frets (4 s, every note is missed), a broken string (8 s, every note on that fret is missed) and Lefty Flip (6 s, 60 points more misses). An attack also starts Stage Power for as much as one phrase gives, even with less than half a meter, and leaves the rest of the meter for the others.
 - In a simulation on Hard, someone who misses 5 % of the notes nearly always wins. Someone who misses 10 % and uses their attacks beats Keith more than nine times out of ten and the Headliner seven times out of ten, with the others in between. Without attacks Keith still loses nine times out of ten, but the last four bosses only three to six times out of ten. And someone who misses 5 % until the last 30 seconds, and then every fourth note, loses about half of the battles. The tests keep it near that.
 - In the last 30 seconds mistakes count triple, also with overtime, and the boss attacks as soon as the call about that has been read and their trick leaves room for it (the Headliner does not, because that is when Silence comes). What the boss only misses because of an attack or the Stage Power of the player counts once, as always. Otherwise it would be best to save every attack for the end. In the simulation that now makes little difference against most bosses, and it is much worse against Lorraine and the Headliner.
@@ -77,6 +91,8 @@ The boss plays the lead part too, on a second highway next to the player's, as a
 ### The introduction and the acts
 
 Songs begin two seconds before their music. For a boss the mod lets the game begin 6.5 seconds earlier, and uses that time to show who they are, with a camera of our own from the front. They also act, for 2.4 seconds each: with a kick or a jump when they send something or their trick begins, by holding their head or bending double when an attack hits them or they lose the lead (for 3.4 seconds, and nothing cuts the first two short), with a taunt when they take it or have had nothing to do for 11 seconds, and at the end. A boss who has lost drops to their knees and stays there for as long as the results are open. Two out of three shots of the stage are of the boss, and all of them in the last 20 seconds. Until the battle is decided the other guitarist gets no shot of their own, because they would look like the one to beat. The moves are the game's own animations for guitarists. Each change of move is hidden behind a cut, because the animations do not fit together.
+
+These are the tricks. Some of them, and some attacks, are different with the setting `ChangeYourNotes` off, see [below](#with-the-notes-as-they-were-written).
 
 | Trick | What happens |
 |---|---|
@@ -92,6 +108,27 @@ Songs begin two seconds before their music. For a boss the mod lets the game beg
 - When things happen follows from the time in the song, except the bell, which waits until you have an attack or enough Stage Power to use. After a pause the game goes back 2.5 seconds, and the boss waits until the song is where it was.
 - If a game update breaks a battle, the bosses are off until the next start, and their songs can still be played and passed.
 - The boss modifiers in the game itself are made for its Tour mode, such as one that steals Tour money. We use its note changes (taps, strums and extra notes) and do the rest ourselves.
+
+### With the notes as they were written
+
+With `ChangeYourNotes` set to `false` no boss changes what the player has to play. What the player sends to the boss stays the same. The campaign page, the introduction and the signs say what the boss does then.
+
+| Boss | Usually | With the setting off |
+|---|---|---|
+| Keith | Lights out, amp overload | The same |
+| Kid Kickflip | All taps, and the notes come in faster. Lefty flip | The notes come in faster, but are not all taps. A broken string |
+| Lorraine | The bell, a broken string | The same |
+| The Foreman | All strums, and overtime. Dead frets | Overtime, without the strums. Dead frets |
+| The Choirmaster | Notes in twos and threes. Amp overload and dead frets | The bell. Amp overload and dead frets |
+| Goldie | The paid crowd. Lefty flip and a broken string | The paid crowd. Dead frets and a broken string |
+| The Headliner | The four rounds. All four attacks | The four rounds. The same attacks without lefty flip |
+| Jon Protello | Amp overload, difficulty up, double notes, whammy bar | Amp overload, whammy bar |
+| Count Chopula | What Jon Protello has, and a broken string | Amp overload, whammy bar, broken string |
+| Hal Fyre | What Count Chopula has, and lefty flip | Amp overload, whammy bar, broken string |
+
+- Where that makes a boss of The Last Signal easier or harder, they miss more or fewer notes than usual, with numbers for each difficulty. We let the computer play 4,000 battles against each on every difficulty, and it wins about as often as usual, at most 3 in 100 battles more or less. It misses 20 notes in a hundred on Easy, 15 on Medium, and 10 on Hard and Expert. Kid Kickflip can be up to about 11 in 100 battles harder than usual for someone who misses more, and up to about 5 easier for someone who misses less. Without a whammy bar that works, Goldie is harder too, because dead frets take the place of the flipped highway. The last battle is the hardest on every difficulty here too.
+- The bosses of Guitar Hero III have the same numbers as usual. In our simulation the winner depends on how many battle phrases the player finishes, and hardly on what the boss sends, so it cannot tell if they are as hard.
+- How much harder all strums and notes in twos and threes are, or how much easier all taps are, is a guess, and has to be tuned by playing. The simulated player finds them as easy as other notes. It matters: on Hard, someone who misses two more notes in a hundred beats the Foreman or the Choirmaster in about 55 of 100 battles instead of 87. So with the setting off these two may be easier than usual.
 
 ### On stage
 
@@ -111,6 +148,8 @@ The rules and numbers are those of the boss battles in Guitar Hero III, as other
 - If you lose you get the game's own fail menu, 1.5 seconds later so that you see it happen. It starts on Restart Song, and says who won. A win ends the song after 0.8 seconds. Only after Hal Fyre the song jumps to its last 51 seconds, and you play those alone and cannot fail any more. The win counts before that, so leaving early loses nothing. A win gives 3 to 5 stars for how full your rock meter is.
 - After four lost battles you may skip Jon Protello or Count Chopula, with green while you hold orange on the campaign page. Then the encore is open, but the boss does not count as passed. You can beat them later. Hal Fyre cannot be skipped. The lost battles are counted for each difficulty, and only until the game closes.
 - There is no battle in practice. If the boss is not on stage any more, the song goes on without the battle. If your guitar drops out, the boss leaves too, and the game closes the song as it always does. The log says why.
+
+Who has an attack is for the usual setting, see [above](#with-the-notes-as-they-were-written).
 
 | Attack | What it does | Until | Who has it |
 |---|---|---|---|
@@ -163,6 +202,38 @@ The words land with a deep drum and a cymbal crash. A boss gets a second one, wi
 
 The song counts from this moment, so it is not lost if the player quits before the results.
 
+## The character of the player
+
+Before a career starts for the first time, the player picks who is on stage in it: someone they have in Stage Tour, in one of their outfits and with one of their guitars. It works for every career, and there is one pick for all difficulties.
+
+- The first choice is the same as in Stage Tour, and it is selected when the page opens, so green goes on as usual. The question comes until the player has chosen: red goes back to the first page and saves nothing. Players who are halfway through a career are asked too.
+- The page comes before the opening scene, and does not depend on the setting for the story.
+- It is changed on the first page, where a line says who plays in the selected career. The buttons below the songs of a career have no room for one more.
+- Of the game's own characters and guitars, only what the player has unlocked is in the list. The mod never unlocks anything of the game, and does not show what is locked there.
+- The game saves its profiles while a song loads, so the character in the profile is never changed, not even for a moment. The game only hears another name when it puts the player on stage. Songs that are not part of a career are left alone.
+- Nobody is on stage twice. If the game wants to fill up the band with someone who is there already, the player's usual character comes, or else someone who is free.
+- The page shows what the game says about them, and a window with the character itself, in the outfit and with the guitar that green would pick. The game has no pictures of its characters, so it makes them in the same way as in its own menus, from the same template, and we film them with a camera of our own. They stand far below the menu, where no other camera or light reaches. Small people look a little smaller, but everyone fills most of the window. They are turned a little, so that the neck of the guitar takes less room.
+- How big someone is in the window is decided before the first picture, with room for how wide they can be at one moment, and it never changes after that. They lean about 0.3 m from side to side while they play, and the camera goes with them. It follows the bones and the guitar in every frame, and measures the whole shape twice a second. The log has where they are in the window for the first 12 seconds, if it also writes debug lines.
+- Someone is loaded when the player has stayed on them for a fifth of a second. There is only ever one: the next is loaded when the one before is gone. All of it goes when the page closes. If the window fails, it is off until the game is restarted and the list takes its place. If it fails with a boss, only that boss has no picture, and the window says so.
+- The bosses that the player has beaten, on any difficulty and in any career, can be picked for every career. A boss who was skipped is not beaten. The others are in the list too, with their name and how to unlock them, but not with a picture. That is no more than the career's own page says.
+- A boss as the player is the same figure as the opponent, on the bones of the player's own performer, without the set behind them. Each figure owns what it is made of, so there can be two of the same boss. Their guitar is a part of them, so the player cannot change it.
+- To make a figure takes a few tenths of a second on the game's main thread. While a song loads nobody sees that. For the window, the files are read and the pictures unpacked on another thread, and the rest is done in about ten frames.
+- Picks are saved in `band.json` in the same careful way as the careers. One that is no longer unlocked stays in the file, and the usual character plays. On the page, red keeps it for later. Green saves exactly what the page shows, also over a pick like that.
+- If a game update breaks this, there is no page and no button for it, and everything else works. If the page itself fails, the player reads that and goes on to where they were going.
+
+## Setlists
+
+A random song, a random set of five, and up to 20 setlists of the player's own with up to 30 songs. They are for playing without a goal, so they are not part of a career.
+
+- The mod only makes a playlist of the game's own kind and starts it as Quickplay. The game has these for online parties, and its results screen goes on to the next song by itself. So nothing of a song is changed, protected or judged by the mod, and the scores count.
+- They have all songs that the game lists and that have a rating for lead guitar, also those of other mods. A song that another mod or a career adds keeps its own rules about scores.
+- A random set goes from easy to hard, like a night on stage. Random songs do not come twice until half of all songs have had their turn. That is forgotten when the game closes.
+- The venue is the game's own number for any venue, which it reads again for each song.
+- The difficulty is the one in the player's profile, as on the game's own difficulty screen. The page reads it when it opens, and writes it when a set starts.
+- The first page opens first, also for a player with a single career. That is one press more on the way to the career, but nobody has to find the setlists.
+- They are saved in `setlists.json` in the same careful way as the careers. Songs that are not in the game now stay in the file and are skipped. They do not count towards the 30, and go when the player takes out the last song that is there.
+- One player on lead guitar, like the careers. The game could do it for more, so that can come later *(proposed)*.
+
 ## The look
 
 - The pages follow Stage Tour: its fonts, button pictures, colours and moving background, read from the running game and never copied into the repo. Menus may borrow the feel of Guitar Hero, but not its artwork.
@@ -196,6 +267,7 @@ Stage Tour is a Unity 6000.3.19f1 IL2CPP game. These were read from build 273822
 | Stay off the leaderboards | `Awake` opens the score stream only if `GameServer.IsLoggedIn` (works in the game). `GameplayAnalyticsReporter.TrySubmit` sends usage statistics |
 | Stay out of the saves | `Band.DisableSaves` right after `Awake`, and again before `GameplayManager.FinishSong` (works in the game). `GameplayManager.UpdateSectionStats` saves practice progress when a song is quit |
 | Stay out of the achievements | The game can complete one during a song, even if the song is not saved, and Steam gets it at once. All go through `CheckboxAchievement.MarkCompletion`, `CountedAchievement.set_Progression` and `SongTrackingAchievement.AddSong`, so these are skipped during a career song (works in the game), and also during any song that was added to the game |
+| Know that a song could not be loaded | `GameplayManager.QuitSong`. The game switches the manager off before it calls this for that reason, and when the player quits it is still on |
 | Know if a song was passed | `GameplayManager.FinishSong` is called when a song ends, or when the player gives up on the fail screen. Quitting from the pause menu does not call it. `Band.CreateResultStats` then has the stars, the players, and whether the player ever failed (works in the game). It should be the same with No Fail on (read in the code, not tried). With two players it only says failed if both failed |
 | Take over the menu | `InputManager.SendMenuInput` gets every menu button from every device (works in the game) |
 | Notice the last note | `IEngineControl.NoteIndex` reaches `NoteCount`, and `PendingScore` is 0 once a held note is over (works in the game). A long note that is hit early also has 0 until its own time, so the mod waits until this has been so for a quarter of a second (read in the code) |
@@ -212,6 +284,8 @@ Stage Tour is a Unity 6000.3.19f1 IL2CPP game. These were read from build 273822
 | Look at the boss | A `CinemachineCamera` of our own with a very high priority goes before all of the venue's cameras (works in the game) |
 | Hide a change of move | The game gives everyone in the band another move at each camera cut of the chart. Added songs have no cuts of their own, so the mod makes them from the beats (works in the game) |
 | Put a boss on stage | After `GuitaristPerformerTemplate.OnInitialized`, hang our own model on the bones of the performer who is not the player, and on their `GuitarAndBassCosmeticInfo` (works in the game). The game's bodies come in several pieces with axes of their own, and some have no toes |
+| Show a character on our own page | A copy of the menu's `GuitaristPersonaTemplate`, which the spawners in `MenuBackground` hold, with `Initialize` for the character and the guitar. Destroying it gives back what it loaded (works in the game) |
+| Let another character play | Change the character and the guitar that `PerformerSpawner.Spawn` gets. It is called for everyone in the band, with a profile only for real players (works in the game) |
 | Show the boss | `VenueCameraManager.ActivateRandomCamera` chooses each shot, and `ActivateCamera` shows it. Both only know "a guitarist", and in a battle there are two. Each brings cameras of their own, which the game takes out of them and ties to one of their bones with a `ParentConstraint`: the camera itself, or what it follows. That is how the mod knows whose they are. Of the 27 that a boss has in most venues, it uses the ones that show them well in all seven venues. The others are in a wall or behind a pillar there, or have the face behind the crowd meter (works in the game) |
 | Add a computer player | `PlayerContainer.AddLocalPlayer` with a guest profile that has `IsBot`, just before `GameplayManager.Awake`, and `RemoveLocalPlayer` after |
 | Make the computer miss | `EngineConfig.IsBot` off until the note has passed (a player's bot was switched off this way in the game) |

@@ -223,6 +223,9 @@ public sealed class Duel
         _ => "Death drain",
     };
 
+    /// <summary>Whoever is hit by it has to play something else than the song has, or on other frets than they see.</summary>
+    public static bool ChangesNotes(Attack attack) => attack is Attack.DifficultyUp or Attack.DoubleNotes or Attack.LeftyFlip;
+
     /// <summary>How many frets the notes of a difficulty use.</summary>
     public static int FretsOn(Level level) => level switch { Level.Easy => 3, Level.Medium => 4, _ => 5 };
 
@@ -350,7 +353,9 @@ public sealed class Duel
     {
         // Never the same twice in a row, nor the same as the one it will wait next to. On Expert there is no difficulty to go up to.
         Attack? neighbour = winner.Held.Count == 0 ? null : winner.Held[Math.Min(winner.Held.Count, Duellist.MostHeld - 1) - 1];
-        var prizes = _boss.Attacks.Where(prize => prize != winner.LastDealt && prize != neighbour && (prize != Attack.DifficultyUp || _level != Level.Expert)).ToList();
+        var all = _boss.Attacks.Where(prize => (prize != Attack.DifficultyUp || _level != Level.Expert) && (winner == Player || !_boss.KeepsNotes || !ChangesNotes(prize))).ToList();
+        var prizes = all.Where(prize => prize != winner.LastDealt && prize != neighbour).ToList();
+        if (prizes.Count == 0) prizes = all.Where(prize => prize != winner.LastDealt).ToList(); // a boss who keeps the notes can have only two
         var prize = prizes[_random.Next(prizes.Count)];
         winner.Take(prize, time);
         if (winner == Player) Say($"Tilt for {NameOf(prize).ToLowerInvariant()}!", true, time);

@@ -18,8 +18,17 @@ public sealed record Stage(int Number, StageStory Story, IReadOnlyList<Slot> Slo
 /// <summary>What kind of message it is, which decides how it looks.</summary>
 public enum Tone { Good, Plain, Problem }
 
+/// <summary>Where the player reads short messages.</summary>
+public interface INotice
+{
+    void Show(string text, Tone tone, double seconds = 6);
+
+    void Clear();
+}
+
 /// <summary>What a song led to: a message, and the song to go to next, or null to stay at this one.</summary>
-public sealed record CareerNews(string Text, Slot? Next = null, Tone Tone = Tone.Good);
+/// <param name="NewBoss">The name of a boss who is beaten for the first time on any difficulty, or null.</param>
+public sealed record CareerNews(string Text, Slot? Next = null, Tone Tone = Tone.Good, string? NewBoss = null);
 
 /// <summary>
 /// The career on one difficulty. Passing enough songs opens the stage's boss, beating the boss opens the next stage, and
@@ -33,6 +42,7 @@ public sealed class Career
     private readonly List<StageSongs> _layout;
     private readonly Dictionary<string, int> _stars;
     private readonly HashSet<string> _skipped;
+    private int _told;
 
     /// <param name="saved">The player's progress, or null to start a new career.</param>
     public Career(Campaign campaign, IReadOnlyList<Song> songs, Level level, SavedCareer? saved = null)
@@ -44,10 +54,14 @@ public sealed class Career
 
         var playable = SongOrder.EasiestFirst(songs, level);
         var byId = playable.ToDictionary(song => song.Id);
-        _layout = (campaign.Songs ?? saved?.Stages ?? StageSongs.Divide(playable, campaign.Stages.Count)).ToList();
+        var onlyBegun = saved is { Told: > 0, Stars.Count: 0 }; // nothing depends on its order yet, so songs that the game has now can still take their place in it
+        _layout = (campaign.Songs ?? (onlyBegun ? null : saved?.Stages) ?? StageSongs.Divide(playable, campaign.Stages.Count)).ToList();
         foreach (var song in playable.Where(song => !_layout.Any(stage => stage.Has(song.Id)))) AddSecret(song, byId);
 
         Stages = campaign.Stages.Select((story, i) => new Stage(i + 1, story, SlotsOf(i + 1, _layout[i], byId))).ToList();
+
+        // A career from before there were scenes goes on with the next one, not with all that it has missed.
+        _told = saved?.Told ?? (_stars.Count > 0 ? ClearedStages + 1 : 0);
     }
 
     public Campaign Campaign { get; }
@@ -57,6 +71,25 @@ public sealed class Career
     public IReadOnlyList<Stage> Stages { get; }
 
     public IEnumerable<Slot> Slots => Stages.SelectMany(stage => stage.Slots);
+
+    /// <summary>The scene that the player has come to and has not seen yet, or null. Of more than one it is the last, because the others are old news. The opening is only for who has not passed a song yet.</summary>
+    public ScenePage? DueScene => Campaign.Scenes is not null && _told <= ClearedStages && (ClearedStages > 0 || _stars.Count == 0) ? PageOf(ClearedStages) : null;
+
+    /// <summary>The scene that led to this stage, and for the last one also how it ended. Nothing if the player is not that far.</summary>
+    public IReadOnlyList<ScenePage> ScenesOf(Stage stage)
+    {
+        if (Campaign.Scenes is null || !IsOpen(stage)) return Array.Empty<ScenePage>();
+        var isTheEnd = stage.Number == Stages.Count && IsCleared(stage);
+        return isTheEnd ? new[] { PageOf(stage.Number - 1), PageOf(stage.Number) } : new[] { PageOf(stage.Number - 1) };
+    }
+
+    /// <summary>The player has seen the scene that was due.</summary>
+    public void SceneTold() => _told = Math.Max(_told, ClearedStages + 1);
+
+    /// <summary>The number of the last one that is cleared, or 0.</summary>
+    private int ClearedStages => Stages.LastOrDefault(IsCleared)?.Number ?? 0;
+
+    private ScenePage PageOf(int cleared) => new(Campaign.Scenes![cleared], cleared == 0 ? null : Campaign.Scenes[cleared - 1].Band, cleared < Stages.Count ? Stages[cleared] : null, cleared, Stages.Count);
 
     public int Passed(Stage stage) => stage.Slots.Count(IsPassed);
 
@@ -71,6 +104,9 @@ public sealed class Career
 
     /// <summary>It is no longer in the way of what comes next.</summary>
     public bool IsDone(Slot slot) => IsPassed(slot) || IsSkipped(slot);
+
+    /// <summary>The player has passed the song of this stage's boss, whether the game still has it or not.</summary>
+    public bool HasBeatenBoss(Stage stage) => _layout[stage.Number - 1].Boss is { } boss && _stars.ContainsKey(boss);
 
     public bool IsSkipped(Stage stage) => stage.Slots.Any(IsSkipped);
 
@@ -229,7 +265,7 @@ public sealed class Career
     /// <summary>This song opens the next stage.</summary>
     private bool IsLast(Slot slot) => _layout[slot.Stage - 1].Last == slot.Song.Id;
 
-    public SavedCareer Save() => new(_layout, new Dictionary<string, int>(_stars), _skipped.Count == 0 ? null : _skipped.ToList());
+    public SavedCareer Save() => new(_layout, new Dictionary<string, int>(_stars), _skipped.Count == 0 ? null : _skipped.ToList(), Campaign.Scenes is null ? null : _told);
 
     private Slot Find(Song song) => Slots.First(slot => slot.Song.Id == song.Id);
 

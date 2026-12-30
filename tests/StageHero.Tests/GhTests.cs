@@ -35,6 +35,7 @@ public class Gh3SetlistTests
         var both = Gh3Songs.Added.Append(new("a copy", "Song", "gh3_1.1")).ToList();
         Assert.Equal("a copy", GhSetlists.Gh3.Find(both, out _)![0].Songs[0]);
         Assert.Equal("a copy", GhSetlists.Gh3.Find(both.AsEnumerable().Reverse(), out _)![0].Songs[0]);
+        Assert.Equal("gh3_1.1", GhSetlists.Gh3.Find(both.Select(song => song with { IsText = song.Id == "a copy" }), out _)![0].Songs[0]); // the one with a notes.mid
     }
 
     [Fact]
@@ -386,6 +387,14 @@ public sealed class Gh3CareerTests : IDisposable
     }
 
     [Fact]
+    public void Only_the_tiers_with_a_boss_have_someone_to_play_as()
+    {
+        var bosses = new CareerBook(Gh3Songs.Campaign, Gh3Songs.Songs, File(), _ => { }).Bosses.ToList();
+        Assert.Equal(new[] { "protello", "chopula", "fyre" }, bosses.Select(boss => boss.Id));
+        Assert.All(bosses, boss => Assert.Equal("Guitar Hero III", boss.Career));
+    }
+
+    [Fact]
     public void After_four_lost_battles_the_boss_can_be_skipped()
     {
         var (book, picker, boss) = AfterLosing(3);
@@ -472,10 +481,10 @@ public sealed class Gh3CareerTests : IDisposable
     }
 
     [Fact]
-    public void The_menu_goes_round_with_a_strum_each_way()
+    public void The_menu_goes_round_with_a_strum_each_way_and_has_the_setlists_last()
     {
         var menu = new CampaignMenu(2);
-        Assert.Equal(new[] { 1, 0, 1, 1, 1, 0 }, new[] { Press(MenuButton.Down), Press(MenuButton.Down), Press(MenuButton.Up), Press(MenuButton.Yellow), Press(MenuButton.Down, MenuPhase.Repeat), Press(MenuButton.Left) });
+        Assert.Equal(new[] { 1, 2, 1, 1, 1, 0 }, new[] { Press(MenuButton.Down), Press(MenuButton.Down), Press(MenuButton.Up), Press(MenuButton.Yellow), Press(MenuButton.Down, MenuPhase.Repeat), Press(MenuButton.Left) });
 
         int Press(MenuButton button, MenuPhase phase = MenuPhase.Press)
         {

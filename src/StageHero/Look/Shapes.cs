@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace StageHero.Look;
 
-internal enum Shape { Plain, Rounded, Edge, Fading, Padlock, Glow }
+internal enum Shape { Plain, Rounded, Edge, Fading, Padlock, Glow, Pool }
 
 /// <summary>Draws the few shapes that the mod needs itself. Their corners keep their size when a box is stretched.</summary>
 internal static class Shapes
@@ -25,6 +25,7 @@ internal static class Shapes
         {
             Shape.Padlock => Make(2 * Size, 0, Padlock),
             Shape.Glow => Make(2 * Size, 0, Glow),
+            Shape.Pool => Make(2 * Size, 0, Pool),
             _ => Make(Size, Border, (x, y) => Strength(shape, x, y)),
         };
     }
@@ -67,6 +68,9 @@ internal static class Shapes
         var along = Mathf.SmoothStep(0f, 1f, 2.5f * (1f - Math.Abs(x / Size - 1f)));
         return across * across * along;
     }
+
+    /// <summary>Brightest in the middle, and gone at the edge of a circle.</summary>
+    private static float Pool(float x, float y) => Mathf.SmoothStep(0f, 1f, 1f - (float)Math.Sqrt((x / Size - 1f) * (x / Size - 1f) + (y / Size - 1f) * (y / Size - 1f)));
 
     private static float Strength(Shape shape, float x, float y)
     {

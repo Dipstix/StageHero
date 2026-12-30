@@ -46,23 +46,20 @@ internal sealed class AddedSongs
         _isDone = true;
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
+        if (FindSongs() is not { } found) return;
         var maker = new GameSong(songs);
         var ready = new List<Ready>();
-        var unreadable = new List<string>();
-        var (complete, songsOf, onlyCharts) = FindCareers();
-        foreach (var (career, version, tiers) in complete)
+        var songsOf = new List<CareerSongs>();
+        foreach (var career in GhCareer.All)
         {
-            // All songs of a career or none, so first make every one of them.
-            var ids = tiers.Select(version.IdsOf).ToList();
-            var rivals = ids.Zip(career.Tiers).Where(tier => tier.First.Boss is not null).ToDictionary(tier => tier.First.Boss!, tier => tier.Second.Rival?.Name);
-            var read = ids.SelectMany(tier => tier.All).Zip(tiers.SelectMany(tier => tier.All)).AsParallel().AsOrdered().Select(song => Read(song.First, song.Second, rivals.GetValueOrDefault(song.First))).ToList();
-            var bad = read.Where(song => song.Error is not null).ToList();
-            unreadable.AddRange(bad.Select(song => $"{song.Path}: {song.Error}"));
-            if (bad.Count == 0) ready.Add(new(career, ids, read.Select(song => song.Song!).ToList(), read.Select(song => maker.Create(song.Song!, song.Chart!)).ToList()));
-            else Report(career, $"{bad.Count} of its songs could not be read.", string.Join(Environment.NewLine, bad.Select(song => $"  {song.Path}: {song.Error}")));
+            var copies = SongCopies.For(career, found);
+            songsOf.Add(copies.ForNote(career.Name));
+            Report(career, copies);
+            if (copies.Tiers is { } tiers) ready.Add(new(career, tiers, copies.Songs.Select(song => song.Folder).ToList(), copies.Songs.Select(song => maker.Create(song.Folder, song.Chart)).ToList()));
         }
 
-        WriteNote(songsOf, onlyCharts, unreadable);
+        if (ready.Count == 0 && Problem is null) Fail(_isOurs ? $"Put your own songs in '{SongsNote.Folder}' in the game folder. The note in there says how." : "None of them has its songs in your SongsFolder.", $"'{_folder}' has {found.Count} songs. Stage Hero looks {SongSearch.Depth} folders deep, and knows a song by its title and artist, or by an unlock_id such as gh3_1.1 in its song.ini.");
+        WriteNote(songsOf);
         var entries = ready.SelectMany(career => career.Entries).ToList();
         _songs = ready.SelectMany(career => career.Songs).ToDictionary(song => song.Id);
         _keep.AddRange(entries);
@@ -93,36 +90,31 @@ internal sealed class AddedSongs
         return node;
     }
 
-    /// <summary>Which careers are complete, and which folder has which of their songs.</summary>
-    private (IReadOnlyList<(GhCareer Career, GhSetlist Version, IReadOnlyList<StageSongs> Tiers)> Complete, IReadOnlyList<CareerSongs> SongsOf, int OnlyCharts) FindCareers()
+    /// <summary>The songs in the player's folder, or null if there is no such folder.</summary>
+    private IReadOnlyList<AddedSong>? FindSongs()
     {
-        var complete = new List<(GhCareer, GhSetlist, IReadOnlyList<StageSongs>)>();
-        var songsOf = new List<CareerSongs>();
         if (_isOurs) MakeFolder();
-        if (!Directory.Exists(_folder))
-        {
-            Fail("They need your own songs. Set SongsFolder in BepInEx\\config\\com.stagehero.mod.cfg to where they are.", $"There is no folder '{_folder}'.");
-            return (complete, songsOf, 0);
-        }
+        if (Directory.Exists(_folder)) return SongSearch.In(_folder, Plugin.Logger.LogWarning);
+        Fail("They need your own songs. Set SongsFolder in BepInEx\\config\\com.stagehero.mod.cfg to where they are.", $"There is no folder '{_folder}'.");
+        return null;
+    }
 
-        var (found, charts) = SongSearch.In(_folder, Plugin.Logger.LogWarning);
-        foreach (var career in GhCareer.All)
+    private void Report(GhCareer career, SongCopies copies)
+    {
+        var (version, missing, count) = (copies.Version, copies.NotThere, copies.Version.SongCount);
+        foreach (var copy in copies.BadCopies.Except(copies.Unreadable)) Plugin.Logger.LogInfo($"{career.Name} does not use this copy of '{copy.Title}'. {copy}");
+        if (copies.Tiers is not null)
         {
-            var (version, tiers, missing) = career.In(found);
-            songsOf.Add(new(career.Name, version.SongCount, missing));
-            if (tiers is not null)
-            {
-                complete.Add((career, version, tiers));
-                if (version.Longer is { } longer && longer.Find(found, out var others) is null)
-                    Plugin.Logger.LogInfo($"{career.Name} has {version.SongCount} songs. For the version with {longer.SongCount}, add these: {string.Join(", ", others)}.");
-            }
-            else if (version.IsMostlyThere(missing)) Report(career, $"{missing.Count} of its {version.SongCount} songs {(missing.Count == 1 ? "is" : "are")} missing.", $"Not found in '{_folder}': {string.Join(", ", missing)}. If one of them is there under another title, add {Example(version, missing)} to its song.ini.");
-            else Plugin.Logger.LogInfo($"The {career.Name} career is not there: {missing.Count} of its {version.SongCount} songs are not in '{_folder}'.");
+            if (copies.ForLonger.Count > 0) Plugin.Logger.LogInfo($"{career.Name} has {count} songs. For the version with {version.Longer!.SongCount}, add these: {string.Join(", ", copies.ForLonger)}.");
         }
-
-        if (charts > 0) Plugin.Logger.LogWarning($"{charts} folders have a notes.chart and no notes.mid. Stage Hero can only read notes.mid.");
-        if (complete.Count == 0 && Problem is null) Fail(_isOurs ? $"Put your own songs in '{SongsNote.Folder}' in the game folder. The note in there says how." : "None of them has its songs in your SongsFolder.", $"'{_folder}' has {found.Count} songs. Stage Hero looks {SongSearch.Depth} folders deep, and knows a song by its title and artist, or by an unlock_id such as gh3_1.1 in its song.ini.");
-        return (complete, songsOf, charts);
+        else if (!version.IsMostlyThere(missing)) Plugin.Logger.LogInfo($"The {career.Name} career is not there: {missing.Count} of its {count} songs are not in '{_folder}'.");
+        else
+        {
+            var details = copies.Unreadable.Select(copy => $"  {copy}").ToList();
+            if (missing.Count > 0) details.Insert(0, $"Not found in '{_folder}': {string.Join(", ", missing)}. If one of them is there under another title, add {Example(version, missing)} to its song.ini.");
+            var problem = missing.Count > 0 ? $"{missing.Count} of its {count} songs {(missing.Count == 1 ? "is" : "are")} missing." : $"{copies.Missing.Count} of its songs could not be read.";
+            Warn($"The {career.Name} career is off. {problem}", string.Join(Environment.NewLine, details));
+        }
     }
 
     private void MakeFolder()
@@ -132,10 +124,10 @@ internal sealed class AddedSongs
     }
 
     /// <summary>Only in the folder that is ours. One that the player has chosen is never written to.</summary>
-    private void WriteNote(IReadOnlyList<CareerSongs> songsOf, int onlyCharts, IReadOnlyList<string> unreadable)
+    private void WriteNote(IReadOnlyList<CareerSongs> songsOf)
     {
-        if (!_isOurs || songsOf.Count == 0) return;
-        try { File.WriteAllText(Path.Combine(_folder, SongsNote.FileName), SongsNote.Write(songsOf, onlyCharts, unreadable)); }
+        if (!_isOurs) return;
+        try { File.WriteAllText(Path.Combine(_folder, SongsNote.FileName), SongsNote.Write(songsOf)); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { Plugin.Logger.LogWarning($"The note about your songs could not be written. {error.Message}"); }
     }
 
@@ -145,24 +137,10 @@ internal sealed class AddedSongs
     /// <summary>None of the careers can be played.</summary>
     public void Fail(string problem, string details) => Warn($"The Guitar Hero careers are off. {problem}", details);
 
-    private void Report(GhCareer career, string problem, string details) => Warn($"The {career.Name} career is off. {problem}", details);
-
     private void Warn(string problem, string details)
     {
         Problem = Problem is null ? problem : "Some of the Guitar Hero careers are off. See BepInEx\\LogOutput.log.";
         Plugin.Logger.LogWarning($"{problem} {details}");
-    }
-
-    private static (string Path, SongFolder? Song, SongChart? Chart, string? Error) Read(string id, string path, string? rival)
-    {
-        try
-        {
-            var song = new SongFolder(id, path, rival);
-            var chart = song.ReadChart();
-            if (chart.Lead is null || chart.Lead.Levels.Any(level => level.Count == 0)) return (path, null, null, "it has no guitar part for every difficulty");
-            return (path, song, chart, null);
-        }
-        catch (Exception error) { return (path, null, null, error.Message); }
     }
 
     private sealed record Ready(GhCareer Career, IReadOnlyList<StageSongs> Tiers, IReadOnlyList<SongFolder> Songs, IReadOnlyList<SongEntry> Entries);

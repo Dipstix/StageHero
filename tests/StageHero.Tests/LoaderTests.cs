@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using StageHero.Careers;
 using StageHero.Loader;
 using StageHero.Songs;
@@ -23,7 +24,7 @@ public sealed class LoaderTests : IDisposable
     public void Too_many_beats_are_refused_and_do_not_fill_the_memory()
     {
         var beats = Track("BEAT", Enumerable.Range(0, 20_050).Select(i => Key(i, 13, 1)).ToArray());
-        Assert.Throws<InvalidDataException>(() => new SongChart(Midi(beats, Track("PART GUITAR", Key(2_000 * Beat, Expert, 10))), new SongIni("")));
+        Assert.Throws<InvalidDataException>(() => Read(Midi(beats, Track("PART GUITAR", Key(2_000 * Beat, Expert, 10))), new SongIni("")));
     }
 
     [Fact]
@@ -32,7 +33,7 @@ public sealed class LoaderTests : IDisposable
         const int count = 60_000;
         var events = Enumerable.Range(0, count).SelectMany(i => new[] { Key(i * 4, Expert, 2), Key(i * 4, 104, 2) }).ToArray();
         var clock = System.Diagnostics.Stopwatch.StartNew();
-        var chart = new SongChart(Midi(Track("PART GUITAR", events)), new SongIni(""));
+        var chart = Read(Midi(Track("PART GUITAR", events)), new SongIni(""));
         Assert.All(chart.Lead!.Levels[3], note => Assert.Equal(NoteStyle.Tap, note.Style));
         Assert.True(clock.Elapsed.TotalSeconds < 5, $"It took {clock.Elapsed.TotalSeconds:0.0} seconds.");
     }
@@ -56,6 +57,51 @@ public sealed class LoaderTests : IDisposable
         Assert.True(ini.IsOn("pro") && !ini.IsOn("name"));
     }
 
+    [Fact]
+    public void Song_ini_can_be_from_an_old_program()
+    {
+        Directory.CreateDirectory(_folder);
+        var file = Path.Combine(_folder, "song.ini");
+        foreach (var encoding in new[] { Encoding.UTF8, Encoding.Unicode, Encoding.Latin1 })
+        {
+            File.WriteAllText(file, "name = Café", encoding);
+            Assert.Equal("Café", new SongIni(SongFile.Text(file)).Text("name"));
+        }
+    }
+
+    [Fact]
+    public void Old_programs_on_windows_have_signs_of_their_own()
+    {
+        var file = Encoding.Latin1.GetBytes("name = I Love Rock \u0091n\u0092 Roll\nartist = \u008Eeljko \u0080\u009F \u0081");
+        var ini = new SongIni(SongFile.Decode(file));
+
+        Assert.Equal(("I Love Rock ‘n’ Roll", "Željko €Ÿ \uFFFD"), (ini.Text("name"), ini.Text("artist")));
+        var songs = new[] { ini.Text("name"), "I Love Rock 'n Roll" }.Select(title => { GhSetlists.Gh1.Find(new AddedSong[] { new("id", title, "", Artist: "Joan Jett") }, out var missing); return missing.Count; });
+        Assert.Equal(new[] { 29, 29 }, songs);
+    }
+
+    [Fact]
+    public void A_file_of_only_old_letters_is_read_fast()
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Equal(8_000_000, SongFile.Decode(Enumerable.Repeat(new byte[] { 0xE9, (byte)'\n' }, 4_000_000).SelectMany(line => line).ToArray()).Length);
+        Assert.True(clock.Elapsed.TotalSeconds < 10, $"It took {clock.Elapsed.TotalSeconds:0.0} seconds.");
+    }
+
+    [Theory]
+    [InlineData('<')]
+    [InlineData('(')]
+    [InlineData(' ')]
+    public void A_strange_title_does_not_hold_up_the_start(char letter)
+    {
+        var ini = $"name = a{new string(letter, 1_000_000)}b\nartist = a{new string(letter, 1_000_000)}b"; // half a minute and more, if each letter would look at all others
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var song = AddedSong.Read("id", new SongIni(ini).Text("name"), ini);
+        Assert.Null(GhSetlists.Gh1.Find(new[] { song }, out _));
+        SongDoubles.Find(new[] { new ListedSong("id", song.Title, song.Artist, null) }, Array.Empty<ListedSong>());
+        Assert.True(clock.Elapsed.TotalSeconds < 10, $"It took {clock.Elapsed.TotalSeconds:0.0} seconds.");
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("This is not a song at all")]
@@ -67,7 +113,7 @@ public sealed class LoaderTests : IDisposable
         var whole = Midi(Track("PART GUITAR", Enumerable.Range(0, 20).Select(i => Key(i * Beat, Expert, 100)).ToArray()));
         for (var length = 0; length < whole.Length; length++)
         {
-            try { _ = new SongChart(whole[..length], new SongIni("")); }
+            try { _ = Read(whole[..length], new SongIni("")); }
             catch (InvalidDataException) { }
         }
     }
@@ -76,7 +122,7 @@ public sealed class LoaderTests : IDisposable
     public void A_damaged_file_does_not_make_a_song_of_hours_or_millions_of_beats()
     {
         var late = Midi(Track("PART GUITAR", Key(4000 * Beat, Expert, 100), Key(8000 * Beat, Expert, 100)));
-        Assert.Throws<InvalidDataException>(() => new SongChart(late, new SongIni("")));
+        Assert.Throws<InvalidDataException>(() => Read(late, new SongIni("")));
 
         // With a tempo of a millionth of a second to a beat a short song has very many of them.
         var random = new Random(1);
@@ -85,7 +131,7 @@ public sealed class LoaderTests : IDisposable
         {
             var bytes = (byte[])whole.Clone();
             for (var n = 0; n < 4; n++) bytes[random.Next(bytes.Length)] = (byte)random.Next(256);
-            try { Assert.InRange(new SongChart(bytes, new SongIni("")).Beats.Count, 0, 20_000); }
+            try { Assert.InRange(Read(bytes, new SongIni("")).Beats.Count, 0, 20_000); }
             catch (InvalidDataException) { }
         }
     }
@@ -103,7 +149,7 @@ public sealed class LoaderTests : IDisposable
     [Fact]
     public void A_change_of_tempo_moves_everything_after_it()
     {
-        var chart = new SongChart(Midi(Track("", Tempo(0, 500_000), Tempo(2 * Beat, 250_000)), Track("PART GUITAR", Key(2 * Beat, Expert, 10), Key(4 * Beat, Expert, 10))), new SongIni("delay = 100"));
+        var chart = Read(Midi(Track("", Tempo(0, 500_000), Tempo(2 * Beat, 250_000)), Track("PART GUITAR", Key(2 * Beat, Expert, 10), Key(4 * Beat, Expert, 10))), new SongIni("delay = 100"));
 
         Assert.Equal(new[] { 1_100_000L, 1_600_000L }, chart.Lead!.Levels[3].Select(note => note.Time));
     }
@@ -157,14 +203,14 @@ public sealed class LoaderTests : IDisposable
     [InlineData("PART RHYTHM", false)]
     public void The_other_guitar_is_the_bass_or_the_rhythm_guitar(string name, bool isBass)
     {
-        var chart = new SongChart(Midi(Track("PART GUITAR", Key(0, Expert, 10)), Track(name, Key(0, Expert + 2, 10))), new SongIni(""));
+        var chart = Read(Midi(Track("PART GUITAR", Key(0, Expert, 10)), Track(name, Key(0, Expert + 2, 10))), new SongIni(""));
         Assert.Equal((8, isBass), (chart.Second!.Levels[3][0].Lanes, chart.SecondIsBass));
     }
 
     [Fact]
     public void Sections_get_a_readable_name_and_the_song_ends_where_it_says()
     {
-        var chart = new SongChart(Midi(Track("EVENTS", Text(0, "[section guitar_solo_1]"), Text(Beat, "[music_start]"), Text(8 * Beat, "[end]")), Track("PART GUITAR", Key(0, Expert, 10))), new SongIni(""));
+        var chart = Read(Midi(Track("EVENTS", Text(0, "[section guitar_solo_1]"), Text(Beat, "[music_start]"), Text(8 * Beat, "[end]")), Track("PART GUITAR", Key(0, Expert, 10))), new SongIni(""));
         Assert.Equal((0L, "Guitar solo 1"), Assert.Single(chart.Sections));
         Assert.Equal((4_000_000L, 0L), (chart.End, chart.LastNote));
     }
@@ -183,6 +229,88 @@ public sealed class LoaderTests : IDisposable
     }
 
     [Fact]
+    public void A_time_signature_long_after_the_song_does_no_harm()
+    {
+        var chart = Read(Midi(Track("", Signature(0, 3, 2), Signature(6 * Beat, 4, 2), Signature(2_000_000, 5, 2), Signature(4_000_000, 7, 2)), Track("PART GUITAR", Key(7 * Beat, Expert, 10))), new SongIni(""));
+        Assert.Equal(new[] { (0L, 3, 2), (6 * Beat, 4, 2) }, chart.Signatures);
+        Assert.InRange(chart.Beats.Count, 8, 20);
+    }
+
+    [Fact]
+    public void Both_kinds_of_file_give_the_same_song()
+    {
+        // Two tempos and time signatures, chords that end apart, every mark, open notes, phrases, solos and sections.
+        var midi = Midi(
+            Track("", Tempo(0, 500_000), Signature(0, 4, 2), Tempo(4 * Beat, 250_000), Signature(4 * Beat, 6, 3)),
+            Track("EVENTS", Text(0, "[section Intro]"), Text(4 * Beat, "[section solo_1]"), Text(12 * Beat, "[end]")),
+            Track("PART GUITAR", Text(0, "[ENHANCED_OPENS]"),
+                Key(0, 60, 10), Key(0, 72, 10), Key(0, 84, Beat), Key(0, 116, 2 * Beat), Key(4 * Beat, 103, 2 * Beat),
+                Key(0, Expert, Beat), Key(0, Expert + 1, 2 * Beat), Key(2 * Beat, Expert + 2, 10), Key(2 * Beat + 120, Expert + 3, 10), // a hammer-on by itself
+                Key(2 * Beat + 240, Expert + 4, 10), Key(2 * Beat + 240, Expert + 6, 10), // one that is strummed
+                Key(4 * Beat, Expert + 1, 10), Key(4 * Beat, Expert + 5, 10), // one that would be strummed
+                Key(5 * Beat, Expert, 10), Key(5 * Beat, 104, 10), Key(6 * Beat, Expert - 1, 3 * Beat)),
+            Track("PART BASS", Key(Beat, Expert + 4, Beat)));
+        const string chart = @"
+            [Song]
+            {
+              Resolution = 480
+            }
+            [SyncTrack]
+            {
+              0 = B 120000
+              0 = TS 4
+              1920 = B 240000
+              1920 = TS 6 3
+            }
+            [Events]
+            {
+              0 = E ""section Intro""
+              1920 = E ""section solo_1""
+              5760 = E ""end""
+            }
+            [EasySingle]
+            {
+              0 = N 0 0
+            }
+            [MediumSingle]
+            {
+              0 = N 0 0
+            }
+            [HardSingle]
+            {
+              0 = N 0 480
+            }
+            [ExpertSingle]
+            {
+              0 = N 0 480
+              0 = N 1 960
+              0 = S 2 960
+              960 = N 2 0
+              1080 = N 3 0
+              1200 = N 4 0
+              1200 = N 5 0
+              1920 = E solo
+              1920 = N 1 0
+              1920 = N 5 0
+              2400 = N 0 0
+              2400 = N 6 0
+              2879 = E soloend
+              2880 = N 7 1440
+            }
+            [ExpertDoubleBass]
+            {
+              480 = N 4 480
+            }";
+
+        var (one, other) = (Everything(Read(midi, new SongIni(""))), Everything(new SongChart(ChartFile.Read(Encoding.UTF8.GetBytes(chart), new SongIni("")), new SongIni(""))));
+
+        Assert.Contains("\"Style\":2", one);
+        Assert.Equal(one, other);
+
+        static string Everything(SongChart song) => JsonSerializer.Serialize(song, new JsonSerializerOptions { IncludeFields = true });
+    }
+
+    [Fact]
     public void A_song_folder_has_a_file_for_each_recording()
     {
         Directory.CreateDirectory(_folder);
@@ -196,6 +324,20 @@ public sealed class LoaderTests : IDisposable
         Assert.Equal(("A", "Unknown artist", 2007, Path.Combine(_folder, "album.png")), (song.Title, song.Artist, song.Year, song.Cover));
         Assert.Equal(Path.Combine(_folder, "preview.ogg"), song.Preview);
         Assert.Single(song.ReadChart().Lead!.Levels[3]);
+    }
+
+    [Fact]
+    public void The_notes_are_in_a_midi_file_or_else_in_a_chart_file()
+    {
+        Directory.CreateDirectory(_folder);
+        foreach (var file in new[] { "song.ogg", "song.ini" }) File.WriteAllText(Path.Combine(_folder, file), "");
+        Assert.Throws<InvalidDataException>(() => new SongFolder("id", _folder));
+
+        File.WriteAllText(Path.Combine(_folder, "notes.chart"), "[ExpertSingle]\n{\n0 = N 0 0\n9 = N 0 0\n}");
+        Assert.Equal(2, new SongFolder("id", _folder).ReadChart().Lead!.Levels[3].Count);
+
+        File.WriteAllBytes(Path.Combine(_folder, "notes.mid"), Midi(Track("PART GUITAR", Key(0, Expert, 10))));
+        Assert.Single(new SongFolder("id", _folder).ReadChart().Lead!.Levels[3]);
     }
 
     [Theory]
@@ -289,13 +431,17 @@ public sealed class LoaderTests : IDisposable
 
     private sealed record Event(int Tick, byte[] Data);
 
-    private static SongChart Chart(string ini, params Event[] events) => new(Midi(Track("PART GUITAR", events)), new SongIni(ini));
+    private static SongChart Read(byte[] midi, SongIni ini) => new(SongMidi.Read(midi, ini), ini);
+
+    private static SongChart Chart(string ini, params Event[] events) => Read(Midi(Track("PART GUITAR", events)), new SongIni(ini));
 
     private static Event Key(int tick, int key, int length) => new(tick, new[] { (byte)key, (byte)(length >> 8), (byte)length });
 
     private static Event Text(int tick, string text) => new(tick, new byte[] { 0xFF, 1, (byte)text.Length }.Concat(Encoding.ASCII.GetBytes(text)).ToArray());
 
     private static Event Tempo(int tick, int perBeat) => new(tick, new byte[] { 0xFF, 0x51, 3, (byte)(perBeat >> 16), (byte)(perBeat >> 8), (byte)perBeat });
+
+    private static Event Signature(int tick, int beats, int unitPower) => new(tick, new byte[] { 0xFF, 0x58, 4, (byte)beats, (byte)unitPower, 24, 8 });
 
     private static byte[] Track(string name, params Event[] events)
     {
@@ -333,11 +479,10 @@ public sealed class LoaderTests : IDisposable
         files.Add("both", "[song]\nname = Both", "notes.mid", "notes.chart");
         files.Add("nothing", "[song]\nname = No notes");
 
-        var (songs, onlyCharts) = SongSearch.In(files.Path, warning => Assert.Fail(warning));
+        var songs = SongSearch.In(files.Path, warning => Assert.Fail(warning));
 
-        Assert.Equal(new[] { "Both", "Deep", "Slow Ride" }, songs.Select(song => song.Title).OrderBy(title => title));
+        Assert.Equal(new[] { "Both", "Deep", "Only a chart", "Slow Ride" }, songs.Select(song => song.Title).OrderBy(title => title));
         Assert.Equal("Foghat", songs.Single(song => song.Title == "Slow Ride").Artist);
-        Assert.Equal(1, onlyCharts);
     }
 
     [Fact]
@@ -349,7 +494,7 @@ public sealed class LoaderTests : IDisposable
         var warnings = new List<string>();
 
         using var locked = new FileStream(Path.Combine(files.Path, "locked", "song.ini"), FileMode.Open, FileAccess.Read, FileShare.None);
-        var (songs, _) = SongSearch.In(files.Path, warnings.Add);
+        var songs = SongSearch.In(files.Path, warnings.Add);
 
         Assert.Equal("Good", songs.Single().Title);
         Assert.Contains("locked", warnings.Single());

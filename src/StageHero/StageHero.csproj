@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyName>StageHero</AssemblyName>
     <RootNamespace>StageHero</RootNamespace>
-    <Version>0.9.1</Version>
+    <Version>0.10.0</Version>
     <!-- Who made it: in the properties of the file, in the log and at the bottom of the mod's pages. -->
     <Authors>dipstix</Authors>
     <Product>Stage Hero</Product>
@@ -56,6 +56,8 @@
     <Reference Include="UniTask" HintPath="$(BepInExDir)\interop\UniTask.dll" Private="false" />
     <Reference Include="Unity.Cinemachine" HintPath="$(BepInExDir)\interop\Unity.Cinemachine.dll" Private="false" />
     <Reference Include="Unity.InputSystem" HintPath="$(BepInExDir)\interop\Unity.InputSystem.dll" Private="false" />
+    <Reference Include="Unity.RenderPipelines.Core.Runtime" HintPath="$(BepInExDir)\interop\Unity.RenderPipelines.Core.Runtime.dll" Private="false" />
+    <Reference Include="Unity.RenderPipelines.Universal.Runtime" HintPath="$(BepInExDir)\interop\Unity.RenderPipelines.Universal.Runtime.dll" Private="false" />
     <Reference Include="Unity.TextMeshPro" HintPath="$(BepInExDir)\interop\Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="UnityEngine.AnimationModule" HintPath="$(BepInExDir)\interop\UnityEngine.AnimationModule.dll" Private="false" />
     <Reference Include="UnityEngine.CoreModule" HintPath="$(BepInExDir)\interop\UnityEngine.CoreModule.dll" Private="false" />

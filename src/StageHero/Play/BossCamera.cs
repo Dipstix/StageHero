@@ -43,7 +43,7 @@ internal sealed class BossCamera
 
     private double _joltedAt = double.NegativeInfinity;
     private CinemachineCamera? _camera;
-    private readonly ClearView _view = new();
+    private readonly ClearView _view;
     private bool _cannotClear;
     private Transform? _boss;
     private Transform? _lookedAround;
@@ -53,6 +53,9 @@ internal sealed class BossCamera
     private Vector3 _seen;
     private double _startedAt;
     private double _lastTick;
+
+    /// <param name="isTheirs">Whether this is something that the boss has brought.</param>
+    public BossCamera(Func<Renderer, bool> isTheirs) => _view = new ClearView(isTheirs);
 
     public bool IsOn => _camera != null;
 

@@ -6,8 +6,16 @@ Back to [Stage Hero](../README.md)
 
 1. On the title screen, press **green** on your guitar.
 2. In the main menu, strum down to **Stage Hero**, just below Play, and press **green**.
-3. Strum to scroll, and hold **orange** while you strum to jump from stage to stage. **Yellow** changes the venue, **blue** the difficulty, **Start** opens the guitar test, and **red** goes back.
-4. Press **green** to play. After your last note, the stage says how it went. Then come the game's results, and then the Stage Hero page again, which says what you unlocked and moves on to your next song.
+3. Choose **The Last Signal** with **green**. The setlists are on the same page, see [below](#play-setlists). Before your first song, you [pick your character](#pick-your-character).
+4. Strum to scroll, and hold **orange** while you strum to jump from stage to stage. **Yellow** changes the venue, **blue** the difficulty, **Start** opens the guitar test, and **red** goes back.
+5. Press **green** to play. After your last note, the stage says how it went. Then come the game's results, and then the Stage Hero page again, which says what you unlocked and moves on to your next song.
+
+**The story**
+
+- The Last Signal has a scene before your first song and after every boss: where the band is now, what has changed, and who is next. **Green** shows the rest of it at once and then goes on, and **red** skips it. If you had just chosen a song, green starts it, and red takes you back to the songs.
+- Each scene comes once on each difficulty, but the opening only once until you close the game. To read it again, go to a song of the stage that it leads to, hold **orange** and press **yellow**. So the opening is at stage 1, the scene after Keith at stage 2, and so on. The ending is at stage 7, after the scene that leads there.
+- Have you already beaten bosses in an older version? Then the story goes on after the next one, and you can read the earlier scenes in the same way.
+- If you do not want scenes to show by themselves, close the game and set `ShowScenes` to `false` under `[Story]` in `BepInEx\config\com.stagehero.mod.cfg` in the game folder.
 
 **How stages open**
 
@@ -31,6 +39,7 @@ Back to [Stage Hero](../README.md)
   - **Broken string**: every note on one fret is missed for 8 seconds.
   - **Lefty flip**: the highway is turned around for 6 seconds, and more than half of the notes go wrong.
 - **The boss attacks you too**, about every 25 seconds. A sign says what is coming two seconds before. A dead fret works again when you have tapped it often enough. When all frets are dead, push the whammy bar, or wait two seconds if yours does not work (less than one second after the first time). Flickering notes and a flipped highway pass by themselves. A boss who is under attack cannot send one, so yours are also a defence.
+- <a name="keep-your-notes"></a>**Would you rather play every note as it was written?** Some bosses flip your frets, add notes, give you harder ones, or turn everything into taps or strums. Close the game and set `ChangeYourNotes` to `false` under `[Boss battles]` in `BepInEx\config\com.stagehero.mod.cfg` in the game folder. Then they leave that out or do something else, and are meant to be about as hard. Kid Kickflip's notes still come in faster. What you send to the bosses stays the same. This also works for the bosses of Guitar Hero III.
 - A boss who is far behind fights back: they make fewer mistakes and attack more often. So a big lead grows slowly without attacks of your own.
 - Did you lose? Try again. The boss gets tired and misses more each time, most of all on Easy and Medium, until you close the game.
 - Your highway lights up blue when you take the lead, and orange when the boss does.
@@ -40,14 +49,43 @@ Back to [Stage Hero](../README.md)
 **Good to know**
 
 - A song counts from the moment the stage says so. Quitting after that does not lose it.
-- Songs are played at their stage's venue. Another venue you pick with yellow stays until you go to another stage.
-- Songs started from the Stage Hero page do not count in Stage Tour: no scores, XP, unlocks, achievements or leaderboards. Songs you start from the game's own menus count there as usual, but not in the career.
-- Your career is saved in `%APPDATA%\StageHero\career.json`, away from the game's saves. It stays there if you remove the mod or the game. To start this career again, close the game and delete both `career.json` and `career.json.bak`.
+- Songs are played at their stage's venue. Another venue you pick with yellow (without orange) stays until you go to another stage.
+- Career songs do not count in Stage Tour: no scores, XP, unlocks, achievements or leaderboards. Songs you start from the game's own menus count there as usual, but not in the career.
+- Your career is saved in `%APPDATA%\StageHero\career.json`, away from the game's saves. It stays there if you remove the mod or the game. To start this career again, close the game and delete both `career.json` and `career.json.bak`. You then have to beat its bosses again before you can play as them.
 - A backup is kept next to it as `career.json.bak`, and Stage Hero uses that by itself if the save is lost or damaged. If neither can be read, it says so and saves nothing, so that nothing is overwritten.
 - Songs that a game update adds join the stage they fit as secret songs. The other songs stay in their stages, and a song you passed keeps counting if an update removes it.
 - It is for one player on lead guitar, outside online parties. If something is in the way, a message on the screen says what to do.
 - **F9** on the keyboard also opens and closes the page. To use another key, change `OpenKey` in `BepInEx\config\com.stagehero.mod.cfg` in the game folder.
 - **No Stage Hero in the main menu?** Try F9. If that does nothing either, the mod may not fit the game any more, for example after a game update. `BepInEx\LogOutput.log` in the game folder says what went wrong. The game itself still works.
+
+## Pick your character
+
+Before you start a career for the first time, you pick who plays for you in it: in every song, on every difficulty, also against the bosses.
+
+- Strum to someone you have unlocked in Stage Tour. **Blue** changes the outfit, **yellow** the guitar, and **green** chooses. The window in the middle shows them as they will be on stage. Hold **orange** while you strum to go to the next letter, or while you press yellow to go to the next kind of guitar.
+- The **bosses** are at the end of the list, one strum up from the top. Beat one on any difficulty, and you can play as them in every career, even against themselves. Bosses that you beat before count too. They keep their own look and their own guitar.
+- **Same as in Stage Tour**, the first in the list, leaves your usual character and guitar on stage.
+- To change it later, select the career on the first page of Stage Hero and press **yellow**. Your character in Stage Tour itself stays as it is, also in setlists.
+- Is your pick no longer unlocked? Then your usual character or guitar is on stage. Your pick comes back when you unlock it again, unless you choose something else on this page.
+- Your picks are in `%APPDATA%\StageHero\band.json`. To be asked again, close the game and delete both `band.json` and `band.json.bak`.
+
+## Play setlists
+
+Open **Stage Hero**, strum to **Setlists** at the bottom of its first page, and press **green**. The game goes from song to song by itself: after the results of one, the next begins.
+
+- **Random song**: one of all the songs in your game. You find out which on stage. No song comes twice until half of them have had their turn.
+- **Random set**: five songs, from easy to hard. You see them first, and **yellow** picks others.
+- **New setlist**: put in up to 30 songs of your own choice with **green**. They are played in the order in which you pick them. **Blue** sorts all songs by title, artist, intensity or length, and **orange** with a strum jumps ahead. **Red** goes back, and everything is already saved.
+- **Your setlists** are between those. **Green** plays one, and **yellow** changes it. Take all songs out to remove it. Songs that are not in your game now, for example because you removed the mod that adds them, are skipped, and come back with the mod. They are removed together with the last song that you can see.
+
+**Good to know**
+
+- Songs in a setlist are normal songs of Stage Tour. Your scores, XP, achievements and leaderboards work as when you start them from the game's own menus, and nothing counts for a career. Songs that Stage Hero adds from your own folder never count in Stage Tour.
+- The game picks a venue for each song.
+- To stop before the end, pause and leave the song. You are back in the menu then, and the results you had count. If you quit after failing a song instead, you see its results and the next song begins.
+- **Blue** on the setlists page changes the difficulty. When you play, the game keeps it as your difficulty.
+- Songs of other mods are in the list too, if they have a lead guitar part.
+- Your setlists are in `%APPDATA%\StageHero\setlists.json`. Close the game and open that file with Notepad to give one a name of your own.
 
 ## Tweaks to the game itself
 

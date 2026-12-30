@@ -62,7 +62,8 @@ internal sealed class SongPreviews
         public Preview(string song)
         {
             _song = song;
-            _loading = PreviewContext.Create(GlobalVariables.Songs.Cache[song], speed: 1, delay: 0, _end);
+            try { _loading = PreviewContext.Create(GlobalVariables.Songs.Cache[song], speed: 1, delay: 0, _end); }
+            catch (Exception error) { Complain(error); } // the songs of other mods may not have all that it needs
         }
 
         public bool IsStopped { get; private set; }
@@ -82,7 +83,7 @@ internal sealed class SongPreviews
             catch (Exception error)
             {
                 _loading = null;
-                if (!IsStopped) Plugin.Logger.LogWarning($"The preview of '{_song}' could not be played. {error}");
+                if (!IsStopped) Complain(error);
             }
 
             return true;
@@ -97,5 +98,7 @@ internal sealed class SongPreviews
         }
 
         private void CleanUp() => _sound?.Stop();
+
+        private void Complain(Exception error) => Plugin.Logger.LogWarning($"The preview of '{_song}' could not be played. {error}");
     }
 }

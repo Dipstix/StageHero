@@ -5,7 +5,7 @@ using UnityEngine;
 namespace StageHero;
 
 /// <summary>A short message to the player, at the top of the screen unless the campaign page is open and shows it itself.</summary>
-internal sealed class Notice
+internal sealed class Notice : INotice
 {
     private const float MaxWidth = 900f;
     private const int TextSize = 28;

@@ -27,11 +27,31 @@ internal static class SongReader
         return songs;
     }
 
+    /// <summary>All songs in the game's own song list that have a lead guitar part, also those that were added to the game.</summary>
+    public static IReadOnlyList<Song> ReadAll()
+    {
+        var all = GlobalVariables.Songs.Cache;
+        var songs = new Dictionary<string, Song>();
+        var unread = new List<string>();
+        for (var i = 0; i < all.Count; i++)
+        {
+            try
+            {
+                var song = Read(all[i]);
+                if (Enum.GetValues<Level>().Any(level => song.Rating(level) is not null)) songs.TryAdd(song.Id, song);
+            }
+            catch (Exception error) { unread.Add($"Song {i + 1}: {error.Message}"); } // another mod may add its songs without something that we read
+        }
+
+        if (unread.Count > 0) Plugin.Logger.LogWarning($"{unread.Count} of {all.Count} songs could not be read, so they cannot be in a setlist. {unread[0]}");
+        return songs.Values.ToList();
+    }
+
     public static Song Read(SongEntry entry)
     {
         var about = entry.Song;
         return new Song(
-            entry.Id, about.Name.Original, string.Join(", ", about.Artist.Select(artist => artist.Original)), about.SongLengthSeconds,
+            entry.Id, about.Name.Original ?? "", string.Join(", ", about.Artist.Select(artist => artist.Original)), about.SongLengthSeconds,
             Rating(entry, Difficulty.Easy), Rating(entry, Difficulty.Medium), Rating(entry, Difficulty.Hard), Rating(entry, Difficulty.Expert));
     }
 

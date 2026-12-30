@@ -66,7 +66,7 @@ internal sealed class StageSound
 
         if (Passes(BossIntro.RuleAt))
         {
-            if (player.Intro.Card?.Trick switch { Trick.LightsOut or Trick.Silence => Effect.PowerCut, Trick.LastCall => Effect.Bell, Trick.AllStrums => Effect.Whistle, _ => (Effect?)null } is { } effect) Play(effect);
+            if (player.Intro.Card?.Trick switch { Trick.LightsOut or Trick.Silence => Effect.PowerCut, Trick.LastCall => Effect.Bell, Trick.AllStrums or Trick.Overtime => Effect.Whistle, _ => (Effect?)null } is { } effect) Play(effect);
             else PlayOfGame("event:/Gameplay/TourPowers/Gameplay_Power_DebuffApplied");
         }
 

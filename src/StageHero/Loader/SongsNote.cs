@@ -4,7 +4,15 @@ namespace StageHero.Loader;
 
 /// <summary>What the player has of one career.</summary>
 /// <param name="Missing">The titles that are not there.</param>
-public sealed record CareerSongs(string Name, int Count, IReadOnlyList<string> Missing);
+/// <param name="Unreadable">The copies of songs that are there, but have no good copy.</param>
+/// <param name="LongerCount">How many songs the longer version of the career has, if there is one.</param>
+/// <param name="MissingForLonger">The same as Missing, for the songs that only the longer version needs.</param>
+/// <param name="UnreadableForLonger">The same as Unreadable, for those.</param>
+public sealed record CareerSongs(string Name, int Count, IReadOnlyList<string> Missing, IReadOnlyList<BadCopy> Unreadable, int LongerCount, IReadOnlyList<string> MissingForLonger, IReadOnlyList<BadCopy> UnreadableForLonger)
+{
+    /// <summary>How many can be played.</summary>
+    public int Good => Count - Missing.Count - Unreadable.Select(copy => copy.Title).Distinct().Count();
+}
 
 /// <summary>
 /// The note in the folder for the player's songs. It says what belongs in there, and after each start of the game which songs are
@@ -17,15 +25,13 @@ public static class SongsNote
     /// <summary>The folder that is used if the player has chosen no other, next to the game.</summary>
     public const string Folder = "Guitar Hero Songs";
 
-    /// <param name="onlyCharts">How many folders have notes that Stage Hero cannot read.</param>
-    /// <param name="unreadable">What is wrong with songs that are there.</param>
-    public static string Write(IReadOnlyList<CareerSongs> careers, int onlyCharts, IReadOnlyList<string> unreadable)
+    public static string Write(IReadOnlyList<CareerSongs> careers)
     {
         var text = new StringBuilder();
         text.AppendLine("PUT YOUR GUITAR HERO SONGS IN THIS FOLDER");
         text.AppendLine();
         text.AppendLine("Stage Hero comes with no songs. It plays the ones you made from your own discs, in the Clone Hero format:");
-        text.AppendLine("a folder for each song, with song.ini, notes.mid and the sound (.ogg, .mp3, .wav or .flac).");
+        text.AppendLine("a folder for each song, with song.ini, notes.mid or notes.chart, and the sound (.ogg, .mp3, .wav or .flac).");
         text.AppendLine();
         text.AppendLine($"1. Copy the song folders in here. They can also be in other folders, up to {SongSearch.Depth} deep.");
         text.AppendLine("2. Start Stage Tour and open Stage Hero. Every career that has all its songs is there.");
@@ -38,14 +44,14 @@ public static class SongsNote
         foreach (var career in careers)
         {
             text.AppendLine();
-            text.AppendLine(career.Missing.Count == 0 ? $"{career.Name}: all {career.Count} songs. Ready to play!" : $"{career.Name}: {career.Count - career.Missing.Count} of {career.Count} songs");
+            text.AppendLine(career.Good == career.Count ? $"{career.Name}: all {career.Count} songs. Ready to play!" : $"{career.Name}: {career.Good} of {career.Count} songs");
             if (career.Missing.Count == career.Count) continue;
             foreach (var title in career.Missing) text.AppendLine($"   missing: {title}");
+            foreach (var copy in career.Unreadable) text.AppendLine($"   cannot be read: {copy.Title}, in {copy}");
+            if (career.Good == career.Count) foreach (var title in career.MissingForLonger) text.AppendLine($"   For all {career.LongerCount} songs, missing: {title}");
+            foreach (var copy in career.UnreadableForLonger) text.AppendLine($"   For all {career.LongerCount} songs: {copy.Title} cannot be read, in {copy}");
         }
 
-        if (unreadable.Count > 0) text.AppendLine().AppendLine("These songs are there, but could not be read:");
-        foreach (var song in unreadable) text.AppendLine($"   {song}");
-        if (onlyCharts > 0) text.AppendLine().AppendLine($"{onlyCharts} folders have a notes.chart and no notes.mid. Stage Hero can only read notes.mid.");
         if (careers.Any(career => career.Missing.Count > 0 && career.Missing.Count < career.Count))
             text.AppendLine().AppendLine("Is a missing song there after all? Then its title or artist in song.ini is not the original one.");
         return text.ToString();

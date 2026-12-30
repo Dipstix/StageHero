@@ -15,6 +15,9 @@ public sealed record Song(string Id, string Title, string Artist, double Seconds
     /// <summary>The song is not the game's own but was added by Stage Hero or another mod. The song loaders for Stage Tour give their songs an Id that starts with "custom_".</summary>
     public static bool IsCustom(string id) => id.StartsWith("custom_", StringComparison.Ordinal) || id.StartsWith(OurPrefix, StringComparison.Ordinal);
 
+    /// <summary>Stage Hero added it to the game. These never count in Stage Tour.</summary>
+    public bool IsOurs => Id.StartsWith(OurPrefix, StringComparison.Ordinal);
+
     public float? Rating(Level level) => level switch
     {
         Level.Easy => Easy,

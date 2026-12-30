@@ -255,14 +255,15 @@ public class MenuGateTests
 
 public class MenuPageTests
 {
-    private static readonly MenuPage Songs = new(IsOpen: true), Campaigns = Songs with { ManyCampaigns = true, Choosing = true };
+    private static readonly MenuPage Songs = new(IsOpen: true, ModPage.Campaign), Start = Songs with { Page = ModPage.Start }, Setlists = Songs with { Page = ModPage.Setlists }, AllSongs = Songs with { Page = ModPage.AllSongs }, Characters = Songs with { Page = ModPage.Characters };
 
     [Fact]
     public void Red_goes_back_one_page()
     {
-        Assert.Equal(MenuStep.Close, Press(Songs, MenuButton.Red));
-        Assert.Equal(MenuStep.BackToCampaigns, Press(Songs with { ManyCampaigns = true }, MenuButton.Red));
-        Assert.Equal(MenuStep.Close, Press(Campaigns, MenuButton.Red));
+        Assert.Equal(MenuStep.BackToSetlists, Press(AllSongs, MenuButton.Red));
+        Assert.Equal(MenuStep.BackToStart, Press(Setlists, MenuButton.Red));
+        Assert.Equal(MenuStep.BackToStart, Press(Songs, MenuButton.Red));
+        Assert.Equal(MenuStep.Close, Press(Start, MenuButton.Red));
     }
 
     [Fact]
@@ -270,7 +271,28 @@ public class MenuPageTests
     {
         Assert.Equal(MenuStep.PlaySong, Press(Songs, MenuButton.Green));
         Assert.Equal(MenuStep.MoveInSongs, Songs.StepFor(0, MenuButton.Green, MenuPhase.Hold));
-        Assert.Equal(MenuStep.ChooseCampaign, Press(Campaigns, MenuButton.Green));
+        Assert.Equal(MenuStep.Choose, Press(Start, MenuButton.Green));
+    }
+
+    [Fact]
+    public void Green_plays_a_setlist_or_puts_a_song_in_one_only_when_pressed()
+    {
+        Assert.Equal(MenuStep.PlaySet, Press(Setlists, MenuButton.Green));
+        Assert.Equal(MenuStep.ChangeSet, Press(AllSongs, MenuButton.Green));
+        Assert.Equal(MenuStep.MoveInSetlists, Setlists.StepFor(0, MenuButton.Green, MenuPhase.Hold));
+        Assert.Equal(MenuStep.MoveInAllSongs, AllSongs.StepFor(0, MenuButton.Green, MenuPhase.Repeat));
+        Assert.Equal(MenuStep.MoveInSetlists, Press(Setlists, MenuButton.Yellow));
+        Assert.Equal(MenuStep.MoveInAllSongs, Press(AllSongs, MenuButton.Down));
+    }
+
+    [Fact]
+    public void Green_picks_a_character_and_red_goes_back_as_on_the_other_pages()
+    {
+        Assert.Equal(MenuStep.PickCharacter, Press(Characters, MenuButton.Green));
+        Assert.Equal(MenuStep.BackToStart, Press(Characters, MenuButton.Red));
+        Assert.Equal(MenuStep.GuitarTest, Press(Characters, MenuButton.Start));
+        Assert.Equal(MenuStep.MoveInCharacters, Press(Characters, MenuButton.Blue));
+        Assert.Equal(MenuStep.MoveInCharacters, Characters.StepFor(0, MenuButton.Green, MenuPhase.Hold));
     }
 
     [Theory]
@@ -278,8 +300,8 @@ public class MenuPageTests
     [InlineData(MenuButton.Start)]
     public void Holding_a_button_does_not_press_it_again(MenuButton button)
     {
-        Assert.Equal(MenuStep.MoveInSongs, (Songs with { ManyCampaigns = true }).StepFor(0, button, MenuPhase.Hold));
-        Assert.Equal(MenuStep.ChooseCampaign, Campaigns.StepFor(0, button, MenuPhase.Repeat));
+        Assert.Equal(MenuStep.MoveInSongs, Songs.StepFor(0, button, MenuPhase.Hold));
+        Assert.Equal(MenuStep.Choose, Start.StepFor(0, button, MenuPhase.Repeat));
         Assert.Equal(MenuStep.Nothing, (Songs with { GuitarTest = true }).StepFor(0, button, MenuPhase.Hold));
     }
 
@@ -287,14 +309,14 @@ public class MenuPageTests
     public void Other_buttons_move_through_the_page_that_is_open()
     {
         Assert.Equal(MenuStep.MoveInSongs, Press(Songs, MenuButton.Down));
-        Assert.Equal(MenuStep.ChooseCampaign, Press(Campaigns, MenuButton.Down));
+        Assert.Equal(MenuStep.Choose, Press(Start, MenuButton.Down));
     }
 
     [Fact]
     public void The_guitar_test_can_only_be_closed()
     {
         Assert.Equal(MenuStep.GuitarTest, Press(Songs, MenuButton.Start));
-        Assert.Equal(MenuStep.GuitarTest, Press(Campaigns, MenuButton.Start));
+        Assert.Equal(MenuStep.GuitarTest, Press(Start, MenuButton.Start));
 
         var test = Songs with { GuitarTest = true };
         Assert.Equal(MenuStep.GuitarTest, Press(test, MenuButton.Start));
@@ -304,7 +326,7 @@ public class MenuPageTests
     [Fact]
     public void Nothing_happens_without_a_page_while_a_song_starts_or_for_a_device_without_a_player()
     {
-        Assert.Equal(MenuStep.Nothing, Press(new MenuPage(IsOpen: false), MenuButton.Green));
+        Assert.Equal(MenuStep.Nothing, Press(new MenuPage(IsOpen: false, ModPage.Start), MenuButton.Green));
         Assert.Equal(MenuStep.Nothing, Press(Songs with { Starting = true }, MenuButton.Green));
         Assert.Equal(MenuStep.Nothing, Songs.StepFor(-1, MenuButton.Green, MenuPhase.Press));
     }
@@ -328,6 +350,18 @@ public class GreenGuardTests
         Assert.False(guard.IsUp(102.6));
         Assert.True(guard.Allows(102.6));
         Assert.True(guard.Allows(102.7));
+    }
+
+    [Theory]
+    [InlineData(0.1)]
+    [InlineData(0.3)]
+    [InlineData(0.7)]
+    public void Someone_who_taps_on_and_on_is_not_locked_out(double pause)
+    {
+        var guard = new GreenGuard();
+        guard.Raise(100);
+        var taps = Enumerable.Range(1, 100).Select(tap => 100 + tap * pause);
+        Assert.InRange(taps.First(guard.Allows), 102, 102.7);
     }
 }
 

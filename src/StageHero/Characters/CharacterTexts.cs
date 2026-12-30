@@ -1,0 +1,85 @@
+using StageHero.Careers;
+
+namespace StageHero.Characters;
+
+/// <summary>What the pages say about the characters.</summary>
+public static class CharacterTexts
+{
+    public const string AsInStageTour = "Same as in Stage Tour";
+
+    /// <summary>What a boss has. The player cannot change it.</summary>
+    public const string OwnOutfit = "Original outfit";
+    public const string OwnGuitar = "Their own. A boss plays nothing else.";
+    public const string LockedBoss = "Beat this boss to unlock";
+
+    /// <summary>In the window, when it cannot show this boss. They can still be picked.</summary>
+    public const string NoPicture = "No picture of them now";
+
+    private const string NotUnlocked = "no longer unlocked";
+    private const string NotHere = "not available now"; // their career is not there, such as in the other version of the mod
+
+    private const int ManyGuitars = 12;
+
+    /// <summary>The game calls an outfit "Name - Outfit", and the first one of each person only by their name.</summary>
+    public static string OutfitName(string person, string name)
+    {
+        if (!name.StartsWith(person, StringComparison.OrdinalIgnoreCase)) return name;
+        var outfit = name[person.Length..].Trim(' ', '-', ',', ':');
+        return outfit == "" ? OwnOutfit : outfit;
+    }
+
+    /// <summary>Who plays in this campaign, for the page where the player chooses one.</summary>
+    /// <param name="nameOf">The name of a character that the player does not have, or null if the game does not know it.</param>
+    public static string OnStage(Campaign campaign, Pick? pick, Closet closet, Func<string, string?> nameOf)
+    {
+        var where = $"On stage in {campaign.Name}: ";
+        if (pick?.Boss is { } boss) return closet.FindBoss(boss) is { } beaten ? $"{where}{beaten.Name}." : $"{where}your usual character, because {(NameOf(boss, closet) is { } name ? $"{name} is {NotUnlocked}" : $"the boss you picked is {NotHere}")}.";
+        if (pick?.Character is not { } id) return $"{where}your usual character.";
+        if (closet.Find(id) is not var (person, place)) return $"{where}your usual character, because {nameOf(id) ?? "your pick"} is {NotUnlocked}.";
+        var outfit = person.Outfits.Count > 1 ? $", {person.Outfits[place].Name}" : "";
+        return $"{where}{person.Name}{outfit}{(HasGuitar(pick, closet) ? "" : $", with your usual guitar, because your pick is {NotUnlocked}")}.";
+    }
+
+    /// <summary>What to tell a player who goes to a campaign where their pick cannot play, or null if everything is fine.</summary>
+    /// <param name="nameOf">As in <see cref="OnStage"/>.</param>
+    public static string? Missing(Pick? pick, Closet closet, Func<string, string?> nameOf) =>
+        Gone(pick, closet, nameOf) is var (name, why, what) ? $"{name} is {why}, so you have your usual {what}. Go back and press yellow to change it." : null;
+
+    /// <summary>The same for the page where they can pick another.</summary>
+    /// <param name="nameOf">As in <see cref="OnStage"/>.</param>
+    public static string? Kept(Pick? pick, Closet closet, Func<string, string?> nameOf) =>
+        Gone(pick, closet, nameOf) is var (name, why, _) ? $"{name} is {why}. Press red to keep your pick for later, or choose another." : null;
+
+    /// <summary>What the page says about the selected row.</summary>
+    public static string About(CharacterPage page) => page.Boss?.About ?? page.Outfit?.About ?? "Your usual character and guitar. If you change them in Stage Tour, they change here too.";
+
+    /// <summary>Where the pick counts, or how to unlock it.</summary>
+    public static string Follows(CharacterPage page) => page is { IsLocked: true, Boss: { } boss } ? $"Beat them in {boss.Career}, on any difficulty. Then they can play for you in every career." : $"This is who plays in every {page.Campaign.Word} of {page.Campaign.Name}, on every difficulty.";
+
+    /// <summary>The line below the page, with what matters most.</summary>
+    /// <param name="kept">What <see cref="Kept"/> gave.</param>
+    public static string Hint(CharacterPage page, string? kept, bool venuesAreOff)
+    {
+        if (page is { IsLocked: true, Boss: { } boss }) return $"Beat {boss.Name} to play as them.";
+        if (kept is not null) return kept;
+        if (venuesAreOff) return "Venues are off in the game's settings, so you do not see anyone on stage.";
+        if (page.IsFirstTime) return "You can change this at any time: press yellow on the first page.";
+        return page.Person is not null && page.GuitarCount > ManyGuitars + 1 ? "Hold orange and press yellow to go to the next kind of guitar." : ""; // one is for the player's own
+    }
+
+    /// <summary>What the campaign page says when a boss is beaten for the first time.</summary>
+    /// <param name="news">What it says about the career, which often names them already. It can end with a title, and then there is no full stop.</param>
+    public static string WithNewBoss(string news, string boss) => $"{news}{(char.IsLetterOrDigit(news[^1]) ? "." : "")} {(news.Contains(boss, StringComparison.Ordinal) ? "This boss can play for you now." : $"You can play as {boss} now.")}";
+
+    private static string? NameOf(string boss, Closet closet) => closet.Bosses.FirstOrDefault(each => each.Id == boss)?.Name;
+
+    private static (string Name, string Why, string What)? Gone(Pick? pick, Closet closet, Func<string, string?> nameOf)
+    {
+        if (pick?.Boss is { } boss) return closet.FindBoss(boss) is not null ? null : NameOf(boss, closet) is { } name ? (name, NotUnlocked, "character") : ("The boss you picked", NotHere, "character");
+        if (pick?.Character is not { } id) return null;
+        if (closet.Find(id) is null) return (nameOf(id) ?? "The character you picked", NotUnlocked, "character");
+        return HasGuitar(pick, closet) ? null : ("The guitar you picked", NotUnlocked, "guitar");
+    }
+
+    private static bool HasGuitar(Pick pick, Closet closet) => pick.Guitar is null || closet.FindGuitar(pick.Guitar) is not null;
+}
