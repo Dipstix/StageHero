@@ -233,6 +233,8 @@ Career songs earn money, and the player spends it on looks in a shop that all ca
 - The first green on something for sale only asks, and for a moment after that green does nothing, so two quick taps buy nothing. A strum or red means no.
 - Trophies are free. They are the player's from the first win on, also if the career is not there any more. A trophy of a boss in a career that is not there is not shown, unless the player has it.
 - What the player buys is only a look, never an advantage. It is always the mod's own, never something that Stage Tour sells or keeps locked. Songs that are not part of a career keep the game's own looks.
+- A window shows the selected look on a piece of highway with notes of all five colours, also if it is locked: wanting it is the point. The rest of the highway is what the player wears, and Stage Power is only on for a look of that kind. Without a lane of ours it is a plain dark one, because the game's own picture is not copied.
+- That window is painted from the art of the looks itself, so there are no second pictures that could differ. The mod does that point by point on another thread, 30 times a second and only while the shop is open, and the game only gets the finished picture. A new lane takes about a second the first time. If a look fails there, it has no picture and can still be bought.
 - After the song, a small line on stage says how much it was and which trophy came with it. The news on the career page is long enough already, so the page only has the amount in its top line.
 
 What one time through a career pays, on one difficulty and with its bosses:

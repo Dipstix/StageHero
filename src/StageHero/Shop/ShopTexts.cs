@@ -29,15 +29,15 @@ public static class ShopTexts
         _ => page.IsAsking ? "Yes, buy it" : "Buy",
     };
 
-    /// <summary>What there is to know about the selected one, under what it is.</summary>
+    /// <summary>What there is to know about the selected one, under its picture. There is room for two lines.</summary>
     public static string About(ShopPage page, int money)
     {
         var item = page.Item;
         return page.StateOf(item) switch
         {
-            ItemState.Worn => $"You have this on stage in every career. Take it off for {page.Kind.Usual}.",
-            ItemState.Owned => $"{(item.Boss is null ? "This is yours" : page.BossOf(item) is { } boss ? $"Your trophy for beating {boss.Name}" : "This trophy is yours")}. Put it on, and you see it in every career.",
-            ItemState.Locked => $"A trophy, and not for sale. Beat {page.BossOf(item)!.Name} in {page.BossOf(item)!.Career}, on any difficulty, and it is yours for free.",
+            ItemState.Worn => $"You have this on stage in every career. Without it you have {page.Kind.Usual}.",
+            ItemState.Owned => $"{(item.Boss is null ? "This is yours" : page.BossOf(item) is { } boss ? $"Your trophy for beating {boss.Name}" : "This trophy is yours")}. Put it on to see it in every career.",
+            ItemState.Locked => $"Beat {page.BossOf(item)!.Name} in {page.BossOf(item)!.Career}, on any difficulty, and this trophy is yours.",
             ItemState.TooDear => $"{Tips.Money(item.Price)}. You need {Tips.Money(item.Price - money)} more.",
             _ => $"{Tips.Money(item.Price)}. Then {Tips.Money(money - item.Price)} is left in the tip jar.",
         };

@@ -76,6 +76,7 @@ The crowd leaves money for a good show. You spend it in the **Shop**, at the bot
 - Each new star in a career song puts **$10** in the tip jar, on every difficulty. So a song with three stars pays $30, and if you play it again with five, $20 more. The first win against each boss puts in **$50**. After the song you see on stage how much it was, and the page of the career says what is in the jar.
 - All careers fill the same jar. What you had played before there was a tip jar counts too.
 - In the shop, **blue** goes to the next kind of thing, such as notes, and strumming goes through what there is. **Green** buys something: it asks first, and a second green pays. Then you have it on stage in every career. Press **green** on what you have to put it on or take it off.
+- The window on the right shows the selected look on a piece of highway, together with what you have on already.
 - A thing with a padlock is a **trophy**. Beat its boss on any difficulty, and it is yours for free. Bosses that you beat before count too.
 - Everything in the shop is made for Stage Hero and only changes how things look. It never makes a song easier, and has nothing to do with what Stage Tour itself sells or keeps locked.
 - Setlists and quickplay pay nothing, and there everything looks as always.

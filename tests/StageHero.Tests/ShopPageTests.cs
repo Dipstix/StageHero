@@ -160,6 +160,32 @@ public class ShopCatalogueTests
         Assert.True(perfect < Prices.Sum());
     }
 
+    /// <summary>For everything in the catalogue, in each state that it can be in.</summary>
+    [Fact]
+    public void What_is_under_the_picture_fits_on_two_lines()
+    {
+        const int mostLetters = 92;
+        var folder = Path.Combine(Path.GetTempPath(), $"StageHero tests {Guid.NewGuid()}");
+        try
+        {
+            var book = new ShopBook(folder, _ => { });
+            var bosses = Campaign.TheLastSignal.Stages.Select(stage => new StageBoss(stage.Figure!, stage.BossName!, "", Campaign.TheLastSignal.Name, false)).ToList();
+            foreach (var item in All)
+            {
+                var page = new ShopPage(book, ShopCatalogue.Kinds, new[] { item }, bosses);
+                Check(page, 0);
+                Check(page, 12500);
+                book.Win(new[] { item.Id });
+                Check(page, 0);
+                page.Take();
+                Check(page, 0);
+            }
+        }
+        finally { if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true); }
+
+        static void Check(ShopPage page, int money) => Assert.InRange(ShopTexts.About(page, money).Length, 1, mostLetters);
+    }
+
     [Fact]
     public void The_texts_fit_on_one_line()
     {
@@ -261,7 +287,9 @@ public sealed class ShopKeeperTests : IDisposable
     {
         Play(_career, 0, 5);
         _shop.Open(new[] { _career });
+        Assert.Null(_shop.Scene);
         Assert.True(_shop.Enter(new[] { _career }));
+        Assert.Null(_shop.Scene); // nothing in this shop is a look
         Assert.Equal((ShopStep.Asked, ""), (_shop.Take(), _messages.Text));
         Assert.True(_shop.Refuse());
         Assert.False(_shop.Refuse());

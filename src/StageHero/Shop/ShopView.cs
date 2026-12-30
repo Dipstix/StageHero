@@ -19,11 +19,11 @@ internal sealed class ShopView
         _drawn = null;
     }
 
-    /// <summary>Shows the page. Like the campaign page it is only worked out again if it changed, or once a second.</summary>
-    public void Show(ShopPage page, int money, Notice notice, bool greenWorks, double now)
+    /// <summary>Shows the page. Like the campaign page it is only worked out again if it changed, or once a second. The picture moves by itself.</summary>
+    public void Show(ShopPage page, int money, LookWindowState window, Texture? picture, Notice notice, bool greenWorks, double now)
     {
         var state = page.StateOf(page.Item);
-        var wanted = (page.Item, state, page.IsAsking, money, notice.Read(), greenWorks, (Screen.width, Screen.height, (long)now));
+        var wanted = (page.Item, state, page.IsAsking, money, window, notice.Read(), greenWorks, (Screen.width, Screen.height, (long)now));
         if (wanted.Equals(_drawn)) return;
         _drawn = wanted;
 
@@ -36,13 +36,13 @@ internal sealed class ShopView
         for (var i = 0; i < Math.Min(Rows, page.Lines.Count); i++) DrawRow(page, first + i, new Rect(left, ListTop + i * PageParts.RowPitch, PageParts.ListWidth, PageParts.RowHeight));
         PageParts.ScrollBar(_sheet, left, first, Rows, page.Lines.Count);
 
-        const float wornHeight = 210f, earnHeight = 130f;
+        const float wornHeight = 200f, earnHeight = 112f;
         var side = new Rect(left + PageParts.ContentWidth - PageParts.SideWidth, PageParts.ListTop, PageParts.SideWidth, PageParts.Bottom - PageParts.ListTop - wornHeight - earnHeight - 16f);
-        DrawItem(page, state, money, side);
+        DrawItem(page, state, money, window == LookWindowState.Shown ? picture : null, window == LookWindowState.Loading, side);
         DrawWorn(page, new Rect(side.x, side.yMax + 8f, side.width, wornHeight));
         var earn = new Rect(side.x, side.yMax + wornHeight + 16f, side.width, earnHeight);
         _sheet.Box(earn, Colors.Panel, Colors.Line);
-        _sheet.Text(new Rect(earn.x + 24f, earn.y + 14f, earn.width - 48f, earn.height - 20f), ShopTexts.HowToEarn, Typeface.Body, 26, Colors.Dim, TextAnchor.UpperLeft, wrap: true);
+        _sheet.Text(new Rect(earn.x + 24f, earn.y + 10f, earn.width - 48f, earn.height - 12f), ShopTexts.HowToEarn, Typeface.Body, 24, Colors.Dim, TextAnchor.UpperLeft, wrap: true);
 
         if (page.IsAsking) PageParts.Message(_sheet, left, ShopTexts.Hint(page), (new Color(0.16f, 0.09f, 0.015f, 0.97f), Colors.Orange, Icon.Green));
         else if (notice.Text != "") PageParts.Message(_sheet, left, notice.Text, Notice.Look(notice.Tone));
@@ -86,12 +86,21 @@ internal sealed class ShopView
         _sheet.Text(new Rect(row.xMax - tagWidth - 24f, row.y + 6f, tagWidth, 42f), ShopTexts.Tag(page, item), Typeface.Body, 30, state switch { ItemState.Worn or ItemState.Owned => Colors.Blue, ItemState.ForSale => Colors.Orange, _ => Colors.Dim }, TextAnchor.MiddleRight);
     }
 
-    private void DrawItem(ShopPage page, ItemState state, int money, Rect box)
+    private void DrawItem(ShopPage page, ItemState state, int money, Texture? picture, bool isLoading, Rect box)
     {
         var label = state switch { ItemState.Worn => "On stage now", ItemState.Owned => "Yours", ItemState.Locked => "Locked", ItemState.TooDear => "Not enough in the tip jar yet", _ => "For sale" };
         PageParts.Side(_sheet, box, label, page.Item.Name);
-        _sheet.Text(new Rect(box.x + 24f, box.y + 120f, box.width - 48f, 84f), page.Item.About, Typeface.Body, 28, Colors.Text, TextAnchor.UpperLeft, wrap: true);
-        _sheet.Text(new Rect(box.x + 24f, box.y + 212f, box.width - 48f, box.height - 226f), ShopTexts.About(page, money), Typeface.Body, 28, Colors.Blue, TextAnchor.UpperLeft, wrap: true);
+        const float width = 640f, textHeight = 84f;
+        var window = new Rect(box.center.x - width / 2f, box.y + 104f, width, width * LaneFrame.Height / LaneFrame.Width);
+        if (picture is not null) _sheet.Picture(window, picture, Color.white);
+        else
+        {
+            const int bars = 24;
+            var strength = isLoading ? 0.25f : 0.1f;
+            Signal.Draw(_sheet, new Rect(window.center.x - 120f, window.center.y - 40f, 240f, 80f), bars, 4f, (_, place) => PageParts.Faded(Signal.ColorAt(place), strength));
+        }
+
+        _sheet.Text(new Rect(box.x + 24f, box.yMax - textHeight - 6f, box.width - 48f, textHeight), ShopTexts.About(page, money), Typeface.Body, 28, Colors.Blue, TextAnchor.UpperLeft, wrap: true);
     }
 
     private void DrawWorn(ShopPage page, Rect box)
@@ -103,7 +112,7 @@ internal sealed class ShopView
         {
             var kind = page.Kinds[i];
             var worn = page.WornOf(kind);
-            var y = box.y + 56f + i * pitch;
+            var y = box.y + 52f + i * pitch;
             _sheet.Text(new Rect(box.x + 24f, y, 200f, pitch), kind.Name, Typeface.Body, 27, Colors.Dim);
             _sheet.Text(new Rect(box.x + 224f, y, box.width - 248f, pitch), worn?.Name ?? "As in Stage Tour", Typeface.Body, 27, worn is null ? Colors.Text : Color.white);
         }

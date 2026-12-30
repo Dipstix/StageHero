@@ -43,6 +43,8 @@ internal sealed class SongListPanel
     private readonly Preview _preview;
     private readonly ShopKeeper _shop;
     private readonly ShopView _shopView = new();
+    private readonly LookPicture _lookPicture = new();
+    private readonly LookWindow _lookWindow;
     private readonly SetlistView _setlistView = new();
     private readonly SetlistEditorView _editorView = new();
 
@@ -76,6 +78,7 @@ internal sealed class SongListPanel
         _characters = new CharacterPicker(ReadCloset, CharacterReader.NameOf, saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
         _preview = new Preview(_previewStage, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
         _shop = new ShopKeeper(ShopCatalogue.Kinds, ShopCatalogue.Items, saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
+        _lookWindow = new LookWindow(LookArts.Of, _lookPicture.Show, Plugin.Logger.LogError);
         GameHooks.MenuInput = OnMenuInput;
         GameHooks.SongFailed = () =>
         {
@@ -155,8 +158,9 @@ internal sealed class SongListPanel
         }
 
         if (!_state.IsOpen || _page != ModPage.Characters) _characterView.Hide();
+        _lookWindow.Update(_state.IsOpen && _page == ModPage.Shop ? _shop.Scene : null, now);
         if (!_state.IsOpen || _page != ModPage.Shop) _shopView.Hide();
-        else if (!_shop.Show((page, money) => _shopView.Show(page, money, _notice, greenWorks, now)))
+        else if (!_shop.Show((page, money) => _shopView.Show(page, money, _lookWindow.State, _lookPicture.Picture, _notice, greenWorks, now)))
         {
             _shopView.Hide();
             GoTo(ModPage.Start, now);
@@ -181,6 +185,7 @@ internal sealed class SongListPanel
         HideSetlists();
         _characterView.Hide();
         _shopView.Hide();
+        _lookPicture.Release();
         _preview.Release();
         _story.Forget();
         _entry.Remove();

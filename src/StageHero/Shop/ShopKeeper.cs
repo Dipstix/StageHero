@@ -70,6 +70,9 @@ public sealed class ShopKeeper
     /// <summary>What the player wears of the looks, for a career song.</summary>
     public Worn Looks => new(Worn(ShopCatalogue.IdOf(LookKind.Lane)), Worn(ShopCatalogue.IdOf(LookKind.Notes)), Worn(ShopCatalogue.IdOf(LookKind.Power)));
 
+    /// <summary>What the window in the shop shows, or null while the shop is closed or if this is not a look.</summary>
+    public LookScene? Scene => Page is { } page && LookCatalogue.All.FirstOrDefault(look => look.Id == page.Item.Id) is { } look ? LookScene.For(look, Looks) : null;
+
     /// <summary>The player goes into the shop.</summary>
     /// <returns>False if they cannot, and then they hear why.</returns>
     public bool Enter(IReadOnlyList<CareerBook> careers)
