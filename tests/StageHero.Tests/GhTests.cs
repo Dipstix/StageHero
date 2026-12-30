@@ -387,6 +387,14 @@ public sealed class Gh3CareerTests : IDisposable
     }
 
     [Fact]
+    public void Only_the_tiers_with_a_boss_have_someone_to_play_as()
+    {
+        var bosses = new CareerBook(Gh3Songs.Campaign, Gh3Songs.Songs, File(), _ => { }).Bosses.ToList();
+        Assert.Equal(new[] { "protello", "chopula", "fyre" }, bosses.Select(boss => boss.Id));
+        Assert.All(bosses, boss => Assert.Equal("Guitar Hero III", boss.Career));
+    }
+
+    [Fact]
     public void After_four_lost_battles_the_boss_can_be_skipped()
     {
         var (book, picker, boss) = AfterLosing(3);

@@ -74,6 +74,12 @@ public sealed class CharacterPage
     /// <summary>The name of the character that the player has in Stage Tour.</summary>
     public string UsualCharacter => _closet.UsualCharacter;
 
+    /// <summary>Yellow and blue do something for the selected one.</summary>
+    public bool CanChangeGuitar => Person is not null && GuitarCount > 1;
+
+    /// <inheritdoc cref="CanChangeGuitar"/>
+    public bool CanChangeOutfit => Person is { Outfits.Count: > 1 };
+
     /// <summary>What the outfit and the guitar are called.</summary>
     public (string Outfit, string Guitar) Names => (Outfit?.Name ?? _closet.UsualCharacter, Guitar?.Name ?? _closet.UsualGuitar);
 

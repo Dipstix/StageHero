@@ -59,7 +59,7 @@ public sealed class CareerBook
 
     /// <summary>The bosses that stand on stage in this campaign, in its order.</summary>
     public IEnumerable<StageBoss> Bosses => _campaign.Stages.Select((story, i) => (Story: story, IsBeaten: HasBeatenBoss(i)))
-        .Where(stage => stage.Story is { BossName: not null, Figure: not null })
+        .Where(stage => stage.Story.Figure is not null)
         .Select(stage => new StageBoss(stage.Story.Figure!, stage.Story.BossName!, (stage.IsBeaten ? stage.Story.AboutBeaten : null) ?? stage.Story.About, _campaign.Name, stage.IsBeaten));
 
     /// <summary>Counts a song that was played to its end.</summary>

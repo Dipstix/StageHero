@@ -644,6 +644,16 @@ public sealed class CareerBookTests : IDisposable
     }
 
     [Fact]
+    public void A_beaten_boss_tells_what_became_of_them()
+    {
+        var book = Open();
+        Assert.Equal("Every world it outplayed has gone silent.", book.Bosses.Last().About);
+        Play(book, Level.Hard, book[Level.Hard].Stages[^1].Slots.Single(slot => slot.Kind == SlotKind.Boss).Song.Id, 3);
+        Assert.Equal(("Every world it outplayed went silent. Not yours.", true), (book.Bosses.Last().About, book.Bosses.Last().IsBeaten));
+        Assert.Equal(Story.TheLastSignal[0].About, book.Bosses.First().About);
+    }
+
+    [Fact]
     public void The_stage_says_what_the_song_meant()
     {
         var book = Open();

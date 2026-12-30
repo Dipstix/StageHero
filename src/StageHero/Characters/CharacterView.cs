@@ -47,7 +47,7 @@ internal sealed class CharacterView
         var buttons = new List<(string, bool, Icon[])>
         {
             ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), ("Choose", greenWorks && !page.IsLocked, new[] { Icon.Green }), ("Back", true, new[] { Icon.Red }),
-            ("Guitar", page.Person is not null && page.GuitarCount > 1, new[] { Icon.Yellow }), ("Outfit", page.Person is { Outfits.Count: > 1 }, new[] { Icon.Blue }),
+            ("Guitar", page.CanChangeGuitar, new[] { Icon.Yellow }), ("Outfit", page.CanChangeOutfit, new[] { Icon.Blue }),
         };
         if (page.Count > PageParts.ListRows) buttons.Add(("Hold + strum: next letter", true, new[] { Icon.Orange }));
         PageParts.Buttons(_sheet, left, buttons.ToArray());
@@ -112,14 +112,14 @@ internal sealed class CharacterView
         _sheet.Box(box, Colors.Panel, Colors.Line);
         var (outfit, guitar) = page.Boss is null ? page.Names : (CharacterTexts.OwnOutfit, CharacterTexts.OwnGuitar);
         var usual = page.Boss is null ? "From Stage Tour" : "Only this one";
-        DrawChoice(Icon.Blue, "OUTFIT", outfit, page.Person is { } person ? $"{page.OutfitNumber} of {person.Outfits.Count}" : usual, box.y + 6f, 44f);
+        DrawChoice(Icon.Blue, page.CanChangeOutfit, "OUTFIT", outfit, page.Person is { } person ? $"{page.OutfitNumber} of {person.Outfits.Count}" : usual, box.y + 6f, 44f);
         _sheet.Fill(new Rect(box.x + 24f, box.y + 92f, box.width - 48f, 2f), Colors.Line);
-        DrawChoice(Icon.Yellow, "GUITAR", guitar, page.Person is null ? usual : page.Guitar is null ? "Your usual one" : $"{page.GuitarNumber} of {page.GuitarCount}", box.y + 100f, 78f);
+        DrawChoice(Icon.Yellow, page.CanChangeGuitar, "GUITAR", guitar, page.Person is null ? usual : page.Guitar is null ? "Your usual one" : $"{page.GuitarNumber} of {page.GuitarCount}", box.y + 100f, 78f);
 
         // The names of some guitars are long, so there is room for two lines.
-        void DrawChoice(Icon button, string label, string name, string note, float y, float height)
+        void DrawChoice(Icon button, bool works, string label, string name, string note, float y, float height)
         {
-            _sheet.Icon(box.x + 20f, y + 11f, 52f, button, page.Person is null ? new Color(1f, 1f, 1f, 0.3f) : Color.white);
+            _sheet.Icon(box.x + 20f, y + 11f, 52f, button, works ? Color.white : new Color(1f, 1f, 1f, 0.3f));
             _sheet.Text(new Rect(box.x + 88f, y, 200f, 38f), label, Typeface.Title, 32, Colors.Dim);
             _sheet.Text(new Rect(box.xMax - 324f, y, 300f, 38f), note, Typeface.Body, 26, Colors.Dim, TextAnchor.MiddleRight);
             _sheet.Text(new Rect(box.x + 88f, y + 36f, box.width - 112f, height), name, Typeface.Body, 28, Color.white, TextAnchor.UpperLeft, wrap: true);

@@ -294,6 +294,7 @@ public class CharacterPageTests
         var page = OpenWithBosses(new Pick("Ada1", "Red V"));
         for (var i = 0; i < 4; i++) Press(page, MenuButton.Down);
         Assert.False(page.IsLocked);
+        Assert.Equal((false, false), (page.CanChangeOutfit, page.CanChangeGuitar));
         Assert.Equal(new Pick(null, null, "keith"), page.Pick);
         Assert.Equal(page.Pick, page.Look);
         Assert.False(Press(page, MenuButton.Blue));
@@ -303,6 +304,10 @@ public class CharacterPageTests
         Press(page, MenuButton.Up);
         Press(page, MenuButton.Up);
         Assert.Equal(new Pick("Ada1", "Red V"), page.Pick); // the guitar is still there for the others
+        Assert.Equal((true, true), (page.CanChangeOutfit, page.CanChangeGuitar));
+        Press(page, MenuButton.JumpEnd);
+        for (var i = 0; i < 2; i++) Press(page, MenuButton.Up);
+        Assert.Equal(("Zed", false, true), (page.Person!.Name, page.CanChangeOutfit, page.CanChangeGuitar)); // with one outfit
     }
 
     [Fact]
@@ -420,14 +425,18 @@ public class CharacterTextsTests
         Assert.Equal("On stage in The Last Signal: your usual character, because Goldie is no longer unlocked.", CharacterTexts.OnStage(Campaign.TheLastSignal, new Pick(null, null, "goldie"), closet, NameOf));
         Assert.Null(CharacterTexts.Missing(new Pick(null, null, "keith"), closet, NameOf));
         Assert.StartsWith("Goldie is no longer unlocked, so you have your usual character.", CharacterTexts.Missing(new Pick(null, null, "goldie"), closet, NameOf));
-        Assert.StartsWith("The character you picked is no longer unlocked", CharacterTexts.Missing(new Pick(null, null, "gone"), closet, NameOf)); // of a career that is not there now
+
+        // Of a career that is not there, because the other version of the mod is installed now.
+        Assert.Equal("On stage in The Last Signal: your usual character, because the boss you picked is not available now.", CharacterTexts.OnStage(Campaign.TheLastSignal, new Pick(null, null, "gone"), closet, NameOf));
+        Assert.StartsWith("The boss you picked is not available now, so you have your usual character.", CharacterTexts.Missing(new Pick(null, null, "gone"), closet, NameOf));
+        Assert.StartsWith("The boss you picked is not available now. Press red to keep your pick", CharacterTexts.Kept(new Pick(null, null, "gone"), closet, NameOf));
 
         var page = new CharacterPage(Campaign.TheLastSignal, closet, new Pick(null, null, "keith"));
         Assert.Equal("About Keith.", CharacterTexts.About(page));
         Assert.StartsWith("This is who plays", CharacterTexts.Follows(page));
         page.Press(MenuButton.Down, MenuPhase.Press);
-        Assert.Contains("Beat them in Another, on any difficulty", CharacterTexts.Follows(page));
-        Assert.Equal("Beat Goldie to unlock.", CharacterTexts.Hint(page, "kept", venuesAreOff: true));
+        Assert.StartsWith("You find them in Another. Any difficulty counts", CharacterTexts.Follows(page));
+        Assert.Equal("Beat Goldie to play as them.", CharacterTexts.Hint(page, "kept", venuesAreOff: true));
     }
 
     [Fact]
@@ -439,10 +448,17 @@ public class CharacterTextsTests
             CareerNews? news = null;
             foreach (var slot in stage.Slots.Where(slot => slot.Kind != SlotKind.Secret).OrderBy(slot => slot.Kind == SlotKind.Boss)) news = career.Pass(slot.Song, 3);
             var text = CharacterTexts.WithNewBoss(news!.Text, stage.BossName!);
-            Assert.InRange(text.Length, 1, MostLetters);
-            Assert.EndsWith(stage.Number < career.Stages.Count ? "You can play as them now." : $"You can play as {stage.BossName} now.", text);
+            Assert.InRange("Your progress is not being saved! ".Length + text.Length, 1, MostLetters);
+            Assert.EndsWith(stage.Number < career.Stages.Count ? $"{career.Stages[stage.Number].Title}. This boss can play for you now." : $"Nothing is harder than that. You can play as {stage.BossName} now.", text);
         }
     }
+
+    [Theory]
+    [InlineData("You beat Keith! The crowd wants an encore!", "You beat Keith! The crowd wants an encore! This boss can play for you now.")]
+    [InlineData("You beat Keith! Stage 2 is open: Dropping In", "You beat Keith! Stage 2 is open: Dropping In. This boss can play for you now.")]
+    [InlineData("You beat Keith! Stage 2 is open: Who's There?", "You beat Keith! Stage 2 is open: Who's There? This boss can play for you now.")]
+    [InlineData("Career complete on Hard! Ready for Expert?", "Career complete on Hard! Ready for Expert? You can play as Keith now.")]
+    public void The_news_of_a_new_boss_has_one_full_stop_and_says_who(string news, string expected) => Assert.Equal(expected, CharacterTexts.WithNewBoss(news, "Keith"));
 
     private static CharacterPage Page(Pick? old, int guitars) =>
         new(Campaign.TheLastSignal, Closet with { Guitars = Enumerable.Range(1, guitars).Select(i => new OwnedGuitar($"{i}", $"{i}", "V")).ToList() }, old);
