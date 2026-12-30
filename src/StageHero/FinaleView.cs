@@ -2,6 +2,7 @@ using StageHero.Audio;
 using StageHero.Careers;
 using StageHero.Look;
 using StageHero.Play;
+using StageHero.Shop;
 using UnityEngine;
 
 namespace StageHero;
@@ -53,11 +54,12 @@ internal sealed class FinaleView
         else
         {
             if (!moment.Passed) _sheet.Fill(new Rect(0f, 0f, width, _sheet.Height), new Color(0f, 0f, 0f, 0.35f));
-            _sheet.Fill(new Rect(0f, top, width, height), new Color(0.005f, 0.008f, 0.02f, layout.Darkness));
+            var band = height + (moment.Tips > 0 && moment.Size == MomentSize.Song ? 44f : 0f); // there is no room for one more line in a small one
+            _sheet.Fill(new Rect(0f, top, width, band), new Color(0.005f, 0.008f, 0.02f, layout.Darkness));
             if (layout.Edge is { } edge)
             {
                 _sheet.Fill(new Rect(0f, top, width, 4f), edge);
-                _sheet.Fill(new Rect(0f, top + height - 4f, width, 4f), edge);
+                _sheet.Fill(new Rect(0f, top + band - 4f, width, 4f), edge);
             }
         }
 
@@ -90,6 +92,8 @@ internal sealed class FinaleView
             if (moment.Size == MomentSize.Career) for (var i = 0; i < 8; i++) _sheet.Fill(new Rect(0f, middle - 48f - i * 9f, _sheet.Width, 90f + i * 18f), new Color(0f, 0f, 0f, 0.14f * strength));
             _sheet.Text(area, moment.Detail.ToUpperInvariant(), Typeface.Title, 84, new Color(Colors.Orange.r, Colors.Orange.g, Colors.Orange.b, strength), TextAnchor.MiddleCenter);
         }
+
+        if (moment.Tips > 0) _sheet.Text(new Rect(area.x, middle + (moment.Size == MomentSize.Song ? 30f : 42f), area.width, 48f), Tips.Added(moment.Tips), Typeface.Body, 36, PageParts.Faded(Colors.Text, strength), TextAnchor.MiddleCenter);
     }
 
     private void DrawSignal(float middle, float height, float age, float strength) =>

@@ -6,6 +6,7 @@ using StageHero.Careers;
 using StageHero.Characters;
 using StageHero.Play;
 using StageHero.Setlists;
+using StageHero.Shop;
 using StageHero.Songs;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -45,6 +46,8 @@ internal sealed class SongListPanel
 
     private readonly List<CareerBook> _allCareers = new();
     private readonly List<SongPicker> _pickers = new();
+    private ShopBook? _shop; // null until the page is opened for the first time
+    private int _newTips; // from the last song
     private CampaignMenu? _menu; // null until the page is opened for the first time
     private SetlistPages? _setlists; // null until they are opened, and for good if they have failed
     private bool _setlistsFailed;
@@ -152,7 +155,7 @@ internal sealed class SongListPanel
 
         if (!_state.IsOpen || _page != ModPage.Characters) _characterView.Hide();
         _story.Update(IsInSongs, now);
-        if (IsInSongs && !_story.IsOn) _view.Show(Picker, _venuesAreOff, _notice, greenWorks, Careers.IsSaved, now);
+        if (IsInSongs && !_story.IsOn) _view.Show(Picker, _venuesAreOff, _notice, greenWorks, Careers.IsSaved, Tips.InJar(_shop!.Money, _newTips), now);
         else _view.Hide();
     }
 
@@ -199,8 +202,12 @@ internal sealed class SongListPanel
                 }
             }
 
+            _shop = new ShopBook(_saves, Plugin.Logger.LogError);
+            foreach (var career in _allCareers) CountTips(career);
+            if (_shop.Problem is { } shopProblem) problem ??= shopProblem;
+            else if (_shop is { IsNew: true, Money: > 0 }) _notice.Show($"New: a tip jar! For all that you have played there is {Tips.Money(_shop.Money)} in it. Spend it in the shop, below the careers.", Tone.Good, 20);
             _menu = new CampaignMenu(_allCareers.Count);
-            _player.SongEnded = (choice, end) => Careers.SongEnded(choice.Song, choice.Level, end); // the campaign cannot change during a song
+            _player.SongEnded = (choice, end) => WithTips(Careers.SongEnded(choice.Song, choice.Level, end)); // the campaign cannot change during a song
             _player.BattleLost = choice => Careers.BattleLost(choice.Song, choice.Level);
         }
 
@@ -230,6 +237,17 @@ internal sealed class SongListPanel
         var careers = new CareerBook(campaign, songs, campaign.FileIn(_saves), Plugin.Logger.LogError);
         _pickers.Add(new SongPicker(careers, SongPlayer.Venues(), SongPlayer.PlayersLevel()));
         _allCareers.Add(careers);
+    }
+
+    /// <summary>Puts what is new in a career in the tip jar. If the career is not being saved that waits, or it would never be paid.</summary>
+    private int CountTips(CareerBook career) => career.IsSaved ? _shop!.Earn(career.Campaign.Key, career.Worth) : 0;
+
+    private EndMoment? WithTips(EndMoment? moment)
+    {
+        if (moment is not { Passed: true }) return moment;
+        var added = CountTips(Careers);
+        _newTips += added; // a song can be played again from the stage
+        return moment with { Tips = added };
     }
 
     private void ShowCampaign()
@@ -477,6 +495,7 @@ internal sealed class SongListPanel
     private void Start(SongChoice choice)
     {
         if (HasProblem()) return; // it may have come up during a scene
+        _newTips = 0;
         _player.Start(choice, Time.unscaledTimeAsDouble, _characters.CastFor(Careers.Campaign));
         _state.Close();
     }

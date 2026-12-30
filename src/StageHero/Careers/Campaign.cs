@@ -19,6 +19,9 @@ public sealed record Campaign(
         "The Last Signal", "career.json", "Something heard the first rock broadcast. Now it wants to play.", "Stage",
         Story.PassLine, Story.FailLine, Story.TheLastSignal, _ => 9, Scenes: LastSignalScenes.All);
 
+    /// <summary>What other files call it. This never changes, and the name that the player sees can.</summary>
+    public string Key => Path.GetFileNameWithoutExtension(FileName);
+
     /// <summary>What it calls a stage, inside a sentence.</summary>
     public string Word => StageWord.ToLowerInvariant();
 

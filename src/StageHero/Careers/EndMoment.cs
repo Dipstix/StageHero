@@ -8,6 +8,9 @@ public enum MomentSize { Song, Boss, Career }
 /// <param name="Detail">A smaller line under them.</param>
 public sealed record EndMoment(bool Passed, string Title, string Detail, MomentSize Size = MomentSize.Song)
 {
+    /// <summary>How much this song put in the tip jar, in dollars.</summary>
+    public int Tips { get; init; }
+
     /// <summary>The title in one line, or for a boss in two that are about as long, so that the words can be bigger.</summary>
     public IReadOnlyList<string> TitleLines
     {

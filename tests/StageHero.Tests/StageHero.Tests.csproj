@@ -14,6 +14,7 @@
     <Compile Include="..\..\src\StageHero\Look\AttackShapes.cs;..\..\src\StageHero\Look\PicturePixels.cs" LinkBase="Look" />
     <Compile Include="..\..\src\StageHero\Careers\*.cs" LinkBase="Careers" />
     <Compile Include="..\..\src\StageHero\SaveFile.cs" />
+    <Compile Include="..\..\src\StageHero\Shop\*.cs" Exclude="..\..\src\StageHero\Shop\ShopView.cs" LinkBase="Shop" />
     <Compile Include="..\..\src\StageHero\Setlists\*.cs" Exclude="..\..\src\StageHero\Setlists\SetPlayer.cs;..\..\src\StageHero\Setlists\SetlistView.cs;..\..\src\StageHero\Setlists\SetlistEditorView.cs" LinkBase="Setlists" />
     <Compile Include="..\..\src\StageHero\Characters\*.cs" Exclude="..\..\src\StageHero\Characters\CharacterOnStage.cs;..\..\src\StageHero\Characters\CharacterReader.cs;..\..\src\StageHero\Characters\CharacterView.cs;..\..\src\StageHero\Characters\PreviewStage.cs;..\..\src\StageHero\Characters\BossAsPlayer.cs" LinkBase="Characters" />
     <Compile Include="..\..\src\StageHero\Figures\FigureModel.cs;..\..\src\StageHero\Figures\Skeleton.cs;..\..\src\StageHero\Figures\FigureShape.cs;..\..\src\StageHero\Figures\Timings.cs" LinkBase="Figures" />

@@ -1,0 +1,29 @@
+using System.Globalization;
+
+namespace StageHero.Shop;
+
+/// <summary>What the crowd pays for career songs. This has nothing to do with the cash of the band in the story.</summary>
+public static class Tips
+{
+    /// <summary>For each star that a song did not have yet on that difficulty.</summary>
+    public const int PerStar = 10;
+
+    /// <summary>For each boss, the first time that they are beaten on any difficulty.</summary>
+    public const int PerBoss = 50;
+
+    private const int MostStars = 5;
+
+    /// <summary>What everything that the player did in one campaign is worth.</summary>
+    /// <param name="stars">The most stars of each song, on all difficulties.</param>
+    public static int For(IEnumerable<int> stars, int beatenBosses) => stars.Sum(each => Math.Clamp(each, 0, MostStars)) * PerStar + beatenBosses * PerBoss;
+
+    /// <summary>Such as "$1,250".</summary>
+    public static string Money(int dollars) => string.Format(CultureInfo.InvariantCulture, "${0:N0}", dollars);
+
+    /// <summary>What the player reads on stage after a song.</summary>
+    public static string Added(int dollars) => $"+{Money(dollars)} in the tip jar";
+
+    /// <summary>What is in it, for the top of a page.</summary>
+    /// <param name="added">How much of that is from the last song.</param>
+    public static string InJar(int dollars, int added) => $"Tip jar: {Money(dollars)}{(added > 0 ? $" (+{Money(added)})" : "")}";
+}
