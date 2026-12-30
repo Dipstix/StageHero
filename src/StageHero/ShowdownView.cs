@@ -28,12 +28,18 @@ internal sealed class ShowdownView
 
     private readonly Sheet _sheet = new("boss battle", 28990); // under the boss's own signs
     private readonly AttackPicture _attacks;
+    private readonly bool _pulses;
     private ShowdownBattle? _battle;
     private float _shown = 0.5f;
     private Shot? _shot;
     private int _sentFrom;
 
-    public ShowdownView() => _attacks = new AttackPicture(_sheet, SignTop, isShowdown: true);
+    /// <param name="pulses">False for a clock and a bar that do not beat.</param>
+    public ShowdownView(bool pulses)
+    {
+        _attacks = new AttackPicture(_sheet, SignTop, isShowdown: true);
+        _pulses = pulses;
+    }
 
     public void Update(SongPlayer player)
     {
@@ -85,7 +91,9 @@ internal sealed class ShowdownView
 
         var isAhead = rules.Crowd > 0.5;
         var left = (int)Math.Ceiling(rules.RemainingAt(time));
-        _sheet.Text(new Rect(meter.center.x - 90f, plate.y + 8f, 180f, 50f), $"{left / 60}:{left % 60:00}", Typeface.Title, 46, left <= 30 ? Colors.Orange : Color.white, TextAnchor.MiddleCenter);
+        var isClose = LastSeconds.IsClose(rules.Crowd);
+        var pulse = _pulses && rules.Result == DuelResult.None ? LastSeconds.Pulse(rules.RemainingAt(time), isClose) : 0f;
+        _sheet.Text(new Rect(meter.center.x - 90f, plate.y + 8f, 180f, 50f), $"{left / 60}:{left % 60:00}", Typeface.Title, 46 + (int)(12f * pulse), left <= 30 ? Color.Lerp(Colors.Orange, Color.white, 0.7f * pulse) : Color.white, TextAnchor.MiddleCenter);
 
         var part = you.IsLeft ? _shown : 1f - _shown;
         var edge = meter.x + meter.width * part;
@@ -106,15 +114,25 @@ internal sealed class ShowdownView
         // Nearly out: the whole plate beats red.
         if (rules.Crowd < 0.2)
         {
-            var beat = 0.5f + 0.5f * Mathf.Sin((float)(time % 0.8 / 0.8) * 2f * Mathf.PI);
+            var beat = _pulses ? 0.5f + 0.5f * Mathf.Sin((float)(time % 0.8 / 0.8) * 2f * Mathf.PI) : 0.5f;
             _sheet.Box(plate, Color.clear, PageParts.Faded(Colors.Red, 0.4f + 0.6f * beat));
             HighwayPicture.LightEdges(_sheet, you.Highway, PageParts.Faded(Colors.Red, 0.15f + 0.5f * beat));
         }
 
         // The middle, which the player has to be past at the end. It is only marked above and below, so that it is not taken for the edge.
         foreach (var y in new[] { meter.y - 9f, meter.yMax + 1f }) _sheet.Fill(new Rect(meter.center.x - 6f, y, 12f, 8f), isAhead ? Colors.Blue : Colors.Orange);
-        _sheet.Fill(new Rect(edge - 5f, meter.y - 5f, 10f, meter.height + 10f), Color.black);
-        _sheet.Fill(new Rect(edge - 3f, meter.y - 5f, 6f, meter.height + 10f), Color.white);
+
+        // While both can still win, the place where they meet beats like a heart. All of it stays on the plate.
+        var push = isClose ? pulse : 0f;
+        if (push > 0f)
+        {
+            _sheet.Fill(new Rect(meter.x, meter.y, meter.width, meter.height), new Color(1f, 1f, 1f, 0.16f * push));
+            _sheet.Fill(new Rect(edge - 5f - 22f * push, meter.y, 10f + 44f * push, meter.height), new Color(1f, 1f, 1f, 0.5f * push));
+        }
+
+        var (thick, high) = (3f + 3f * push, 5f + 7f * push);
+        _sheet.Fill(new Rect(edge - thick - 2f, meter.y - high, 2f * thick + 4f, meter.height + 2f * high), Color.black);
+        _sheet.Fill(new Rect(edge - thick, meter.y - high, 2f * thick, meter.height + 2f * high), Color.white);
     }
 
     /// <summary>The attacks that wait. The one that goes next is lit. A new one flies up along the edge of the highway, clear of the notes.</summary>

@@ -14,6 +14,12 @@ public sealed class Finale
     /// </summary>
     public const double SettleSeconds = 0.25;
 
+    /// <summary>How long the moment takes to go.</summary>
+    public const double FadeSeconds = 0.4;
+
+    // For so long green does nothing. After a lost battle the player may still be busy with the notes.
+    private const double SettledAfterPass = 0.8, SettledAfterFail = 2;
+
     /// <summary>How long the game may take to leave the song once it was let go.</summary>
     private const double LeaveSeconds = 5;
 
@@ -85,6 +91,17 @@ public sealed class Finale
         _gameAsked = true;
         GameIsWaiting = IsShowing(now);
         return !GameIsWaiting;
+    }
+
+    /// <summary>
+    /// The player pressed green. All that still comes is there at once, and after that the game goes on. While the song still plays,
+    /// green belongs to it.
+    /// </summary>
+    public void Hurry(double now)
+    {
+        if (!GameIsWaiting || !IsShowing(now) || Age(now) < (Moment!.Passed ? SettledAfterPass : SettledAfterFail)) return;
+        var allThere = Moment.Passed ? EndSteps.AllThereAt(Moment) : 0;
+        _startedAt = now - Math.Max(Age(now), Age(now) < allThere ? allThere : Moment.Seconds - FadeSeconds);
     }
 
     /// <summary>Says, once, that the game has waited long enough.</summary>

@@ -33,17 +33,20 @@ public static class Gh3Story
     public static readonly IReadOnlyList<StageStory> Tiers = new[]
     {
         Tier("Starting Out Small", "One borrowed amp, and the whole street can hear it.", venue: 1),
-        Boss("Your First Real Gig", Protello, "The prototype: half amp, half television, all solo.", "Protello is unplugged!", venue: 3, figure: "protello"),
+        Boss("Your First Real Gig", Protello, "The prototype: half amp, half television, all solo.", "Protello is unplugged!", venue: 3, figure: "protello",
+            "Stay tuned. You won't.", "Half amp, half television. Shows your reruns.", GhVoices.Protello),
         Tier("Making the Video", "Third take. This time, look dangerous.", venue: 2),
         Tier("European Invasion", "New crowds, small vans, no sleep.", venue: 7),
-        Boss("Bighouse Blues", Chopula, "Eight hundred years of practice, all of it at night.", "Chopula is toast!", venue: 4, figure: "chopula"),
+        Boss("Bighouse Blues", Chopula, "Eight hundred years of practice, all of it at night.", "Chopula is toast!", venue: 4, figure: "chopula",
+            "Be quick. The sun is not a fan of mine.", "Practices by day now. Very thick curtains.", GhVoices.Chopula),
         Tier("The Hottest Band on Earth", "Forty degrees in the shade, and there is no shade.", venue: 7),
         Tier("Live in Japan", "The biggest room you have ever tried to fill.", venue: 6),
-        Boss("Battle for Your Soul", Fyre, "Your manager. You should have read the contract.", "Contract torn up!", venue: 5, figure: "fyre"),
+        Boss("Battle for Your Soul", Fyre, "Your manager. You should have read the contract.", "Contract torn up!", venue: 5, figure: "fyre",
+            "Page nine: you lose. You signed page nine.", "Your former manager. Still sends invoices.", GhVoices.Fyre),
     };
 
     private static StageStory Tier(string title, string about, int venue) => new(title, null, about, null, null, "", Venue: venue);
 
-    private static StageStory Boss(string title, Rival rival, string about, string winLine, int venue, string figure) =>
-        new(title, rival.Name, about, null, null, winLine, Venue: venue, Rival: rival, Figure: figure);
+    private static StageStory Boss(string title, Rival rival, string about, string winLine, int venue, string figure, string dare, string aboutBeaten, BossLines lines) =>
+        new(title, rival.Name, about, dare, null, winLine, aboutBeaten, venue, rival, figure) { Lines = lines };
 }

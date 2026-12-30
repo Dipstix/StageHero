@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.11.0
+
+**The shop**
+
+- The tip jar: each new star in a career song puts $10 in it, on every difficulty, and the first win against each boss puts in $100. All that you have played before this update counts. Tips are play money: nothing here costs real money
+- Requests: the crowd wants to hear a song again that you have passed, and pays $30 for it. Look for the word REQUEST in the list of your career. They never ask for more than one star above your best, and there is always a next one
+- Eight lanes that are worlds of their own: a town that wakes up under your notes, a black hole that swallows them, or something huge in the deep that likes the song
+- Three sets of notes and three looks for Stage Power, all made for Stage Hero. Everything in the shop is about looks only, and nothing in it makes a song easier
+- The guitar of every boss is a trophy. Put it on in the shop, and your character plays it in every career song: a shovel, a skateboard or a golden harp. Some bosses leave you their lane too
+
+**The story**
+
+- Every scene is a painting now, and the camera moves through it while the story is told. You hear the song that comes next, and the sounds of the place: rain on the garage, gulls at the docks, a stubborn van and a very sharp knife
+- The first page and the page of every career have a painting of their own behind them
+- An ending worth a picture: after the last scene comes a page with your own tour in numbers, and what there still is to do
+
+**The bosses**
+
+- They have more to say: when they win, when you beat them, and something else each time you come back. The three of Guitar Hero III speak now too
+- Between two boss battles, the boss sends you a note after your third and your sixth song
+- You hear when the last 30 seconds begin, and when your first attack is loaded. The crowd gets on its feet, the clock and the crowd bar beat when it is close, and a quiet heart gets faster in the last 10 seconds. You now hear fireworks for every boss you beat, not only the last one
+- A page for every trophy: after you beat a boss for the first time, the lights go out, one comes on, and their guitar turns in it. Green plays it in your next song, and red leaves it in the shop. What you had won before gets one page for all of it
+- Noise-Complaint Keith has a new guitar, made of ear defenders
+
+**Everything else**
+
+- Change your character on the page of a career: hold orange and press blue
+- The end of a song says how you played it. The stars land one by one, and the tips are counted into the jar. Once the song is over, green shows all of it at once and then goes on
+- Setlists end with your stars and your best song
+- News about new versions: when there is a newer Stage Hero, the first page says so. Press orange to see where to get it, to skip that version, or to never hear about it again. For this it asks GitHub once a day for the newest version number. It sends nothing about you, but GitHub sees your IP address, as with any visit. Set `Check` under `[Updates]` to `false`, and it never asks
+- The page of a career shows the whole rule of a boss. That of The Choirmaster was cut off
+- New settings to make it calmer: `MovingPictures`, `PulsingLane` and `StorySounds`. The guide says which flashing lights you can turn off, and which you cannot
+
 ## 0.10.0
 
 - The Last Signal tells its story: a scene before the first stage and after each boss, from a garage without fans to a show for the whole planet. Have you already begun? Then it goes on after your next boss. Hold orange and press yellow to read a scene again. Set `ShowScenes` to `false` if you do not want new ones to show by themselves

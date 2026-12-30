@@ -1,3 +1,4 @@
+using StageHero.Backdrops;
 using StageHero.Look;
 using StageHero.Songs;
 using UnityEngine;
@@ -18,26 +19,61 @@ internal static class PageParts
     public const float ListWidth = 1000f;
     public const float SideWidth = 688f;
 
-    public static void Background(Sheet sheet)
+    private const float GlideWay = 56f;
+    private const float WordShade = 0.8f;
+    private const float TitleShade = 0.68f; // big letters need less
+
+    /// <summary>How much of a page there is to see, and how far it is from its place, both from 0 to 1. This is the same for all of them, because only one is open.</summary>
+    public static (float Strength, float Away) Motion { get; set; } = (1f, 0f);
+
+    /// <summary>What is behind the page, or null if that is the game's own picture.</summary>
+    public static Painting? Painting { get; set; }
+
+    /// <summary>What a page looks like also depends on this, so it is drawn again when any of it changes.</summary>
+    public static (int, int, long, (float, float), Painting?) Seen(double now) => (Screen.width, Screen.height, (long)now, Motion, Painting);
+
+    /// <summary>Begins a page. All of them come and step back in the same way.</summary>
+    public static void Begin(Sheet sheet) => sheet.Begin(Motion.Strength, Motion.Away * GlideWay);
+
+    /// <summary>How the painting behind a page is to be shown: darker and softer behind the lists, as much as these are there. The words around them have a shade of their own, so the rest of the painting stays bright.</summary>
+    /// <param name="progress">How far the player is, from 0 to 1.</param>
+    public static Staging Staging(Painting painting, float progress, double now)
     {
-        sheet.Fill(new Rect(0f, 0f, sheet.Width, sheet.Height), new Color(0.006f, 0.007f, 0.015f));
-        if (GameLook.Background() is { } background) sheet.Picture(new Rect(0f, 0f, sheet.Width, sheet.Height), background, new Color(0.55f, 0.55f, 0.55f));
+        var (width, strength) = (Sheet.ScreenWidth, Motion.Strength);
+        var left = (width - ContentWidth) / 2f;
+        return new Staging(painting.OnPage(now), 1, 0.25f + 0.75f * progress,
+            new Shade(new Rect(left - 10f, 116f, ContentWidth + 20f, Bottom - 108f), 0.03f, 0.74f * strength, 2f * strength),
+            new Shade(new Rect(left - 60f, Bottom - 6f, ContentWidth + 120f, 200f), 0.05f, 0.62f * strength, 2f * strength),
+            new Shade(new Rect(left - 60f, 14f, ContentWidth + 120f, 116f), 0.06f, 0.25f * strength, 0.8f * strength)) { Corners = 0.3f * strength };
     }
 
-    /// <summary>The page's title and a line at the right, with the signal in the room between them.</summary>
+    /// <summary>Darker ground for words outside of the boxes, if there is a painting behind them.</summary>
+    private static void Shade(Sheet sheet, Rect area, float strength = WordShade)
+    {
+        if (Painting is not null) sheet.Shade(area, strength);
+    }
+
+    /// <summary>The page's title and a line at the right, with the signal in the room between them, unless the painting has it already.</summary>
     /// <param name="isComplete">The signal is all gold.</param>
-    public static void Heading(Sheet sheet, float left, string title, string text, Color textColor, bool isComplete)
+    /// <param name="textScale">How much larger the text is than usual.</param>
+    public static void Heading(Sheet sheet, float left, string title, string text, Color textColor, bool isComplete, float textScale = 1)
     {
         const float middle = 72f;
-        const int titleSize = 92, textSize = 30;
+        const int titleSize = 92;
+        var textSize = (int)Math.Round(30 * textScale);
         const float pitch = 13f;
         title = title.ToUpperInvariant();
+        var (titleWidth, textWidth) = (sheet.Measure(title, Typeface.Title, titleSize).x, sheet.Measure(text, Typeface.Body, textSize).x);
+        Shade(sheet, new Rect(left, middle - 36f, titleWidth, 72f), TitleShade);
+        Shade(sheet, new Rect(left + ContentWidth - textWidth, middle - 20f, textWidth, 40f));
         sheet.Text(new Rect(left, middle - 50f, 900f, 104f), title, Typeface.Title, titleSize, Color.white);
         sheet.Text(new Rect(left + 700f, middle - 30f, ContentWidth - 700f, 60f), text, Typeface.Body, textSize, textColor, TextAnchor.MiddleRight);
 
-        var from = left + sheet.Measure(title, Typeface.Title, titleSize).x + 28f;
-        var bars = Math.Clamp((int)((left + ContentWidth - sheet.Measure(text, Typeface.Body, textSize).x - 48f - from) / pitch), 0, 48);
-        if (bars > 0) Signal.Draw(sheet, new Rect(from, middle - 42f, bars * pitch, 84f), bars, 4f, (_, place) => Faded(isComplete ? Colors.Orange : Signal.ColorAt(place), isComplete ? 0.85f : 0.45f));
+        if (Painting is { HasSignal: true }) return;
+        var from = left + titleWidth + 28f;
+        var bars = Math.Clamp((int)((left + ContentWidth - textWidth - 48f - from) / pitch), 0, 48);
+        var strength = (isComplete ? 0.85f : 0.45f) * (Painting is null ? 1f : 0.5f); // calmer over a painting
+        if (bars > 0) Signal.Draw(sheet, new Rect(from, middle - 42f, bars * pitch, 84f), bars, 4f, (_, place) => Faded(isComplete ? Colors.Orange : Signal.ColorAt(place), strength));
     }
 
     public static Color Faded(Color color, float strength) => new(color.r, color.g, color.b, color.a * strength);
@@ -82,7 +118,11 @@ internal static class PageParts
     }
 
     /// <summary>One line in the same place, for when there is no message.</summary>
-    public static void Hint(Sheet sheet, float left, string text) => sheet.Text(new Rect(left + 8f, Bottom + 10f, ContentWidth - 16f, 54f), text, Typeface.Body, 28, Colors.Text);
+    public static void Hint(Sheet sheet, float left, string text, float width = ContentWidth)
+    {
+        if (text != "") Shade(sheet, new Rect(left + 8f, Bottom + 18f, Math.Min(sheet.Measure(text, Typeface.Body, 28).x, width - 16f), 38f));
+        sheet.Text(new Rect(left + 8f, Bottom + 10f, width - 16f, 54f), text, Typeface.Body, 28, Colors.Text);
+    }
 
     /// <summary>The difficulties, next to the button that changes them.</summary>
     /// <param name="note">What there is to know about them.</param>
@@ -109,6 +149,12 @@ internal static class PageParts
     /// <summary>The same row of buttons as at the bottom of the game's own pages. Start, which tests the guitar, is always the last. Who made the mod is in small letters below them.</summary>
     public static void Buttons(Sheet sheet, float left, params (string Text, bool Works, Icon[] Icons)[] buttons)
     {
+        const string test = "Test guitar";
+        var made = $"Stage Hero {BuildInfo.Version} by {BuildInfo.Author}";
+        var all = buttons.Sum(button => button.Icons.Length * 46f + sheet.Measure(button.Text, Typeface.Hint, 26).x + 36f) + 102f + sheet.Measure(test, Typeface.Hint, 26).x;
+        var madeWidth = sheet.Measure(made, Typeface.Body, 20).x;
+        Shade(sheet, new Rect(left + 6f, 1010f, all - 6f, 40f));
+        Shade(sheet, new Rect(left + ContentWidth - madeWidth, 1048f, madeWidth, 22f));
         var x = left;
         foreach (var (text, works, icons) in buttons)
         {
@@ -127,7 +173,7 @@ internal static class PageParts
         var start = new Rect(x + 4f, 1012f, 86f, 38f);
         sheet.Box(start, Colors.Row, Colors.Dim);
         sheet.Text(start, "START", Typeface.Hint, 20, Colors.Text, TextAnchor.MiddleCenter);
-        sheet.Text(new Rect(start.xMax + 12f, 1005f, 200f, 50f), "Test guitar", Typeface.Hint, 26, Colors.Text);
-        sheet.Text(new Rect(left, 1046f, ContentWidth, 26f), $"Stage Hero {BuildInfo.Version} by {BuildInfo.Author}", Typeface.Body, 20, Colors.Dim, TextAnchor.MiddleRight);
+        sheet.Text(new Rect(start.xMax + 12f, 1005f, 200f, 50f), test, Typeface.Hint, 26, Colors.Text);
+        sheet.Text(new Rect(left, 1046f, ContentWidth, 26f), made, Typeface.Body, 20, Colors.Dim, TextAnchor.MiddleRight);
     }
 }

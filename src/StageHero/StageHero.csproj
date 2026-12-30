@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyName>StageHero</AssemblyName>
     <RootNamespace>StageHero</RootNamespace>
-    <Version>0.10.0</Version>
+    <Version>0.11.0</Version>
     <!-- Who made it: in the properties of the file, in the log and at the bottom of the mod's pages. -->
     <Authors>dipstix</Authors>
     <Product>Stage Hero</Product>
@@ -38,6 +38,25 @@
     <EmbeddedResource Remove="Figures\Models\GuitarHero\**" Condition="'$(GuitarHero)' != 'true'" />
   </ItemGroup>
 
+  <!-- Our own paintings for behind the pages and in the story, see tools/pictures. With -p:Paintings=C:\Folder\ the mod has those of another folder, to try them. -->
+  <PropertyGroup>
+    <Paintings Condition="'$(Paintings)' == ''">Backdrops\Paintings\</Paintings>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(Paintings)**\*.jpg;$(Paintings)**\*.png" LogicalName="StageHero.Paintings.%(Filename)%(Extension)" />
+    <EmbeddedResource Remove="$(Paintings)GuitarHero\**" Condition="'$(GuitarHero)' != 'true'" />
+  </ItemGroup>
+
+  <!-- Our own effects for the graphics card, see tools/effects. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Look\Effects.bundle" LogicalName="StageHero.Effects.bundle" />
+  </ItemGroup>
+
+  <!-- The sounds of the story and of rewards, see tools/sounds. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Audio\Story\*.ogg" LogicalName="StageHero.Story.%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- BepInEx and the generated game libraries are referenced from the installed game, never copied into this repo. -->
   <ItemGroup>
     <Reference Include="BepInEx.Core" HintPath="$(BepInExDir)\core\BepInEx.Core.dll" Private="false" />
@@ -60,6 +79,7 @@
     <Reference Include="Unity.RenderPipelines.Universal.Runtime" HintPath="$(BepInExDir)\interop\Unity.RenderPipelines.Universal.Runtime.dll" Private="false" />
     <Reference Include="Unity.TextMeshPro" HintPath="$(BepInExDir)\interop\Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="UnityEngine.AnimationModule" HintPath="$(BepInExDir)\interop\UnityEngine.AnimationModule.dll" Private="false" />
+    <Reference Include="UnityEngine.AssetBundleModule" HintPath="$(BepInExDir)\interop\UnityEngine.AssetBundleModule.dll" Private="false" />
     <Reference Include="UnityEngine.CoreModule" HintPath="$(BepInExDir)\interop\UnityEngine.CoreModule.dll" Private="false" />
     <Reference Include="UnityEngine.ParticleSystemModule" HintPath="$(BepInExDir)\interop\UnityEngine.ParticleSystemModule.dll" Private="false" />
     <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(BepInExDir)\interop\UnityEngine.TextRenderingModule.dll" Private="false" />

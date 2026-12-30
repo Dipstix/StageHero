@@ -15,6 +15,8 @@ internal sealed class Sheet
     /// <summary>What everything is laid out for. Screens that are less wide for their height get a smaller picture instead.</summary>
     private const float SmallestWidth = 1800f;
 
+    private const float TitleBottom = 110f;
+
     private readonly string _name;
     private readonly int _order;
     private readonly List<Item> _items = new();
@@ -25,6 +27,7 @@ internal sealed class Sheet
     private TextMeshProUGUI _ruler = null!;
     private int _used;
     private int _shown;
+    private float _away;
 
     /// <param name="order">Sheets with a higher number are on top.</param>
     public Sheet(string name, int order)
@@ -33,15 +36,22 @@ internal sealed class Sheet
         _order = order;
     }
 
-    public float Width => Screen.width / Scale;
+    public float Width => ScreenWidth;
 
-    public float Height => Screen.height / Scale;
+    public float Height => ScreenHeight;
+
+    /// <summary>The screen in the units of a sheet.</summary>
+    public static float ScreenWidth => Screen.width / Scale;
+
+    public static float ScreenHeight => Screen.height / Scale;
 
     private static float Scale => Math.Min(Screen.height / 1080f, Screen.width / SmallestWidth);
 
     /// <param name="strength">From 0, invisible, to 1.</param>
-    public void Begin(float strength = 1f)
+    /// <param name="away">How far everything still is from its place: the title above it, and all the rest below it.</param>
+    public void Begin(float strength = 1f, float away = 0f)
     {
+        _away = away;
         if (_root == null) Create();
         if (!_root!.activeSelf) _root.SetActive(true);
         _canvas.scaleFactor = Scale;
@@ -61,7 +71,7 @@ internal sealed class Sheet
         if (_root != null && _root.activeSelf) _root.SetActive(false);
     }
 
-    public void Fill(Rect area, Color color) => Next().Show(new Drawing(At(area), Of(color)));
+    public void Fill(Rect area, Color color) => Show(new Drawing(At(area), Of(color)));
 
     /// <summary>A straight line in any direction.</summary>
     public void Line(Vector2 from, Vector2 to, float thickness, Color color) => Line(from, to, thickness, color, Shape.Plain);
@@ -73,18 +83,25 @@ internal sealed class Sheet
     {
         var way = to - from;
         var across = new Vector2(way.y, -way.x).normalized * thickness / 2f;
-        Next().Show(new Drawing((from.x + across.x, from.y + across.y, way.magnitude, thickness), Of(color), shape, Turn: -Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg));
+        Show(new Drawing((from.x + across.x, from.y + across.y, way.magnitude, thickness), Of(color), shape, Turn: -Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg));
     }
 
     /// <summary>A box with slightly rounded corners and a thin edge, as the game's menus have them.</summary>
     public void Box(Rect area, Color fill, Color edge)
     {
-        if (fill.a > 0f) Next().Show(new Drawing(At(area), Of(fill), Shape: Shape.Rounded));
-        if (edge.a > 0f) Next().Show(new Drawing(At(area), Of(edge), Shape: Shape.Edge));
+        if (fill.a > 0f) Show(new Drawing(At(area), Of(fill), Shape: Shape.Rounded));
+        if (edge.a > 0f) Show(new Drawing(At(area), Of(edge), Shape: Shape.Edge));
     }
 
     /// <summary>A rounded box that fades out towards its right side, for the selected item.</summary>
-    public void Glow(Rect area, Color color) => Next().Show(new Drawing(At(area), Of(color), Shape: Shape.Fading));
+    public void Glow(Rect area, Color color) => Show(new Drawing(At(area), Of(color), Shape: Shape.Fading));
+
+    /// <summary>Darker ground for words that lie on a painting. It fades out around the area.</summary>
+    public void Shade(Rect area, float strength)
+    {
+        const float edge = Shapes.SoftEdge;
+        Show(new Drawing((area.x - edge, area.y - edge, area.width + 2f * edge, area.height + 2f * edge), (0f, 0f, 0f, strength), Shape: Shape.Soft));
+    }
 
     /// <summary>Does nothing if the game does not have the icon.</summary>
     public void Icon(float x, float y, float size, Icon icon, Color? color = null)
@@ -96,25 +113,34 @@ internal sealed class Sheet
             size *= 1.6f;
         }
 
-        if (icon == Look.Icon.Lock) Next().Show(new Drawing((x, y, size, size), Of(color ?? Color.white), Shape: Shape.Padlock));
-        else if (GameLook.Get(icon) is { } sprite) Next().Show(new Drawing((x, y, size, size), Of(color ?? Color.white), Picture: sprite.Pointer), sprite: sprite);
+        if (icon == Look.Icon.Lock) Show(new Drawing((x, y, size, size), Of(color ?? Color.white), Shape: Shape.Padlock));
+        else if (GameLook.Get(icon) is { } sprite) Show(new Drawing((x, y, size, size), Of(color ?? Color.white), Picture: sprite.Pointer), sprite: sprite);
+    }
+
+    /// <summary>A star of our own, for where the game does not have one.</summary>
+    /// <param name="light">For the sides that the light falls on.</param>
+    public void Star(Rect area, Color color, Color light)
+    {
+        Show(new Drawing(At(area), Of(color), Shape: Shape.Star));
+        Show(new Drawing(At(area), Of(light), Shape: Shape.StarLight));
     }
 
     /// <summary>The picture of an attack in a guitar battle.</summary>
     public void Icon(float x, float y, float size, Play.Attack attack, Color color)
     {
         var sprite = Shapes.Get(attack);
-        Next().Show(new Drawing((x, y, size, size), Of(color), Picture: sprite.Pointer), sprite: sprite);
+        Show(new Drawing((x, y, size, size), Of(color), Picture: sprite.Pointer), sprite: sprite);
     }
 
-    public void Picture(Rect area, Texture picture, Color color) => Next().Show(new Drawing(At(area), Of(color), Picture: picture.Pointer), picture: picture);
+    public void Picture(Rect area, Texture picture, Color color) => Show(new Drawing(At(area), Of(color), Picture: picture.Pointer), picture: picture);
 
     /// <param name="wrap">Goes on over more lines. Otherwise text that does not fit in the width ends in dots.</param>
-    public void Text(Rect area, string text, Typeface typeface, int size, Color color, TextAnchor anchor = TextAnchor.MiddleLeft, bool wrap = false)
+    /// <param name="turn">In degrees, against the clock, around the top left corner of the area. Then the area has to be high enough for the text.</param>
+    public void Text(Rect area, string text, Typeface typeface, int size, Color color, TextAnchor anchor = TextAnchor.MiddleLeft, bool wrap = false, float turn = 0f)
     {
         // A text that is taller than its area would not be shown at all.
-        if (!wrap && area.height < size * 2f) area = new Rect(area.x, area.y + area.height / 2f - size, area.width, size * 2f);
-        if (text != "") Next().Show(new Drawing(At(area), Of(color), Text: text, Typeface: typeface, Size: size, Anchor: anchor, Wrap: wrap));
+        if (!wrap && turn == 0f && area.height < size * 2f) area = new Rect(area.x, area.y + area.height / 2f - size, area.width, size * 2f);
+        if (text != "") Show(new Drawing(At(area), Of(color), Text: text, Typeface: typeface, Size: size, Anchor: anchor, Wrap: wrap, Turn: turn));
     }
 
     /// <summary>How big a text will be.</summary>
@@ -137,10 +163,11 @@ internal sealed class Sheet
 
     private static (float, float, float, float) Of(Color color) => (color.r, color.g, color.b, color.a);
 
-    private Item Next()
+    private void Show(Drawing drawing, Sprite? sprite = null, Texture? picture = null)
     {
+        if (_away != 0f) drawing = drawing with { Area = drawing.Area with { Y = drawing.Area.Y + (drawing.Area.Y < TitleBottom ? -_away : _away) } };
         if (_used == _items.Count) _items.Add(new Item(_root!.transform));
-        return _items[_used++];
+        _items[_used++].Show(drawing, sprite, picture);
     }
 
     private void Create()

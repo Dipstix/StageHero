@@ -26,7 +26,7 @@ public class CareerWordsTests
 
         Pass(1, SlotKind.Boss);
         Says("Noise-Complaint Keith beaten", "Boss beaten", "Noise-Complaint Keith is beaten. Pass 4 more songs to complete this stage.");
-        Assert.Equal("Lives next door. Owns a decibel meter.", CareerWords.About(_career, _career.Stages[0]));
+        Assert.Equal("Still writes it all down. With stars now.", CareerWords.About(_career, _career.Stages[0]));
 
         Pass(3);
         Says("Noise-Complaint Keith beaten", "Boss beaten", "Noise-Complaint Keith is beaten. Pass 1 more song to complete this stage.");
@@ -47,7 +47,7 @@ public class CareerWordsTests
         Assert.Equal("Pass the encore to open tier 2.", CareerWords.Goal(_career, Slot(1, SlotKind.Encore)));
 
         Pass(1, SlotKind.Encore);
-        Says("Cleared", "Cleared", "Every song in this tier is passed. Play any of them again for more stars.", "You played the encore.");
+        Says("Cleared", "Cleared", "Every song in this tier is passed. Play any of them again for more stars.", "Encore played. Some of them are still clapping.");
     }
 
     [Theory]
@@ -97,7 +97,7 @@ public class CareerWordsTests
         Assert.Equal("Pass 9 songs in stage 1 to open stage 2.", _career.WhyLocked(_career.Stages[1].Slots[0]));
         var stage = _career.Stages[0];
         Assert.Equal(("stage 1", stage.Title, "The songs", "Pass 9 songs to open stage 2."), CareerWords.Ending(_career, stage));
-        Assert.Equal("The boss's song is missing, so there is no boss.", CareerWords.About(_career, stage));
+        Assert.Equal("The boss's song is missing. So is the boss.", CareerWords.About(_career, stage));
 
         Pass(7);
         Assert.Equal("Passed! 1 more song to open stage 2.", Pass(1).Text);

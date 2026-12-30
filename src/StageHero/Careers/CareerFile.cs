@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using StageHero.Songs;
 
 namespace StageHero.Careers;
@@ -5,7 +6,14 @@ namespace StageHero.Careers;
 /// <summary>The progress on one difficulty: which songs are in which stage, and the most stars of each song that was passed.</summary>
 /// <param name="Skipped">The songs of bosses that the player went past without beating them. Older files do not have this.</param>
 /// <param name="Told">How many scenes of the story the player has seen, counted from the start. Older files do not have this either.</param>
-public sealed record SavedCareer(IReadOnlyList<StageSongs> Stages, Dictionary<string, int> Stars, IReadOnlyList<string>? Skipped = null, int? Told = null);
+/// <param name="Met">How often each boss has come on stage, by the name of their figure. Older files do not have this, and it is left out while there is none.</param>
+/// <param name="Notes">How many notes of each boss the player has got. The same goes for this.</param>
+/// <param name="Requests">What the crowd wants to hear again. And for this.</param>
+public sealed record SavedCareer(
+    IReadOnlyList<StageSongs> Stages, Dictionary<string, int> Stars, IReadOnlyList<string>? Skipped = null, int? Told = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, int>? Met = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, int>? Notes = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SavedRequests? Requests = null);
 
 /// <summary>Keeps the player's progress in a campaign, in a <see cref="SaveFile{T}"/>.</summary>
 public sealed class CareerFile

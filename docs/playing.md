@@ -8,14 +8,19 @@ Back to [Stage Hero](../README.md)
 2. In the main menu, strum down to **Stage Hero**, just below Play, and press **green**.
 3. Choose **The Last Signal** with **green**. The setlists are on the same page, see [below](#play-setlists). Before your first song, you [pick your character](#pick-your-character).
 4. Strum to scroll, and hold **orange** while you strum to jump from stage to stage. **Yellow** changes the venue, **blue** the difficulty, **Start** opens the guitar test, and **red** goes back.
-5. Press **green** to play. After your last note, the stage says how it went. Then come the game's results, and then the Stage Hero page again, which says what you unlocked and moves on to your next song.
+5. Press **green** to play. After your last note, the stage says how it went, with your stars and your tips. When the song is over, **green** shows all of that at once, and a second green goes on. Then come the game's results, and then the Stage Hero page again, which says what you unlocked and moves on to your next song.
 
 **The story**
 
 - The Last Signal has a scene before your first song and after every boss: where the band is now, what has changed, and who is next. **Green** shows the rest of it at once and then goes on, and **red** skips it. If you had just chosen a song, green starts it, and red takes you back to the songs.
 - Each scene comes once on each difficulty, but the opening only once until you close the game. To read it again, go to a song of the stage that it leads to, hold **orange** and press **yellow**. So the opening is at stage 1, the scene after Keith at stage 2, and so on. The ending is at stage 7, after the scene that leads there.
+- While a scene is on, you hear the song that comes next, and the sounds of the place. Without `PlayPreviews` you hear the music of the game's menu instead of the song. For scenes without the sounds, set `StorySounds` to `false` under `[Story]` in `BepInEx\config\com.stagehero.mod.cfg` in the game folder.
+- The pictures in the scenes and behind the pages move slowly. A page shows its picture for a moment before the lists come, and again when you have not touched the guitar for 12 seconds. Any button brings the lists back at once and does what it always does. If you do not like that, set `MovingPictures` to `false` under `[Looks]` in the same file. Then the pictures stand still and the lists stay.
 - Have you already beaten bosses in an older version? Then the story goes on after the next one, and you can read the earlier scenes in the same way.
+- After the last boss of a career, one more page has your tour in numbers: the songs, stars and bosses on that difficulty, and all tips that you ever got. Take a picture of it if you like. To see it again, read the ending again. The Guitar Hero careers have this page too. When all of one is done, hold **orange** and press **yellow** on any of its songs.
 - If you do not want scenes to show by themselves, close the game and set `ShowScenes` to `false` under `[Story]` in `BepInEx\config\com.stagehero.mod.cfg` in the game folder.
+
+- After your third and your sixth song in a stage, its boss sends you a note. It is in the panel at the top right for 20 seconds, or until you start a song. Each note comes only once.
 
 **How stages open**
 
@@ -30,7 +35,7 @@ Back to [Stage Hero](../README.md)
 
 **How boss battles work**
 
-- The boss is introduced before the song. Press **green** to skip that. If you try again after losing, the song starts at once.
+- The boss is introduced before the song. Press **green** to skip that. If you try again after losing, the song starts at once. If you come back from the song list, the boss remembers you, and says something else.
 - You both play the lead part, each on your own highway. The boss makes mistakes too, and each battle is a little harder than the one before.
 - The bar at the top is the crowd. It starts in the middle. Every note that you or the boss miss moves it to the other side. The more of it you have, the harder the rest is to win, unless you use your attacks. Stray strums cost you a little as well. On Easy and Medium you cannot be put out early in the song.
 - Have more than half of the crowd at the last note, and you win. Lose all of it, and the battle is over at once. Losing costs nothing: try again as often as you like.
@@ -43,7 +48,7 @@ Back to [Stage Hero](../README.md)
 - A boss who is far behind fights back: they make fewer mistakes and attack more often. So a big lead grows slowly without attacks of your own.
 - Did you lose? Try again. The boss gets tired and misses more each time, most of all on Easy and Medium, until you close the game.
 - Your highway lights up blue when you take the lead, and orange when the boss does.
-- In the last 30 seconds every mistake counts triple, yours and theirs. But what the boss only misses because of your attacks counts once, as always, so do not save them all up.
+- In the last 30 seconds every mistake counts triple, yours and theirs. But what the boss only misses because of your attacks counts once, as always, so do not save them all up. A drum and the crowd say when they begin. While it is close, the clock and the bar beat like a heart, and in the last 10 seconds you also hear it, low and quiet. That is not a beat to play to: it gets faster and faster. For a clock and a bar that stay still, set `PulsingLane` to `false` under `[Looks]` in the same file.
 - Your stars are for your own playing, as in every other song.
 
 **Good to know**
@@ -65,9 +70,29 @@ Before you start a career for the first time, you pick who plays for you in it: 
 - Strum to someone you have unlocked in Stage Tour. **Blue** changes the outfit, **yellow** the guitar, and **green** chooses. The window in the middle shows them as they will be on stage. Hold **orange** while you strum to go to the next letter, or while you press yellow to go to the next kind of guitar.
 - The **bosses** are at the end of the list, one strum up from the top. Beat one on any difficulty, and you can play as them in every career, even against themselves. Bosses that you beat before count too. They keep their own look and their own guitar.
 - **Same as in Stage Tour**, the first in the list, leaves your usual character and guitar on stage.
-- To change it later, select the career on the first page of Stage Hero and press **yellow**. Your character in Stage Tour itself stays as it is, also in setlists.
+- To change it later, hold **orange** and press **blue** on the career page, or select the career on the first page of Stage Hero and press **yellow**. Your character in Stage Tour itself stays as it is, also in setlists.
 - Is your pick no longer unlocked? Then your usual character or guitar is on stage. Your pick comes back when you unlock it again, unless you choose something else on this page.
+- A [guitar from the shop](#fill-your-tip-jar) takes the place of the one that you pick here, until you take it off there.
 - Your picks are in `%APPDATA%\StageHero\band.json`. To be asked again, close the game and delete both `band.json` and `band.json.bak`.
+
+## Fill your tip jar
+
+The crowd leaves money for a good show. You spend it in the **Shop**, at the bottom of the first page, next to the setlists. Tips are play money: nothing here costs real money.
+
+- Each new star in a career song puts **$10** in the tip jar, on every difficulty. So a song with three stars pays $30, and if you play it again with five, $20 more. The first win against each boss puts in **$100**. After the song you see on stage how much it was, and the page of the career says what is in the jar.
+- **Requests** pay too. Once you have passed three normal songs on a difficulty, the crowd wants to hear one of them again. That song has the word REQUEST next to its stars, and its stage has a white slip at the top of the page. Select it to read the wish, and how many stars they ask for. Play it like that, and the crowd pays **$30** and thinks of another song.
+- A request never asks for more than one star above your best. If you pass the song with fewer stars than they want, they ask for one star less the next time. It never changes the notes or the difficulty. There is no hurry: a request waits until you play it, and you can leave it alone. Every career has one on each difficulty, but never for a boss, an encore or a secret song.
+- All careers fill the same jar. What you had played before there was a tip jar counts too.
+- In the shop, **blue** goes to the next kind of thing, such as notes, and strumming goes through what there is. **Green** buys something: it asks first, and a second green pays. Then you have it on stage in career songs. Press **green** on what you have to put it on or take it off.
+- The window on the right shows the selected look on a piece of highway, together with what you have on already. A guitar turns around in it.
+- A thing with a padlock is a **trophy**. Beat its boss on any difficulty, and it is yours for free. Bosses that you beat before count too.
+- **Guitars** are trophies: every boss leaves you theirs. The one you put on is played in career songs by whoever is on stage for you, in place of the guitar that you picked with the character. Take it off, and that one is back. If you play as a boss, you have the guitar of that boss. You only see any of them with venues on.
+- After the first win over a boss, and the scene that comes then, a page shows you what they left: the guitar in the light, the lane if there is one, and what went into the jar. **Green** shows the rest of it at once, and then puts the guitar on. **Red** leaves, and everything waits in the shop. Did you beat several bosses before there was a shop? Then there is one page about all of them.
+- Everything in the shop is made for Stage Hero and only changes how things look. It never makes a song easier, and has nothing to do with what Stage Tour itself sells or keeps locked.
+- New notes change the ones you strum, hammer on or tap. Open notes, missed notes and the tails of held notes stay the game's own.
+- Setlists and quickplay pay nothing, and there everything looks as always.
+- What you have is in `%APPDATA%\StageHero\shop.json`, with a backup next to it. If you delete a career, your money and your things stay, and playing it again pays once you get further than you were.
+- To start the shop over, close the game and delete both `shop.json` and `shop.json.bak`. Then you own nothing but your trophies, and all that your careers are worth now is back in the jar.
 
 ## Play setlists
 
@@ -84,8 +109,39 @@ Open **Stage Hero**, strum to **Setlists** at the bottom of its first page, and 
 - The game picks a venue for each song.
 - To stop before the end, pause and leave the song. You are back in the menu then, and the results you had count. If you quit after failing a song instead, you see its results and the next song begins.
 - **Blue** on the setlists page changes the difficulty. When you play, the game keeps it as your difficulty.
+- After the last song, the page adds up your stars and says which song was your best. If you play with somebody else, it only says how many songs you played.
 - Songs of other mods are in the list too, if they have a lead guitar part.
 - Your setlists are in `%APPDATA%\StageHero\setlists.json`. Close the game and open that file with Notepad to give one a name of your own.
+
+## Flashing lights
+
+Stage Hero has lights that flash, blink or go out. These settings take some of that away. They are in `BepInEx\config\com.stagehero.mod.cfg` in the game folder, or in the settings of your mod manager. Close the game before you change them.
+
+| Set this to `false` | What changes |
+|---|---|
+| `PulsingLane`, under `[Looks]` | Lanes, notes and Stage Power from the shop no longer pulse with the song, and have no lightning or waves of light when Stage Power starts. What still moves in them is slower, and notes that you hit still light up. With the setting on, the looks are made to flash at most twice a second |
+| `MovingPictures`, under `[Looks]` | The pictures behind the pages and in the story stand still |
+
+**These settings do not change the boss battles.** There, the stage can go dark, notes flicker under some attacks, lightning goes from one highway to the other, and the edges of your highway beat red when you are close to losing. The lights of Stage Tour itself stay as they are too: its own settings are the place for those.
+
+- The looks from the shop are only on your highway if you put them on.
+- Keith, in stage 1, turns the lights out several times in a song. The Headliner, in stage 7, does it too.
+- To play without boss battles, choose the setlists.
+
+This is a list of what the mod does, and not a promise that it is safe for you.
+
+## News about new versions
+
+When there is a newer Stage Hero, its first page says so, below the shop. Other news on that page goes first. Press **orange** to see where to get it:
+
+- **Nexus Mods**, **Thunderstore** and **GitHub** open their page in your browser. If you use a mod manager, you can update in there instead.
+- **Not this version** keeps it quiet until there is an even newer one.
+- **Never tell me again** switches it off for good.
+- **Red** goes back, and you hear about it again the next time you start the game.
+
+For this, Stage Hero asks GitHub once a day, after the game has started, for the number of the newest version. It sends nothing about you, your PC, your version or your songs. GitHub sees your IP address, as with any visit. Nothing is downloaded or updated by itself. The answer is kept in `%APPDATA%\StageHero\updates.json`.
+
+To switch it on or off yourself, close the game and set `Check` under `[Updates]` in `BepInEx\config\com.stagehero.mod.cfg` to `true` or `false`. With `false` it asks nothing at all.
 
 ## Tweaks to the game itself
 

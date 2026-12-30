@@ -20,13 +20,12 @@ internal sealed class SetlistView
     /// <summary>Shows the page. Like the campaign page it is only worked out again if it changed, or once a second.</summary>
     public void Show(SetlistMenu menu, bool venuesAreOff, Notice notice, bool greenWorks, double now)
     {
-        var wanted = (menu.Selected, menu.Songs, menu.Lines, menu.Level, notice.Read(), greenWorks, (Screen.width, Screen.height, (long)now));
+        var wanted = (menu.Selected, menu.Songs, menu.Lines, menu.Level, notice.Read(), greenWorks, PageParts.Seen(now));
         if (wanted.Equals(_drawn)) return;
         _drawn = wanted;
 
-        _sheet.Begin();
+        PageParts.Begin(_sheet);
         var left = (_sheet.Width - PageParts.ContentWidth) / 2f;
-        PageParts.Background(_sheet);
         PageParts.Heading(_sheet, left, "Setlists", "Songs in a row, without going back to the menu", Colors.Text, isComplete: false);
         var first = PageParts.FirstRow(menu.Selected, menu.Lines.Count, PageParts.ListRows);
         for (var i = 0; i < Math.Min(PageParts.ListRows, menu.Lines.Count); i++) DrawLine(menu, menu.Lines[first + i], first + i == menu.Selected, new Rect(left, PageParts.ListTop + i * PageParts.RowPitch, PageParts.ListWidth, PageParts.RowHeight));

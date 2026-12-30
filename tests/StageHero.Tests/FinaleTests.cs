@@ -35,6 +35,36 @@ public sealed class FinaleTests
     }
 
     [Fact]
+    public void Green_shows_the_rest_and_then_goes_on_but_not_while_the_song_plays()
+    {
+        var moment = Moment with { Stars = 5, Tips = 50 };
+        _finale.Begin(moment, 10);
+        _finale.Hurry(11);
+        Assert.Equal(1, _finale.Age(11), 6); // it may be for the last seconds of the song
+
+        Assert.False(_finale.MayFinish(11));
+        _finale.Hurry(11);
+        Assert.Equal(EndSteps.AllThereAt(moment), _finale.Age(11), 6);
+        Assert.False(_finale.LetsGameGoOn(11));
+
+        _finale.Hurry(11.5);
+        Assert.False(_finale.LetsGameGoOn(11.5));
+        _finale.Hurry(11.6); // a third time makes it no longer
+        Assert.True(_finale.LetsGameGoOn(11.5 + Finale.FadeSeconds + 0.01));
+    }
+
+    [Fact]
+    public void Someone_who_still_plays_when_the_battle_is_lost_does_not_skip_what_it_says()
+    {
+        _finale.Begin(Moment with { Passed = false }, 10);
+        _finale.MayFinish(10);
+        _finale.Hurry(11.5);
+        Assert.Equal(1.5, _finale.Age(11.5), 6);
+        _finale.Hurry(12.5);
+        Assert.True(_finale.LetsGameGoOn(13));
+    }
+
+    [Fact]
     public void A_long_last_note_that_is_hit_early_is_not_over_yet()
     {
         Assert.False(_finale.LastNoteIsOver(false, 59.9));

@@ -29,7 +29,7 @@ def write(figure, folder):
     body = _join(figure)
     _unwrap(body)
     pictures = {channel: _bake(body, channel) for channel in ("color", "metal", "rough", "open", "skin", "hair", "glow", "normal")}
-    _borrow(body, pictures["color"])
+    _borrow(body, np.maximum(pictures["color"], pictures["glow"]))  # what shines may have no color of its own
     for surface in SURFACES.values():
         surface.show()
     metal, rough, open_, skin, hair = (pictures.pop(channel)[..., 0] for channel in ("metal", "rough", "open", "skin", "hair"))
@@ -87,12 +87,16 @@ def _unwrap(body):
         _one_face(body)
         _part_folds(body)
     _join_crumbs(body, strips)
-    if strips is None:
-        return
-    places, layer = strips, body.data.uv_layers["UV"].data
+    layer = body.data.uv_layers["UV"].data
     uvs = np.empty(len(layer) * 2, np.float32)
     layer.foreach_get("uv", uvs)
     uvs = uvs.reshape(-1, 2)
+    if strips is None:
+        held = _held(body)
+        if held.any():
+            _pack(layer, uvs * np.repeat(_room_for_strings(uvs, _pieces(body, uvs), held), 3)[:, None])
+        return
+    places = strips
     mine = np.repeat(places.reshape(-1, 3, 2)[:, :, 0].max(1) > 0, 3)  # every face has three corners by now
     # As large in the picture as the rest is
     corners = uvs.reshape(-1, 3, 2)
@@ -102,8 +106,11 @@ def _unwrap(body):
     rest = ~mine[::3]
     scale = math.sqrt(np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0])[rest].sum() / 2 / max(1e-9, sizes[rest].sum()))
     uvs[mine] = places[mine] * scale * 0.9 * WIDER
-    uvs *= np.repeat(_room(body, uvs), 3)[:, None]
-    layer.foreach_set("uv", uvs.ravel())
+    _pack(layer, uvs * np.repeat(_room(body, uvs), 3)[:, None])
+
+
+def _pack(layer, uvs):
+    layer.foreach_set("uv", uvs.astype(np.float32).ravel())
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.select_all(action="SELECT")
@@ -240,10 +247,7 @@ def _room(body, uvs):
     whole = np.maximum(1e-12, np.bincount(piece, sizes, count))
     of = lambda values: (np.bincount(piece, sizes * values, count) / whole)[piece]
     head, front, up = of(_faces(body).astype(np.float32)), of(ways[:, 1]), of(ways[:, 2])
-    group = body.vertex_groups.get("Guitar")
-    first = np.empty(len(mesh.loops), np.int32)
-    mesh.loops.foreach_get("vertex_index", first)
-    held = np.array([any(g.group == group.index for g in v.groups) for v in mesh.vertices])[first[::3]] if group else np.zeros(count, bool)
+    held = _held(body)
     room = np.where(head > 0.5, np.where(front < -0.35, 3.3, np.where(up > 0.5, 1.9, np.where(front < 0.45, 2.3, 1.1))), 1.0)
     room = np.where((head > 0.4) & (np.bincount(piece, minlength=count)[piece] > 3000), 3.0, room)  # a whole head
     room = np.where(held & (front > 0.3), 0.35, room)
@@ -254,8 +258,30 @@ def _room(body, uvs):
     much = np.bincount(piece, np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / 2, count)
     least = 14 * much.sum() * 1.7 / SIZE ** 2
     room *= np.clip(np.sqrt(least / np.maximum(1e-14, much)), 1.0, 5.0)[piece]
+    room *= _room_for_strings(flat, piece, held & (front <= 0.3))
     print(f"RESULT the face has {(uvs.reshape(-1, 3, 2)[head > 0.5].size)} corners, {np.mean(room < 0.5):.2f} of the triangles are hardly seen")
     return room
+
+
+def _held(body):
+    """Which triangles are of the guitar."""
+    mesh, group = body.data, body.vertex_groups.get("Guitar")
+    if group is None:
+        return np.zeros(len(mesh.polygons), bool)
+    first = np.empty(len(mesh.loops), np.int32)
+    mesh.loops.foreach_get("vertex_index", first)
+    return np.array([any(g.group == group.index for g in v.groups) for v in mesh.vertices])[first[::3]]
+
+
+def _room_for_strings(uvs, piece, mine):
+    """How much larger each triangle has to be. The strings of a guitar are long and narrow. They need some dots across them, or they would be black in places."""
+    count, uvs = len(piece), uvs.reshape(-1, 3, 2)
+    a, b = uvs[:, 1] - uvs[:, 0], uvs[:, 2] - uvs[:, 0]
+    much = np.bincount(piece, np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / 2, count)
+    low, high = np.full((count, 2), np.inf, np.float32), np.full((count, 2), -np.inf, np.float32)
+    np.minimum.at(low, np.repeat(piece, 3), uvs.reshape(-1, 2)), np.maximum.at(high, np.repeat(piece, 3), uvs.reshape(-1, 2))
+    across = much[piece] / np.maximum(1e-9, np.linalg.norm(high - low, axis=1)[piece]) * SIZE / math.sqrt(much.sum() * 1.7)
+    return np.where(mine, np.clip(3 / np.maximum(1e-6, across), 1.0, 4.0), 1.0)
 
 
 def _part_folds(body):

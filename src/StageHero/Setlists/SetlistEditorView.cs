@@ -22,13 +22,12 @@ internal sealed class SetlistEditorView
     /// <param name="isSaved">What the player changes is still there after a restart.</param>
     public void Show(SetlistEditor editor, bool isSaved, Notice notice, bool greenWorks, double now)
     {
-        var wanted = (editor.Setlist, editor.Selected, editor.Songs, isSaved, notice.Read(), greenWorks, (Screen.width, Screen.height, (long)now));
+        var wanted = (editor.Setlist, editor.Selected, editor.Songs, isSaved, notice.Read(), greenWorks, PageParts.Seen(now));
         if (wanted.Equals(_drawn)) return;
         _drawn = wanted;
 
-        _sheet.Begin();
+        PageParts.Begin(_sheet);
         var left = (_sheet.Width - PageParts.ContentWidth) / 2f;
-        PageParts.Background(_sheet);
         PageParts.Heading(_sheet, left, editor.Setlist.Name, isSaved ? "Every change is saved at once" : "Your changes are not saved!", isSaved ? Colors.Text : Colors.Orange, isComplete: false);
         DrawHeader(editor, new Rect(left, PageParts.ListTop, PageParts.ListWidth, PageParts.RowHeight));
         var first = PageParts.FirstRow(editor.Selected, editor.Songs.Count, Rows);

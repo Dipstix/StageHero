@@ -13,6 +13,7 @@
 !/.github/ISSUE_TEMPLATE/*.yml
 !/docs/images/*.png
 !/docs/images/*.jpg
+!/docs/images/lanes.webp
 !/package/**/*.md
 !/package/**/manifest.json
 !/package/icon.png
@@ -28,6 +29,24 @@
 !/src/StageHero/Figures/Models/**/*.figure
 !/src/StageHero/Figures/Models/**/*.jpg
 !/src/StageHero/Figures/Models/**/*.png
+!/src/StageHero/Backdrops/Paintings/**/*.jpg
+!/src/StageHero/Backdrops/Paintings/**/*.png
+!/src/StageHero/Audio/Story/*.ogg
+!/src/StageHero/Look/Effects.bundle
+!/tools/pictures/*.py
+!/tools/pictures/README.md
+!/tools/sounds/*.py
+!/tools/sounds/README.md
+!/tools/effects/.gitignore
+!/tools/effects/README.md
+!/tools/effects/build.sh
+!/tools/effects/preview.sh
+!/tools/effects/shapes.sh
+!/tools/effects/Assets/**/*.shader
+!/tools/effects/Assets/**/*.hlsl
+!/tools/effects/Assets/Editor/**/*.cs
+!/tools/effects/Packages/manifest.json
+!/tools/effects/ProjectSettings/ProjectVersion.txt
 !/tools/bepinex-pack-files.txt
 
 bin/

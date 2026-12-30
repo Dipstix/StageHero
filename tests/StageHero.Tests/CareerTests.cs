@@ -110,11 +110,11 @@ public class CareerTests
     [Fact]
     public void Failing_a_song_names_the_boss_and_does_not_deny_an_earlier_pass()
     {
-        Assert.Equal("Not this time. Try again!", _career.WhenFailed(Slots(1)[0].Song));
+        Assert.Equal("Not this time. Call it a sound check, and go again!", _career.WhenFailed(Slots(1)[0].Song));
         Assert.Equal("Noise-Complaint Keith wins this time. Try again!", _career.WhenFailed(Boss(1).Song));
 
         Pass(Slots(1)[0]);
-        Assert.Equal("You failed this time, but your earlier pass still counts.", _career.WhenFailed(Slots(1)[0].Song));
+        Assert.Equal("Forget that one. Your earlier pass still counts.", _career.WhenFailed(Slots(1)[0].Song));
     }
 
     [Fact]
@@ -676,6 +676,8 @@ public sealed class CareerBookTests : IDisposable
         Play(book, Level.Hard, book[Level.Hard].Stages[^1].Slots.Single(slot => slot.Kind == SlotKind.Boss).Song.Id, 3);
         Assert.Equal(("Every world it outplayed went silent. Not yours.", true), (book.Bosses.Last().About, book.Bosses.Last().IsBeaten));
         Assert.Equal(Story.TheLastSignal[0].About, book.Bosses.First().About);
+        Play(book, Level.Easy, book[Level.Easy].Stages[0].Slots.Single(slot => slot.Kind == SlotKind.Boss).Song.Id, 3);
+        Assert.Equal("Still writes it all down. With stars now.", book.Bosses.First().About);
     }
 
     [Fact]
@@ -688,8 +690,26 @@ public sealed class CareerBookTests : IDisposable
         foreach (var i in Enumerable.Range(1, 7)) Play(book, Level.Hard, $"s{i}", 3);
         Assert.Equal("Noise-Complaint Keith is waiting for you", book.SongEnded(Song("s8"), Level.Hard, Passed)!.Detail);
         Assert.Equal(new EndMoment(false, "Signal lost", "Noise-Complaint Keith wins this time"), book.SongEnded(Song("s13"), Level.Hard, Passed with { Failed = true }));
-        Assert.Equal(new EndMoment(true, "Noise complaint dismissed!", "Stage 2 is open: Dropping In", MomentSize.Boss), book.SongEnded(Song("s13"), Level.Hard, Passed));
+        Assert.Equal(new EndMoment(true, "Noise complaint dismissed!", "\"My foot was only tapping in protest.\"", MomentSize.Boss), book.SongEnded(Song("s13"), Level.Hard, Passed));
         Assert.Equal(Song("s9").Title, book.SongEnded(Song("s9"), Level.Hard, Passed)!.Detail); // the boss is already beaten
+    }
+
+    [Fact]
+    public void The_stage_also_says_how_it_was_played()
+    {
+        var book = Open();
+        EndMoment? Ends(string id, SongEnd? end) => SongVerdict.For(book, Song(id), Level.Hard, end);
+
+        Assert.Equal(new EndMoment(true, SongVerdict.Close, "8 more songs to face Noise-Complaint Keith") { Stars = 1 }, Ends("s0", Passed with { Stars = 1 }));
+        Assert.Equal((SongVerdict.Better, 3), (Ends("s0", Passed with { Stars = 3 })!.Title, Ends("s0", Passed with { Stars = 3 })!.Stars));
+        Assert.Equal((Story.PassLine, 3), (Ends("s0", Passed with { Stars = 3 })!.Title, book[Level.Hard].Stars(Song("s0"))));
+        Assert.Equal((SongVerdict.AllStars, 5), (Ends("s0", Passed with { Stars = 6 })!.Title, Ends("s0", Passed with { Stars = 6 })!.Stars)); // more than all of them are not shown
+        Assert.Equal(new EndMoment(false, "Signal lost", "The crowd has tuned out"), Ends("s1", Passed with { Failed = true }));
+        Assert.Null(Ends("s1", null));
+
+        foreach (var i in Enumerable.Range(1, 8)) Play(book, Level.Hard, $"s{i}", 3);
+        Assert.False(Ends("s13", Passed with { Failed = true })!.IsBossWin);
+        Assert.Equal(new EndMoment(true, "Noise complaint dismissed!", "\"My foot was only tapping in protest.\"", MomentSize.Boss) { Stars = 5, IsBossWin = true }, Ends("s13", Passed with { Stars = 5 }));
     }
 
     [Fact]
@@ -701,8 +721,9 @@ public sealed class CareerBookTests : IDisposable
         Assert.DoesNotContain(Story.PassLine, stages.Select(stage => stage.Story.WinLine));
 
         var book = Open();
-        foreach (var slot in stages.SelectMany(stage => stage.Slots).SkipLast(1)) Play(book, Level.Hard, slot.Song.Id, 3);
+        foreach (var slot in stages.SelectMany(stage => stage.Slots).Where(slot => (slot.Stage, slot.Kind) != (7, SlotKind.Boss))) Play(book, Level.Hard, slot.Song.Id, 3);
         Assert.Equal(new EndMoment(true, "They heard you", "Career complete on Hard", MomentSize.Career), book.SongEnded(stages[^1].Slots.Single(slot => slot.Kind == SlotKind.Boss).Song, Level.Hard, Passed));
+        Assert.Equal(new EndMoment(true, "They heard you", "\"In a thousand worlds, nobody ever clapped.\"", MomentSize.Career), book.SongEnded(stages[^1].Slots.Single(slot => slot.Kind == SlotKind.Boss).Song, Level.Hard, Passed)); // the career was complete before that
     }
 
     [Fact]

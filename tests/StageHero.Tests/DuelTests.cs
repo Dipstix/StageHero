@@ -335,7 +335,7 @@ public sealed class DuelTests
         Step(duel);
         Step(duel);
         var warning = duel.Call;
-        Assert.Equal(new Call("30 seconds left!", false, _time, CallSound.None), warning! with { At = _time, Detail = null });
+        Assert.Equal(new Call("30 seconds left!", false, _time, CallSound.LastCall), warning! with { At = _time, Detail = null });
         Step(duel);
         Assert.Same(warning, duel.Call);
     }

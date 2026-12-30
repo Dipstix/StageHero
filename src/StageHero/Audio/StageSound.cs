@@ -17,6 +17,7 @@ internal sealed class StageSound
 {
     private static readonly string Folder = Path.Combine(Paths.CachePath, "StageHero");
 
+    private readonly MomentSound _moments;
     private readonly Dictionary<Effect, Sound> _sounds = new();
     private readonly Task _files = Task.Run(WriteFiles); // it takes a moment, and the first one is needed in the middle of a song
     private bool _ownSoundsAreOff;
@@ -26,6 +27,9 @@ internal sealed class StageSound
     private Call? _call;
     private Shot? _shot;
     private double _introAge;
+
+    /// <param name="moments">Has the sounds of the last seconds of a battle.</param>
+    public StageSound(MomentSound moments) => _moments = moments;
 
     public void Update(SongPlayer player, double now)
     {
@@ -78,7 +82,15 @@ internal sealed class StageSound
     /// <summary>Good news in a guitar battle cheers the crowd. Death Drain has a sound of its own, and other bad news sounds like trouble.</summary>
     private void PlayCall(Call call)
     {
-        if (call.IsGood) PlayCrowd("Cheer");
+        if (call.Sound == CallSound.Loaded) _moments.Play(MomentEffect.Loaded);
+        else if (call.Sound == CallSound.LastCall)
+        {
+            // Whoever leads: now everybody is on their feet.
+            _moments.Play(MomentEffect.LastCall);
+            if (GlobalVariables.Settings.EnableCrowdAudio) _moments.Play(MomentEffect.Surge);
+            PlayCrowd("Cheer");
+        }
+        else if (call.IsGood) PlayCrowd("Cheer");
         else if (call.Sound == CallSound.Crowd) PlayCrowd("Boo");
         else if (call.Sound == CallSound.DeathDrain) Play(Synth.Of(Attack.DeathDrain));
         else PlayOfGame("event:/Gameplay/TourPowers/Gameplay_Power_DebuffApplied");
@@ -87,7 +99,7 @@ internal sealed class StageSound
     private void Play(EndMoment moment)
     {
         Play(!moment.Passed ? Effect.SignalLost : moment.Size switch { MomentSize.Career => Effect.CareerHit, MomentSize.Boss => Effect.BossHit, _ => Effect.Hit });
-        if (moment.Size == MomentSize.Career) PlayOfGame("event:/Env/Crowd/Env_Pyro_Fireworks");
+        if (moment.IsBossWin || moment.Size == MomentSize.Career) PlayOfGame("event:/Env/Crowd/Env_Pyro_Fireworks");
         PlayCrowd(moment.Passed ? "Cheer" : "Boo");
     }
 

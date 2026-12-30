@@ -52,6 +52,8 @@ internal sealed class ShowdownBattle : GuitarBattle
 
     public override bool IsClimax => Rules?.RemainingAt(Time) < 20;
 
+    public override double? SecondsLeft => Rules?.RemainingAt(Time);
+
     public override bool IsLostCause => Rules?.Crowd > 0.7;
 
     public override void RunOut() => Rules?.RunOut();

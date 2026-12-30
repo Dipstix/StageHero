@@ -25,16 +25,15 @@ public sealed class BossFiles
 
     public Timings Times { get; }
 
+    /// <summary>This build has the files of this boss.</summary>
+    public static bool Has(string name) => typeof(BossFiles).Assembly.GetManifestResourceInfo(PathOf(name, "figure")) is not null;
+
     /// <param name="unpacks">Also unpacks the pictures. The game can do that itself, but only on its main thread, where it takes longer than a frame.</param>
     /// <param name="stop">Looked at between the files.</param>
     public static BossFiles Read(string name, bool unpacks, CancellationToken stop = default)
     {
         var times = new Timings();
-        var model = times.Of("model", () =>
-        {
-            using var file = Open(name, "figure");
-            return FigureModel.Read(file);
-        });
+        var model = times.Of("model", () => ReadModel(name));
         var textures = new List<BossTexture>();
         foreach (var (property, kind, isColor) in Kinds)
         {
@@ -45,12 +44,22 @@ public sealed class BossFiles
         return new BossFiles(name, model, textures, times);
     }
 
-    private static BossTexture ReadTexture(string name, string property, string kind, bool isColor, bool unpacks, Timings times)
+    public static FigureModel ReadModel(string name)
+    {
+        using var file = Open(name, "figure");
+        return FigureModel.Read(file);
+    }
+
+    /// <summary>One of the pictures, as it is in the file.</summary>
+    public static byte[] ReadPicture(string name, string kind)
     {
         using var file = Open(name, kind);
-        var bytes = new MemoryStream();
-        file.CopyTo(bytes);
-        var packed = bytes.ToArray();
+        return new BinaryReader(file).ReadBytes((int)file.Length);
+    }
+
+    private static BossTexture ReadTexture(string name, string property, string kind, bool isColor, bool unpacks, Timings times)
+    {
+        var packed = ReadPicture(name, kind);
         PicturePixels? pixels = null;
         if (unpacks)
         {
@@ -61,5 +70,7 @@ public sealed class BossFiles
         return new BossTexture(property, kind, isColor, packed, pixels);
     }
 
-    private static Stream Open(string name, string kind) => typeof(BossFiles).Assembly.GetManifestResourceStream($"StageHero.Figures.{name}.{kind}") ?? throw new FileNotFoundException($"This build has no '{kind}' for '{name}'.");
+    private static Stream Open(string name, string kind) => typeof(BossFiles).Assembly.GetManifestResourceStream(PathOf(name, kind)) ?? throw new FileNotFoundException($"This build has no '{kind}' for '{name}'.");
+
+    private static string PathOf(string name, string kind) => $"StageHero.Figures.{name}.{kind}";
 }

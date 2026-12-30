@@ -58,10 +58,10 @@ public sealed class GreenGuard
 }
 
 /// <summary>What a button that belongs to the mod does.</summary>
-public enum MenuStep { Nothing, GuitarTest, Close, BackToStart, BackToSetlists, Choose, PlaySong, MoveInSongs, PlaySet, MoveInSetlists, ChangeSet, MoveInAllSongs, PickCharacter, MoveInCharacters }
+public enum MenuStep { Nothing, GuitarTest, Close, BackToStart, BackToSetlists, Choose, PlaySong, MoveInSongs, PlaySet, MoveInSetlists, ChangeSet, MoveInAllSongs, PickCharacter, MoveInCharacters, TakeInShop, MoveInShop, TakeInUpdates, MoveInUpdates }
 
-/// <summary>The first page with the campaigns, the songs of one of them, the setlists, all songs to put in a setlist, or everyone who can play in a campaign.</summary>
-public enum ModPage { Start, Campaign, Setlists, AllSongs, Characters }
+/// <summary>The first page with the campaigns, the songs of one of them, the setlists, all songs to put in a setlist, everyone who can play in a campaign, the shop, or a newer version of the mod.</summary>
+public enum ModPage { Start, Campaign, Setlists, AllSongs, Characters, Shop, Updates }
 
 /// <summary>What the mod has on the screen.</summary>
 /// <param name="GuitarTest">The guitar test is over everything else.</param>
@@ -83,6 +83,8 @@ public readonly record struct MenuPage(bool IsOpen, ModPage Page, bool GuitarTes
             ModPage.Campaign => isGreen ? MenuStep.PlaySong : MenuStep.MoveInSongs,
             ModPage.Setlists => isGreen ? MenuStep.PlaySet : MenuStep.MoveInSetlists,
             ModPage.Characters => isGreen ? MenuStep.PickCharacter : MenuStep.MoveInCharacters,
+            ModPage.Shop => isGreen ? MenuStep.TakeInShop : MenuStep.MoveInShop,
+            ModPage.Updates => isGreen ? MenuStep.TakeInUpdates : MenuStep.MoveInUpdates,
             _ => isGreen ? MenuStep.ChangeSet : MenuStep.MoveInAllSongs,
         };
     }

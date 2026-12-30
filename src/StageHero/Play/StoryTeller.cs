@@ -42,11 +42,12 @@ public sealed class StoryTeller
     }
 
     /// <summary>Shows old scenes, because the player asks for them.</summary>
+    /// <param name="afterwards">What comes after them, or null.</param>
     /// <returns>False if there are none.</returns>
-    public bool TellAgain(IReadOnlyList<ScenePage> scenes, double now)
+    public bool TellAgain(IReadOnlyList<ScenePage> scenes, double now, Action? afterwards = null)
     {
         if (_now is not null || scenes.Count == 0) return false;
-        Start(new Telling(new SceneRun(scenes, now), null, null, false), now);
+        Start(new Telling(new SceneRun(scenes, now), null, afterwards, false), now);
         return true;
     }
 

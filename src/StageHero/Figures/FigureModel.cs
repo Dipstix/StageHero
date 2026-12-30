@@ -16,6 +16,9 @@ public readonly record struct Hold(int Bone, float Weight, (float X, float Y, fl
 /// </summary>
 public sealed class FigureModel
 {
+    /// <summary>What a model calls the instrument that a performer holds. For us that is one more bone.</summary>
+    public const string Guitar = "Guitar";
+
     private const string Kind = "SHF2";
 
     private FigureModel(IReadOnlyList<string> bones, IReadOnlyList<Matrix4x4> rests, IReadOnlyList<(float U, float V)> places, IReadOnlyList<Hold[]> points, int[] corners)

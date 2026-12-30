@@ -202,7 +202,7 @@ public sealed class Showdown
         {
             _hasWarned = true;
             _nextAttackAt = now.Time + SecondsToRead; // nobody gets through this part for free
-            Say($"{LastCall:0} seconds left!", Crowd > 0.5, now.Time, Crowd > 0.5 ? "Mistakes count triple. Hold on to the crowd!" : "Mistakes count triple. Win the crowd back!");
+            Say($"{LastCall:0} seconds left!", Crowd > 0.5, now.Time, Crowd > 0.5 ? "Mistakes count triple. Hold on to the crowd!" : "Mistakes count triple. Win the crowd back!", CallSound.LastCall);
         }
         else SeeWhoLeads(now);
 
@@ -271,7 +271,7 @@ public sealed class Showdown
         Player.Take(attack, time);
         if (_hasLoaded) return;
         _hasLoaded = true;
-        Say($"{NameAtBoss(attack)} loaded!", true, time, "Tilt or press Stage Power to send it!");
+        Say($"{NameAtBoss(attack)} loaded!", true, time, "Tilt or press Stage Power to send it!", CallSound.Loaded);
         _howToSend = Call;
     }
 
@@ -391,5 +391,5 @@ public sealed class Showdown
         Say(result == DuelResult.Won ? "The crowd is yours!" : $"{_name} has the crowd!", result == DuelResult.Won, time);
     }
 
-    private void Say(string text, bool isGood, double time, string? detail = null) => Call = new Call(text, isGood, time, detail is null ? CallSound.News : CallSound.None, detail);
+    private void Say(string text, bool isGood, double time, string? detail = null, CallSound? sound = null) => Call = new Call(text, isGood, time, sound ?? (detail is null ? CallSound.News : CallSound.None), detail);
 }

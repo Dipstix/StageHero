@@ -187,7 +187,8 @@ public sealed class SongPickerTests
 
     private SongPicker Make() => new(_book, Venues, Level.Hard);
 
-    private static CareerBook Book(IReadOnlyList<Song> songs) => new(Campaign.TheLastSignal, songs, new CareerFile("this file does not exist", 7), error => throw new InvalidOperationException(error));
+    /// <summary>It cannot be saved there, which does not matter here.</summary>
+    private static CareerBook Book(IReadOnlyList<Song> songs) => new(Campaign.TheLastSignal, songs, new CareerFile("this file does not exist", 7), _ => { });
 
     private static int Place(SongPicker picker) => picker.Lines.Take(picker.Selected).Count(line => line.Slot is not null);
 
@@ -289,6 +290,8 @@ public class MenuPageTests
     public void Green_picks_a_character_and_red_goes_back_as_on_the_other_pages()
     {
         Assert.Equal(MenuStep.PickCharacter, Press(Characters, MenuButton.Green));
+        var shop = Songs with { Page = ModPage.Shop };
+        Assert.Equal((MenuStep.TakeInShop, MenuStep.MoveInShop, MenuStep.MoveInShop, MenuStep.BackToStart), (Press(shop, MenuButton.Green), shop.StepFor(0, MenuButton.Green, MenuPhase.Repeat), Press(shop, MenuButton.Blue), Press(shop, MenuButton.Red)));
         Assert.Equal(MenuStep.BackToStart, Press(Characters, MenuButton.Red));
         Assert.Equal(MenuStep.GuitarTest, Press(Characters, MenuButton.Start));
         Assert.Equal(MenuStep.MoveInCharacters, Press(Characters, MenuButton.Blue));

@@ -16,6 +16,7 @@ using RebirthCommon.Parsing;
 using RebirthCommon.Parsing.Guitar;
 using StageHero.Careers;
 using StageHero.Characters;
+using StageHero.Looks;
 using StageHero.Songs;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -50,6 +51,7 @@ internal sealed class SongPlayer
     private double _shownFor;
     private double _lastFrame;
     private double _canSkipFrom;
+    private bool _greenIsUnreadable;
     private bool _greenWasDown;
     private Shot? _lastHit;
     private bool _protected;
@@ -85,6 +87,12 @@ internal sealed class SongPlayer
     /// <summary>Called when the player has lost a guitar battle. They can still try again from the stage.</summary>
     public Action<SongChoice>? BattleLost { get; set; }
 
+    /// <summary>Called when a boss is about to be introduced. That does not happen when the player tries again from the stage.</summary>
+    public Action<SongChoice>? BossMet { get; set; }
+
+    /// <summary>What the boss of this song says if the player loses, with their name, or null.</summary>
+    public (string Boss, string Words)? LastWord => _run.Choice is { LastWord: { } words } choice && (choice.Boss?.Name ?? choice.Rival?.Name) is { } boss ? (boss, words) : null;
+
     /// <summary>The boss on stage, if there can be one.</summary>
     public IBossOnStage? Stage { get; set; }
 
@@ -114,6 +122,15 @@ internal sealed class SongPlayer
 
     /// <summary>Takes away what is left of the boss that the player was on stage, or null if the game does not let them be one.</summary>
     public Action? ClearPlayersBoss { get; set; }
+
+    /// <summary>The same for the guitar of a boss that the player had.</summary>
+    public Action? ClearPlayersGuitar { get; set; }
+
+    /// <summary>The boss whose guitar the player has from the shop, or null.</summary>
+    public Func<string?> WornGuitar { get; set; } = () => null;
+
+    /// <summary>What the highways look like, or null if that is always the game's own.</summary>
+    public LanesOnStage? Lanes { get; set; }
 
     /// <summary>The player has paused the song, so the game's own menu is up.</summary>
     public bool IsPaused => _gameplay != null && _gameplay.Paused;
@@ -165,6 +182,7 @@ internal sealed class SongPlayer
         Finale.Reset();
         Intro.Forget();
         Cast = cast;
+        Lanes?.Begin(choice.Figure);
         _run.Start(choice, now);
         StartInGame(song, (VenueIndex)choice.Venue.Id);
         Plugin.Logger.LogInfo($"Starting '{choice.Song.Title}' on {choice.Level} at {choice.Venue.Name}. It will not count in Stage Tour's saves or leaderboards.");
@@ -185,6 +203,7 @@ internal sealed class SongPlayer
         {
             UpdateFinale(_gameplay, now);
             TryShow(() => UpdateStage(_gameplay, now));
+            Lanes?.Update(_gameplay, Guitars.IsBoss);
         }
         else if (GameScenes.InResults) TryShow(() =>
         {
@@ -200,6 +219,8 @@ internal sealed class SongPlayer
             TryShow(BeginAsUsual);
             Want(null);
             ClearPlayersBoss?.Invoke();
+            ClearPlayersGuitar?.Invoke();
+            Lanes?.Clear();
         }
 
         return change;
@@ -214,6 +235,7 @@ internal sealed class SongPlayer
         _earlyWin = default;
         Guitars.Reset(); // after a restart
         Finale.Reset();
+        Lanes?.Forget();
 
         var server = GlobalVariables.GameServer;
         var loggedIn = server.IsLoggedIn;
@@ -231,7 +253,9 @@ internal sealed class SongPlayer
         TryShow(BeginAsUsual);
         TryShow(() =>
         {
-            if (Intro.Begin(_run.Choice.Intro)) BeginEarlier();
+            if (!Intro.Begin(_run.Choice.Intro)) return;
+            BeginEarlier();
+            BossMet?.Invoke(_run.Choice);
         });
         Want(_run.Choice.Figure);
         _bossHasNotes = false;
@@ -288,6 +312,7 @@ internal sealed class SongPlayer
         if (Guitars.Battle is { Result: DuelResult.Won }) _losses.Remove((_run.Choice!.Song.Id, _run.Choice.Level));
         Guitars.Update(gameplay, Finale.HasBegun);
         Finale.Tick(now, gameplay.Paused);
+        if (Finale.HasBegun && !gameplay.Paused && GreenHurries(gameplay)) Finale.Hurry(now); // asked from the start, so that a fret that is still held does not count
         if (Finale.LetsGameGoOn(now)) gameplay.FinishSong();
     }
 
@@ -349,6 +374,18 @@ internal sealed class SongPlayer
     }
 
     /// <summary>The player has just pressed green, on the guitar that they play with.</summary>
+    private bool GreenHurries(GameplayManager gameplay)
+    {
+        if (_greenIsUnreadable) return false;
+        try { return GreenIsPressed(gameplay); }
+        catch (Exception error)
+        {
+            _greenIsUnreadable = true;
+            Plugin.Logger.LogWarning($"The end of a song cannot be hurried with green, so it takes the time that it takes. {error}");
+            return false;
+        }
+    }
+
     private bool GreenIsPressed(GameplayManager gameplay)
     {
         var isDown = PlayerPart(gameplay)?.TryCast<FiveFretController>() is { } player && (player._engine._hitLogic.Cast<GuitarHitLogic>()._buttonMask & GuitarLaneMask.Green) != 0;

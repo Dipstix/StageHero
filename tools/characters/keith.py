@@ -114,7 +114,7 @@ def build(bones):
         f.ball(meter + turn.to_3x3() @ V(-0.020 + i * 0.020, -0.014, -0.020), (0.0068, 0.004, 0.0068), "black", "Chest_M", detail=(12, 8))
     f.ball(meter + V(0.008, 0, 0.076), 0.018, "black", "Chest_M", detail=(18, 12))
     f.tube([meter + V(0, 0.004, 0.066), front(0.036, shoulder.z - 0.020, 0.004), V(0.078, chest.y - 0.030, neck.z - 0.012), V(0, neck.y + 0.074, neck.z + 0.012), V(-0.078, chest.y - 0.030, neck.z - 0.012), front(-0.036, shoulder.z - 0.020, 0.004), meter + V(0, 0.004, 0.066)], [0.0034] * 7, "black", "Chest_M", sides=8, smooth_path=2, closed=False)
-    guitars.give(f, guitars.drop, body="muffs", trim="black")
+    guitars.give(f, guitars.muffs, shell="muffs", soft="black", screen="screen")
     return f
 
 

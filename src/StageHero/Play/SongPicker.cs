@@ -10,7 +10,8 @@ public sealed record Venue(byte Id, string Name);
 /// <param name="Rival">Who plays against the player, if it is a guitar battle.</param>
 /// <param name="Figure">The name of the model that stands on stage as the boss or rival.</param>
 /// <param name="Intro">How the boss is introduced before the song.</param>
-public sealed record SongChoice(Song Song, Level Level, Venue Venue, Boss? Boss = null, Rival? Rival = null, string? Figure = null, IntroCard? Intro = null);
+/// <param name="LastWord">What the boss says if the player loses, or null.</param>
+public sealed record SongChoice(Song Song, Level Level, Venue Venue, Boss? Boss = null, Rival? Rival = null, string? Figure = null, IntroCard? Intro = null, string? LastWord = null);
 
 /// <summary>One line of the list: a stage's title, or one of its songs.</summary>
 public sealed record Line(Stage Stage, Slot? Slot);
@@ -58,7 +59,7 @@ public sealed class SongPicker
     public int PassedOn(Level level) => _book[level].Stages.Sum(_book[level].Passed);
 
     /// <summary>What to play if green is pressed now, or null if that song is locked or the list is empty.</summary>
-    public SongChoice? Choice => Slot is { } slot && Career.WhyLocked(slot) is null ? new SongChoice(slot.Song, Career.Level, Venue, BossOf(slot), Career.RivalOf(slot), FigureOf(slot), IntroOf(slot)) : null;
+    public SongChoice? Choice => Slot is { } slot && Career.WhyLocked(slot) is null ? new SongChoice(slot.Song, Career.Level, Venue, BossOf(slot), Career.RivalOf(slot), FigureOf(slot), IntroOf(slot), slot.Kind == SlotKind.Boss ? StageOf(slot).Story.Lines?.Wins : null) : null;
 
     /// <summary>The selected song, for a part of it to be played in the list, or null. A song that is still a secret stays one.</summary>
     public Song? SongToHear => Slot is { } slot && !Career.IsHidden(slot) ? slot.Song : null;
@@ -75,8 +76,11 @@ public sealed class SongPicker
         return true;
     }
 
-    /// <summary>The player asks how they came to this stage: with yellow while orange is held. Not in a campaign without a story.</summary>
-    public bool AsksForStory(MenuButton button, MenuPhase phase) => Career.Campaign.Scenes is not null && _orangeIsDown && button == MenuButton.Yellow && phase == MenuPhase.Press;
+    /// <summary>The player asks how they came to this stage: with yellow while orange is held. A campaign without a story only has the numbers of the tour, once it is done.</summary>
+    public bool AsksForStory(MenuButton button, MenuPhase phase) => (Career.Campaign.Scenes is not null || TourNumbers.IsComplete(Career)) && _orangeIsDown && button == MenuButton.Yellow && phase == MenuPhase.Press;
+
+    /// <summary>The player wants someone else on stage: with blue while orange is held.</summary>
+    public bool AsksForCharacter(MenuButton button, MenuPhase phase) => _orangeIsDown && button == MenuButton.Blue && phase == MenuPhase.Press;
 
     public void Press(MenuButton button, MenuPhase phase)
     {
@@ -111,6 +115,7 @@ public sealed class SongPicker
     {
         if (Career is not null) _places[Career.Level] = Slot;
 
+        _book.AskForSong(level);
         Career = _book[level];
         Lines = Career.Stages.SelectMany(stage => stage.Slots.Select(slot => new Line(stage, slot)).Prepend(new Line(stage, null))).ToList();
         _songLines = Enumerable.Range(0, Lines.Count).Where(line => Lines[line].Slot is not null).ToList();
@@ -128,7 +133,9 @@ public sealed class SongPicker
     private Boss? BossOf(Slot slot) => slot.Kind == SlotKind.Boss && Career.Stages[slot.Stage - 1].Story is { BossName: { } name, Gimmick: { } gimmick } story
         ? new Boss(name, gimmick, story.Contender) : null;
 
-    private IntroCard? IntroOf(Slot slot) => slot.Kind == SlotKind.Boss ? IntroCard.For(slot.Stage, Career.Campaign.StageWord, Career.Stages[slot.Stage - 1].Story) : null;
+    private IntroCard? IntroOf(Slot slot) => slot.Kind == SlotKind.Boss ? IntroCard.For(slot.Stage, Career.Campaign.StageWord, StageOf(slot).Story, _book.Rematch(StageOf(slot))) : null;
+
+    private Stage StageOf(Slot slot) => Career.Stages[slot.Stage - 1];
 
     private string? FigureOf(Slot slot) => slot.Kind == SlotKind.Boss ? Career.Stages[slot.Stage - 1].Story.Figure : null;
 

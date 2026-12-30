@@ -307,7 +307,7 @@ internal sealed class PreviewStage : IPreviewStage
     }
 
     /// <summary>The game draws its text and buttons with a renderer that has no effects and leaves out no layer. The usual one is made for a whole stage.</summary>
-    private static int PlainRenderer()
+    internal static int PlainRenderer()
     {
         var all = UniversalRenderPipeline.asset.m_RendererDataList;
         for (var i = 0; i < all.Length; i++) if (all[i] != null && all[i].name == "HUDRenderer") return i;

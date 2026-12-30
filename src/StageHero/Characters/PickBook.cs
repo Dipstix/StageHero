@@ -43,11 +43,11 @@ public sealed class PickBook
     public string? Problem { get; private set; }
 
     /// <summary>Null if the player was never asked. They can also have picked to leave everything as it is in Stage Tour.</summary>
-    public Pick? this[Campaign campaign] => _picks.GetValueOrDefault(KeyOf(campaign));
+    public Pick? this[Campaign campaign] => _picks.GetValueOrDefault(campaign.Key);
 
     public void Set(Campaign campaign, Pick pick)
     {
-        _picks[KeyOf(campaign)] = pick;
+        _picks[campaign.Key] = pick;
         if (!_canSave) return;
         try
         {
@@ -60,6 +60,4 @@ public sealed class PickBook
             Problem = "Your character is not being saved! See BepInEx\\LogOutput.log.";
         }
     }
-
-    private static string KeyOf(Campaign campaign) => Path.GetFileNameWithoutExtension(campaign.FileName);
 }

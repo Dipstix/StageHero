@@ -301,16 +301,34 @@ def board_(g, body, under, wheels, wood, board, metal, dark, marks, sticker):
     g.strings(metal)
 
 
-def drop(g, body, trim, wood, board, metal, dark, marks):
-    shape = smooth([(-0.200, -0.050), (-0.180, -0.130), (-0.090, -0.170), (0.010, -0.140), (0.110, -0.070), (0.190, -0.040), (0.190, 0.040), (0.110, 0.070), (0.010, 0.140), (-0.090, 0.170), (-0.180, 0.130), (-0.200, 0.050)], 2)
-    g.slab([(x * 1.03 - 0.001, y * 1.035) for x, y in shape], 0.022, trim, bevel=0.005)
-    g.slab(shape, 0.040, body, bevel=0.010)
-    g.line(smaller(shape, 0.013), 0.0196, 0.0013, trim)
-    g.slab(smooth([(-0.120, -0.115), (-0.030, -0.110), (0.085, -0.050), (0.085, -0.042), (-0.080, -0.040)], 1), 0.004, trim, z=0.0215, bevel=0.001)
+def muffs(g, shell, soft, wood, board, metal, dark, marks, screen):
+    """A pair of ear defenders, one on each side of the strings. They are loud now. At the end is what they were for: a decibel meter."""
+    out = g.turn.to_3x3() @ Vector((0, 0, 1))
+    cup = 0.090
+    g.slab(smooth([(-0.185, -0.036), (-0.165, -0.052), (0.150, -0.050), (0.190, -0.036), (0.190, 0.036), (0.150, 0.050), (-0.165, 0.052), (-0.185, 0.036)], 1), 0.040, soft, bevel=0.007)
+    for s in (-1, 1):
+        at = g.at(-0.012, s * 0.128, 0)
+        g.f.lathe(at, out, [(-0.024, 0), (-0.024, cup * 0.60), (-0.022, cup * 0.92), (-0.017, cup * 1.03), (-0.009, cup * 1.03), (-0.004, cup * 0.95)], soft, "Guitar", sides=44)  # what lies on the ear
+        g.f.lathe(at, out, [(-0.006, cup * 0.93), (-0.004, cup), (0.006, cup), (0.012, cup * 0.965), (0.0155, cup * 0.88), (0.0160, cup * 0.82), (0.0140, cup * 0.78), (0.0165, cup * 0.74), (0.0215, cup * 0.60), (0.0240, cup * 0.44), (0.0245, cup * 0.33), (0.0245, 0)], shell, "Guitar", sides=44)
+        g.f.lathe(at, out, [(0.0235, cup * 0.31), (0.0290, cup * 0.30), (0.0305, cup * 0.26), (0.0305, 0)], soft, "Guitar", sides=28)
+    for k in range(12):  # the lower one is the volume knob. He only knows one direction
+        a = 2 * math.pi * k / 12
+        g.box(-0.012 + 0.0275 * math.cos(a), -0.128 + 0.0275 * math.sin(a), 0.027, (0.004, 0.005, 0.006), soft, bevel=0, turn=a)
+    g.box(-0.012 + 0.015 * math.cos(2.2), -0.128 + 0.015 * math.sin(2.2), 0.0308, (0.017, 0.0032, 0.0012), marks, bevel=0, turn=2.2)
+    # The band goes around the end.
+    around = [math.pi / 2 + math.pi * k / 28 for k in range(29)]
+    side = lambda r: [g.at(-0.060 + (0.205 + r) * math.cos(a), (0.172 + r) * math.sin(a), -0.002) for a in around]
+    up = g.turn.to_3x3() @ Vector((0, 0, 1))
+    g.f.tube(side(0), [(0.0085, 0.019)] * 29, soft, "Guitar", sides=12, up=up)
+    g.f.tube(side(0.0072), [(0.0050, 0.013)] * 29, shell, "Guitar", sides=10, up=up)
+    for s in (-1, 1):
+        g.box(-0.056, s * 0.172, -0.002, (0.034, 0.024, 0.042), shell, bevel=0.004)
+    g.box(-0.118, 0, 0.0215, (0.086, 0.074, 0.0070), shell, bevel=0.003)
+    g.box(-0.118, 0, 0.0240, (0.070, 0.050, 0.0050), dark, bevel=0.0015)
+    g.f.text("120", g.at(-0.118, 0, 0.0268), 0.034, screen, "Guitar", g.turn, depth=0.0012)
     g.neck(wood, board, metal, start=0.150, marks=marks)
-    g.head(HEAD, body, metal)
+    g.head(HEAD, shell, metal)
     g.pickups(dark, metal)
-    g.knobs(((-0.090, -0.085), (-0.050, -0.090), (-0.130, -0.070)), metal, 0.020)
     g.strings(metal)
 
 

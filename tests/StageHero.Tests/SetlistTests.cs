@@ -439,7 +439,7 @@ public class SetRunTests
         }
 
         Assert.Equal(SetChange.Over, Update(400, inMenu: true, loading: true));
-        Assert.Contains("all 3 songs", _run.Summary);
+        Assert.Contains("all 3 songs", _run.Summary); // nobody could read the stars
         Assert.Null(_run.Set);
         Assert.Equal(SetChange.None, Update(401, inMenu: true));
     }
@@ -677,4 +677,47 @@ public sealed class SetTextsTests : IDisposable
     }
 
     private SetlistMenu Menu(IReadOnlyList<Song> songs) => new(new SetlistBook(songs, _folder, _ => { }), new RandomSongs(songs, new Random(1)), Level.Hard);
+}
+
+public class SetSummaryTests
+{
+    private static readonly SetToPlay Set = new("Random set", TestSongs.Make(3), Level.Hard);
+
+    [Theory]
+    [InlineData("4 5 3", "The whole set: 3 songs, 12 stars. Best of the night: Song 01")]
+    [InlineData("5 5 5", "The whole set: 3 songs, all 15 stars. There are no more to give.")]
+    [InlineData("0 1 0", "The whole set: 3 songs, 1 star. Best of the night: Song 01")]
+    [InlineData("0 0 0", "That was the whole set, all 3 songs. You can sit down now.")]
+    [InlineData("4 ? 3", "That was the whole set, all 3 songs. You can sit down now.")]
+    [InlineData("9 -1 2", "The whole set: 3 songs, 7 stars. Best of the night: Song 00")]
+    [InlineData("2 4", "2 of the 3 songs, 6 stars. Best of the night: Song 01")]
+    [InlineData("4", "1 of the 3 songs, 4 stars. The rest will keep.")]
+    [InlineData("?", "You played 1 of the 3 songs. The rest will keep.")]
+    public void It_ends_with_the_stars_and_the_best_song(string stars, string expected) =>
+        Assert.Equal(expected, After(stars.Split(' ').Select(each => each == "?" ? (SetScore?)null : new SetScore(int.Parse(each), 0.9f)).ToArray()));
+
+    [Fact]
+    public void Of_two_songs_with_as_many_stars_the_cleaner_one_is_the_best() =>
+        Assert.EndsWith("Song 02", After(new SetScore(4, 0.91f), new SetScore(3, 0.99f), new SetScore(4, 0.95f)));
+
+    private static string? After(params SetScore?[] scores)
+    {
+        var run = new SetRun();
+        run.Start(Set, 0);
+        run.Score(new SetScore(5, 1f)); // too early
+        foreach (var score in scores)
+        {
+            run.Update(inMenu: false, inResults: false, loading: false, 1);
+            Assert.False(run.WantsScore);
+            run.Update(inMenu: false, inResults: true, loading: false, 2);
+            Assert.True(run.WantsScore);
+            if (score is not { } read) continue;
+            run.Score(read);
+            Assert.False(run.WantsScore);
+            run.Score(new SetScore(5, 1f)); // only once
+        }
+
+        run.Update(inMenu: true, inResults: false, loading: false, 3);
+        return run.Summary;
+    }
 }

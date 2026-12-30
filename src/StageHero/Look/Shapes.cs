@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace StageHero.Look;
 
-internal enum Shape { Plain, Rounded, Edge, Fading, Padlock, Glow, Pool }
+internal enum Shape { Plain, Rounded, Edge, Fading, Padlock, Glow, Pool, Soft, Star, StarLight }
 
 /// <summary>Draws the few shapes that the mod needs itself. Their corners keep their size when a box is stretched.</summary>
 internal static class Shapes
@@ -11,6 +11,9 @@ internal static class Shapes
     private const int Size = 32;
     private const float Radius = 6f;
     private const int Border = 10;
+
+    /// <summary>How wide the edge of a soft box is.</summary>
+    public const int SoftEdge = 28;
 
     private static readonly Dictionary<Shape, Sprite> Made = new();
     private static readonly Dictionary<Attack, Sprite> Attacks = new();
@@ -26,6 +29,9 @@ internal static class Shapes
             Shape.Padlock => Make(2 * Size, 0, Padlock),
             Shape.Glow => Make(2 * Size, 0, Glow),
             Shape.Pool => Make(2 * Size, 0, Pool),
+            Shape.Soft => Make(2 * Size, SoftEdge, Soft),
+            Shape.Star => Make(4 * Size, 0, (x, y) => Star(x, y, onlyLight: false)),
+            Shape.StarLight => Make(4 * Size, 0, (x, y) => Star(x, y, onlyLight: true)),
             _ => Make(Size, Border, (x, y) => Strength(shape, x, y)),
         };
     }
@@ -71,6 +77,27 @@ internal static class Shapes
 
     /// <summary>Brightest in the middle, and gone at the edge of a circle.</summary>
     private static float Pool(float x, float y) => Mathf.SmoothStep(0f, 1f, 1f - (float)Math.Sqrt((x / Size - 1f) * (x / Size - 1f) + (y / Size - 1f) * (y / Size - 1f)));
+
+    /// <summary>A box that fades out to all sides.</summary>
+    private static float Soft(float x, float y) => Mathf.SmoothStep(0f, 1f, (Size - Math.Abs(x - Size)) / SoftEdge) * Mathf.SmoothStep(0f, 1f, (Size - Math.Abs(y - Size)) / SoftEdge);
+
+    /// <summary>A star with five points, on 128 by 128 points counted from the bottom.</summary>
+    /// <param name="onlyLight">Just the side of each point that the light falls on, so that it looks cut like a stone.</param>
+    private static float Star(float x, float y, bool onlyLight)
+    {
+        const float tip = 62f, dent = 29f, middle = 2f * Size, half = Mathf.PI / 5f;
+        var (right, up) = (x - middle, y - middle + 3f); // it has two points below and one above, so its middle is a little higher
+        var far = (float)Math.Sqrt(right * right + up * up);
+        var angle = Mathf.Atan2(right, up); // from the top, to the right
+        var fromTip = angle - 2f * half * Mathf.Round(angle / (2f * half));
+        var (along, aside) = (far * Mathf.Cos(fromTip), far * Mathf.Abs(Mathf.Sin(fromTip)));
+
+        // The edge runs from the tip to the dent next to it.
+        var edge = new Vector2(dent * Mathf.Cos(half) - tip, dent * Mathf.Sin(half));
+        var inside = ((tip - along) * edge.y + aside * edge.x) / edge.magnitude;
+        var light = onlyLight ? Math.Clamp(0.5f - far * Mathf.Sin(fromTip), 0f, 1f) : 1f;
+        return Math.Clamp(inside + 0.5f, 0f, 1f) * light;
+    }
 
     private static float Strength(Shape shape, float x, float y)
     {
