@@ -55,9 +55,9 @@ public class GuitarTests
         var frame = new GuitarFrame(GuitarShape.Of(ModelOf(boss)), white, black);
         var pixels = new byte[LaneFrame.Width * LaneFrame.Height * 4];
         var counts = new List<int>();
-        for (var part = 0; part < 4; part++)
+        foreach (var part in new[] { 0, 1 / 3.0, 1 / 2.0, 2 / 3.0 })
         {
-            frame.Draw(100 + part * GuitarFrame.Turn / 4, pixels);
+            frame.Draw(part * GuitarFrame.Turn, pixels);
             var there = Enumerable.Range(0, pixels.Length / 4).Where(i => pixels[i * 4 + 3] > 0).Select(i => (Column: i % LaneFrame.Width, Row: i / LaneFrame.Width)).ToList();
             counts.Add(there.Count);
             Assert.InRange(there.Min(at => at.Column), 5, 250);

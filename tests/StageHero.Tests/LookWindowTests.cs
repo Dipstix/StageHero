@@ -234,6 +234,26 @@ public class LookWindowTests
         _art["guitar"] = new LookArt { Whole = (seconds, pixels) => { times.Add(seconds); Assert.Equal(LaneFrame.Width * LaneFrame.Height * 4, pixels.Length); } };
         for (var frame = 0; frame < 10; frame++) _window.Update(new LookScene("guitar", null, null, null), 1 + frame * 0.1);
         Assert.Equal((LookWindowState.Shown, 10, 10), (_window.State, _shown, times.Distinct().Count()));
+        _window.Update(Lane("a"), 3);
+        _window.Update(new LookScene("guitar", null, null, null), 4);
+        Assert.Equal((0, 0), (times[0], times[^1])); // it begins again each time
+    }
+
+    [Fact]
+    public void A_guitar_is_never_seen_under_the_name_of_another()
+    {
+        foreach (var id in new[] { "guitar", "other" }) _art[id] = new LookArt { Whole = (_, _) => { } };
+        MakeFloors();
+        _window.Update(new LookScene("guitar", null, null, null), 1);
+        Assert.Equal(LookWindowState.Shown, _window.State);
+        _isSlow = true;
+        _window.Update(new LookScene("other", null, null, null), 2);
+        Assert.Equal(LookWindowState.Loading, _window.State);
+        _waiting[0].SetResult();
+        _window.Update(new LookScene("other", null, null, null), 2.1);
+        Assert.Equal(LookWindowState.Shown, _window.State);
+        _window.Update(Lane("a"), 3);
+        Assert.Equal(LookWindowState.Loading, _window.State);
     }
 
     [Fact]

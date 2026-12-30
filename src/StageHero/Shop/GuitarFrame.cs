@@ -10,8 +10,10 @@ namespace StageHero.Shop;
 /// </summary>
 public sealed class GuitarFrame
 {
-    /// <summary>How long one turn takes, in seconds. The front stays for longer than the back.</summary>
-    public const double Turn = 10;
+    /// <summary>How long one turn takes, in seconds. The front stays for long, and the back passes quickly.</summary>
+    public const double Turn = 12;
+
+    private const double Lingers = 0.85; // how much slower than on average it is at the front, and how much faster at the back
 
     private const int Fine = 2; // each point is the middle of so many, across and up
     private const int Width = LaneFrame.Width * Fine, Height = LaneFrame.Height * Fine;
@@ -29,7 +31,6 @@ public sealed class GuitarFrame
     private readonly Vector3[] _normals;
     private readonly float[] _near = new float[Width * Height];
     private readonly int[] _corners = new int[Width * Height]; // where the triangle begins that is seen there
-    private double? _start;
 
     /// <param name="color">The picture of its colours.</param>
     /// <param name="glow">The picture of what shines by itself.</param>
@@ -43,11 +44,12 @@ public sealed class GuitarFrame
         _scale = Math.Min(0.94f * Width / (high.X - low.X), 0.92f * Height / (2 * around));
     }
 
+    /// <param name="seconds">Since it was seen from the front.</param>
     /// <param name="pixels">Gets red, green, blue and alpha of each point, with the lowest row first. Around the guitar there is nothing.</param>
     public void Draw(double seconds, byte[] pixels)
     {
-        var part = 2 * Math.PI * (seconds - (_start ??= seconds)) / Turn; // it begins with its front
-        PlacePoints(Matrix4x4.CreateRotationX((float)(part - 0.6 * Math.Sin(part))));
+        var part = 2 * Math.PI * seconds / Turn;
+        PlacePoints(Matrix4x4.CreateRotationX((float)(part - Lingers * Math.Sin(part))));
         Array.Clear(_near);
         for (var corner = 0; corner < _guitar.Corners.Length; corner += 3) Cover(corner);
         for (var row = 0; row < LaneFrame.Height; row++)

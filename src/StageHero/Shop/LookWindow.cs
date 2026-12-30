@@ -18,7 +18,7 @@ public sealed class LookWindow
     /// <summary>How many seconds a picture stays.</summary>
     private const double Frame = 1 / 30.0;
 
-    /// <summary>For how long the picture of the look before may still be there, so that nothing flickers if the next one is quick.</summary>
+    /// <summary>For how long the picture of the look before may still be there, so that nothing flickers if the next one is quick. Only the highway stays: a guitar under the name of another would be wrong.</summary>
     public const double Grace = 0.12;
 
     private readonly Func<string, LookArt?> _artOf;
@@ -74,14 +74,15 @@ public sealed class LookWindow
 
         if (_work is null && now >= _nextFrame && (scene.Lane is null || floor is { Work.IsCompleted: true })) Begin(scene, now);
         if (_work is { IsCompleted: true }) Finish();
-        if (State == LookWindowState.Nothing || _shown != scene && now - _wantedSince >= Grace) State = LookWindowState.Loading;
+        if (State == LookWindowState.Nothing || _shown != scene && (now - _wantedSince >= Grace || HasNoLane(scene) || HasNoLane(_shown))) State = LookWindowState.Loading;
     }
 
     private void Begin(LookScene scene, double now)
     {
         var lane = scene.Lane is { } id ? _floors[id] : null;
         (_working, _nextFrame) = (scene, now + Frame);
-        _work = _run(ArtOf(scene.Selected)?.Whole is { } whole ? () => whole(now, _pixels) : () => LaneFrame.Draw(lane?.Floor, ArtOf(scene.Power)?.Light?.Invoke(now), ArtOf(scene.Notes)?.Note, now, _pixels));
+        var since = now - _wantedSince;
+        _work = _run(ArtOf(scene.Selected)?.Whole is { } whole ? () => whole(since, _pixels) : () => LaneFrame.Draw(lane?.Floor, ArtOf(scene.Power)?.Light?.Invoke(now), ArtOf(scene.Notes)?.Note, now, _pixels));
     }
 
     private void Finish()
@@ -112,6 +113,8 @@ public sealed class LookWindow
         var next = needed is not null && !_floors.ContainsKey(needed) ? needed : _lanes.FirstOrDefault(id => !_floors.ContainsKey(id));
         if (next is not null) _floors[next] = new FloorWork(ArtOf(next)?.Floor, _run);
     }
+
+    private bool HasNoLane(LookScene? scene) => ArtOf(scene?.Selected)?.Whole is not null;
 
     private LookArt? ArtOf(string? id) => id is null ? null : _artOf(id);
 
