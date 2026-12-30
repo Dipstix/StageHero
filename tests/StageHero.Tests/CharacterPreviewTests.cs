@@ -6,6 +6,7 @@ namespace StageHero.Tests;
 public class CharacterPreviewTests
 {
     private const double Frame = 0.02;
+    private const float Wide = 0.66f;
 
     private static readonly Pick Ada = new("ada", null), AdaWithRed = new("ada", "red"), Bo = new("bo", null), Usual = new(null, null);
 
@@ -185,26 +186,29 @@ public class CharacterPreviewTests
     }
 
     [Fact]
-    public void The_feet_and_the_head_are_in_the_window()
+    public void People_fill_the_window_and_small_ones_still_look_smaller()
     {
-        const float shape = 0.6f;
-        foreach (var top in new[] { 1.4f, 1.8f, 2.2f, 2.6f })
+        var before = 0f;
+        foreach (var top in new[] { 1.45f, 1.6f, 1.77f, 2f, 2.4f })
         {
-            var frame = new PreviewFrame(-0.4f, 0.5f, top);
-            var (low, high) = (frame.MiddleHeight(shape) - frame.Height(shape) / 2f, frame.MiddleHeight(shape) + frame.Height(shape) / 2f);
-            Assert.True(low < 0f && high > top, $"{top}: from {low} to {high}");
+            var height = new PreviewFrame(-0.4f, 0.6f, top).Height(Wide);
+            var middle = PreviewFrame.MiddleHeight(height);
+            Assert.InRange(0f, middle - height / 2f + 0.05f, middle); // with some floor before their feet
+            Assert.True(top < middle + height / 2f);
+            Assert.InRange(top / height, 0.78f, 0.91f);
+            Assert.True(top / height > before);
+            before = top / height - 0.001f;
         }
     }
 
     [Fact]
     public void The_window_shows_more_for_a_long_guitar_but_not_without_end()
     {
-        const float shape = 0.6f;
-        var frame = new PreviewFrame(-0.4f, 0.9f, 1.8f);
-        Assert.Equal(0.25f, frame.Middle, 3);
-        Assert.True(frame.Height(shape) * shape > 1.3f);
-        Assert.InRange(new PreviewFrame(-30f, 40f, 90f).Height(shape), 2f, 3f);
-        Assert.InRange(new PreviewFrame(0f, 0f, 0f).Height(shape), 1.5f, 2f);
+        var frame = new PreviewFrame(-0.6f, 0.9f, 1.8f);
+        Assert.Equal(0.15f, frame.Middle, 3);
+        Assert.True(frame.Height(Wide) * Wide > 1.5f);
+        Assert.InRange(new PreviewFrame(-30f, 40f, 90f).Height(Wide), 2f, 3f);
+        Assert.InRange(new PreviewFrame(0f, 0f, 0f).Height(Wide), 0.9f, 2f);
     }
 
     [Fact]

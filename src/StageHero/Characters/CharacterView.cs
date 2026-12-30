@@ -66,10 +66,12 @@ internal sealed class CharacterView
 
         var person = page.PersonAt(index);
         var hasMore = person is { Outfits.Count: > 1 };
-        var width = row.width - 126f;
-        _sheet.Text(new Rect(row.x + 104f, row.y + 6f, width, 42f), person?.Name ?? CharacterTexts.AsInStageTour, Typeface.Body, 32, Color.white);
-        _sheet.Text(new Rect(row.x + 104f, row.y + 43f, hasMore ? width - 124f : width, 34f), page.OutfitAt(index)?.Name ?? page.UsualCharacter, Typeface.Body, 25, person is null ? selected ? Colors.Text : Colors.Dim : Colors.Blue);
-        if (hasMore) _sheet.Text(new Rect(row.xMax - 172f, row.y + 43f, 150f, 34f), $"{person!.Outfits.Count} outfits", Typeface.Body, 25, selected ? Colors.Text : Colors.Dim, TextAnchor.MiddleRight);
+        const float indent = 94f;
+        var width = row.width - indent - 14f;
+        var name = person?.Name ?? CharacterTexts.AsInStageTour;
+        _sheet.Text(new Rect(row.x + indent, row.y + 6f, width, 42f), name, Typeface.Body, _sheet.Measure(name, Typeface.Body, 32).x > width ? 27 : 32, Color.white);
+        _sheet.Text(new Rect(row.x + indent, row.y + 43f, hasMore ? width - 124f : width, 34f), page.OutfitAt(index)?.Name ?? page.UsualCharacter, Typeface.Body, 25, person is null ? selected ? Colors.Text : Colors.Dim : Colors.Blue);
+        if (hasMore) _sheet.Text(new Rect(row.xMax - 164f, row.y + 43f, 150f, 34f), $"{person!.Outfits.Count} outfits", Typeface.Body, 25, selected ? Colors.Text : Colors.Dim, TextAnchor.MiddleRight);
     }
 
     /// <summary>The picture moves by itself, so the page does not have to be drawn again for it.</summary>

@@ -20,11 +20,12 @@ namespace StageHero.Characters;
 internal sealed class PreviewStage : IPreviewStage
 {
     /// <summary>How big the window is on the page.</summary>
-    public const int Width = 476, Height = 788;
+    public const int Width = 520, Height = 788;
 
-    private const float Shape = (float)Width / Height;
+    private const float Wide = (float)Width / Height;
     private const float Angle = 18f; // narrow, so that nothing looks bent
-    private const float Sway = 12f, SwayTime = 11f; // how far the camera goes around them, in degrees, and how long that takes
+    private const float Sway = 9f, SwayTime = 11f; // how far the camera goes around them, in degrees, and how long that takes
+    private const float Tilt = 6f; // how far it looks down, so that there is a floor to see
     private const float BackdropDistance = 20f;
     private const int ShadowLayer = 9; // the game draws these as shadows, but for our camera they are black shapes
 
@@ -38,13 +39,18 @@ internal sealed class PreviewStage : IPreviewStage
         (new Vector3(-1.2f, 2.6f, -2f), new Color(0.45f, 0.7f, 1f), 14f),
     };
 
+    /// <summary>In what the game's people do while they wait, their hand is off the strings now and then. In this one they play.</summary>
+    private const string Playing = "Noodling";
+
     private readonly List<Renderer> _parts = new();
+    private readonly List<Object> _made = new();
     private RenderTexture? _picture;
     private GameObject? _root;
     private Transform? _people;
     private Camera? _camera;
-    private Material? _backdrop;
-    private Mesh? _backdropShape;
+    private Mesh? _square;
+    private Mesh? _pose;
+    private bool _canPose;
     private GameObject? _template;
     private PreviewAssetsUnloader? _unloader;
 
@@ -77,7 +83,10 @@ internal sealed class PreviewStage : IPreviewStage
         _performer = Object.Instantiate(_template, Place, Quaternion.identity, _people);
         foreach (var effect in _performer.GetComponentsInChildren<ParticleSystem>(true)) effect.gameObject.SetActive(false); // the game's flash for a new character
         _stop = new CancellationTokenSource();
-        _loading = _performer.GetComponent<GuitaristPersonaTemplate>().Initialize(character, guitar, GlobalVariables.Cosmetics.Cast<ICosmeticLoader>(), _stop.Token);
+        var template = _performer.GetComponent<GuitaristPersonaTemplate>();
+        var playing = template._idleAnimations.Where(idle => idle.StateName.Contains(Playing, StringComparison.Ordinal)).ToArray();
+        if (playing.Length > 0) template._idleAnimations = playing;
+        _loading = template.Initialize(character, guitar, GlobalVariables.Cosmetics.Cast<ICosmeticLoader>(), _stop.Token);
     }
 
     public void Stop() => _stop?.Cancel();
@@ -103,7 +112,7 @@ internal sealed class PreviewStage : IPreviewStage
             if (skin is not null) skin.updateWhenOffscreen = true; // works out by itself how much room it takes
         }
 
-        Aim(new PreviewFrame(-0.6f, 0.6f, 1.9f), 0f, 1f);
+        Aim(new PreviewFrame(-0.6f, 0.6f, 1.7f), 0f, 1f);
         return PreviewLoad.Ready;
     }
 
@@ -113,7 +122,7 @@ internal sealed class PreviewStage : IPreviewStage
         if (isFirst) (_filmedSince, _measureAt) = (now, now);
         if (now >= _measureAt)
         {
-            _measureAt = now + 0.25;
+            _measureAt = now + 0.5;
             _frame = _frame is { } known ? known.With(Measure()) : Measure();
         }
 
@@ -141,17 +150,25 @@ internal sealed class PreviewStage : IPreviewStage
     {
         Stop();
         Clear();
-        foreach (var made in new Object?[] { _root, _backdrop, _backdropShape }) if (made != null) Object.Destroy(made);
-        (_root, _people, _camera, _backdrop, _backdropShape) = (null, null, null, null, null);
+        foreach (var made in _made) if (made != null) Object.Destroy(made);
+        _made.Clear();
+        (_root, _people, _camera, _square, _pose) = (null, null, null, null, null);
         if (_picture != null) _picture.Release(); // the page keeps the picture, so only its memory goes
     }
 
     private void Build()
     {
-        _root = new GameObject("Stage Hero preview");
+        _root = Keep(new GameObject("Stage Hero preview"));
         Object.DontDestroyOnLoad(_root);
         _root.transform.position = Place;
         _people = Add("People").transform;
+        _pose = Keep(new Mesh { name = "Stage Hero pose" });
+        _canPose = true;
+        _square = Keep(new Mesh { name = "Stage Hero square" });
+        _square.vertices = new[] { new Vector3(-0.5f, -0.5f), new Vector3(-0.5f, 0.5f), new Vector3(0.5f, 0.5f), new Vector3(0.5f, -0.5f) };
+        _square.uv = new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) };
+        _square.colors = Enumerable.Repeat(Color.white, 4).ToArray();
+        _square.triangles = new[] { 0, 1, 2, 0, 2, 3 };
 
         var holder = Add("Camera");
         holder.SetActive(false); // until it knows where its picture goes, or it would fill the screen for a frame
@@ -169,7 +186,13 @@ internal sealed class PreviewStage : IPreviewStage
         settings.renderPostProcessing = false;
         settings.renderShadows = false;
         if (renderer >= 0) settings.SetRenderer(renderer);
-        AddBackdrop(holder.transform);
+
+        // Behind the performer a soft blue light, so that dark clothes stand out, and on the floor a pool of light with their shadow in it.
+        var height = 2f * BackdropDistance * (float)Math.Tan(Angle / 2f * Mathf.Deg2Rad);
+        Paint(holder.transform, Shape.Glow, new Vector3(0f, 0f, BackdropDistance), Quaternion.identity, new Vector2(1.6f * height * Wide, 1.3f * height), new Color(0.16f, 0.27f, 0.46f, 0.8f), 0);
+        var flat = Quaternion.Euler(90f, 0f, 0f);
+        Paint(_root.transform, Shape.Pool, Vector3.zero, flat, new Vector2(1.7f, 1.7f), new Color(0.35f, 0.56f, 0.9f, 0.5f), 1);
+        Paint(_root.transform, Shape.Pool, Vector3.zero, flat, new Vector2(1.05f, 0.75f), new Color(0f, 0f, 0f, 0.8f), 2);
         holder.SetActive(true);
 
         foreach (var (from, color, strength) in Lights)
@@ -192,23 +215,22 @@ internal sealed class PreviewStage : IPreviewStage
         return thing;
     }
 
-    /// <summary>A soft blue light behind the performer, so that dark clothes stand out. It goes with the camera and is drawn before everything else.</summary>
-    private void AddBackdrop(Transform camera)
+    /// <param name="layer">Those with a higher number are over the others. The performer is over all of them.</param>
+    private void Paint(Transform on, Shape shape, Vector3 place, Quaternion turn, Vector2 size, Color color, int layer)
     {
-        _backdropShape = new Mesh { name = "Stage Hero backdrop" };
-        _backdropShape.vertices = new[] { new Vector3(-0.5f, -0.5f), new Vector3(-0.5f, 0.5f), new Vector3(0.5f, 0.5f), new Vector3(0.5f, -0.5f) };
-        _backdropShape.uv = new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) };
-        _backdropShape.colors = Enumerable.Repeat(Color.white, 4).ToArray();
-        _backdropShape.triangles = new[] { 0, 1, 2, 0, 2, 3 };
-        _backdrop = new Material(Graphic.defaultGraphicMaterial) { name = "Stage Hero backdrop", renderQueue = 1000, mainTexture = Shapes.Get(Look.Shape.Glow)!.texture, color = new Color(0.16f, 0.27f, 0.46f, 0.8f) };
+        var thing = new GameObject($"{shape}");
+        thing.transform.SetParent(on, false);
+        thing.transform.localPosition = place;
+        thing.transform.localRotation = turn;
+        thing.transform.localScale = new Vector3(size.x, size.y, 1f);
+        thing.AddComponent<MeshFilter>().sharedMesh = _square;
+        thing.AddComponent<MeshRenderer>().sharedMaterial = Keep(new Material(Graphic.defaultGraphicMaterial) { name = $"Stage Hero {shape}", renderQueue = 1000 + layer, mainTexture = Shapes.Get(shape)!.texture, color = color });
+    }
 
-        var thing = new GameObject("Backdrop");
-        thing.transform.SetParent(camera, false);
-        thing.transform.localPosition = new Vector3(0f, 0f, BackdropDistance);
-        var height = 2f * BackdropDistance * (float)Math.Tan(Angle / 2f * Mathf.Deg2Rad);
-        thing.transform.localScale = new Vector3(1.6f * height * Shape, 1.3f * height, 1f);
-        thing.AddComponent<MeshFilter>().sharedMesh = _backdropShape;
-        thing.AddComponent<MeshRenderer>().sharedMaterial = _backdrop;
+    private T Keep<T>(T made) where T : Object
+    {
+        _made.Add(made);
+        return made;
     }
 
     /// <summary>The game draws its text and buttons with a renderer that has no effects and leaves out no layer. The usual one is made for a whole stage.</summary>
@@ -237,22 +259,44 @@ internal sealed class PreviewStage : IPreviewStage
         foreach (var part in _parts)
         {
             if (part == null || !part.enabled || !part.gameObject.activeInHierarchy) continue;
-            var room = part.bounds;
+            var room = RoomOf(part);
             all = all.With(new PreviewFrame(room.min.x - Place.x, room.max.x - Place.x, room.max.y - Place.y));
         }
 
         return all;
     }
 
+    /// <summary>For something that bends, the game only knows how much room it could take at most. That can be a fifth too much, so this works out the pose of now.</summary>
+    private Bounds RoomOf(Renderer part)
+    {
+        if (!_canPose || part.TryCast<SkinnedMeshRenderer>() is not { } skin) return part.bounds;
+        try
+        {
+            skin.BakeMesh(_pose, true);
+            _pose!.RecalculateBounds();
+            var (room, place) = (_pose.bounds, skin.transform.localToWorldMatrix);
+            if (_pose.vertexCount == 0 || room.size == Vector3.zero) throw new InvalidOperationException($"'{part.name}' has no shape.");
+            var (whole, half) = (new Bounds(place.MultiplyPoint3x4(room.center), Vector3.zero), room.extents);
+            for (var corner = 0; corner < 8; corner++) whole.Encapsulate(place.MultiplyPoint3x4(room.center + new Vector3((corner & 1) == 0 ? half.x : -half.x, (corner & 2) == 0 ? half.y : -half.y, (corner & 4) == 0 ? half.z : -half.z)));
+            return whole;
+        }
+        catch (Exception error)
+        {
+            _canPose = false;
+            Plugin.Logger.LogWarning($"Preview: people are a little smaller than they could be, because their pose cannot be measured. {error.Message}");
+            return part.bounds;
+        }
+    }
+
     /// <param name="turn">How far the camera has gone around the performer, in degrees.</param>
     /// <param name="speed">How much of the way to go, from 0 to 1.</param>
     private void Aim(PreviewFrame frame, float turn, float speed)
     {
-        _shownHeight = Mathf.Lerp(_shownHeight, frame.Height(Shape), speed);
+        _shownHeight = Mathf.Lerp(_shownHeight, frame.Height(Wide), speed);
         _shownMiddle = Mathf.Lerp(_shownMiddle, frame.Middle, speed);
         var distance = _shownHeight / 2f / (float)Math.Tan(Angle / 2f * Mathf.Deg2Rad);
-        var middle = Place + new Vector3(_shownMiddle, _shownHeight * (frame.MiddleHeight(Shape) / frame.Height(Shape)), 0f);
-        var way = Quaternion.Euler(0f, turn, 0f) * Vector3.forward;
+        var middle = Place + new Vector3(_shownMiddle, PreviewFrame.MiddleHeight(_shownHeight), 0f);
+        var way = Quaternion.Euler(-Tilt, turn, 0f) * Vector3.forward;
         _camera!.transform.SetPositionAndRotation(middle + way * distance, Quaternion.LookRotation(-way));
     }
 
@@ -260,7 +304,7 @@ internal sealed class PreviewStage : IPreviewStage
     private void Describe(PreviewFrame frame)
     {
         var parts = _parts.Where(part => part != null).ToList();
-        Plugin.Logger.LogInfo(FormattableString.Invariant($"Preview: '{_name}' is {frame.Top:0.00} m high and goes from {frame.Left:0.00} to {frame.Right:0.00}, the window shows {frame.Height(Shape):0.00} m. ") +
+        Plugin.Logger.LogInfo(FormattableString.Invariant($"Preview: '{_name}' is {frame.Top:0.00} m high and goes from {frame.Left:0.00} to {frame.Right:0.00}, the window shows {frame.Height(Wide):0.00} m. ") +
             $"{parts.Count} parts, layers {List(parts.Select(part => $"{part.gameObject.layer}"))}, light layers {List(parts.Select(part => $"{part.renderingLayerMask}"))}, shaders {List(parts.Where(part => part.sharedMaterial != null).Select(part => part.sharedMaterial.shader.name))}.");
 
         static string List(IEnumerable<string> all) => string.Join(" and ", all.Distinct());
