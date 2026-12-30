@@ -44,7 +44,7 @@ You play all of them from the main menu, with your guitar from start to finish, 
 
 | Beat the boss, take the guitar | Play it your way |
 |---|---|
-| ![The shop page: the guitars of all seven bosses are trophies, and the diamond star turns in the window. The tip jar has 5,100 dollars](docs/images/shop.jpg) | ![A song during Stage Power, with a lane like a gold record, notes with the grooves of vinyl, and blue fire over the lane](docs/images/looks.jpg) |
+| ![The shop page: the guitars of all seven bosses are trophies, and a skateboard with strings turns in the window. The tip jar has 5,100 dollars](docs/images/shop.jpg) | ![A song during Stage Power, with a lane like a gold record, notes with the grooves of vinyl, and blue fire over the lane](docs/images/looks.jpg) |
 
 Just want to play? **Setlists** gives you a random song, a random set, or your own list of songs in a row, and there your scores count as always.
 
