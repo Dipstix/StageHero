@@ -111,6 +111,8 @@ internal sealed class ShowdownView
             _sheet.Fill(lit, new Color(1f, 1f, 1f, 0.35f * (1f - age / MoveSeconds)));
         }
 
+        if (rules.Stand is { } stand) DuelView.DrawStand(_sheet, meter, stand, you.IsLeft);
+
         // Nearly out: the whole plate beats red.
         if (rules.Crowd < 0.2)
         {

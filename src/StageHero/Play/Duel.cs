@@ -154,7 +154,7 @@ public sealed record Shot(Attack? Attack, bool ByPlayer, double At);
 /// <summary>
 /// The rules of a boss battle in Guitar Hero III, with its numbers. Both play their half of the song. A battle phrase gives
 /// an attack, up to three can wait, and tilting the guitar or the Stage Power button sends the newest one off. Whoever's
-/// rock meter is empty has lost. If both are still standing near the end of the song, the boss wins with Death Drain.
+/// rock meter is empty has lost, but the player gets a <see cref="LastStand"/> first. If both are still standing near the end of the song, the boss wins with Death Drain.
 /// </summary>
 public sealed class Duel
 {
@@ -164,12 +164,16 @@ public sealed class Duel
     private const double LastCall = 30;
     private const double BossWaits = 100 / 60.0;
     private const double DrainPace = 0.1;
+    private const double BackTo = 0.35; // just out of the red
     private const double LongestRewind = 3; // after a pause the game goes back 2.5 seconds
 
     private static readonly ByLevel PlayerGain = new(0.0145, 0.01, 0.00875, 0.0075);
     private static readonly ByLevel PlayerLoss = new(0.02, 0.01, 0.01335, 0.0187);
-    private static readonly ByLevel Taps = new(6, 8, 10, 12);
-    private static readonly ByLevel Pushes = new(3, 4, 5, 6);
+    // The player needs half as many as in the original. The boss still needs all of them, or the player's attacks would do less.
+    private static readonly ByLevel PlayerTaps = new(3, 4, 5, 6);
+    private static readonly ByLevel PlayerPushes = new(2, 2, 3, 3);
+    private static readonly ByLevel BossTaps = new(6, 8, 10, 12);
+    private static readonly ByLevel BossPushes = new(3, 4, 5, 6);
 
     private readonly Rival _boss;
     private readonly Level _level;
@@ -182,6 +186,8 @@ public sealed class Duel
     private double _bossTapsAt;
     private double _bossPushesAt;
     private Call? _warning;
+    private bool _mayStand = true;
+    private double _calmUntil = double.NegativeInfinity;
 
     public Duel(Rival boss, Level level, int seed)
     {
@@ -199,6 +205,9 @@ public sealed class Duel
     public Call? Call { get; private set; }
 
     public Shot? LastShot { get; private set; }
+
+    /// <summary>The player's rock meter is empty, and this is their way back.</summary>
+    public LastStand? Stand { get; private set; }
 
     /// <summary>A battle can be over halfway through the song, so its stars are for how much of the rock meter is left.</summary>
     public int Stars => Player.Health switch { > 0.9 => 5, > 0.5 => 4, _ => 3 };
@@ -260,7 +269,7 @@ public sealed class Duel
 
         _last = now;
         var isDraining = now.Time >= _boss.DrainAt;
-        Play(Player, last.Player, now.Player, PlayerGain[_level], PlayerLoss[_level], now.Time);
+        if (Stand is null) Play(Player, last.Player, now.Player, PlayerGain[_level], PlayerLoss[_level], now.Time);
         Play(Rival, last.Rival, now.Rival, _boss.Gain[_level], _boss.Loss[_level], now.Time);
 
         for (var i = last.Player.Phrases; i < now.Player.Phrases; i++) Win(Player, now.Time);
@@ -276,7 +285,7 @@ public sealed class Duel
 
         if (_wantsToFire && !isDraining) Fire(Player, Rival, now);
         _wantsToFire = false;
-        while (!isDraining && (Rival.Held.Count > 1 || (Rival.Held.Count == 1 && now.Time >= _bossFiresAt))) Fire(Rival, Player, now);
+        while (!isDraining && Stand is null && now.Time >= _calmUntil && (Rival.Held.Count > 1 || (Rival.Held.Count == 1 && now.Time >= _bossFiresAt))) Fire(Rival, Player, now);
 
         if (_warning is null && !isDraining && RemainingAt(now.Time) <= LastCall)
         {
@@ -285,8 +294,15 @@ public sealed class Duel
         }
 
         if (isDraining) DrainAll(now.Time, now.Time - last.Time);
-        if (Player.Health <= 0) End(DuelResult.Lost, now.Time);
+        if (Stand is { } stand && !isDraining)
+        {
+            if (Rival.Health <= 0) End(DuelResult.Won, now.Time);
+            else if (stand.Follow(now.Player.Hit - last.Player.Hit, SlipsBetween(last.Player, now.Player), now.Time) is { } isUp) EndStand(isUp, now.Time);
+        }
+        else if (Player.Health <= 0 && _mayStand && !isDraining && Rival.Health > 0) BeginStand(now.Time);
+        else if (Player.Health <= 0) End(DuelResult.Lost, now.Time);
         else if (Rival.Health <= 0) End(DuelResult.Won, now.Time);
+        else _mayStand |= Player.Health >= LastStand.EarnedAt;
     }
 
     /// <summary>Whether the boss gets the next note wrong. They only do that under attack. Ask once for each note.</summary>
@@ -335,9 +351,35 @@ public sealed class Duel
         };
     }
 
+    /// <summary>They get their frets back at once. Notes that an attack has already changed stay as they are.</summary>
+    private void BeginStand(double time)
+    {
+        _mayStand = false;
+        Player.Health = 0;
+        Player.Clear();
+        Stand = new LastStand(_level, time);
+        Say("Last stand!", false, time, CallSound.Crowd, Stand.Rule);
+    }
+
+    private void EndStand(bool isUp, double time)
+    {
+        if (!isUp)
+        {
+            End(DuelResult.Lost, time);
+            return;
+        }
+
+        Stand = null;
+        Player.Health = BackTo;
+        _calmUntil = time + LastStand.CalmSeconds;
+        Say("You're back!", true, time, CallSound.Crowd);
+    }
+
+    private static int SlipsBetween(Tally before, Tally after) => Math.Max(0, after.Missed - before.Missed) + Math.Max(0, after.Stray - before.Stray);
+
     private void Play(Duellist who, Tally before, Tally after, double gain, double loss, double time)
     {
-        var slips = Math.Max(0, after.Missed - before.Missed) + Math.Max(0, after.Stray - before.Stray);
+        var slips = SlipsBetween(before, after);
         who.Health = Math.Min(1, who.Health + Math.Max(0, after.Hit - before.Hit) * gain * Weight(who));
         for (var i = 0; i < slips && !IsSpared(who, time); i++) who.Health -= loss * Weight(who);
     }
@@ -371,8 +413,8 @@ public sealed class Duel
         var start = now.Time + (attack is Attack.DoubleNotes or Attack.DifficultyUp ? Math.Max(BoltSeconds, now.Lead) : BoltSeconds);
         at.Hit(attack switch
         {
-            Attack.BrokenString => new Strike(attack, now.Time, start, double.PositiveInfinity, LaneToBreak(at), (int)Taps[_level]),
-            Attack.WhammyBar => new Strike(attack, now.Time, start, double.PositiveInfinity, Left: (int)Pushes[_level]),
+            Attack.BrokenString => new Strike(attack, now.Time, start, double.PositiveInfinity, LaneToBreak(at), (int)(byPlayer ? BossTaps : PlayerTaps)[_level]),
+            Attack.WhammyBar => new Strike(attack, now.Time, start, double.PositiveInfinity, Left: (int)(byPlayer ? BossPushes : PlayerPushes)[_level]),
             Attack.AmpOverload => new Strike(attack, now.Time, start, start + 7.5),
             _ => new Strike(attack, now.Time, start, start + 5),
         });
@@ -428,6 +470,7 @@ public sealed class Duel
     private void End(DuelResult result, double time)
     {
         Result = result;
+        Stand = null;
         Player.Health = Math.Max(0, Player.Health);
         Rival.Health = Math.Max(0, Rival.Health);
         Say(result == DuelResult.Won ? "You rock!" : $"{_boss.Name} rocks!", result == DuelResult.Won, time);

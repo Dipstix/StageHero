@@ -198,7 +198,7 @@ You and the boss play the same song, side by side, for one crowd. The bar at the
 
 - Every mistake sends a part of the crowd to the other side. **Have more than half of it at the last note, and you win.**
 - Every Stage Power phrase you finish **loads an attack**, up to three. Tilt, or press Stage Power, to send one whenever you like: dead frets, a broken string or a flipped highway for the boss.
-- Lose the whole crowd and you are out at once. There is no penalty: just try again.
+- Lose the whole crowd and you get a **last stand**: hit a few notes, and you are back in it. Miss too many, and the boss wins. There is no penalty: just try again.
 - **They attack you too**, about every 25 seconds: a flipped highway, flickering notes or dead frets. You get a warning first.
 - In the last 30 seconds every mistake counts triple, on both sides.
 
