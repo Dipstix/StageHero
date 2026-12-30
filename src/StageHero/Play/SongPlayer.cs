@@ -116,6 +116,9 @@ internal sealed class SongPlayer
     /// <summary>Takes away what is left of the boss that the player was on stage, or null if the game does not let them be one.</summary>
     public Action? ClearPlayersBoss { get; set; }
 
+    /// <summary>The same for the guitar of a boss that the player had.</summary>
+    public Action? ClearPlayersGuitar { get; set; }
+
     /// <summary>What the highways look like, or null if that is always the game's own.</summary>
     public LanesOnStage? Lanes { get; set; }
 
@@ -206,6 +209,7 @@ internal sealed class SongPlayer
             TryShow(BeginAsUsual);
             Want(null);
             ClearPlayersBoss?.Invoke();
+            ClearPlayersGuitar?.Invoke();
             Lanes?.Clear();
         }
 

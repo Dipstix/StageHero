@@ -65,6 +65,8 @@ internal static class GameHooks
         catch (Exception error) { Plugin.Logger.LogError($"You cannot pick a character for a campaign, because that does not fit this version of the game. {error}"); }
         try { HookBossAsPlayer(player); }
         catch (Exception error) { Plugin.Logger.LogError($"You cannot pick a boss that you have beaten, because that does not fit this version of the game. {error}"); }
+        try { HookGuitar(player); }
+        catch (Exception error) { Plugin.Logger.LogError($"You cannot play the guitar of a boss, because that does not fit this version of the game. {error}"); }
     }
 
     /// <summary>On its own, so that a part of the game that it needs is only looked for in here.</summary>
@@ -78,6 +80,10 @@ internal static class GameHooks
     /// <inheritdoc cref="HookFigures"/>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void HookBossAsPlayer(SongPlayer player) => Characters.BossAsPlayer.Apply(player);
+
+    /// <inheritdoc cref="HookFigures"/>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void HookGuitar(SongPlayer player) => Characters.GuitarOnStage.Apply(player);
 
     private static void HookBattles(SongPlayer player)
     {

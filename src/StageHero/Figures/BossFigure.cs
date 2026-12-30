@@ -1,7 +1,4 @@
-using System.Runtime.InteropServices;
-using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using RebirthClient.Common.Cosmetics.Templates;
-using StageHero.Look;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -15,37 +12,10 @@ namespace StageHero.Figures;
 /// <remarks>Everything that can go wrong comes before <see cref="PutOn"/>, which is the first to change the performer.</remarks>
 internal sealed class BossFigure
 {
-    /// <summary>What a model calls the instrument. For us that is one more bone.</summary>
-    private const string Guitar = "Guitar";
-
-    /// <summary>The shader of most of the game's people. A few have a simpler one, without glow and with other pictures.</summary>
-    private const string FullShader = "Art/Character_Advanced";
-
-    /// <summary>What the stage lights for performers shine on. A few of the game's people are not in it, and stand in the dark.</summary>
-    private const uint LitAsPerformer = 8;
-
-    /// <summary>How the light falls on a boss, with the numbers of most of the game's people, except for the brightness. Some have others, and a boss must look the same in place of anyone.</summary>
-    private static readonly (string Name, float Value)[] Light =
-    {
-        ("_highlight1", 8), ("_stylized_light", 3.86f), ("_Stylized_light_contol", 3), ("_Stylized_lighting_Opacity", 0.81f),
-        ("_AO_Amount", 0.71f), ("_AO_Power", 0), ("_Shading_amount", 4.54f), ("_Shading_offset", -0.134f),
-        ("_saturation_boost", 0.9f), ("_BaseC_brightness_adjust", 0.95f), ("_ToonSpec_thickness", 0.152f), ("_ToonSpec_Hardness", 0.281f),
-        ("_SSS_Depth", 0.537f), ("_SSS_Transmission", 0.964f), ("_SSS_intensity", 0.075f), ("_SSS_contrast", 1.017f),
-        ("_Eye_spec", 0.09f), ("_Hair_gloss", 13.86f), ("_Hair_spec", 0.05f),
-        ("_Emissive_amount", 1.8f), // the game's people have 0.66, which is not enough for a lamp on a lit stage
-        ("_Emissive_Enable", 1), // only the simpler shader has this one
-    };
-
-    private static readonly (string Name, Vector4 Value)[] LightVectors =
-    {
-        ("_Shading_tint", new Vector4(0.896f, 0.896f, 0.896f, 1)), ("_Highlight_light_color", new Vector4(0.941f, 0.939f, 1, 1)),
-        ("_Highlight_1_direction", new Vector4(1.95f, -2.68f, 5.06f)), ("_SSS_light_direction", new Vector4(0.73f, 1.62f, 0.28f)),
-    };
-
     /// <summary>How many there are now, for the log. More than two during a song, or any after it, would be a mistake.</summary>
     public static int Count { get; private set; }
 
-    private readonly List<Object> _made = new();
+    private readonly FigureMaker _maker = new();
     private readonly string _name;
     private readonly Transform _performer;
     private readonly List<SkinnedMeshRenderer> _skins;
@@ -85,9 +55,9 @@ internal sealed class BossFigure
 
         // The people of the game are in one piece or in several. The main one is the piece with the most of our bones.
         var pieces = _skins.OrderByDescending(skin => skin.bones.Count(bone => bone != null && model.Bones.Contains(bone.name))).ThenByDescending(skin => skin.sharedMesh.vertexCount).ToList();
-        _body = pieces.FirstOrDefault(skin => !IsShadow(skin)) ?? throw new InvalidOperationException($"The performer has no body for '{_name}'.");
+        _body = pieces.FirstOrDefault(skin => !FigureMaker.IsShadow(skin)) ?? throw new InvalidOperationException($"The performer has no body for '{_name}'.");
         (_bones, _atRest) = BonesOf(pieces.Prepend(_body).ToList(), model, performer, _instrument.transform);
-        _shadow = pieces.FirstOrDefault(IsShadow);
+        _shadow = pieces.FirstOrDefault(FigureMaker.IsShadow);
         (_isThere, Count) = (true, Count + 1);
         _times.Add("bones", watch);
     }
@@ -126,12 +96,9 @@ internal sealed class BossFigure
     /// <summary>Takes away all that is left of this boss.</summary>
     public void Clear()
     {
-        foreach (var old in _made.Where(old => old != null)) Object.Destroy(old);
-        _made.Clear();
+        _maker.Clear();
         if (_isThere) (_isThere, Count) = (false, Count - 1);
     }
-
-    private static bool IsShadow(Renderer renderer) => renderer.sharedMaterial != null && renderer.sharedMaterial.shader.name.Contains("Shadow", StringComparison.Ordinal);
 
     /// <summary>The bones that a model needs, and for each of them, from the axes of the first piece of the performer to those of the bone while they are at rest.</summary>
     private static (Transform[] Bones, System.Numerics.Matrix4x4[] AtRest) BonesOf(IReadOnlyList<SkinnedMeshRenderer> pieces, FigureModel model, Transform performer, Transform instrument)
@@ -145,8 +112,8 @@ internal sealed class BossFigure
             return known;
         }));
 
-        var bones = model.Bones.Select(name => name == Guitar ? instrument : things[name].FirstOrDefault() ?? throw new InvalidOperationException($"The performer has no {name}.")).ToArray();
-        return (bones, model.Bones.Select((name, i) => name == Guitar ? System.Numerics.Matrix4x4.Identity : atRest[i]).ToArray());
+        var bones = model.Bones.Select(name => name == FigureModel.Guitar ? instrument : things[name].FirstOrDefault() ?? throw new InvalidOperationException($"The performer has no {name}.")).ToArray();
+        return (bones, model.Bones.Select((name, i) => name == FigureModel.Guitar ? System.Numerics.Matrix4x4.Identity : atRest[i]).ToArray());
     }
 
     // Unity has the columns where System.Numerics has the rows.
@@ -160,13 +127,13 @@ internal sealed class BossFigure
         var shape = times.Of("shape", () => FigureShape.Of(files.Model, atRest));
         yield return "shape";
 
-        var mesh = Keep(new Mesh { name = $"Stage Hero {files.Name}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 });
+        var mesh = _maker.Keep(new Mesh { name = $"Stage Hero {files.Name}", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 });
         times.Of("mesh", () =>
         {
-            mesh.vertices = ForGame<System.Numerics.Vector3, Vector3>(shape.Places);
-            mesh.normals = ForGame<System.Numerics.Vector3, Vector3>(shape.Normals);
-            mesh.uv = ForGame<System.Numerics.Vector2, Vector2>(files.Model.TexturePlaces.Select(place => new System.Numerics.Vector2(place.U, place.V)).ToArray());
-            mesh.boneWeights = ForGame<BoneHolds, BoneWeight>(shape.Holds);
+            mesh.vertices = FigureMaker.ForGame<System.Numerics.Vector3, Vector3>(shape.Places);
+            mesh.normals = FigureMaker.ForGame<System.Numerics.Vector3, Vector3>(shape.Normals);
+            mesh.uv = FigureMaker.ForGame<System.Numerics.Vector2, Vector2>(files.Model.TexturePlaces.Select(place => new System.Numerics.Vector2(place.U, place.V)).ToArray());
+            mesh.boneWeights = FigureMaker.ForGame<BoneHolds, BoneWeight>(shape.Holds);
             mesh.bindposes = atRest.Select(Turned).ToArray();
             mesh.triangles = files.Model.Corners;
         });
@@ -179,23 +146,15 @@ internal sealed class BossFigure
         });
         yield return "tangents";
 
-        var look = times.Of("material", () => Paint(files.Name, _body.sharedMaterial));
+        var look = times.Of("material", () => _maker.Paint(files.Name, _body.sharedMaterial));
         yield return "material";
         foreach (var texture in files.Textures)
         {
-            times.Of(texture.Kind, () => look.SetTexture(texture.Property, TextureOf(files.Name, texture)));
+            times.Of(texture.Kind, () => look.SetTexture(texture.Property, _maker.TextureOf(files.Name, texture)));
             yield return texture.Kind;
         }
 
         done((mesh, look));
-    }
-
-    /// <summary>A whole list at once, for two types that are the same numbers in the same order.</summary>
-    private static Il2CppStructArray<TGame> ForGame<TOurs, TGame>(TOurs[] ours) where TOurs : struct where TGame : unmanaged
-    {
-        var all = new Il2CppStructArray<TGame>(ours.Length);
-        MemoryMarshal.Cast<TOurs, TGame>(ours).CopyTo(all.AsSpan());
-        return all;
     }
 
     private static SkinnedMeshRenderer Hang(Mesh mesh, Transform[] bones, SkinnedMeshRenderer like, Material material)
@@ -210,58 +169,18 @@ internal sealed class BossFigure
         skin.sharedMaterial = material;
         skin.updateWhenOffscreen = true; // works out by itself how much room it takes
         skin.shadowCastingMode = like.shadowCastingMode;
-        skin.renderingLayerMask = IsShadow(like) ? like.renderingLayerMask : LitAsPerformer;
+        skin.renderingLayerMask = FigureMaker.IsShadow(like) ? like.renderingLayerMask : FigureMaker.LitAsPerformer;
         return skin;
     }
 
     /// <summary>Whether it is their set.</summary>
-    public bool Brought(Renderer part) => _made.Any(thing => thing != null && thing.Pointer == part.gameObject.Pointer);
+    public bool Brought(Renderer part) => _maker.HasMade(part.gameObject);
 
     /// <summary>A set does not walk around with the performer.</summary>
     private void PutBehind(Mesh set, Renderer like, Material material)
     {
-        var thing = Keep(new GameObject(set.name) { layer = like.gameObject.layer });
-        thing.transform.SetParent(_performer.parent, false);
-        thing.transform.SetPositionAndRotation(_performer.position, _performer.rotation);
-        thing.AddComponent<MeshFilter>().sharedMesh = set;
-        var renderer = thing.AddComponent<MeshRenderer>();
-        renderer.sharedMaterial = material;
-        renderer.shadowCastingMode = like.shadowCastingMode;
-        renderer.renderingLayerMask = IsShadow(like) ? like.renderingLayerMask : LitAsPerformer;
-    }
-
-    /// <summary>The game's own material, still without our textures, so that it is lit like everyone else on the stage.</summary>
-    private Material Paint(string name, Material like)
-    {
-        var material = Keep(new Material(like) { name = $"Stage Hero {name}" });
-        if (material.shader.name != FullShader)
-        {
-            if (Resources.FindObjectsOfTypeAll<Shader>().FirstOrDefault(shader => shader.name == FullShader) is { } full) material.shader = full;
-            else Plugin.Logger.LogWarning($"The shader '{FullShader}' is not there, so '{name}' looks a little different.");
-        }
-
-        foreach (var (number, value) in Light) if (material.HasProperty(number)) material.SetFloat(number, value);
-        foreach (var (vector, value) in LightVectors) if (material.HasProperty(vector)) material.SetVector(vector, value);
-        return material;
-    }
-
-    private Texture2D TextureOf(string name, BossTexture file)
-    {
-        Texture2D? texture = null;
-        if (file.Pixels is { } pixels)
-        {
-            try { texture = Pictures.From(pixels, file.IsColor); }
-            catch (Exception error) { Plugin.Logger.LogWarning($"The game has to unpack '{file.Kind}' of '{name}' itself, which takes longer. {error.Message}"); }
-        }
-
-        texture = Keep(texture ?? Pictures.Read(file.File, file.IsColor, withSmaller: true) ?? throw new InvalidDataException($"The game cannot read the texture '{file.Kind}' of '{name}'."));
-        texture.anisoLevel = 4;
-        return texture;
-    }
-
-    private T Keep<T>(T made) where T : Object
-    {
-        _made.Add(made);
-        return made;
+        var thing = _maker.Place(set, like, material);
+        thing.SetParent(_performer.parent, false);
+        thing.SetPositionAndRotation(_performer.position, _performer.rotation);
     }
 }
