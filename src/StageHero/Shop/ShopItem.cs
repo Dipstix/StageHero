@@ -12,6 +12,7 @@ public sealed record ShopKind(string Id, string Name, string Usual, string Witho
 /// <param name="About">One line about it.</param>
 /// <param name="Price">In dollars. A trophy has none.</param>
 /// <param name="Boss">The Id of the boss that it is a trophy of, or null if it is for sale.</param>
-public sealed record ShopItem(string Id, string Kind, string Name, string About, int Price, string? Boss = null);
+/// <param name="Sold">What the shop says when the player buys it.</param>
+public sealed record ShopItem(string Id, string Kind, string Name, string About, int Price, string? Boss = null, string? Sold = null);
 
 public enum ItemState { Locked, TooDear, ForSale, Owned, Worn }

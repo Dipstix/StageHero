@@ -4,6 +4,7 @@ using StageHero.Careers;
 using StageHero.Looks;
 using StageHero.Play;
 using StageHero.Songs;
+using StageHero.Updates;
 using UnityEngine.InputSystem;
 
 namespace StageHero;
@@ -40,6 +41,9 @@ public sealed class Plugin : BasePlugin
         var showScenes = Config.Bind(
             "Story", "ShowScenes", true,
             "Show each new scene of The Last Signal's story when you get to it. Set this to false to go straight to the songs. You can still read the scenes with orange and yellow.").Value;
+        var storySounds = Config.Bind(
+            "Story", "StorySounds", true,
+            "The scenes of the story have sounds of their own, such as rain, a van and gulls. Set this to false for scenes with only the music.").Value;
         var panelKey = new Hotkey(Config.Bind(
             "Guitar panel", "ToggleKey", Key.F8,
             "Keyboard key that shows or hides the guitar test. None means no key.").Value);
@@ -53,9 +57,19 @@ public sealed class Plugin : BasePlugin
             "Tweaks", "SteadyFrets", true,
             "Frets that are held down stay lit and down, instead of jumping up with each strum and hit.").Value;
 
+        var moves = Config.Bind(
+            "Looks", "MovingPictures", true,
+            "The pictures behind the pages and in the story move slowly, and the lists step back for them now and then. Set this to false for pictures that stand still and lists that stay.").Value;
         var pulses = Config.Bind(
             "Looks", "PulsingLane", true,
-            "With some looks your highway slowly pulses while Stage Power is on, never more than three times in two seconds. Set this to false for a light that stays as it is.").Value;
+            "Some looks from the shop pulse with the song, and have lightning and waves of light when Stage Power starts, but never more than two flashes a second. Set this to false to keep them calm and slow. Then the clock and the crowd at the end of a boss battle do not beat either.").Value;
+        var simpleLooks = Look.Effects.AreSimple(Config.Bind(
+            "Looks", "Effects", Look.EffectWork.Auto,
+            "How much the looks from the shop may do on your graphics card. Auto does less if the game gets slow. Full never does, and Simple always does.").Value);
+
+        var updates = Config.Bind(
+            "Updates", "Check", true,
+            "Ask GitHub once a day, after the game has started, whether there is a newer Stage Hero, and say so on its first page. It sends nothing about you, your PC, your version or your songs, but GitHub sees your IP address, as with any visit. It never downloads or changes anything. Set this to false to never ask.");
 
         // Away from the game folder, so that removing the mod or the game does not take the player's career with it.
         var saves = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "StageHero");
@@ -72,10 +86,11 @@ public sealed class Plugin : BasePlugin
 
         try
         {
-            var player = new SongPlayer { Lanes = new LanesOnStage(pulses) };
+            var player = new SongPlayer { Lanes = new LanesOnStage(pulses, simpleLooks) };
             GameHooks.Apply(player);
             GameHooks.Keys = new[] { listKey, panelKey };
-            parts.AddCareers(player, new SongListPanel(library, player, listKey, guitarTest, notice, saves, keepsNotes: !bossesChangeNotes, showScenes, pulses), playPreviews);
+            parts.AddCareers(player, new SongListPanel(library, player, listKey, guitarTest, notice, saves, keepsNotes: !bossesChangeNotes, showScenes, pulses, simpleLooks, moves), playPreviews, storySounds, pulses);
+            parts.List!.Updates = new UpdatePanel(new UpdateSetting(() => updates.Value, () => updates.Value = false), saves, notice);
         }
         catch (Exception error)
         {

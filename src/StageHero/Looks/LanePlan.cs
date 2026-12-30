@@ -15,6 +15,9 @@ public sealed record LanePlan(Look? Player, Look? Boss, Look? Power, Look? Notes
     /// <summary>The pictures that are needed for it.</summary>
     public IEnumerable<string> Pictures => new[] { Player, Boss, Notes }.OfType<Look>().Select(look => look.Id).Distinct();
 
+    /// <summary>What the graphics card needs for the player's side of it. A boss has only pictures.</summary>
+    public IEnumerable<string> Effects => new[] { Player, Power, Notes }.OfType<Look>().SelectMany(look => look.Effects);
+
     /// <param name="boss">Who is on stage against the player, by the name of their files, or null for nobody. Bosses play on the lane that they are the owner of.</param>
     /// <param name="isOnline">The player is in an online room, where everything stays as the game has it.</param>
     public static LanePlan For(Worn worn, string? boss, bool isOnline) => isOnline ? Nothing : new(

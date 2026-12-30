@@ -134,8 +134,8 @@ public class LookWindowTests
     }
 
     [Theory]
-    [InlineData(LookKind.Lane, "new", "notes", null)]
-    [InlineData(LookKind.Notes, "lane", "new", null)]
+    [InlineData(LookKind.Lane, "new", "notes", "power")]
+    [InlineData(LookKind.Notes, "lane", "new", "power")]
     [InlineData(LookKind.Power, "lane", "notes", "new")]
     public void The_selected_look_is_shown_with_what_the_player_wears(LookKind kind, string lane, string notes, string? power) =>
         Assert.Equal(new LookScene("new", lane, notes, power), LookScene.For(new Looks.Look("new", kind, "New", ""), new Worn("lane", "notes", "power")));
@@ -200,7 +200,7 @@ public class LookWindowTests
     public void The_real_looks_have_art_that_is_the_same_as_on_the_highway()
     {
         var arts = new LookArts(pulses: true, (_, _) => throw new InvalidOperationException());
-        Assert.All(LookCatalogue.Ready, look => Assert.NotNull(arts.Of(look.Id)));
+        Assert.All(LookCatalogue.Ready, look => Assert.True(look.Effects.Count > 0 || arts.Of(look.Id) is not null));
         Assert.Null(arts.Of("notes.unknown"));
 
         var (floor, whole) = (arts.Of("lane.garage")!.Floor!(), LaneArt.Draw("lane.garage"));

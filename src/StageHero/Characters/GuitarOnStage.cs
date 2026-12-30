@@ -17,6 +17,11 @@ internal static class GuitarOnStage
     private static SongPlayer? _player;
     private static BossGuitar? _guitar;
 
+    /// <summary>The player wants the guitar of a boss in the next song.</summary>
+    public static bool IsWanted => Wanted is not null;
+
+    private static GuitarFit? Wanted => GuitarFit.Find(Environment.GetEnvironmentVariable(Variable)) ?? GuitarFit.Find(_player?.WornGuitar());
+
     /// <summary>Throws if the game no longer has what this needs.</summary>
     public static void Apply(SongPlayer player)
     {
@@ -31,7 +36,7 @@ internal static class GuitarOnStage
     private static void AfterPerformer(GuitaristPerformerTemplate __instance)
     {
         if (_player is not { Active: true, Profile: { } profile } || _player.Cast is { Pick.Boss: not null }) return;
-        if ((GuitarFit.Find(Environment.GetEnvironmentVariable(Variable)) ?? GuitarFit.Find(_player.WornGuitar())) is not { } fit) return;
+        if (Wanted is not { } fit) return;
         try
         {
             if (__instance.GetComponent<PersonaProfileReference>()?.Profile?.Pointer != profile.Pointer) return;

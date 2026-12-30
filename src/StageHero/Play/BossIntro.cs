@@ -8,10 +8,11 @@ namespace StageHero.Play;
 /// <param name="Trick">What the boss does, for the sound that goes with it.</param>
 public sealed record IntroCard(string Place, string Boss, string Line, string RuleName, string Rule, Trick? Trick = null)
 {
-    public static IntroCard? For(int stage, string word, StageStory story)
+    /// <param name="rematch">What the boss says to somebody they have met, or null for their first dare.</param>
+    public static IntroCard? For(int stage, string word, StageStory story, string? rematch = null)
     {
         if (story.BossName is not { } boss || (story.Contender is null && story.Rival is null)) return null;
-        var line = story.Taunt is { } taunt ? $"\"{taunt}\"" : story.About;
+        var line = (rematch ?? story.Taunt) is { } words ? BossLines.Quote(words) : story.About;
         var (name, rule) = story.Gimmick is { } gimmick ? (gimmick.Name, gimmick.Rule) : ("Guitar battle", "Stage Power phrases give attacks. Tilt to send them!");
         return new(story.Title == "" ? $"{word} {stage}" : $"{word} {stage}: {story.Title}", boss, line, name, rule, story.Gimmick?.Trick);
     }

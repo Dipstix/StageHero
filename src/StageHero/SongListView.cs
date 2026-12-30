@@ -24,6 +24,9 @@ internal sealed class SongListView
     private const float SideWidth = 688f;
     private const float Bottom = PageParts.Bottom; // of the last row
 
+    // A request is on white paper. The frets have all the other colours.
+    private static readonly Color Slip = new(0.95f, 0.95f, 0.97f), OnSlip = new(0.04f, 0.045f, 0.08f);
+
     private readonly Sheet _sheet = new("campaign", 30000);
     private object? _drawn;
     private float _left;
@@ -36,32 +39,34 @@ internal sealed class SongListView
 
     /// <summary>Shows the page. Working it out again takes a while, so that is only done if it changed, or once a second for what the game had not loaded yet.</summary>
     /// <param name="tipJar">What is in it, or null if nobody knows.</param>
-    public void Show(SongPicker picker, bool venuesAreOff, Notice notice, bool greenWorks, bool isSaved, string? tipJar, double now)
+    /// <param name="onStage">Who plays in this campaign, or null if the player cannot pick that.</param>
+    /// <param name="note">What the boss of the selected stage has sent, or null.</param>
+    public void Show(SongPicker picker, bool venuesAreOff, Notice notice, bool greenWorks, bool isSaved, string? tipJar, string? onStage, BossNote? note, double now)
     {
-        var wanted = (picker.Slot, picker.Career, picker.Venue, venuesAreOff, notice.Read(), greenWorks, isSaved, tipJar, (Screen.width, Screen.height, (long)now));
+        var wanted = (picker.Slot, picker.Career, picker.Venue, venuesAreOff, notice.Read(), greenWorks, isSaved, tipJar, onStage, note, PageParts.Seen(now));
         if (wanted.Equals(_drawn)) return;
         _drawn = wanted;
-        Draw(picker, venuesAreOff, notice, greenWorks, isSaved, tipJar);
+        Draw(picker, venuesAreOff, notice, greenWorks, isSaved, tipJar, onStage, note);
     }
 
-    private void Draw(SongPicker picker, bool venuesAreOff, Notice notice, bool greenWorks, bool isSaved, string? tipJar)
+    private void Draw(SongPicker picker, bool venuesAreOff, Notice notice, bool greenWorks, bool isSaved, string? tipJar, string? onStage, BossNote? note)
     {
-        _sheet.Begin();
+        PageParts.Begin(_sheet);
         _left = (_sheet.Width - ContentWidth) / 2f;
         var career = picker.Career;
 
-        PageParts.Background(_sheet);
         DrawTop(picker, isSaved, tipJar);
-        DrawStages(career, picker.Slot?.Stage ?? 1);
-        DrawList(picker);
+        var request = tipJar is null || !isSaved ? null : career.Requests.Current; // or nobody would pay for it
+        DrawStages(career, picker.Slot?.Stage ?? 1, request);
+        DrawList(picker, request);
         if (picker.Slot is { } slot)
         {
-            DrawStage(career, career.Stages[slot.Stage - 1]);
-            DrawSong(career, slot);
+            DrawStage(career, career.Stages[slot.Stage - 1], note);
+            DrawSong(career, slot, request);
         }
 
-        DrawChoices(picker, venuesAreOff);
-        DrawMessage(career, picker.Slot, notice, picker.CanSkip);
+        DrawChoices(picker, venuesAreOff, onStage);
+        DrawMessage(career, picker.Slot, notice, picker.CanSkip, request);
         var buttons = new List<(string, bool, Icon[])>
         {
             ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), ("Play", greenWorks && picker.Choice is not null, new[] { Icon.Green }), ("Back", true, new[] { Icon.Red }),
@@ -82,8 +87,8 @@ internal sealed class SongListView
         PageParts.Heading(_sheet, _left, career.Campaign.Name, text, isSaved ? Colors.Text : Colors.Orange, isComplete);
     }
 
-    /// <summary>The stage to play now stands out. Beaten ones have a tick and locked ones a padlock, so it does not take colour to tell.</summary>
-    private void DrawStages(Career career, int selected)
+    /// <summary>The stage to play now stands out. Beaten ones have a tick and locked ones a padlock, so it does not take colour to tell. The one with the request has a note on a white slip.</summary>
+    private void DrawStages(Career career, int selected, Request? request)
     {
         const float gap = 10f, height = 50f, y = 124f;
         var pitch = (ContentWidth + gap) / career.Stages.Count;
@@ -97,10 +102,13 @@ internal sealed class SongListView
             var icon = !open ? Icon.Lock : career.IsCleared(stage) ? Icon.Tick : (Icon?)null;
             if (icon is { } mark) _sheet.Icon(box.x + 22f, box.y + 12f, 26f, mark, open ? Color.white : Colors.Dim);
             _sheet.Text(new Rect(box.x + (icon is null ? 0f : 24f), box.y + 2f, box.width, box.height), $"{career.Campaign.StageWord} {stage.Number}".ToUpperInvariant(), Typeface.Title, 32, open ? Color.white : Colors.Faint, TextAnchor.MiddleCenter);
+            if (stage.Number != request?.Slot.Stage) continue;
+            _sheet.Fill(new Rect(box.xMax - 38f, box.y + 11f, 28f, 28f), Slip);
+            _sheet.Icon(box.xMax - 35f, box.y + 14f, 22f, Icon.Music, OnSlip);
         }
     }
 
-    private void DrawList(SongPicker picker)
+    private void DrawList(SongPicker picker, Request? request)
     {
         var last = Math.Max(0, picker.Lines.Count - Rows);
         var first = Math.Clamp(picker.Selected - Rows / 2, 0, last);
@@ -109,7 +117,7 @@ internal sealed class SongListView
             var line = picker.Lines[first + i];
             var row = new Rect(_left, Top + i * RowPitch, ListWidth, RowHeight);
             if (i == 0 || line.Slot is null) DrawTitle(picker.Career, line.Stage, row, isTop: i == 0);
-            else DrawRow(picker.Career, line.Slot, first + i == picker.Selected, row);
+            else DrawRow(picker.Career, line.Slot, first + i == picker.Selected, row, isRequest: line.Slot == request?.Slot);
         }
 
         if (last == 0) return;
@@ -141,7 +149,7 @@ internal sealed class SongListView
         _sheet.Text(new Rect(from, row.y, room, row.height), status, Typeface.Body, statusSize, open ? Colors.Text : Colors.Dim, TextAnchor.MiddleRight);
     }
 
-    private void DrawRow(Career career, Slot slot, bool selected, Rect row)
+    private void DrawRow(Career career, Slot slot, bool selected, Rect row, bool isRequest)
     {
         var locked = career.WhyLocked(slot) is not null;
         var hidden = career.IsHidden(slot);
@@ -161,9 +169,17 @@ internal sealed class SongListView
         if (hidden) _sheet.Text(new Rect(row.x + 104f, row.y, 600f, row.height), "???", Typeface.Body, 30, main);
         else
         {
-            _sheet.Text(new Rect(row.x + 104f, row.y + 4f, 610f, 40f), slot.Song.Title, Typeface.Body, 30, main);
-            _sheet.Text(new Rect(row.x + 104f, row.y + 39f, 610f, 34f), slot.Song.Artist, Typeface.Body, 25, !locked ? Colors.Blue : selected ? Colors.Text : Colors.Faint);
+            var room = isRequest ? 498f : 610f;
+            _sheet.Text(new Rect(row.x + 104f, row.y + 4f, room, 40f), slot.Song.Title, Typeface.Body, 30, main);
+            _sheet.Text(new Rect(row.x + 104f, row.y + 39f, room, 34f), slot.Song.Artist, Typeface.Body, 25, !locked ? Colors.Blue : selected ? Colors.Text : Colors.Faint);
             _sheet.Text(new Rect(row.x + 900f, row.y, 78f, row.height), Rating(slot.Song, career.Level), Typeface.Body, 28, main, TextAnchor.MiddleRight);
+        }
+
+        if (isRequest)
+        {
+            var slip = new Rect(row.x + 616f, row.y + 21f, 104f, 34f);
+            _sheet.Fill(slip, Slip);
+            _sheet.Text(new Rect(slip.x, slip.y + 1f, slip.width, slip.height), RequestWords.Tag, Typeface.Title, 30, OnSlip, TextAnchor.MiddleCenter);
         }
 
         if (locked) _sheet.Icon(row.x + 826f, row.y + 22f, 32f, Icon.Lock, Colors.Dim);
@@ -188,17 +204,23 @@ internal sealed class SongListView
     }
 
     /// <summary>Who or what waits at the end of this stage. The signal towards them gets one bar stronger with each song passed.</summary>
-    private void DrawStage(Career career, Stage stage)
+    /// <param name="note">What the boss has sent. It takes the place of the lines about them for a while.</param>
+    private void DrawStage(Career career, Stage stage, BossNote? note)
     {
         var box = SidePanel(Top, 306f);
+        if (note is not null) _sheet.Box(box, Color.clear, Colors.Orange);
         var cleared = career.IsCleared(stage);
         var (label, name, kind, rule) = CareerWords.Ending(career, stage);
-        _sheet.Fill(new Rect(box.x + 24f, box.y + 20f, 8f, 76f), Colors.Blue);
-        _sheet.Text(new Rect(box.x + 48f, box.y + 14f, 400f, 36f), label.ToUpperInvariant(), Typeface.Title, 30, Colors.Dim);
+        _sheet.Fill(new Rect(box.x + 24f, box.y + 20f, 8f, 76f), note is null ? Colors.Blue : Colors.Orange);
+        _sheet.Text(new Rect(box.x + 48f, box.y + 14f, 400f, 36f), (note?.From ?? label).ToUpperInvariant(), Typeface.Title, 30, note is null ? Colors.Dim : Colors.Orange);
         _sheet.Text(new Rect(box.x + 48f, box.y + 44f, box.width - 72f, 58f), name.ToUpperInvariant(), Typeface.Title, 56, Color.white);
-        _sheet.Text(new Rect(box.x + 24f, box.y + 102f, box.width - 48f, 40f), CareerWords.About(career, stage), Typeface.Body, 26, Colors.Text);
-        _sheet.Text(new Rect(box.x + 24f, box.y + 149f, box.width - 48f, 36f), kind.ToUpperInvariant(), Typeface.Title, 30, cleared ? Colors.Dim : Colors.Orange);
-        _sheet.Text(new Rect(box.x + 24f, box.y + 181f, box.width - 48f, 40f), rule, Typeface.Body, 26, cleared ? Colors.Dim : Color.white);
+        if (note is not null) _sheet.Text(new Rect(box.x + 24f, box.y + 114f, box.width - 48f, 104f), BossLines.Quote(note.Text), Typeface.Body, 34, Color.white, TextAnchor.UpperLeft, wrap: true);
+        else
+        {
+            _sheet.Text(new Rect(box.x + 24f, box.y + 102f, box.width - 48f, 40f), CareerWords.About(career, stage), Typeface.Body, 26, Colors.Text);
+            _sheet.Text(new Rect(box.x + 24f, box.y + 149f, box.width - 48f, 36f), kind.ToUpperInvariant(), Typeface.Title, 30, cleared ? Colors.Dim : Colors.Orange);
+            DrawRule(rule, new Rect(box.x + 24f, box.y + 181f, box.width - 48f, 40f), cleared ? Colors.Dim : Color.white);
+        }
 
         if (cleared)
         {
@@ -221,12 +243,24 @@ internal sealed class SongListView
         _sheet.Text(new Rect(box.xMax - 124f, box.y + middle - 29f, 100f, 60f), $"{done} / {needed}", Typeface.Title, 44, done > 0 ? Color.white : Colors.Dim, TextAnchor.MiddleRight);
     }
 
-    private void DrawSong(Career career, Slot slot)
+    /// <summary>What a boss does and what the crowd wants has to be read to its end. A long one gets smaller letters, and a very long one a second line.</summary>
+    private void DrawRule(string rule, Rect area, Color color)
+    {
+        const int usual = 26, least = 22;
+        var wide = _sheet.Measure(rule, Typeface.Body, usual).x;
+        var size = wide <= area.width ? usual : (int)(usual * area.width / wide);
+        if (size >= least) _sheet.Text(area, rule, Typeface.Body, size, color);
+        else _sheet.Text(new Rect(area.x, area.y - 1f, area.width, 58f), rule, Typeface.Body, least, color, TextAnchor.UpperLeft, wrap: true);
+    }
+
+    /// <param name="request">If it is about this song, the wish takes the place of the artist, who is in the list as well.</param>
+    private void DrawSong(Career career, Slot slot, Request? request)
     {
         var box = SidePanel(Top + 314f, 186f);
         var hidden = career.IsHidden(slot);
         _sheet.Text(new Rect(box.x + 24f, box.y + 14f, box.width - 48f, 56f), hidden ? "???" : slot.Song.Title, Typeface.Body, 40, Color.white);
-        _sheet.Text(new Rect(box.x + 24f, box.y + 66f, box.width - 48f, 42f), hidden ? slot.Kind == SlotKind.Encore ? "The encore" : "A secret song" : slot.Song.Artist, Typeface.Body, 30, Colors.Blue);
+        if (slot == request?.Slot) DrawRule(request.Wish, new Rect(box.x + 24f, box.y + 66f, box.width - 48f, 42f), Color.white);
+        else _sheet.Text(new Rect(box.x + 24f, box.y + 66f, box.width - 48f, 42f), hidden ? slot.Kind == SlotKind.Encore ? "The encore" : "A secret song" : slot.Song.Artist, Typeface.Body, 30, Colors.Blue);
         _sheet.Fill(new Rect(box.x + 24f, box.y + 114f, box.width - 48f, 2f), Colors.Line);
         if (hidden) return;
 
@@ -248,27 +282,42 @@ internal sealed class SongListView
         _sheet.Text(new Rect(box.x + 566f, box.y + line, 98f, 50f), TimeSpan.FromSeconds(slot.Song.Seconds).ToString(@"m\:ss", CultureInfo.InvariantCulture), Typeface.Body, 28, Colors.Text, TextAnchor.MiddleRight);
     }
 
-    private void DrawChoices(SongPicker picker, bool venuesAreOff)
+    private void DrawChoices(SongPicker picker, bool venuesAreOff, string? onStage)
     {
         var box = SidePanel(Top + 508f, Bottom - Top - 508f);
         var right = box.xMax - 24f;
-        _sheet.Icon(box.x + 20f, box.y + 17f, 52f, Icon.Yellow);
-        _sheet.Text(new Rect(box.x + 88f, box.y + 6f, 200f, 38f), "VENUE", Typeface.Title, 32, Colors.Dim);
-        _sheet.Text(new Rect(box.x + 88f, box.y + 37f, right - box.x - 88f, 44f), venuesAreOff ? "Off in the game's settings" : picker.Venue.Name, Typeface.Body, 30, Color.white);
-        if (!venuesAreOff) _sheet.Text(new Rect(right - 400f, box.y + 6f, 400f, 38f), $"{(picker.IsStageVenue ? $"{picker.Career.Campaign.StageWord} venue" : "Your pick")}, {picker.VenueNumber} of {picker.VenueCount}", Typeface.Body, 26, Colors.Dim, TextAnchor.MiddleRight);
+        var middle = onStage is null ? right : box.x + 318f; // the venue has all the room if there is nothing next to it
+        _sheet.Icon(box.x + 20f, box.y + 20f, 46f, Icon.Yellow);
+        var place = venuesAreOff ? "VENUE" : $"{(picker.IsStageVenue ? "VENUE" : "YOUR VENUE")} {picker.VenueNumber}/{picker.VenueCount}";
+        DrawChoice(box.x + 78f, middle, box.y, place, venuesAreOff ? "Off in the settings" : onStage is null ? picker.Venue.Name : picker.Venue.Name.Split(" (")[0]); // what it is in brackets has no room here
+        if (onStage is not null)
+        {
+            _sheet.Fill(new Rect(middle + 8f, box.y + 16f, 2f, 56f), Colors.Line);
+            _sheet.Icon(middle + 22f, box.y + 20f, 46f, Icon.Orange);
+            _sheet.Icon(middle + 72f, box.y + 20f, 46f, Icon.Blue);
+            DrawChoice(middle + 130f, right, box.y, "ON STAGE", onStage);
+        }
 
         _sheet.Fill(new Rect(box.x + 24f, box.y + 86f, box.width - 48f, 2f), Colors.Line);
         PageParts.Levels(_sheet, box.x, box.y + 94f, right, picker.Career.Level, "Each one is its own career", level => $"{picker.PassedOn(level)} passed");
     }
 
+    private void DrawChoice(float left, float right, float top, string label, string text)
+    {
+        const int size = 30;
+        var width = right - left;
+        _sheet.Text(new Rect(left, top + 6f, width, 38f), label, Typeface.Title, 32, Colors.Dim);
+        _sheet.Text(new Rect(left, top + 37f, width, 44f), text, Typeface.Body, (int)(size * Math.Clamp(width / _sheet.Measure(text, Typeface.Body, size).x, 0.66f, 1f)), Color.white);
+    }
+
     /// <summary>One line that says what matters most now: the last song's news, why this song is locked, or what to go for.</summary>
-    private void DrawMessage(Career career, Slot? slot, Notice notice, bool canSkip)
+    private void DrawMessage(Career career, Slot? slot, Notice notice, bool canSkip, Request? request)
     {
         var problem = slot is null ? null : career.WhyLocked(slot);
-        var box = new Rect(_left, Bottom + 10f, ContentWidth, 54f);
         if (notice.Text == "" && problem is null)
         {
-            _sheet.Text(new Rect(box.x + 8f, box.y, box.width - 16f, box.height), canSkip ? $"Knock out {career.Stages[slot!.Stage - 1].BossName}, or skip the battle: hold orange and press green." : CareerWords.Goal(career, slot), Typeface.Body, 28, Colors.Text);
+            PageParts.Hint(_sheet, _left, canSkip ? $"Knock out {career.Stages[slot!.Stage - 1].BossName}, or skip the battle: hold orange and press green."
+                : slot is not null && slot == request?.Slot ? RequestWords.Goal(request) : CareerWords.Goal(career, slot));
             return;
         }
 

@@ -1,4 +1,3 @@
-using System.Text;
 using StageHero.Careers;
 using StageHero.Play;
 
@@ -91,23 +90,7 @@ public static class Synth
         };
 
         var volume = effect switch { Effect.Hit or Effect.BossHit or Effect.CareerHit => 0.65, Effect.Bell or Effect.Whistle => 0.4, >= Effect.AmpOverload and < Effect.DeathDrain => 0.5, _ => 0.9 } / samples.Max(Math.Abs); // all sound about as loud like this
-        using var file = new MemoryStream();
-        using var writer = new BinaryWriter(file);
-        writer.Write(Encoding.ASCII.GetBytes("RIFF"));
-        writer.Write(36 + samples.Length * 2);
-        writer.Write(Encoding.ASCII.GetBytes("WAVEfmt "));
-        writer.Write(16);
-        writer.Write((short)1); // plain samples
-        writer.Write((short)1); // mono
-        writer.Write(Rate);
-        writer.Write(Rate * 2);
-        writer.Write((short)2);
-        writer.Write((short)16);
-        writer.Write(Encoding.ASCII.GetBytes("data"));
-        writer.Write(samples.Length * 2);
-        foreach (var sample in samples) writer.Write((short)(sample * volume * short.MaxValue));
-        writer.Flush();
-        return file.ToArray();
+        return WavFile.Of(Rate, volume, samples);
     }
 
     private static double[] Mix(double seconds, params (double At, double Strength)[] hits)

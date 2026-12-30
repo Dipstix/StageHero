@@ -10,4 +10,10 @@ public sealed record Look(string Id, LookKind Kind, string Name, string About, i
 {
     /// <summary>It can be shown. Until then nobody may see it, buy it or win it.</summary>
     public bool IsReady { get; init; }
+
+    /// <summary>What the shop says when the player buys it, or null for a trophy.</summary>
+    public string? Sold { get; init; }
+
+    /// <summary>What it is made of on the graphics card (see tools/effects), or nothing for a look that is only a picture.</summary>
+    public IReadOnlyList<string> Effects { get; init; } = Array.Empty<string>();
 }

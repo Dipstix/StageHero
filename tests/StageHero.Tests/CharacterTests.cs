@@ -514,7 +514,7 @@ public class CharacterTextsTests
             foreach (var slot in stage.Slots.Where(slot => slot.Kind != SlotKind.Secret).OrderBy(slot => slot.Kind == SlotKind.Boss)) news = career.Pass(slot.Song, 3);
             var text = CharacterTexts.WithNewBoss(news!.Text, stage.BossName!);
             Assert.InRange("Your progress is not being saved! ".Length + text.Length, 1, MostLetters);
-            Assert.EndsWith(stage.Number < career.Stages.Count ? $"{career.Stages[stage.Number].Title}. This boss can play for you now." : $"Nothing is harder than that. You can play as {stage.BossName} now.", text);
+            Assert.EndsWith(stage.Number < career.Stages.Count ? $"{career.Stages[stage.Number].Title}. This boss can play for you now." : $"There is nothing harder. We looked. You can play as {stage.BossName} now.", text);
         }
     }
 
@@ -688,11 +688,27 @@ public sealed class CharacterPickerTests : IDisposable
     public void Green_goes_back_to_the_first_page_if_the_player_came_to_change_it()
     {
         Pick("ada");
-        Assert.Equal(ModPage.Characters, _picker.Change(Career));
+        Assert.Equal(ModPage.Characters, _picker.Change(Career, ModPage.Start));
         Press(MenuButton.Blue);
         Assert.Equal(ModPage.Start, _picker.Take());
         Assert.Equal("On stage in The Last Signal: Ada, Night Owl.", _picker.OnStage(Career));
         Assert.Equal("ada2", Restarted().CastFor(Career)!.Pick.Character);
+    }
+
+    [Fact]
+    public void On_the_career_page_green_and_red_both_go_back_to_it()
+    {
+        Pick("ada");
+        Assert.Equal(ModPage.Characters, _picker.Change(Career, ModPage.Campaign));
+        Press(MenuButton.Blue);
+        Assert.Equal(ModPage.Campaign, _picker.Take());
+        Assert.Equal("Ada, Night Owl", _picker.Who(Career));
+
+        Assert.Equal(ModPage.Characters, _picker.Change(Career, ModPage.Campaign));
+        Press(MenuButton.Down);
+        Assert.Equal(ModPage.Campaign, _picker.Close());
+        Assert.Equal("Ada, Night Owl", _picker.Who(Career));
+        Assert.Equal(ModPage.Start, _picker.Close()); // nothing was open
     }
 
     /// <summary>Red and F9 both close the page.</summary>
@@ -716,7 +732,7 @@ public sealed class CharacterPickerTests : IDisposable
     public void Leaving_the_page_later_keeps_the_pick()
     {
         Pick("ada");
-        _picker.Change(Career);
+        _picker.Change(Career, ModPage.Start);
         Press(MenuButton.Blue);
         _picker.Close();
         Assert.Equal("ada", _picker.CastFor(Career)!.Pick.Character);
@@ -726,7 +742,7 @@ public sealed class CharacterPickerTests : IDisposable
     [Fact]
     public void Leaving_the_page_before_the_first_pick_does_not_answer_the_question_either()
     {
-        _picker.Change(Career);
+        _picker.Change(Career, ModPage.Start);
         _picker.Close();
         Assert.Equal(ModPage.Characters, _picker.Enter(Career));
     }
@@ -742,7 +758,7 @@ public sealed class CharacterPickerTests : IDisposable
         Assert.StartsWith("Ada - Night Owl is no longer unlocked", _messages.Text);
         Assert.Equal("On stage in The Last Signal: your usual character, because Ada - Night Owl is locked.", _picker.OnStage(Career));
 
-        _picker.Change(Career);
+        _picker.Change(Career, ModPage.Start);
         Assert.Equal("", _messages.Text); // or it would hide the line of the page
         Assert.StartsWith("Ada - Night Owl is no longer unlocked. Press red to keep", Hint());
         _picker.Close();
@@ -750,7 +766,7 @@ public sealed class CharacterPickerTests : IDisposable
         _closet = all;
         _picker.Refresh();
         Assert.Equal("On stage in The Last Signal: Ada, Night Owl.", _picker.OnStage(Career));
-        _picker.Change(Career);
+        _picker.Change(Career, ModPage.Start);
         Assert.DoesNotContain("no longer", Hint());
     }
 
@@ -760,7 +776,7 @@ public sealed class CharacterPickerTests : IDisposable
         Pick("ada2");
         _closet = _closet with { People = new[] { new Person("Eve", new[] { new Outfit("eve", "Original outfit", "") }) } };
         _picker.Refresh();
-        _picker.Change(Career);
+        _picker.Change(Career, ModPage.Start);
         Assert.Equal(ModPage.Start, _picker.Take());
         Assert.Equal(new Pick(null, null), _picker.CastFor(Career)!.Pick);
         Assert.EndsWith("from now on: the usual character.", _log.Last());
@@ -779,7 +795,7 @@ public sealed class CharacterPickerTests : IDisposable
     {
         var picker = Start(); // and no Refresh
         Assert.False(picker.Works);
-        Assert.Equal((ModPage.Campaign, ModPage.Start), (picker.Enter(Career), picker.Change(Career)));
+        Assert.Equal((ModPage.Campaign, ModPage.Start), (picker.Enter(Career), picker.Change(Career, ModPage.Start)));
         Assert.Null(picker.OnStage(Career));
         Assert.Null(picker.CastFor(Career));
         Assert.Equal("", _messages.Text);
@@ -791,11 +807,11 @@ public sealed class CharacterPickerTests : IDisposable
     public void A_page_that_cannot_be_shown_lets_the_player_through(bool isOnTheWay, ModPage expected)
     {
         if (isOnTheWay) _picker.Enter(Career);
-        else _picker.Change(Career);
+        else _picker.Change(Career, ModPage.Start);
         Assert.Equal(ModPage.Characters, _picker.Show(false, (_, _) => { }));
         Assert.Equal(expected, _picker.Show(false, (_, _) => throw new InvalidOperationException("broken")));
         AssertIsOff(_picker);
-        Assert.Equal(ModPage.Start, _picker.Change(Career));
+        Assert.Equal(ModPage.Start, _picker.Change(Career, ModPage.Start));
     }
 
     [Fact]

@@ -2,6 +2,10 @@ namespace StageHero.Setlists;
 
 public enum SetChange { None, Over, FailedToStart }
 
+/// <summary>What the player got for one song of a set.</summary>
+/// <param name="Accuracy">How much of it they hit. It only has to be more for a better song.</param>
+public readonly record struct SetScore(int Stars, float Accuracy);
+
 /// <summary>
 /// Follows a set from its start until the menu is back. The game itself goes from song to song, so nothing else has to be
 /// done in between.
@@ -13,8 +17,10 @@ public sealed class SetRun
     private double _startedAt;
     private bool _wasInResults;
     private bool _hasFailed;
+    private bool _isScored; // the song whose results are up
     private int _size;
     private int _played; // to the results screen
+    private readonly List<(string Title, SetScore Score)> _scores = new(); // of those that could be read
 
     /// <summary>What is being played, or null.</summary>
     public SetToPlay? Set { get; private set; }
@@ -23,7 +29,10 @@ public sealed class SetRun
     public bool Starting { get; private set; }
 
     /// <summary>How the last set went, for a set of more than one song that the player did not leave during the first one, or null.</summary>
-    public string? Summary => _size < 2 || _played == 0 ? null : _played >= _size ? $"That was the whole set, all {_size} songs of it!" : $"You played {_played} of the {_size} songs.";
+    public string? Summary => _size < 2 || _played == 0 ? null : SetTexts.Summary(_played, _size, _scores);
+
+    /// <summary>The results are up, and nobody has read yet what is in them.</summary>
+    public bool WantsScore => Set is not null && _wasInResults && !_isScored && _played <= _size;
 
     /// <summary>The title of the song that the game could not start, if that ended the last set.</summary>
     public string? FailedSong { get; private set; }
@@ -36,6 +45,15 @@ public sealed class SetRun
         _startedAt = now;
         _wasInResults = _hasFailed = false;
         FailedSong = null;
+        _scores.Clear();
+    }
+
+    /// <summary>What the results say about the song that has just been played.</summary>
+    public void Score(SetScore score)
+    {
+        if (!WantsScore) return;
+        _isScored = true;
+        _scores.Add((Set!.Songs[_played - 1].Title, score with { Stars = Math.Clamp(score.Stars, 0, SetTexts.MostStars) }));
     }
 
     /// <summary>The game could not load or set up a song of the set, and is on its way back to the menu.</summary>
@@ -44,7 +62,7 @@ public sealed class SetRun
     public SetChange Update(bool inMenu, bool inResults, bool loading, double now)
     {
         if (Set is null) return SetChange.None;
-        if (inResults && !_wasInResults) _played++;
+        if (inResults && !_wasInResults) (_played, _isScored) = (_played + 1, false);
         _wasInResults = inResults;
 
         if (!inMenu)

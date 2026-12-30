@@ -18,6 +18,7 @@ public sealed class ShopKeeper
     private readonly Action<string> _logError;
     private readonly ShopBook _book;
     private bool _hasFailed;
+    private readonly List<Trophy> _newTrophies = new(); // that the player has not been shown
     private int _newTips; // from the last song
 
     /// <param name="saves">The folder for what the player has.</param>
@@ -42,9 +43,26 @@ public sealed class ShopKeeper
     /// <summary>Counts what was done in these careers before, such as in an older version. Tells the player what is wrong with their file, or that this is new.</summary>
     public void Open(IReadOnlyList<CareerBook> careers) => Try(() =>
     {
-        Count(careers);
+        var gift = Count(careers).Gift;
         if ((_book.LoadProblem ?? _book.SaveProblem) is { } problem) _notice.Show(problem, Tone.Problem, 20);
         else if (_book.IsNew && Money > 0 && _items.Count > 0) _notice.Show(ShopTexts.Welcome(Money), Tone.Good, 20);
+        else if (gift > 0) _notice.Show(ShopTexts.BossesPaidUp(gift), Tone.Good, 20);
+    });
+
+    /// <summary>Everything that the crowd ever paid, or null if nobody knows.</summary>
+    public int? EverEarned => _hasFailed || !_book.IsOpen ? null : _book.EverEarned;
+
+    /// <summary>The trophies that the player has not been shown yet, or null.</summary>
+    public NewTrophies? NewTrophies => _hasFailed || _newTrophies.Count == 0 ? null : new(_newTrophies.ToList(), _newTips);
+
+    /// <summary>The player has seen those.</summary>
+    /// <param name="wears">The one that they want to have on stage, or null.</param>
+    public void TrophiesSeen(ShopItem? wears) => Try(() =>
+    {
+        _newTrophies.Clear();
+        if (wears is null) return;
+        _book.Wear(wears.Kind, wears.Id);
+        if (_book.SaveProblem is { } problem) _notice.Show(problem, Tone.Problem, 20);
     });
 
     /// <summary>What the player wears of a kind, or null for what the game itself has.</summary>
@@ -60,9 +78,9 @@ public sealed class ShopKeeper
         if (moment is not { Passed: true }) return moment;
         Try(() =>
         {
-            var (added, trophies) = Count(new[] { career });
+            var (added, trophies, _) = Count(new[] { career }, moment.IsRequest);
             _newTips += added; // a song can be played again from the stage
-            moment = moment with { Extra = Tips.Added(added, trophies.Select(item => item.Name)) };
+            moment = moment with { Extra = Tips.Added(added, trophies.Select(item => item.Name), moment.IsRequest), Tips = added };
         });
         return moment;
     }
@@ -89,6 +107,7 @@ public sealed class ShopKeeper
         if (Page is { Kinds.Count: > 0 })
         {
             _newTips = 0; // they are here to spend it
+            Try(() => _book.Tell(Payable().Select(item => item.Id))); // and can see what they can pay for
             if (_book.SaveProblem is { } problem) _notice.Show(problem, Tone.Problem, 20);
             return true;
         }
@@ -99,6 +118,22 @@ public sealed class ShopKeeper
     }
 
     public void Leave() => Page = null;
+
+    /// <summary>What the player can pay for since the last song, or null. Each thing is only said once. If there is more than one, it is the dearest, because then they know about the others too.</summary>
+    public string? TakeWithinReach()
+    {
+        string? text = null;
+        Try(() =>
+        {
+            var fresh = Payable().Where(item => !_book.HasTold(item.Id)).ToList();
+            if (fresh.MaxBy(item => item.Price) is not { } dearest) return;
+            _book.Tell(fresh.Select(item => item.Id));
+            text = ShopTexts.WithinReach(dearest);
+        });
+        return text;
+    }
+
+    private IEnumerable<ShopItem> Payable() => !_book.IsOpen ? Array.Empty<ShopItem>() : _items.Where(item => item.Boss is null && !_book.Owns(item.Id) && item.Price <= Money);
 
     /// <returns>Whether something changed.</returns>
     public bool Press(MenuButton button, MenuPhase phase)
@@ -133,17 +168,43 @@ public sealed class ShopKeeper
     /// <returns>False if the page cannot be shown, and then it is closed.</returns>
     public bool Show(Action<ShopPage, int> draw) => Page is { } page && Try(() => draw(page, Money));
 
-    /// <summary>What everything that the player did in a career is worth.</summary>
-    public static int WorthOf(CareerBook career) => Tips.For(career.Stars, career.Bosses.Count(boss => boss.IsBeaten));
+    /// <summary>What all stars and bosses of a career are worth. The requests are apart from that.</summary>
+    public static int WorthOf(CareerBook career, int perBoss = Tips.PerBoss) => Tips.For(career.Stars, career.Bosses.Count(boss => boss.IsBeaten), perBoss);
 
     /// <summary>Puts what is new in these careers in the tip jar, and gives the player their trophies. For a career that is not being saved, that waits until it is.</summary>
-    private (int Added, IReadOnlyList<ShopItem> Trophies) Count(IEnumerable<CareerBook> careers)
+    /// <param name="playedRequest">The player has just played a request, in the only one of these careers.</param>
+    /// <returns>How much went in, the new trophies, and how much of the money is for bosses that were paid less before.</returns>
+    private (int Added, IReadOnlyList<ShopItem> Trophies, int Gift) Count(IEnumerable<CareerBook> careers, bool playedRequest = false)
     {
         var saved = careers.Where(career => career.IsSaved).ToList();
         var beaten = saved.SelectMany(career => career.Bosses).Where(boss => boss.IsBeaten).Select(boss => boss.Id).ToHashSet();
-        var (added, won) = _book.Earn(saved.Select(career => (career.Campaign.Key, WorthOf(career))), _items.Where(item => item.Boss is { } boss && beaten.Contains(boss)).Select(item => item.Id));
-        return (added, _items.Where(item => won.Contains(item.Id)).ToList());
+        var gift = saved.Where(career => _book.WasPaidLess(career.Campaign.Key, Tips.PerBoss)).Sum(career => GiftOf(career));
+        var sources = saved.SelectMany(career => new[] { (career.Campaign.Key, WorthOf(career)), (RequestsOf(career), RequestsWorth(career, playedRequest)) });
+        var (added, won) = _book.Earn(sources, _items.Where(item => item.Boss is { } boss && beaten.Contains(boss)).Select(item => item.Id),
+            (saved.Select(career => career.Campaign.Key), Tips.PerBoss));
+        var trophies = _items.Where(item => won.Contains(item.Id)).ToList();
+        foreach (var boss in saved.SelectMany(career => career.Bosses))
+        {
+            var left = trophies.Where(item => item.Boss == boss.Id).ToList();
+            if (left.Count > 0 && _newTrophies.All(trophy => trophy.Boss != boss.Id)) _newTrophies.Add(new Trophy(boss.Id, boss.Name, left));
+        }
+
+        return (added, trophies, gift);
     }
+
+    /// <summary>What the higher pay for bosses adds to what this career has already paid.</summary>
+    private int GiftOf(CareerBook career)
+    {
+        var paid = _book.EarnedFrom(career.Campaign.Key);
+        return Math.Max(paid, WorthOf(career)) - Math.Max(paid, WorthOf(career, Tips.PerBossAtFirst));
+    }
+
+    /// <summary>What the player's file calls the requests of a career.</summary>
+    private static string RequestsOf(CareerBook career) => $"{career.Campaign.Key}.requests";
+
+    /// <summary>A career that was begun again has forgotten its requests. The one that was just played is paid all the same, because the page has promised that.</summary>
+    private int RequestsWorth(CareerBook career, bool playedOne) =>
+        Math.Max(career.RequestsPlayed * Tips.PerRequest, playedOne ? _book.EarnedFrom(RequestsOf(career)) + Tips.PerRequest : 0);
 
     /// <returns>False if it failed, now or before.</returns>
     private bool Try(Action action)

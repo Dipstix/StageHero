@@ -51,6 +51,7 @@ internal sealed class SongPlayer
     private double _shownFor;
     private double _lastFrame;
     private double _canSkipFrom;
+    private bool _greenIsUnreadable;
     private bool _greenWasDown;
     private Shot? _lastHit;
     private bool _protected;
@@ -85,6 +86,12 @@ internal sealed class SongPlayer
 
     /// <summary>Called when the player has lost a guitar battle. They can still try again from the stage.</summary>
     public Action<SongChoice>? BattleLost { get; set; }
+
+    /// <summary>Called when a boss is about to be introduced. That does not happen when the player tries again from the stage.</summary>
+    public Action<SongChoice>? BossMet { get; set; }
+
+    /// <summary>What the boss of this song says if the player loses, with their name, or null.</summary>
+    public (string Boss, string Words)? LastWord => _run.Choice is { LastWord: { } words } choice && (choice.Boss?.Name ?? choice.Rival?.Name) is { } boss ? (boss, words) : null;
 
     /// <summary>The boss on stage, if there can be one.</summary>
     public IBossOnStage? Stage { get; set; }
@@ -246,7 +253,9 @@ internal sealed class SongPlayer
         TryShow(BeginAsUsual);
         TryShow(() =>
         {
-            if (Intro.Begin(_run.Choice.Intro)) BeginEarlier();
+            if (!Intro.Begin(_run.Choice.Intro)) return;
+            BeginEarlier();
+            BossMet?.Invoke(_run.Choice);
         });
         Want(_run.Choice.Figure);
         _bossHasNotes = false;
@@ -303,6 +312,7 @@ internal sealed class SongPlayer
         if (Guitars.Battle is { Result: DuelResult.Won }) _losses.Remove((_run.Choice!.Song.Id, _run.Choice.Level));
         Guitars.Update(gameplay, Finale.HasBegun);
         Finale.Tick(now, gameplay.Paused);
+        if (Finale.HasBegun && !gameplay.Paused && GreenHurries(gameplay)) Finale.Hurry(now); // asked from the start, so that a fret that is still held does not count
         if (Finale.LetsGameGoOn(now)) gameplay.FinishSong();
     }
 
@@ -364,6 +374,18 @@ internal sealed class SongPlayer
     }
 
     /// <summary>The player has just pressed green, on the guitar that they play with.</summary>
+    private bool GreenHurries(GameplayManager gameplay)
+    {
+        if (_greenIsUnreadable) return false;
+        try { return GreenIsPressed(gameplay); }
+        catch (Exception error)
+        {
+            _greenIsUnreadable = true;
+            Plugin.Logger.LogWarning($"The end of a song cannot be hurried with green, so it takes the time that it takes. {error}");
+            return false;
+        }
+    }
+
     private bool GreenIsPressed(GameplayManager gameplay)
     {
         var isDown = PlayerPart(gameplay)?.TryCast<FiveFretController>() is { } player && (player._engine._hitLogic.Cast<GuitarHitLogic>()._buttonMask & GuitarLaneMask.Green) != 0;

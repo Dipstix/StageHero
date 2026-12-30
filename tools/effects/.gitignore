@@ -1,0 +1,15 @@
+# Unity makes these again.
+/Library/
+/Logs/
+/Temp/
+/Out/
+/UserSettings/
+/ProjectSettings/*
+!/ProjectSettings/ProjectVersion.txt
+/Packages/packages-lock.json
+*.meta
+*.log
+*.csproj
+*.sln
+*.slnx
+*.g.cs

@@ -11,6 +11,18 @@ public sealed record EndMoment(bool Passed, string Title, string Detail, MomentS
     /// <summary>What else the song brought, such as money in the tip jar, or null.</summary>
     public string? Extra { get; init; }
 
+    /// <summary>How much of that is money, which is counted up. 0 if the song brought none.</summary>
+    public int Tips { get; init; }
+
+    /// <summary>How many of the five stars the game gave for this song, or null if they do not matter.</summary>
+    public int? Stars { get; init; }
+
+    /// <summary>The player has just won against a boss. An encore is as big, but nobody lost it.</summary>
+    public bool IsBossWin { get; init; }
+
+    /// <summary>The crowd had asked for this song, and got what it wanted.</summary>
+    public bool IsRequest { get; init; }
+
     /// <summary>The title in one line, or for a boss in two that are about as long, so that the words can be bigger.</summary>
     public IReadOnlyList<string> TitleLines
     {

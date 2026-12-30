@@ -17,7 +17,7 @@ public class PowerArtTests
 
     [Fact]
     public void Every_look_for_Stage_Power_that_is_ready_can_be_drawn() =>
-        Assert.Equal(LookCatalogue.Ready.Where(look => look.Kind == LookKind.Power).Select(look => look.Id).OrderBy(id => id), PowerArt.Ids.OrderBy(id => id));
+        Assert.Equal(Array.Empty<string>(), LookCatalogue.Ready.Where(look => look.Kind == LookKind.Power && look.Effects.Count == 0).Select(look => look.Id).Except(PowerArt.Ids));
 
     /// <summary>More than three flashes a second can make people ill. We stay at two, in every place on the lane, also at the start.</summary>
     [Theory]

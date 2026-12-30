@@ -25,13 +25,12 @@ internal sealed class CharacterView
     /// <param name="fromShop">The name of the guitar that the player has from the shop, or null.</param>
     public void Show(CharacterPage page, string hint, string? fromShop, PreviewState preview, PreviewStage stage, Notice notice, bool greenWorks, double now)
     {
-        var wanted = (page, page.Selected, page.Pick, (hint, fromShop), preview, notice.Read(), greenWorks, (Screen.width, Screen.height, (long)now));
+        var wanted = (page, page.Selected, page.Pick, (hint, fromShop), preview, notice.Read(), greenWorks, PageParts.Seen(now));
         if (wanted.Equals(_drawn)) return;
         _drawn = wanted;
 
-        _sheet.Begin();
+        PageParts.Begin(_sheet);
         var left = (_sheet.Width - PageParts.ContentWidth) / 2f;
-        PageParts.Background(_sheet);
         PageParts.Heading(_sheet, left, "Pick your character", page.Campaign.Name, Colors.Text, isComplete: false);
         var listWidth = preview == PreviewState.Off ? PageParts.ListWidth : ListWidth;
         var first = PageParts.FirstRow(page.Selected, page.Count, PageParts.ListRows);

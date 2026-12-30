@@ -48,11 +48,19 @@ public static class CharacterTexts
         return $"{where}{person.Name}{outfit}{(fromShop is not null || HasGuitar(pick, closet) ? "" : $", with your usual guitar, because your pick is {Locked}")}.{guitar}";
     }
 
+    /// <summary>Only who it is, with the outfit if there are more.</summary>
+    public static string Who(Pick? pick, Closet closet)
+    {
+        if (pick?.Boss is { } boss) return closet.FindBoss(boss)?.Name ?? "Your usual character";
+        if (pick?.Character is not { } id || closet.Find(id) is not var (person, place)) return "Your usual character";
+        return person.Outfits.Count > 1 ? $"{person.Name}, {person.Outfits[place].Name}" : person.Name;
+    }
+
     /// <summary>What to tell a player who goes to a campaign where their pick cannot play, or null if everything is fine.</summary>
     /// <param name="nameOf">As in <see cref="OnStage"/>.</param>
     /// <param name="fromShop">As in <see cref="OnStage"/>. With one, it does not matter that the guitar they picked is gone.</param>
     public static string? Missing(Pick? pick, Closet closet, Func<string, string?> nameOf, string? fromShop = null) =>
-        Gone(pick is not null && fromShop is not null ? pick with { Guitar = null } : pick, closet, nameOf) is var (name, why, what) ? $"{name} is {why}, so you have your usual {what}. Go back and press yellow to change it." : null;
+        Gone(pick is not null && fromShop is not null ? pick with { Guitar = null } : pick, closet, nameOf) is var (name, why, what) ? $"{name} is {why}, so you have your usual {what}. Orange and blue change it." : null;
 
     /// <summary>The same for the page where they can pick another.</summary>
     /// <param name="nameOf">As in <see cref="OnStage"/>.</param>
@@ -84,7 +92,7 @@ public static class CharacterTexts
         if (kept is not null) return kept;
         if (venuesAreOff) return VenuesAreOff;
         if (fromShop is not null && page.Boss is null) return $"You play \"{fromShop}\" from the shop{(page.Person is null ? "" : ", not the guitar you pick here")}. To change that, take it off in the shop.";
-        if (page.IsFirstTime) return "You can change this at any time: press yellow on the first page.";
+        if (page.IsFirstTime) return "You can change this at any time: hold orange and press blue on the career page.";
         return page.Person is not null && page.GuitarCount > ManyGuitars + 1 ? "Hold orange and press yellow to go to the next kind of guitar." : ""; // one is for the player's own
     }
 

@@ -4,6 +4,7 @@ using RebirthClient.Common.Visuals.Highway;
 using RebirthClient.Gameplay;
 using RebirthClient.Gameplay.Controllers;
 using RebirthCommon.Parsing;
+using StageHero.Look;
 using StageHero.Play;
 using UnityEngine;
 
@@ -26,6 +27,11 @@ internal sealed class LanesOnStage
     private readonly Dictionary<string, LanePicture> _pictures = new();
     private readonly List<DressedLane> _lanes = new();
     private readonly HashSet<IntPtr> _known = new();
+    private readonly StageMood _mood;
+    private StageShow? _show; // our effects on the player's highway, if there are any
+    private FiveFretController? _player;
+    private bool _powerIsEffect;
+    private bool _hasLivingGuitar;
     private LaneLight? _light;
     private DressedNotes? _notes;
     private LanePlan _plan = LanePlan.Nothing;
@@ -41,10 +47,14 @@ internal sealed class LanesOnStage
     private bool _isOff;
 
     /// <param name="pulses">False for a light that does not pulse.</param>
-    public LanesOnStage(bool pulses) => (_clock, _pulse) = (new PowerClock(pulses), new SignalPulse(pulses));
+    /// <param name="isSimple">See <see cref="StageMood"/>.</param>
+    public LanesOnStage(bool pulses, bool? isSimple) => (_clock, _pulse, _mood) = (new PowerClock(pulses), new SignalPulse(pulses), new StageMood(pulses, isSimple));
 
     /// <summary>What the player wears. It is asked once, when a song starts.</summary>
     public Func<Worn>? Wears { get; set; }
+
+    /// <summary>Someone on stage has a guitar with effects of its own, which also need to know how the song goes. It is asked once, when a song starts, with the name of the boss who is there.</summary>
+    public Func<string?, bool>? HasLivingGuitar { get; set; }
 
     /// <summary>The mod is starting a song.</summary>
     /// <param name="boss">Who is on stage against the player, by the name of their files, or null.</param>
@@ -60,9 +70,10 @@ internal sealed class LanesOnStage
         var worn = Wears?.Invoke() ?? Worn.Nothing;
         _pulseBy = Enum.TryParse<PulseBy>(Environment.GetEnvironmentVariable(PulseByVariable), ignoreCase: true, out var by) ? by : PulseBy.Auto;
         _plan = LanePlan.For(worn, boss, GlobalVariables.Social.IsInRoom);
-        foreach (var id in _plan.Pictures) _pictures[id] = new LanePicture(id);
-        if (_plan is { Player: { } lane, Power: not null } && _pulseBy is PulseBy.Picture or PulseBy.Both) _pictures[lane.Id].PrepareBrighter();
+        foreach (var id in _plan.Pictures.Where(NeedsPicture)) _pictures[id] = new LanePicture(id);
+        if (_plan is { Player: { } lane, Power: not null } && _pictures.ContainsKey(lane.Id) && _pulseBy is PulseBy.Picture or PulseBy.Both) _pictures[lane.Id].PrepareBrighter();
 
+        _hasLivingGuitar = !GlobalVariables.Social.IsInRoom && (HasLivingGuitar?.Invoke(boss) ?? false);
         if (_plan.IsEmpty && worn == Worn.Nothing) return;
         Plugin.Logger.LogInfo($"Looks in this song: {NameOf(_plan.Player)} for the player's lane, {NameOf(_plan.Notes)} for their notes, {NameOf(_plan.Boss)} for the boss, {NameOf(_plan.Power)} for Stage Power.");
         foreach (var kind in Enum.GetValues<LookKind>())
@@ -80,13 +91,14 @@ internal sealed class LanesOnStage
         (_timesOn, _wasOn, _sawTop) = (0, false, false);
         _pulse.Reset();
         _clock.Reset();
-        Undo.All(new Action[] { PutOutLight, TakeOffNotes }, LogStuck);
+        _mood.Reset();
+        Undo.All(new Action[] { EndShow, PutOutLight, TakeOffNotes }, LogStuck);
     }
 
     /// <summary>Call this every frame of the song.</summary>
     public void Update(GameplayManager gameplay, Func<Player, bool> isBoss) => Try(() =>
     {
-        if (_plan.IsEmpty) return;
+        if (_plan.IsEmpty && !_hasLivingGuitar) return;
         if (_shownFor >= _nextSearch) Dress(gameplay, isBoss);
         _lanes.RemoveAll(lane => !lane.IsThere);
         if (gameplay.Paused) return;
@@ -99,14 +111,15 @@ internal sealed class LanesOnStage
             if (_notes is not null) Plugin.Logger.LogInfo($"The player has {_notes.Read()}.");
         }
 
-        if (_plan.Power is not null && _lanes.Find(lane => !lane.IsBoss) is { } players) TryWith(players, () => Pulse(gameplay, players));
+        if (_show is not null) Live(gameplay, _show);
+        if (_plan.Power is not null && !_powerIsEffect && _lanes.Find(lane => !lane.IsBoss) is { } players) TryWith(players, () => Pulse(gameplay, players));
     });
 
     /// <summary>The song is over, and so are its pictures.</summary>
     public void Clear()
     {
         Forget();
-        _plan = LanePlan.Nothing;
+        (_plan, _hasLivingGuitar) = (LanePlan.Nothing, false);
         foreach (var picture in _pictures.Values) picture.Destroy();
         _pictures.Clear();
     }
@@ -123,7 +136,7 @@ internal sealed class LanesOnStage
             _known.Add(controller.Highway.Pointer);
             if (!isBosses) _notesAskedAt = null;
             var look = isBosses ? _plan.Boss : _plan.Player;
-            if (look is null && (isBosses || _plan.Power is null)) continue;
+            if (look is null && (isBosses || (_plan.Power is null && !_plan.Effects.Any() && !_hasLivingGuitar))) continue;
 
             DressedLane lane;
             try { lane = new DressedLane(controller.Highway, isBosses); }
@@ -137,13 +150,64 @@ internal sealed class LanesOnStage
             TryWith(lane, () =>
             {
                 var before = lane.Read();
-                if (look is not null) lane.Wear(_pictures[look.Id].Usual!);
+                if (!isBosses) BeginShow(lane, controller);
+                if (look is not null && _pictures.TryGetValue(look.Id, out var picture)) lane.Wear(picture.Usual!);
                 Plugin.Logger.LogInfo($"{NameOf(look)} is on {WhoseIs(isBosses)}. Before that it had {before}.");
-                if (!isBosses && _plan.Power is { } power && _pulseBy == PulseBy.Auto) AddLight(power, lane);
+                if (!isBosses && _plan.Power is { } power && !_powerIsEffect && _pulseBy == PulseBy.Auto) AddLight(power, lane);
             });
         }
 
         if (_known.Count > 0) _nextSearch = _shownFor + 0.5;
+    }
+
+    /// <summary>A look that is made of effects only needs its picture where those do not work. The newer ones have none.</summary>
+    private static bool NeedsPicture(string id) => LookCatalogue.All.First(look => look.Id == id) is var look && (look.Effects.Count == 0 || (HasPicture(id) && !look.Effects.All(Effects.Has)));
+
+    private static bool HasPicture(string id) => LaneArt.Ids.Contains(id) || NoteArt.Ids.Contains(id);
+
+    /// <summary>Puts the effects of the looks on the player's highway. If those of one look do not work, the others still do.</summary>
+    private void BeginShow(DressedLane lane, FiveFretController controller)
+    {
+        EndShow(); // of a highway that was there before
+        if (!_plan.Effects.Any() && !_hasLivingGuitar) return;
+        var show = new StageShow(_mood);
+        foreach (var look in new[] { _plan.Player, _plan.Notes, _plan.Power }.OfType<Look>())
+        {
+            var effects = look.Effects.Where(effect => !effect.StartsWith("Notes/")).ToList(); // notes are drawn by the game
+            if (effects.Count == 0) continue;
+            try
+            {
+                show.Add(effects, lane.Highway, lane.Renderer);
+                if (look.Kind != LookKind.Power) continue;
+                _powerIsEffect = true;
+                show.HideUsualPower(lane.Highway);
+            }
+            catch (Exception error) { Plugin.Logger.LogWarning($"'{look.Name}' cannot be shown here, so that is plain in this song. {error}"); }
+        }
+
+        (_show, _player) = (show, controller);
+        try { HitWatch.Follow(lane.Highway, _mood.Hit); }
+        catch (Exception error) { Plugin.Logger.LogWarning($"Our effects do not notice the notes that are hit in this song. {error}"); }
+        Plugin.Logger.LogInfo($"{show.Count} effects are on the player's highway{(_mood.IsCalm ? ", and all of them are calm" : "")}{(_mood.IsSimple ? ", in the simpler way" : "")}.");
+    }
+
+    private void Live(GameplayManager gameplay, StageShow show)
+    {
+        if (_player == null || _player.Highway is not { } highway || highway == null) return; // the guitar is gone for a moment
+        var (beat, speed) = BeatOf(gameplay);
+        var (wasSimple, wasOn) = (_mood.IsSimple, _mood.Power > 0);
+        _mood.Update(highway.PowerActive, beat, speed, _player.EngineControl.GetStats().CurrentStreak, highway.VisualTime.ToSeconds() * highway.EffectiveTrackSpeed, Time.unscaledDeltaTime);
+        show.Show();
+        if (_mood.IsSimple && !wasSimple) Plugin.Logger.LogInfo("This computer is too slow for all of our effects, so they do less from now on.");
+        if (_mood.Power > 0 && !wasOn && _powerIsEffect) Plugin.Logger.LogInfo($"Stage Power is on, at {speed:0.00} beats a second.");
+    }
+
+    private void EndShow()
+    {
+        var show = _show;
+        (_show, _player, _powerIsEffect) = (null, null, false);
+        HitWatch.Stop();
+        show?.Destroy();
     }
 
     /// <summary>If our notes do not fit, the player has the game's own, and the lane can still have its look.</summary>
@@ -155,7 +219,7 @@ internal sealed class LanesOnStage
         {
             var notes = DuelNotes.NotesOn(highway).Renderer;
             if (!DressedNotes.AreReady(notes)) return false;
-            _notes = new DressedNotes(notes, _pictures[look.Id].Usual!);
+            _notes = !NeedsPicture(look.Id) ? new DressedNotes(notes, look.Effects[0]) : new DressedNotes(notes, _pictures[look.Id].Usual!);
             Plugin.Logger.LogInfo($"{NameOf(look)} is on {_notes.Read()}.");
         }
         catch (Exception error) { Plugin.Logger.LogError($"The player has the game's own notes in this song, because ours do not fit. The song goes on. {error}"); }
@@ -263,7 +327,7 @@ internal sealed class LanesOnStage
         {
             _isOff = true;
             Plugin.Logger.LogError($"The highways have the game's own look in this song, because ours do not fit. The song goes on. {error}");
-            Undo.All(new Action[] { TakeOffNotes }, LogStuck);
+            Undo.All(new Action[] { EndShow, TakeOffNotes }, LogStuck);
             TakeOff(_lanes.ToList(), withLight: true);
         }
     }
@@ -283,7 +347,7 @@ internal sealed class LanesOnStage
     private void TakeOff(IReadOnlyCollection<DressedLane> lanes, bool withLight)
     {
         var steps = lanes.Select(lane => (Action)lane.TakeOff);
-        if (withLight) steps = steps.Prepend(PutOutLight);
+        if (withLight) steps = steps.Prepend(PutOutLight).Prepend(EndShow);
         Undo.All(steps.ToList(), LogStuck);
         _lanes.RemoveAll(lanes.Contains);
     }

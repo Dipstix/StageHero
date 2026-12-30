@@ -24,15 +24,16 @@ public static class CareerWords
     public static string HowCleared(Career career, Stage stage) =>
         stage.BossName is null || career.HasNoEnd(stage) ? "Cleared" : career.IsSkipped(stage) ? "Skipped" : "Beaten";
 
-    /// <summary>Who waits at the end of a stage. A boss who can be played now speaks for themselves.</summary>
+    /// <summary>Who waits at the end of a stage. A boss who can be played now speaks for themselves, also about how the last time went.</summary>
     public static string About(Career career, Stage stage)
     {
-        if (stage.BossName is not null && career.HasNoEnd(stage)) return "The boss's song is missing, so there is no boss.";
+        if (stage.BossName is not null && career.HasNoEnd(stage)) return "The boss's song is missing. So is the boss.";
         if (OnlyEncoreIsLeft(career, stage)) return $"You {(career.IsSkipped(stage) ? "skipped" : "beat")} {stage.BossName}.";
         if (career.IsCleared(stage)) return stage.Story.AboutBeaten ?? stage.Story.About;
 
         var bossIsWaiting = career.IsOpen(stage) && career.SongsToGo(stage) == 0;
-        return bossIsWaiting && stage.Story.Taunt is { } taunt ? $"\"{taunt}\"" : stage.Story.About;
+        var words = career.TimesMet(stage) > 0 && !career.HasBeatenBoss(stage) ? stage.Story.Lines?.Wins ?? stage.Story.Taunt : stage.Story.Taunt;
+        return bossIsWaiting && words is not null ? BossLines.Quote(words) : stage.Story.About;
     }
 
     /// <summary>What waits at the end of a stage: the line above its name, the name, what kind of thing it is, and what to do.</summary>
@@ -53,7 +54,7 @@ public static class CareerWords
         if (career.IsCleared(stage))
         {
             return career.HasNoEnd(stage) ? "Play any song again for more stars."
-                : stage.BossName is null ? "You played the encore."
+                : stage.BossName is null ? "Encore played. Some of them are still clapping."
                 : career.IsSkipped(stage) ? $"You skipped {stage.BossName}. Come back any time!"
                 : "A fuller rock meter at the end gives more stars.";
         }

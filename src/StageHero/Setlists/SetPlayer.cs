@@ -2,7 +2,10 @@ using RebirthClient.Common;
 using RebirthClient.Common.Loading;
 using RebirthClient.Common.Playlists;
 using RebirthClient.Common.Song;
+using RebirthClient.Results.Scripts;
 using StageHero.Play;
+using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace StageHero.Setlists;
 
@@ -16,6 +19,8 @@ internal sealed class SetPlayer
     private const VenueIndex AnyVenue = VenueIndex.EmptyVenue;
 
     private readonly SetRun _run = new();
+    private double _nextLook;
+    private bool _scoresAreUnreadable;
 
     /// <summary>A set is being loaded or played.</summary>
     public bool Active => _run.Set is not null;
@@ -51,5 +56,27 @@ internal sealed class SetPlayer
         Plugin.Logger.LogInfo($"Starting '{set.Name}' on {set.Level} as normal songs of the game: {string.Join(", ", set.Songs.Select(song => song.Title))}.");
     }
 
-    public SetChange Update(double now) => _run.Update(GameScenes.InMenu, GameScenes.InResults, GlobalVariables.LoadingManager.IsLoading, now);
+    public SetChange Update(double now)
+    {
+        var change = _run.Update(GameScenes.InMenu, GameScenes.InResults, GlobalVariables.LoadingManager.IsLoading, now);
+        if (_run.WantsScore && !_scoresAreUnreadable && now >= _nextLook) TryReadScore(now);
+        return change;
+    }
+
+    /// <summary>Only for what the player hears at the end of the set. Nothing is changed, and without it they hear a little less.</summary>
+    private void TryReadScore(double now)
+    {
+        _nextLook = now + 0.25;
+        try
+        {
+            var panels = Object.FindObjectsByType<ResultsPanelMenu>(FindObjectsSortMode.None);
+            if (panels.Length != 1 || panels[0]._playerResultStats is not { } stats) return; // not there yet, or more than one player
+            _run.Score(new SetScore(stats.Failed ? 0 : (int)stats.Stars, stats.Accuracy));
+        }
+        catch (Exception error)
+        {
+            _scoresAreUnreadable = true;
+            Plugin.Logger.LogError($"The stars of a setlist cannot be read, so they are not added up. {error}");
+        }
+    }
 }

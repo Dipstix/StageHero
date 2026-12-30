@@ -33,9 +33,10 @@ A black window opens with the game. **Leave it open.** The first start can take 
 ## Good to know
 
 - **This is a beta** for one player on lead guitar, tested with a five-fret guitar on Windows.
-- **Flashing lights** in some boss battles.
+- **Flashing lights** in some boss battles. Those cannot be turned off, but the looks from the shop can: set `PulsingLane` to `false` in the settings, and they no longer pulse with the song. [More about this](https://github.com/Dipstix/StageHero/blob/main/docs/playing.md#flashing-lights).
 - **Not in the menu?** Press **F9**. **F8** tests your guitar.
 - **Hate it when bosses mess with your notes?** Turn that off with `ChangeYourNotes` in the settings.
+- **Tells you about new versions.** Once a day it asks GitHub for the newest version number. It sends nothing about you, but GitHub sees your IP address, as with any visit. Turn it off with `Check` under `[Updates]` in the settings.
 - **Stuck on loading?** Restart the game. Its sound sometimes fails to start, also without mods.
 - **Found a bug?** [Tell me on GitHub](https://github.com/Dipstix/StageHero/issues) and add `BepInEx\LogOutput.log` from your mod manager's profile folder, but never songs. Read it first: it can have your Windows user name in it.
 - **Need a hand, or beat a boss?** Come and tell us on [Discord](https://discord.gg/nHmNpwCXbk).
@@ -43,4 +44,4 @@ A black window opens with the game. **Leave it open.** The first start can take 
 
 ---
 
-*Fan-made, not by RedOctane Games. Guitar Hero is a trademark of its owner, who has nothing to do with this mod. No songs or game files included. Most of the code, texts and 3D models were made with AI (Claude), directed and playtested by me. [Code on GitHub](https://github.com/Dipstix/StageHero), MIT licence.*
+*Fan-made, not by RedOctane Games. Guitar Hero is a trademark of its owner, who has nothing to do with this mod. No songs or game files included. Most of the code, texts, 3D models and paintings were made with AI (Claude), directed and playtested by me. [Code on GitHub](https://github.com/Dipstix/StageHero), MIT licence.*

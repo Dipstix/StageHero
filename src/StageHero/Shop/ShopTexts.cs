@@ -5,17 +5,15 @@ namespace StageHero.Shop;
 /// <summary>What the shop says.</summary>
 public static class ShopTexts
 {
-    /// <summary>What shows no looks and pays nothing.</summary>
-    public const string OnlyCareers = "Only career songs pay, and only they show your looks. Setlists and quickplay do neither.";
+    /// <summary>What pays and what shows the looks.</summary>
+    public const string OnlyCareers = "Career songs show your looks and fill the tip jar: $10 for each new star, $30 for each request, $100 for the first win over a boss.";
 
     /// <summary>The character page has a guitar for each career too. This one goes first.</summary>
-    public const string HowGuitarsWork = "The guitar you put on here is played in career songs, in place of the one on the character page. A boss plays their own.";
-
-    public const string HowToEarn = "Each new star in a career song puts $10 in the tip jar, on every difficulty. The first win against each boss puts in $50.";
+    public const string HowGuitarsWork = "In career songs, this guitar takes the place of the one from the character page. A boss brings their own.";
 
     public const string Closed = "The shop does not work now. See BepInEx\\LogOutput.log.";
 
-    public const string Empty = "There is nothing in the shop yet. What is in the tip jar stays there.";
+    public const string Empty = "The shelves are empty. Your tips stay in the jar.";
 
     public const string PictureComes = "The picture is on its way";
 
@@ -43,8 +41,8 @@ public static class ShopTexts
         var item = page.Item;
         return page.StateOf(item) switch
         {
-            ItemState.Worn => $"You have this on stage in career songs. Without it you have {page.Kind.Usual}.",
-            ItemState.Owned => $"{(item.Boss is null ? "This is yours" : page.BossOf(item) is { } boss ? $"Your trophy for beating {boss.Name}" : "This trophy is yours")}. Put it on to see it in career songs.",
+            ItemState.Worn => $"On stage in career songs. Take it off, and you have {page.Kind.Usual} again.",
+            ItemState.Owned => $"{(item.Boss is null ? "It is yours" : page.BossOf(item) is { } boss ? $"Your trophy for beating {boss.Name}" : "This trophy is yours")}. Put it on for your career songs.",
             ItemState.Locked => $"Beat {page.BossOf(item)!.Name} in {page.BossOf(item)!.Career}, on any difficulty, and this trophy is yours.",
             ItemState.TooDear => $"{Tips.Money(item.Price)}. You need {Tips.Money(item.Price - money)} more.",
             _ => $"{Tips.Money(item.Price)}. Then {Tips.Money(money - item.Price)} is left in the tip jar.",
@@ -64,12 +62,18 @@ public static class ShopTexts
     /// <returns>What to tell the player, or null for nothing.</returns>
     public static string? After(ShopStep step, ShopItem item, ShopKind kind) => step switch
     {
-        ShopStep.Bought => $"Yours, and on stage from your next career song on: {item.Name}.",
-        ShopStep.PutOn => $"On stage from your next career song on: {item.Name}.",
-        ShopStep.TookOff => $"You have {kind.Usual} again.",
+        ShopStep.Bought => item.Sold ?? $"{item.Name} is yours.", // that it is on stage now is above its name
+        ShopStep.PutOn => $"On stage from your next career song: {item.Name}.",
+        ShopStep.TookOff => $"Back to {kind.Usual}.",
         _ => null,
     };
 
+    /// <summary>Said once for each thing, on the page of a career.</summary>
+    public static string WithinReach(ShopItem item) => $"Enough in the jar for {item.Name}!";
+
+    /// <summary>The bosses that the player beat when that paid less.</summary>
+    public static string BossesPaidUp(int money) => $"The bosses paid up: +{Tips.Money(money)} in the tip jar.";
+
     /// <summary>The first time that there is a tip jar.</summary>
-    public static string Welcome(int money) => $"New: a tip jar! For all that you have played, there is {Tips.Money(money)} in it. Spend it in the shop, next to the setlists.";
+    public static string Welcome(int money) => $"New: a tip jar! Your songs so far have put {Tips.Money(money)} in it. The shop is next to the setlists.";
 }

@@ -38,6 +38,14 @@ public class LookTests
     public void Without_a_look_that_fits_it_is_the_games_own(string? id, LookKind kind) => Assert.Null(LookCatalogue.Find(id, kind));
 
     [Fact]
+    public void Every_lane_has_a_world_of_its_own_below_it()
+    {
+        var worlds = LookCatalogue.All.Where(look => look.Kind == LookKind.Lane).Select(look => Assert.Single(look.Effects)).ToList();
+        Assert.All(worlds, world => Assert.StartsWith("Lanes/", world));
+        Assert.Equal(worlds.Count, worlds.Distinct().Count());
+    }
+
+    [Fact]
     public void A_look_that_is_not_ready_is_never_shown() =>
         Assert.All(LookCatalogue.All, look => Assert.Equal(look.IsReady ? look : null, LookCatalogue.Find(look.Id, look.Kind)));
 

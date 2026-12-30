@@ -140,7 +140,7 @@ public sealed class Duellist
 }
 
 /// <summary>What is heard with a call. The game or the attack itself makes enough noise with some.</summary>
-public enum CallSound { None, News, Crowd, DeathDrain }
+public enum CallSound { None, News, Crowd, DeathDrain, Loaded, LastCall }
 
 /// <summary>A few words about something that has just happened.</summary>
 /// <param name="IsGood">It is good for the player.</param>
@@ -280,7 +280,7 @@ public sealed class Duel
 
         if (_warning is null && !isDraining && RemainingAt(now.Time) <= LastCall)
         {
-            Say($"{LastCall:0} seconds left!", false, now.Time, CallSound.None, "Win now, or Death Drain ends it.");
+            Say($"{LastCall:0} seconds left!", false, now.Time, CallSound.LastCall, "Win now, or Death Drain ends it.");
             _warning = Call;
         }
 

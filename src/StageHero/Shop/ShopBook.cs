@@ -1,10 +1,15 @@
+using System.Text.Json.Serialization;
+
 namespace StageHero.Shop;
 
 /// <summary>What is in the player's file.</summary>
-/// <param name="Earned">The most that each campaign was ever worth, by the name of its own file.</param>
+/// <param name="Earned">The most that each campaign was ever worth, by the name of its own file. The requests in it are counted apart.</param>
 /// <param name="Owned">What the player has, and what they paid for it. Trophies are free.</param>
 /// <param name="Worn">What they wear, by the kind of thing.</param>
-public sealed record SavedShop(int Version, Dictionary<string, int> Earned, Dictionary<string, int> Owned, Dictionary<string, string> Worn);
+/// <param name="Told">What they know that they can pay for. Files from before this was in them have none.</param>
+/// <param name="BossPay">What a boss paid when each campaign was last counted. The first files do not have this.</param>
+public sealed record SavedShop(int Version, Dictionary<string, int> Earned, Dictionary<string, int> Owned, Dictionary<string, string> Worn, List<string>? Told = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, int>? BossPay = null);
 
 /// <summary>
 /// The player's tips, and what they have bought with them. Each change is saved at once.
@@ -26,6 +31,8 @@ public sealed class ShopBook
     private readonly Dictionary<string, int> _earned = new();
     private readonly Dictionary<string, int> _owned = new(); // also what this version of the mod does not know, which stays in the file
     private readonly Dictionary<string, string> _worn = new();
+    private readonly List<string> _told = new();
+    private readonly Dictionary<string, int> _bossPay = new();
 
     /// <param name="folder">Where the file is.</param>
     public ShopBook(string folder, Action<string> logError)
@@ -34,7 +41,7 @@ public sealed class ShopBook
         _logError = logError;
         try
         {
-            if (_file.Load(out var problem) is { } saved) (_earned, _owned, _worn) = (saved.Earned, saved.Owned, saved.Worn);
+            if (_file.Load(out var problem) is { } saved) (_earned, _owned, _worn, _told, _bossPay) = (saved.Earned, saved.Owned, saved.Worn, saved.Told ?? new(), saved.BossPay ?? new());
             else IsNew = true;
             if (problem is null) return;
             logError($"The saved shop could not be read, so its backup is used. {problem.Message}");
@@ -64,25 +71,49 @@ public sealed class ShopBook
     /// <summary>What is in the tip jar.</summary>
     public int Money => (int)Math.Clamp(_earned.Values.Sum(each => (long)each) - _owned.Values.Sum(each => (long)each), 0, int.MaxValue);
 
+    /// <summary>Everything that was ever in the tip jar, also what is spent.</summary>
+    public int EverEarned => (int)Math.Clamp(_earned.Values.Sum(each => (long)each), 0, int.MaxValue);
+
+    /// <summary>How much this source has paid so far.</summary>
+    public int EarnedFrom(string source) => _earned.GetValueOrDefault(source);
+
+    /// <summary>Whether this campaign has already paid something, and has never been counted with this much for each boss.</summary>
+    public bool WasPaidLess(string career, int perBoss) => _earned.ContainsKey(career) && _bossPay.GetValueOrDefault(career) < perBoss;
+
     /// <summary>Puts what is new in the tip jar, and gives the player what they have won. That stays theirs, also if the career is not there any more.</summary>
-    /// <param name="careers">Each with the name of its file, and what all of it is worth now, as <see cref="Tips.For"/> says.</param>
+    /// <param name="sources">Each with its name, and what all of it is worth now, as <see cref="Tips.For"/> says.</param>
     /// <param name="trophies">All that they have won so far.</param>
+    /// <param name="bosses">The campaigns among them, and what each boss in those counts for.</param>
     /// <returns>How much went in, and which trophies are new.</returns>
-    public (int Added, IReadOnlyList<string> Won) Earn(IEnumerable<(string Career, int Worth)> careers, IEnumerable<string> trophies)
+    public (int Added, IReadOnlyList<string> Won) Earn(IEnumerable<(string Name, int Worth)> sources, IEnumerable<string> trophies, (IEnumerable<string> Careers, int Pay)? bosses = null)
     {
         if (!IsOpen) return (0, Array.Empty<string>());
         var added = 0;
-        foreach (var (career, worth) in careers)
+        foreach (var (name, worth) in sources)
         {
-            var more = worth - _earned.GetValueOrDefault(career);
+            var more = worth - EarnedFrom(name);
             if (more <= 0) continue;
-            _earned[career] = worth;
+            _earned[name] = worth;
             added += more;
         }
 
         var won = trophies.Where(id => _owned.TryAdd(id, 0)).ToList();
-        if (added > 0 || won.Count > 0) Save();
+        var raised = bosses is var (careers, pay) ? careers.Where(career => WasPaidLess(career, pay)).ToList() : new();
+        foreach (var career in raised) _bossPay[career] = bosses!.Value.Pay;
+        if (added > 0 || won.Count > 0 || raised.Count > 0) Save();
         return (added, won);
+    }
+
+    /// <summary>The player has heard that they can pay for this, or has seen it.</summary>
+    public bool HasTold(string id) => _told.Contains(id);
+
+    /// <summary>From now on the player knows that they can pay for these.</summary>
+    public void Tell(IEnumerable<string> ids)
+    {
+        var fresh = ids.Where(id => !HasTold(id)).ToList();
+        if (!IsOpen || fresh.Count == 0) return;
+        _told.AddRange(fresh);
+        Save();
     }
 
     public bool Owns(string id) => _owned.ContainsKey(id);
@@ -113,7 +144,7 @@ public sealed class ShopBook
     {
         try
         {
-            _file.Save(new SavedShop(CurrentVersion, _earned, _owned, _worn));
+            _file.Save(new SavedShop(CurrentVersion, _earned, _owned, _worn, _told, _bossPay.Count == 0 ? null : _bossPay));
             SaveProblem = null;
         }
         catch (Exception error)

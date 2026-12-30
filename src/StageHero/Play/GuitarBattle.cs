@@ -59,6 +59,9 @@ internal abstract class GuitarBattle
     /// <summary>The boss is so far behind that they have nothing to celebrate.</summary>
     public virtual bool IsLostCause => false;
 
+    /// <summary>How long it still goes on, or null if nobody knows.</summary>
+    public virtual double? SecondsLeft => null;
+
     /// <summary>Where the last part of the song begins, in seconds, if the player plays that alone after a win.</summary>
     public virtual double? LastPartAt => null;
 

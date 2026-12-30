@@ -198,7 +198,7 @@ public sealed class ShopBookTests : IDisposable
     public void A_song_pays_for_none_to_five_stars(int stars, int expected)
     {
         Assert.Equal(expected, Tips.For(new[] { stars }, 0));
-        Assert.Equal(expected + 30 + 100, Tips.For(new[] { stars, 3 }, 2));
+        Assert.Equal(expected + 30 + 200, Tips.For(new[] { stars, 3 }, 2));
     }
 
     [Fact]
@@ -252,9 +252,9 @@ public sealed class CareerWorthTests : IDisposable
     {
         var book = Open();
         Play(book, Level.Hard, Boss(book, Level.Hard), 3);
-        Assert.Equal(80, WorthOf(book));
+        Assert.Equal(130, WorthOf(book));
         Play(book, Level.Expert, Boss(book, Level.Expert), 3);
-        Assert.Equal(110, WorthOf(book));
+        Assert.Equal(160, WorthOf(book));
     }
 
     [Fact]
@@ -267,9 +267,9 @@ public sealed class CareerWorthTests : IDisposable
 
     /// <summary>The prices in the shop follow from these.</summary>
     [Theory]
-    [InlineData(3, 3200)]
-    [InlineData(4, 4150)]
-    [InlineData(5, 5100)]
+    [InlineData(3, 3550)]
+    [InlineData(4, 4500)]
+    [InlineData(5, 5450)]
     public void The_Last_Signal_pays_this_much_on_one_difficulty(int stars, int expected)
     {
         var book = Open();

@@ -44,7 +44,9 @@ internal sealed class ModParts
     public SongListPanel? List { get; private set; }
 
     /// <summary>The careers and everything that belongs to playing a song. Not there if the mod does not fit the game.</summary>
-    public void AddCareers(SongPlayer player, SongListPanel list, bool playPreviews)
+    /// <param name="storySounds">The scenes of the story have sounds of their own.</param>
+    /// <param name="pulses">False for lights that do not beat.</param>
+    public void AddCareers(SongPlayer player, SongListPanel list, bool playPreviews, bool storySounds, bool pulses)
     {
         Player = player;
         List = list;
@@ -84,14 +86,14 @@ internal sealed class ModParts
             player.StopBosses();
             battle.Hide();
         });
-        var duel = new DuelView();
+        var duel = new DuelView(pulses);
         Add("picture of the guitar battles", _ => duel.Update(player), () =>
         {
             player.Guitars.TurnOff();
             duel.Hide();
         });
 
-        var showdown = new ShowdownView();
+        var showdown = new ShowdownView(pulses);
         Add("picture of the boss's lane", _ => showdown.Update(player), () =>
         {
             player.Guitars.TurnOff();
@@ -99,15 +101,22 @@ internal sealed class ModParts
         });
 
         var failMenu = new FailMenuHelp();
-        Add("fail menu after a guitar battle", _ => failMenu.Update(player));
+        Add("fail menu after a guitar battle", _ => failMenu.Update(player), failMenu.Hide);
 
-        var sound = new StageSound();
+        var moments = new MomentSound();
+        list.PlayMoment = effect => moments.Play(effect);
+        Add("sound of the big moments", now => moments.Update(player, now));
+        var sound = new StageSound(moments);
         Add("sound", now => sound.Update(player, now));
         if (playPreviews)
         {
             var previews = new SongPreviews();
             Add("song previews", now => previews.Update(List?.SongToHear, List?.NeedsSilence ?? false, now), previews.Release);
         }
+
+        var story = new StorySound();
+        list.PlayReward = effect => story.Reward(effect); // also if the scenes are quiet
+        Add("sounds of the story", now => story.Update(storySounds ? List?.Scene : null, List?.SceneDirection, now), story.Release);
 
         var results = new ResultsLabel();
         Add("name on the results screen", _ => results.Update(player.Active, player.Guitars.Battle));

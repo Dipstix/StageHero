@@ -39,7 +39,7 @@ internal sealed class BossGuitar
         (_isThere, Count) = (true, Count + 1);
         try
         {
-            _mesh = _times.Of("mesh", () => MeshOf(GuitarShape.Of(files.Model)));
+            _mesh = _times.Of("mesh", () => _maker.Keep(MeshOf(GuitarShape.Of(files.Model), fit.Boss)));
             _look = _maker.Paint(fit.Boss, _body.sharedMaterial);
             _times.Of("textures", () => { foreach (var texture in files.Textures) _look.SetTexture(texture.Property, _maker.TextureOf(fit.Boss, texture)); });
             Took = $"Reading: {files.Times}. Making: {_times}.";
@@ -67,6 +67,7 @@ internal sealed class BossGuitar
             _maker.Place(_mesh, _body, _look).SetParent(_instrument, false);
             if (_shadow != null) _maker.Place(_mesh, _shadow, _shadow.sharedMaterial).SetParent(_instrument, false);
             foreach (var part in _usual) part.enabled = false;
+            Wake();
         }
         catch
         {
@@ -75,6 +76,14 @@ internal sealed class BossGuitar
             HoldLike(usualName);
             throw;
         }
+    }
+
+    /// <summary>If that does not work, the guitar only looks plain.</summary>
+    private void Wake()
+    {
+        if (!LivingGuitar.IsThere) return;
+        try { LivingGuitar.Hang(_fit.Boss, _mesh, _look.GetTexture("_Base_C"), _instrument, _body.gameObject.layer, FigureMaker.LitAsPerformer, made => _maker.Keep(made)); }
+        catch (Exception error) { Plugin.Logger.LogWarning($"The guitar of '{_fit.Boss}' is not alive in this song. {error}"); }
     }
 
     /// <summary>Takes away all that is left of this guitar.</summary>
@@ -92,9 +101,10 @@ internal sealed class BossGuitar
         _performer.ApplyInstrumentOffsets(_instrument.gameObject);
     }
 
-    private Mesh MeshOf(GuitarShape shape)
+    /// <summary>The shape of a guitar, for whoever destroys it later.</summary>
+    public static Mesh MeshOf(GuitarShape shape, string boss)
     {
-        var mesh = _maker.Keep(new Mesh { name = $"Stage Hero guitar: {_fit.Boss}" });
+        var mesh = new Mesh { name = $"Stage Hero guitar: {boss}", hideFlags = HideFlags.DontUnloadUnusedAsset };
         mesh.vertices = FigureMaker.ForGame<System.Numerics.Vector3, Vector3>(shape.Places);
         mesh.normals = FigureMaker.ForGame<System.Numerics.Vector3, Vector3>(shape.Normals);
         mesh.uv = FigureMaker.ForGame<System.Numerics.Vector2, Vector2>(shape.TexturePlaces);

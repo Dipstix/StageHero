@@ -14,8 +14,20 @@ public static class NoteShapes
         ["Octane_Default"] = 1082, ["Octane_HOPO"] = 1114, ["Octane_Tap_Default"] = 1086, // for all frets while Stage Power is on
     };
 
+    private static readonly string[] Colors = { "Green", "Red", "Yellow", "Blue", "Orange", "Octane" }, Kinds = { "Default", "HOPO", "Tap" };
+
+    /// <summary>All of them.</summary>
+    public static IEnumerable<string> Names => Corners.Keys;
+
     /// <summary>How many shapes there are.</summary>
     public static int Count => Corners.Count;
+
+    /// <summary>What the player has to do for a shape: the fret from 0 for green, with 5 for all of them in Stage Power, and 0 to strum, 1 without a strum or 2 to tap.</summary>
+    public static (int Color, int Kind) MeaningOf(string name)
+    {
+        var words = name.Split('_');
+        return (Array.IndexOf(Colors, words[0]), Array.IndexOf(Kinds, words[1]));
+    }
 
     /// <summary>True for a note that ours is made for, and false for anything else. Throws if it is one that has changed.</summary>
     public static bool IsOurs(string name, int corners)

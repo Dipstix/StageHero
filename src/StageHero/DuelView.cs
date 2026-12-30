@@ -31,8 +31,14 @@ internal sealed class DuelView
 
     private readonly Sheet _sheet = new("guitar battle", 29000);
     private readonly AttackPicture _attacks;
+    private readonly bool _pulses;
 
-    public DuelView() => _attacks = new AttackPicture(_sheet, SignTop);
+    /// <param name="pulses">False for a clock that does not beat.</param>
+    public DuelView(bool pulses)
+    {
+        _attacks = new AttackPicture(_sheet, SignTop);
+        _pulses = pulses;
+    }
 
     public void Update(SongPlayer player)
     {
@@ -76,7 +82,7 @@ internal sealed class DuelView
         DrawPlate(box);
         if (health < 1 / 3f) // nearly out
         {
-            var pulse = 0.5f + 0.5f * Mathf.Sin((float)(time % 0.8 / 0.8) * 2f * Mathf.PI);
+            var pulse = _pulses ? 0.5f + 0.5f * Mathf.Sin((float)(time % 0.8 / 0.8) * 2f * Mathf.PI) : 0.5f;
             _sheet.Box(box, new Color(Colors.Red.r, Colors.Red.g, Colors.Red.b, 0.12f + 0.3f * pulse), new Color(Colors.Red.r, Colors.Red.g, Colors.Red.b, 0.5f + 0.5f * pulse));
             if (isPlayer && !isDraining) HighwayPicture.LightEdges(_sheet, side.Highway, new Color(Colors.Red.r, Colors.Red.g, Colors.Red.b, 0.15f + 0.5f * pulse));
         }
@@ -144,9 +150,10 @@ internal sealed class DuelView
     {
         var isDraining = battle.Duel.IsDraining;
         var whole = (int)Math.Ceiling(battle.Remaining);
+        var pulse = _pulses ? LastSeconds.Pulse(battle.Remaining, isClose: false) : 0f;
         var box = new Rect(middle - 90f, PanelTop, 180f, PanelHeight);
         DrawPlate(box);
-        _sheet.Text(new Rect(box.x, box.y + 14f, box.width, 70f), $"{whole / 60}:{whole % 60:00}", Typeface.Title, 70, isDraining ? Colors.Red : whole <= 30 ? Colors.Orange : Color.white, TextAnchor.MiddleCenter);
+        _sheet.Text(new Rect(box.x, box.y + 14f, box.width, 70f), $"{whole / 60}:{whole % 60:00}", Typeface.Title, 70 + (int)(14f * pulse), isDraining ? Colors.Red : whole <= 30 ? Color.Lerp(Colors.Orange, Color.white, 0.7f * pulse) : Color.white, TextAnchor.MiddleCenter);
         _sheet.Text(new Rect(box.x, box.y + 92f, box.width, 34f), isDraining ? "TIME'S UP" : "TIME LEFT", Typeface.Title, 32, isDraining ? Colors.Red : Colors.Dim, TextAnchor.MiddleCenter);
     }
 

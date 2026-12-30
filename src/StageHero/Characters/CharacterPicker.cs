@@ -20,6 +20,7 @@ public sealed class CharacterPicker
     private Closet? _closet;
     private (Campaign Campaign, Pick? Pick, string? Guitar, string Text)? _onStage;
     private ModPage _next; // where green leads
+    private ModPage _back; // where red leads
     private string? _kept;
     private bool _hasFailed;
 
@@ -65,6 +66,13 @@ public sealed class CharacterPicker
         return Try(() => _onStage = (campaign, pick, guitar, CharacterTexts.OnStage(campaign, pick, _closet!, _nameOf, guitar))) ? _onStage!.Value.Text : null;
     }
 
+    /// <summary>The same in as few words as possible, for a page that has more to say.</summary>
+    public string? Who(Campaign campaign)
+    {
+        string? who = null;
+        return Works && Try(() => who = CharacterTexts.Who(_book![campaign], _closet!)) ? who : null;
+    }
+
     /// <summary>Who plays in the songs of this campaign, or null for the same people as always.</summary>
     public Cast? CastFor(Campaign campaign) => Works && _book![campaign] is { } pick && (pick.Boss is null || _closet!.FindBoss(pick.Boss) is not null) ? new Cast(campaign.Name, pick) : null;
 
@@ -74,7 +82,7 @@ public sealed class CharacterPicker
     {
         if (!Works) return ModPage.Campaign;
         var pick = _book![campaign];
-        if (pick is null && _closet!.People.Count > 0) return Open(campaign, ModPage.Campaign);
+        if (pick is null && _closet!.People.Count > 0) return Open(campaign, ModPage.Campaign, ModPage.Start);
         Try(() =>
         {
             if (CharacterTexts.Missing(pick, _closet!, _nameOf, GuitarFromShop()) is { } reason) _notice.Show(reason, Tone.Plain, 12);
@@ -83,8 +91,9 @@ public sealed class CharacterPicker
     }
 
     /// <summary>The player wants to pick someone else.</summary>
+    /// <param name="from">The page they are on. Both green and red lead back to it.</param>
     /// <returns>The page to go to.</returns>
-    public ModPage Change(Campaign campaign) => Works ? Open(campaign, ModPage.Start) : ModPage.Start;
+    public ModPage Change(Campaign campaign, ModPage from) => Works ? Open(campaign, from, from) : from;
 
     /// <returns>Whether something changed.</returns>
     public bool Press(MenuButton button, MenuPhase phase)
@@ -107,10 +116,13 @@ public sealed class CharacterPicker
     }
 
     /// <summary>The player leaves the page without choosing. If they were asked, that happens again next time.</summary>
-    public void Close()
+    /// <returns>The page to go to.</returns>
+    public ModPage Close()
     {
+        var back = Page is null ? ModPage.Start : _back;
         Page = null;
         _next = ModPage.Start;
+        return back;
     }
 
     /// <summary>The page does not hear about buttons that are let go while something else has the screen.</summary>
@@ -121,9 +133,9 @@ public sealed class CharacterPicker
     public ModPage Show(bool venuesAreOff, Action<CharacterPage, string> draw) =>
         Page is { } page && Try(() => draw(page, CharacterTexts.Hint(page, _kept, venuesAreOff, GuitarFromShop()))) ? ModPage.Characters : _next;
 
-    private ModPage Open(Campaign campaign, ModPage next)
+    private ModPage Open(Campaign campaign, ModPage next, ModPage back)
     {
-        _next = next;
+        (_next, _back) = (next, back);
         var works = Try(() =>
         {
             var old = _book![campaign];

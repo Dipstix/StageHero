@@ -316,7 +316,7 @@ public sealed class Gh3CareerTests : IDisposable
 
         PassTier(2, encore: false);
         Assert.Equal(new EndMoment(false, "Song failed", "Jon Protello wins this time"), Moment("morello", passed: false));
-        Assert.Equal(new EndMoment(true, "Protello is unplugged!", "The crowd wants an encore!", MomentSize.Boss), Moment("morello"));
+        Assert.Equal(new EndMoment(true, "Protello is unplugged!", "\"Please hold. My pride is restarting.\"", MomentSize.Boss), Moment("morello"));
     }
 
     [Theory]

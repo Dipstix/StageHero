@@ -29,6 +29,7 @@ internal sealed class BossFigure
     private BossFiles? _files;
     private (Mesh Mesh, Material Look)? _figure;
     private (Mesh Mesh, Material Look)? _set;
+    private Mesh? _guitar; // once more, for what is alive on it
     private bool _isThere;
 
     /// <summary>Makes all of the figure at once. That takes a few tenths of a second, which nobody sees while a song loads.</summary>
@@ -69,7 +70,27 @@ internal sealed class BossFigure
     public IEnumerable<string> Make()
     {
         foreach (var part in Make(_files!, _atRest, _times, made => _figure = made)) yield return part;
+        if (LivingGuitar.IsThere)
+        {
+            _times.Of("guitar", CutOutGuitar);
+            yield return "guitar";
+        }
+
         _files = null; // the unpacked pictures are big
+    }
+
+    private void CutOutGuitar()
+    {
+        try { _guitar = _maker.Keep(BossGuitar.MeshOf(GuitarShape.Of(_files!.Model), _name)); }
+        catch (Exception error) { Plugin.Logger.LogWarning($"The guitar of '{_name}' cannot be alive. {error}"); }
+    }
+
+    /// <summary>Their guitar is alive from now on, like when the player has it (see <see cref="LivingGuitar"/>). Only for songs, because the effects have to know how one goes. If that does not work, it only looks plain.</summary>
+    public void Wake()
+    {
+        if (_guitar == null || _figure is not var (_, look)) return;
+        try { LivingGuitar.Hang(_name, _guitar, look.GetTexture("_Base_C"), _instrument.transform, _body.gameObject.layer, FigureMaker.LitAsPerformer, made => _maker.Keep(made)); }
+        catch (Exception error) { Plugin.Logger.LogWarning($"The guitar of '{_name}' is not alive in this song. {error}"); }
     }
 
     /// <summary>Lets them bring what stands behind them. Call this before <see cref="PutOn"/>.</summary>

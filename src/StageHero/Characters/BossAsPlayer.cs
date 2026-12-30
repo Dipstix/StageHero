@@ -33,6 +33,7 @@ internal static class BossAsPlayer
             Clear();
             _figure = new BossFigure(__instance.transform, boss);
             _figure.PutOn();
+            _figure.Wake();
             Plugin.Logger.LogInfo($"On stage in {cast.Campaign}: the boss '{boss}' in place of the usual character. Boss figures now: {BossFigure.Count}. {_figure.Took}");
         }
         catch (Exception error)

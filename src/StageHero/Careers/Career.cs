@@ -28,7 +28,8 @@ public interface INotice
 
 /// <summary>What a song led to: a message, and the song to go to next, or null to stay at this one.</summary>
 /// <param name="NewBoss">The name of a boss who is beaten for the first time on any difficulty, or null.</param>
-public sealed record CareerNews(string Text, Slot? Next = null, Tone Tone = Tone.Good, string? NewBoss = null);
+/// <param name="Note">What the boss of the stage has sent, or null.</param>
+public sealed record CareerNews(string Text, Slot? Next = null, Tone Tone = Tone.Good, string? NewBoss = null, BossNote? Note = null);
 
 /// <summary>
 /// The career on one difficulty. Passing enough songs opens the stage's boss, beating the boss opens the next stage, and
@@ -42,6 +43,7 @@ public sealed class Career
     private readonly List<StageSongs> _layout;
     private readonly Dictionary<string, int> _stars;
     private readonly HashSet<string> _skipped;
+    private readonly Dictionary<string, int> _met, _notes; // by the name of the boss's figure
     private int _told;
 
     /// <param name="saved">The player's progress, or null to start a new career.</param>
@@ -51,6 +53,7 @@ public sealed class Career
         Level = level;
         _stars = new Dictionary<string, int>(saved?.Stars ?? new());
         _skipped = new HashSet<string>(saved?.Skipped ?? Array.Empty<string>());
+        (_met, _notes) = (new(saved?.Met ?? new()), new(saved?.Notes ?? new()));
 
         var playable = SongOrder.EasiestFirst(songs, level);
         var byId = playable.ToDictionary(song => song.Id);
@@ -59,6 +62,7 @@ public sealed class Career
         foreach (var song in playable.Where(song => !_layout.Any(stage => stage.Has(song.Id)))) AddSecret(song, byId);
 
         Stages = campaign.Stages.Select((story, i) => new Stage(i + 1, story, SlotsOf(i + 1, _layout[i], byId))).ToList();
+        Requests = new Requests(Slots, _stars, saved?.Requests);
 
         // A career from before there were scenes goes on with the next one, not with all that it has missed.
         _told = saved?.Told ?? (_stars.Count > 0 ? ClearedStages + 1 : 0);
@@ -109,6 +113,39 @@ public sealed class Career
     public bool HasBeatenBoss(Stage stage) => _layout[stage.Number - 1].Boss is { } boss && _stars.ContainsKey(boss);
 
     public bool IsSkipped(Stage stage) => stage.Slots.Any(IsSkipped);
+
+    /// <summary>How often the boss of this stage has come on stage on this difficulty. One who was beaten before this was counted has at least been there once.</summary>
+    public int TimesMet(Stage stage) => Math.Max(Read(_met, stage), HasBeatenBoss(stage) ? 1 : 0);
+
+    /// <summary>The boss of this stage has come on stage and has said something.</summary>
+    public void Meet(Stage stage) => Write(_met, stage, TimesMet(stage) + 1);
+
+    /// <summary>How many notes of this stage's boss the player has got on this difficulty.</summary>
+    public int NotesOf(Stage stage) => Read(_notes, stage);
+
+    /// <summary>The player gets this note, and none before it any more.</summary>
+    public void TakeNote(Stage stage, int number) => Write(_notes, stage, number);
+
+    /// <summary>Which note the boss sends now that this song is passed for the first time, from 1, or 0 for none.</summary>
+    public int NoteAfter(Song song)
+    {
+        var slot = Find(song);
+        var stage = Stages[slot.Stage - 1];
+        if (slot.Kind != SlotKind.Song || stage.Story.Lines is not { } lines || IsCleared(stage) || SongsToGo(stage) == 0) return 0;
+        var (number, rest) = Math.DivRem(SongsNeeded(stage) - SongsToGo(stage), BossLines.SongsForNote);
+        return rest == 0 && number <= lines.Notes.Length ? number : 0;
+    }
+
+    // Nobody meets a boss that often, so a higher number is from a file that somebody has changed.
+    private static int Read(IReadOnlyDictionary<string, int> of, Stage stage) => stage.Story.Figure is { } figure ? Math.Clamp(of.GetValueOrDefault(figure), 0, 1_000_000) : 0;
+
+    private static void Write(Dictionary<string, int> of, Stage stage, int number)
+    {
+        if (stage.Story.Figure is { } figure) of[figure] = number;
+    }
+
+    /// <summary>What the crowd wants to hear again on this difficulty.</summary>
+    public Requests Requests { get; }
 
     /// <summary>Who plays against the player in this song, if it is a guitar battle.</summary>
     public Rival? RivalOf(Slot slot) => slot.Kind == SlotKind.Boss ? Stages[slot.Stage - 1].Story.Rival : null;
@@ -198,7 +235,7 @@ public sealed class Career
         if (!wasCleared && IsCleared(stage))
         {
             return stage.Number == Stages.Count
-                ? new($"Career complete on {Level}! {(Level < Level.Expert ? $"Ready for {Level + 1}?" : "Nothing is harder than that.")}")
+                ? new($"Career complete on {Level}! {(Level < Level.Expert ? $"Ready for {Level + 1}?" : "There is nothing harder. We looked.")}")
                 : new($"{(!IsLast(slot) ? "Passed!" : HasEncore(stage) ? "What an encore!" : $"You beat {stage.BossName}!")} {NextStageIsOpen(stage)}", opened.FirstOrDefault(each => each.Stage > stage.Number));
         }
 
@@ -225,9 +262,9 @@ public sealed class Career
     public string WhenFailed(Song song, bool canSkip = false) => Find(song) switch
     {
         { Kind: SlotKind.Boss } boss when canSkip => $"{Stages[boss.Stage - 1].BossName} wins again. Try once more, or skip the battle: hold orange and press green.",
-        var slot when IsPassed(slot) => "You failed this time, but your earlier pass still counts.",
+        var slot when IsPassed(slot) => "Forget that one. Your earlier pass still counts.",
         { Kind: SlotKind.Boss } boss => $"{Stages[boss.Stage - 1].BossName} wins this time. Try again!",
-        _ => "Not this time. Try again!",
+        _ => "Not this time. Call it a sound check, and go again!",
     };
 
     /// <summary>What the player sees on stage after a song that counted, whether they passed or failed.</summary>
@@ -242,6 +279,8 @@ public sealed class Career
         if (slot.Kind is SlotKind.Boss or SlotKind.Encore)
         {
             var title = isBoss ? stage.Story.WinLine : "What an encore!";
+            var isTheEnd = IsLast(slot) && stage.Number == Stages.Count;
+            if (isBoss && stage.Story.Lines is { } lines && (wasCleared || !isTheEnd)) return new(true, title, BossLines.Quote(lines.Loses), isTheEnd ? MomentSize.Career : MomentSize.Boss); // the page says what has opened
             return IsLast(slot) ? Opening(title) : new(true, title, EncoreCall, MomentSize.Boss);
         }
 
@@ -265,7 +304,9 @@ public sealed class Career
     /// <summary>This song opens the next stage.</summary>
     private bool IsLast(Slot slot) => _layout[slot.Stage - 1].Last == slot.Song.Id;
 
-    public SavedCareer Save() => new(_layout, new Dictionary<string, int>(_stars), _skipped.Count == 0 ? null : _skipped.ToList(), Campaign.Scenes is null ? null : _told);
+    public SavedCareer Save() => new(_layout, new Dictionary<string, int>(_stars), _skipped.Count == 0 ? null : _skipped.ToList(), Campaign.Scenes is null ? null : _told, Copy(_met), Copy(_notes), Requests.Save());
+
+    private static Dictionary<string, int>? Copy(Dictionary<string, int> of) => of.Count == 0 ? null : new(of);
 
     private Slot Find(Song song) => Slots.First(slot => slot.Song.Id == song.Id);
 

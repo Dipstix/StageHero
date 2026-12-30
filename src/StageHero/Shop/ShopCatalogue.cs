@@ -14,7 +14,7 @@ public static class ShopCatalogue
         new ShopKind(IdOf(LookKind.Lane), "Lanes", "Stage Tour's own lane"),
         new ShopKind(IdOf(LookKind.Notes), "Notes", "Stage Tour's own notes"),
         new ShopKind(IdOf(LookKind.Power), "Stage Power", "Stage Tour's own Stage Power"),
-        new ShopKind(Guitar, "Guitars", "the guitar of your character", "The one of your character"),
+        new ShopKind(Guitar, "Guitars", "your character's own guitar", "Your character's"),
     };
 
     /// <summary>All of them are trophies, in the order in which the player meets the bosses. The last three are only in the build for the player's own songs.</summary>
@@ -40,7 +40,7 @@ public static class ShopCatalogue
 
     public static IReadOnlyList<ShopItem> From(IEnumerable<Looks.Look> looks) => looks
         .OrderBy(look => look.TrophyOf is not null).ThenBy(look => look.Price)
-        .Select(look => new ShopItem(look.Id, IdOf(look.Kind), look.Name, look.About, look.Price ?? 0, look.TrophyOf)).ToList();
+        .Select(look => new ShopItem(look.Id, IdOf(look.Kind), look.Name, look.About, look.Price ?? 0, look.TrophyOf, look.Sold)).ToList();
 
     private static ShopItem GuitarOf(string boss, string name, string about) => new($"{Guitar}.{boss}", Guitar, name, about, 0, boss);
 

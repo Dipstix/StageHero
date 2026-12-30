@@ -41,8 +41,8 @@ public class NoteArtTests
     public static IEnumerable<object[]> Looks => NoteArt.Ids.Select(id => new object[] { id });
 
     [Fact]
-    public void Every_look_for_notes_that_is_ready_can_be_drawn() =>
-        Assert.Equal(LookCatalogue.Ready.Where(look => look.Kind == LookKind.Notes).Select(look => look.Id).OrderBy(id => id), NoteArt.Ids.OrderBy(id => id));
+    public void Every_look_for_notes_that_has_no_effects_can_be_drawn() =>
+        Assert.Equal(Array.Empty<string>(), LookCatalogue.Ready.Where(look => look.Kind == LookKind.Notes && look.Effects.Count == 0).Select(look => look.Id).Except(NoteArt.Ids));
 
     [Theory]
     [MemberData(nameof(Looks))]

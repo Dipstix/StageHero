@@ -25,15 +25,15 @@ internal sealed class CampaignMenuView
     /// <summary>Shows the page. Like the campaign page it is only worked out again if it changed, or once a second.</summary>
     /// <param name="onStage">Who plays in the selected campaign, or null if the player cannot pick that.</param>
     /// <param name="tipJar">What is in it, or null if the shop does not work.</param>
-    public void Show(CampaignMenu menu, IReadOnlyList<SongPicker> pickers, string? onStage, string? tipJar, Notice notice, bool greenWorks, double now)
+    /// <param name="update">That there is a newer version, or null.</param>
+    public void Show(CampaignMenu menu, IReadOnlyList<SongPicker> pickers, string? onStage, string? tipJar, string? update, Notice notice, bool greenWorks, double now)
     {
-        var wanted = (menu.Selected, onStage, tipJar, notice.Read(), greenWorks, (Screen.width, Screen.height, (long)now));
+        var wanted = (menu.Selected, onStage, tipJar, update, notice.Read(), greenWorks, PageParts.Seen(now));
         if (wanted.Equals(_drawn)) return;
         _drawn = wanted;
 
-        _sheet.Begin();
+        PageParts.Begin(_sheet);
         var left = (_sheet.Width - PageParts.ContentWidth) / 2f;
-        PageParts.Background(_sheet);
         PageParts.Heading(_sheet, left, "Stage Hero", "Choose a career, play a setlist, or spend your tips", Colors.Text, isComplete: false);
         var width = (PageParts.ContentWidth + Gap) / pickers.Count - Gap;
         for (var i = 0; i < pickers.Count; i++) DrawCard(pickers[i].Career, new Rect(left + i * (width + Gap), Top, width, CardBottom - Top), i == menu.Selected);
@@ -45,11 +45,29 @@ internal sealed class CampaignMenuView
         DrawStrip(strip, menu.IsOnShop, "Shop", tipJar ?? "Closed now");
         _sheet.Text(new Rect(strip.x + 24f, strip.y + 4f, 60f, strip.height), "$", Typeface.Title, 64, Colors.Orange, TextAnchor.MiddleCenter);
         if (notice.Text != "") PageParts.Message(_sheet, left, notice.Text, Notice.Look(notice.Tone));
-        else if (onStage is not null) PageParts.Hint(_sheet, left, onStage);
+        else
+        {
+            var room = PageParts.ContentWidth - (update is null ? 0f : DrawUpdate(left + PageParts.ContentWidth, update) + Gap);
+            if (onStage is not null) PageParts.Hint(_sheet, left, onStage, room);
+        }
+
         var buttons = new List<(string, bool, Icon[])> { ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), ("Select", greenWorks, new[] { Icon.Green }), ("Back", true, new[] { Icon.Red }) };
         if (onStage is not null) buttons.Add(("Character", true, new[] { Icon.Yellow }));
+        if (update is not null) buttons.Add(("New version", true, new[] { Icon.Orange }));
         PageParts.Buttons(_sheet, left, buttons.ToArray());
         _sheet.End();
+    }
+
+    /// <summary>A box on the line below the content, with the button that opens the page about it.</summary>
+    /// <returns>How wide it is.</returns>
+    private float DrawUpdate(float right, string text)
+    {
+        var (width, look) = (_sheet.Measure(text, Typeface.Body, 28).x + 84f, Notice.Look(Tone.Good));
+        var box = new Rect(right - width, PageParts.Bottom + 10f, width, 54f);
+        _sheet.Box(box, look.Fill, look.Edge);
+        _sheet.Icon(box.x + 16f, box.y + 10f, 34f, Icon.Orange);
+        _sheet.Text(new Rect(box.x + 62f, box.y, box.width - 66f, box.height), text, Typeface.Body, 28, Color.white);
+        return width;
     }
 
     /// <summary>The first 100 of it are left free for an icon.</summary>

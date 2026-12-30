@@ -1,9 +1,9 @@
 <p align="center"><img src="docs/images/banner.png" alt="Stage Hero: a career mode for Stage Tour"></p>
 
 <p align="center">
-<b>Four careers. Ten bosses. One strange signal in your amp.</b><br>
-Stage Hero gives <b>Stage Tour</b> on PC the career mode it does not have,<br>
-and brings back the careers of <b>Guitar Hero I, II and III</b> for your own songs.
+<b>One career. Seven bosses. One strange signal in your amp.</b><br>
+Stage Hero gives <b>Stage Tour</b> on PC the career mode it does not have.<br>
+Do you have your own Guitar Hero songs? A second download has the careers of <b>Guitar Hero I, II and III</b> too, with three more bosses.
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@ You play all of them from the main menu, with your guitar from start to finish, 
 
 **Pick your character** for each career, from everyone you have unlocked in Stage Tour. Beat a boss, and you can [play as them](docs/playing.md#pick-your-character) too.
 
-**Fill your tip jar.** Career songs earn tips, and the [shop](docs/playing.md#fill-your-tip-jar) turns them into new looks for your lane, your notes and Stage Power. Each boss you beat leaves you their guitar: a shovel, a skateboard, a satellite dish. It is all play money, and nothing in the shop makes a song easier.
+**Fill your tip jar.** Career songs earn tips, requests from the crowd earn more, and the [shop](docs/playing.md#fill-your-tip-jar) turns them into new looks for your lane, your notes and Stage Power. Each boss you beat leaves you their guitar: a shovel, a skateboard, a satellite dish. It is all play money, and nothing in the shop makes a song easier.
 
 | Beat the boss, take the guitar | Play it your way |
 |---|---|
@@ -61,7 +61,7 @@ Start in a garage with the easiest songs. Pass enough of them, and the boss of t
 ![The Stage Hero career page: stage 3 is nearly done, and its boss, Last Call Lorraine, is waiting](docs/images/career.jpg)
 
 - **Seven stages** over seven venues, from easy to hard, and four secret songs
-- **A story between them**: a scene after every boss, from a garage without fans to a show for the whole planet
+- **A story between them**: a painted scene with its own sounds after every boss, from a garage without fans to a show for the whole planet
 - **Seven boss battles**: each boss steps up on stage, says what they think of you, and plays the song against you on a highway of their own. You both send attacks, and there is one crowd: win it over
 - **A trick for every boss** that changes how you play their song, and their own guitars and scenery
 
@@ -108,7 +108,7 @@ Is a song missing? The note in that folder lists what it could not find. The [Gu
 > This is a **beta** for one player on lead guitar, outside online parties. It was made and tested on Windows with a five-fret guitar controller, and with versions 6.0.788 and 6.0.794 of the BepInEx pack.
 
 > [!WARNING]
-> **Flashing lights.** In some boss battles notes flicker, lightning strikes and the stage goes dark. Be careful if you are sensitive to flashing light.
+> **Flashing lights.** In some boss battles notes flicker, lightning strikes and the stage goes dark. Be careful if you are sensitive to flashing light. The guide says [what you can turn off](docs/playing.md#flashing-lights), and what you cannot.
 
 ## Install
 
@@ -220,6 +220,14 @@ No. Careers have their own progress in `%APPDATA%\StageHero`, and change nothing
 </details>
 
 <details>
+<summary><b>Does it use the internet?</b></summary>
+
+For one thing: once a day, after the game has started, it asks GitHub whether there is a newer Stage Hero, and says so on its first page. It sends nothing about you, your PC, your version or your songs. GitHub sees your IP address, as with any visit. Stage Hero never downloads or updates anything by itself.
+
+To switch it off, press **orange** when there is a new version and choose **Never tell me again**, or set `Check` to `false` under `[Updates]` in `BepInEx\config\com.stagehero.mod.cfg`. Then it asks nothing at all.
+</details>
+
+<details>
 <summary><b>Can I use it with other mods?</b></summary>
 
 It should work next to most of them. If another mod uses F8 or F9 too, change the key in `BepInEx\config\com.stagehero.mod.cfg`. Songs added by other mods do not join The Last Signal.
@@ -241,7 +249,7 @@ Stage Hero comes with two tweaks: it skips the intro videos, and a fret you hold
 
 Stage Hero is a fan-made mod. It is not made, approved or supported by RedOctane Games. It comes with no songs and no files from the game.
 
-**Made with AI.** Most of the code and texts, and the 3D models of the bosses, were made by an AI (Claude), directed and playtested by the author.
+**Made with AI.** Most of the code and texts, the 3D models of the bosses and the paintings were made by an AI (Claude), directed and playtested by the author. The sounds of the story and of what you win are mixed from recordings that are free for all: [who made them](tools/sounds/README.md#where-the-recordings-are-from).
 
 **Sharing it, or making a modpack?** Go for it. Just credit **dipstix** and link to [the GitHub page](https://github.com/Dipstix/StageHero).
 

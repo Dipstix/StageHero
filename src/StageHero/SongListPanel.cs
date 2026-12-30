@@ -2,12 +2,14 @@ using RebirthClient.Common;
 using RebirthClient.Common.Menu;
 using RebirthClient.Common.Menu.Dialogs;
 using RebirthClient.Common.Menu.Pages;
+using StageHero.Backdrops;
 using StageHero.Careers;
 using StageHero.Characters;
 using StageHero.Play;
 using StageHero.Setlists;
 using StageHero.Shop;
 using StageHero.Songs;
+using StageHero.Updates;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -17,7 +19,7 @@ namespace StageHero;
 /// Opens and closes the mod's pages, and passes them the menu buttons while they are open. On the first one, with
 /// <see cref="CampaignMenu"/> and <see cref="CampaignMenuView"/>, the player chooses a campaign or the setlists. On the page of
 /// a campaign <see cref="SongPicker"/> decides what each button does, and <see cref="SongListView"/> draws it. The setlists
-/// are in <see cref="SetlistPages"/>, who plays in a campaign in <see cref="CharacterPicker"/>, and the shop in <see cref="ShopKeeper"/>.
+/// are in <see cref="SetlistPages"/>, who plays in a campaign in <see cref="CharacterPicker"/>, the shop in <see cref="ShopKeeper"/>, and news about versions in <see cref="UpdatePanel"/>.
 /// </summary>
 internal sealed class SongListPanel
 {
@@ -34,9 +36,11 @@ internal sealed class SongListPanel
     private readonly GreenGuard _green = new();
     private readonly MouseShield _shield = new();
     private readonly SongListView _view = new();
+    private readonly NoteCard _note = new();
     private readonly CampaignMenuView _menuView = new();
     private readonly MenuEntry _entry = new();
     private readonly StoryPanel _story;
+    private readonly MomentPages _moments;
     private readonly CharacterPicker _characters;
     private readonly CharacterView _characterView = new();
     private readonly PreviewStage _previewStage = new();
@@ -45,8 +49,15 @@ internal sealed class SongListPanel
     private readonly ShopView _shopView = new();
     private readonly LookPicture _lookPicture = new();
     private readonly LookWindow _lookWindow;
+    private readonly LookStage _lookStage;
+    private readonly GuitarStage _guitarStage;
+    private readonly LookStills _lookStills;
+    private readonly SaleMoment _sale;
     private readonly SetlistView _setlistView = new();
     private readonly SetlistEditorView _editorView = new();
+    private readonly Backdrop _backdrop;
+    private readonly PageMotion _motion = new();
+    private readonly bool _moves;
 
     private readonly List<CareerBook> _allCareers = new();
     private readonly List<SongPicker> _pickers = new();
@@ -61,13 +72,20 @@ internal sealed class SongListPanel
     private bool _venuesAreOff;
     private bool _wasOnMainMenu;
     private string? _problem;
+    private (CareerBook Book, Level Level)? _ended; // the career that the player has just come to the end of
+    private bool _isBought; // since the last frame
+    private (Career Career, long Second, float Part) _progress;
 
     /// <param name="saves">The folder for the player's progress.</param>
     /// <param name="keepsNotes">The bosses may not change what the player has to play.</param>
     /// <param name="showsScenes">The story is told between the stages.</param>
     /// <param name="pulses">False for looks with a light that does not pulse.</param>
-    public SongListPanel(SongLibrary library, SongPlayer player, Hotkey key, GuitarPanel guitarTest, Notice notice, string saves, bool keepsNotes, bool showsScenes, bool pulses)
+    /// <param name="simpleLooks">Whether the looks do less work for the graphics card, or null to find out.</param>
+    /// <param name="moves">False for pictures behind the pages that stand still.</param>
+    public SongListPanel(SongLibrary library, SongPlayer player, Hotkey key, GuitarPanel guitarTest, Notice notice, string saves, bool keepsNotes, bool showsScenes, bool pulses, bool? simpleLooks, bool moves)
     {
+        _backdrop = new Backdrop(moves);
+        _moves = moves;
         _library = library;
         _player = player;
         _key = key;
@@ -76,13 +94,18 @@ internal sealed class SongListPanel
         _saves = saves;
         _keepsNotes = keepsNotes;
         _story = new StoryPanel(_green, showsScenes);
+        _moments = new MomentPages(_green, pulses);
         _characters = new CharacterPicker(ReadCloset, CharacterReader.NameOf, saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
         _preview = new Preview(_previewStage, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
         var guitars = player.ClearPlayersGuitar is null ? Enumerable.Empty<ShopItem>() : ShopGuitars.Ready; // without that, they would never be on stage
         _shop = new ShopKeeper(ShopCatalogue.Kinds, ShopCatalogue.Items.Concat(guitars).ToList(), saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
         var arts = new LookArts(pulses, ShopGuitars.Open);
         _lookWindow = new LookWindow(arts.Of, _lookPicture.Show, Plugin.Logger.LogError, ShopCatalogue.Lanes, arts.Forget);
-        if (player.Lanes is { } lanes) lanes.Wears = () => _shop.Looks;
+        _lookStage = new LookStage(pulses, simpleLooks);
+        _guitarStage = new GuitarStage(pulses, simpleLooks);
+        _lookStills = new LookStills(pulses, simpleLooks);
+        _sale = new SaleMoment(pulses);
+        if (player.Lanes is { } lanes) (lanes.Wears, lanes.HasLivingGuitar) = (() => _shop.Looks, boss => Figures.LivingGuitar.IsThere && (boss is not null || player.Cast?.Pick.Boss is not null || Characters.GuitarOnStage.IsWanted));
         player.WornGuitar = () => _shop.Guitar?.Boss;
         _characters.GuitarFromShop = () => _shop.Guitar?.Name;
         GameHooks.MenuInput = OnMenuInput;
@@ -95,13 +118,43 @@ internal sealed class SongListPanel
 
     public bool IsOpen => _state.IsOpen;
 
-    /// <summary>The Id of the song that the player should hear a part of now, or null.</summary>
-    public string? SongToHear => !_state.IsOpen || _story.IsOn ? null : Page switch { ModPage.Campaign => Picker.SongToHear?.Id, ModPage.AllSongs => _setlists?.SongToHear, _ => null };
+    /// <summary>What tells the player about a newer version of the mod.</summary>
+    public UpdatePanel? Updates { get; set; }
 
-    /// <summary>The music of the main menu does not fit now, because the songs are heard here or because one is about to start. It does fit the story.</summary>
-    public bool NeedsSilence => _state.IsOpen && !_story.IsOn && Page is ModPage.Campaign or ModPage.AllSongs || SongIsOn;
+    /// <summary>What plays the sounds of the pages after a big moment.</summary>
+    public Action<Audio.MomentEffect>? PlayMoment
+    {
+        set => _moments.Play = value is null ? null : effect =>
+        {
+            if (effect != Audio.MomentEffect.Surge || GlobalVariables.Settings.EnableCrowdAudio) value(effect);
+        };
+    }
+
+    /// <summary>What plays the sound of something that was won or bought, such as <see cref="Audio.StoryEffect.Sold"/>.</summary>
+    public Action<Audio.StoryEffect>? PlayReward { get; set; }
+
+    /// <summary>The Id of the song that the player should hear a part of now, or null.</summary>
+    public string? SongToHear => !_state.IsOpen ? null : Page switch
+    {
+        ModPage.Campaign when _story.IsOn => _story.HasMusic(Time.unscaledTimeAsDouble) ? _story.Song?.Id : null,
+        ModPage.Campaign when _moments.Run is TrophyPage => null, // it is dark and quiet there
+        ModPage.Campaign => Picker.SongToHear?.Id,
+        ModPage.AllSongs => _setlists?.SongToHear,
+        _ => null,
+    };
+
+    /// <summary>The music of the main menu does not fit now, because songs are heard here or because one is about to start.</summary>
+    public bool NeedsSilence => _state.IsOpen && Page is ModPage.Campaign or ModPage.AllSongs || SongIsOn;
+
+    /// <summary>The scene of the story that is on the screen, or null.</summary>
+    public SceneRun? Scene => IsInSongs ? _story.Run : null;
+
+    public SceneDirection? SceneDirection => _story.Direction;
 
     private bool IsInSongs => _state.IsOpen && _page == ModPage.Campaign;
+
+    /// <summary>Something else lies on the page of the career, and has the buttons.</summary>
+    private bool IsCovered => IsInSongs && (_story.IsOn || _moments.IsOn);
 
     private bool SongIsOn => _player.Active || _sets.Active;
 
@@ -136,6 +189,7 @@ internal sealed class SongListPanel
             _green.Raise(now);
         }
 
+        Updates?.Update(isIdle: inMenu && !gameIsBusy && SongPlayer.HasPlayer, SongIsOn || !inMenu);
         if (OnMainMenu())
         {
             _wasOnMainMenu = true;
@@ -151,11 +205,14 @@ internal sealed class SongListPanel
         }
 
         _shield.Set(_state.IsOpen || IsStarting || TestHasMenu);
+        MovePage(now);
         var greenWorks = !_green.IsUp(now);
         if (_state.IsOpen && _page == ModPage.Setlists) TrySetlists(setlists => Show(setlists, greenWorks, now));
         else HideSetlists();
-        if (_state.IsOpen && _page == ModPage.Start) _menuView.Show(_menu!, _pickers, _menu!.Campaign is { } selected ? _characters.OnStage(_allCareers[selected].Campaign) : null, _shop.TipJar, _notice, greenWorks, now);
+        if (_state.IsOpen && _page == ModPage.Start) _menuView.Show(_menu!, _pickers, _menu!.Campaign is { } selected ? _characters.OnStage(_allCareers[selected].Campaign) : null, _shop.TipJar, Updates?.Line, _notice, greenWorks, now);
         else _menuView.Hide();
+        if (!_state.IsOpen || _page != ModPage.Updates) Updates?.Hide();
+        else if (Updates?.Show(greenWorks, now) != true) GoTo(ModPage.Start, now);
         _preview.Update(_state.IsOpen && _page == ModPage.Characters ? _characters.Page : null, now);
         if (_state.IsOpen && _page == ModPage.Characters)
         {
@@ -164,17 +221,71 @@ internal sealed class SongListPanel
         }
 
         if (!_state.IsOpen || _page != ModPage.Characters) _characterView.Hide();
-        _lookWindow.Update(_state.IsOpen && _page == ModPage.Shop ? _shop.Scene : null, now);
+        var scene = _state.IsOpen && _page == ModPage.Shop ? _shop.Scene : IsInSongs ? _moments.Scene : null;
+        _lookStills.Update(_state.IsOpen && _page == ModPage.Shop ? _shop.Page : null);
+        var window = _lookStage.Update(scene, Time.unscaledDeltaTime, _isBought) ? _lookStage.Picture : null;
+        _isBought = false;
+        var isReal = window != null;
+        if (_guitarStage.Update(scene, Time.unscaledDeltaTime)) (isReal, window) = (true, _guitarStage.Picture);
+        _lookWindow.Update(isReal ? null : scene, now);
         if (!_state.IsOpen || _page != ModPage.Shop) _shopView.Hide();
-        else if (!_shop.Show((page, money) => _shopView.Show(page, money, _lookWindow.State, _lookPicture.Picture, _venuesAreOff, _notice, greenWorks, now)))
+        else if (!_shop.Show((page, money) => _shopView.Show(page, money, _sale, !isReal ? _lookWindow.State : window != null ? LookWindowState.Shown : LookWindowState.Loading, isReal ? window : _lookPicture.Picture, _lookStills, _venuesAreOff, _notice, greenWorks, now)))
         {
             _shopView.Hide();
             GoTo(ModPage.Start, now);
         }
 
         _story.Update(IsInSongs, now);
-        if (IsInSongs && !_story.IsOn) _view.Show(Picker, _venuesAreOff, _notice, greenWorks, Careers.IsSaved, _shop.TipJar, now);
+        _moments.Update(IsInSongs, isReal ? window : _lookWindow.State == LookWindowState.Shown ? _lookPicture.Picture : null, isPainted: !isReal, now);
+        if (IsInSongs && !IsCovered) _view.Show(Picker, _venuesAreOff, _notice, greenWorks, Careers.IsSaved, _shop.TipJar, _characters.Who(Careers.Campaign), _note.Read(Picker.Career.Level, Picker.Slot?.Stage, now), now);
         else _view.Hide();
+        ShowBackdrop(now);
+    }
+
+    /// <summary>Lets the painting be seen when a page opens, and when nobody plays.</summary>
+    private void MovePage(double now)
+    {
+        var page = _state.IsOpen && !IsCovered ? Page : (ModPage?)null;
+        var painting = page is { } open ? _backdrop.Known(Gallery.For(open, Careers.Campaign.Key)) : null;
+        var mayRest = page is not (ModPage.Characters or ModPage.Shop) && _notice.Text == "" && !_note.IsOn && !_guitarTest.Visible; // those two have something else to look at
+        _motion.Update(page, _moves ? painting : null, _backdrop.IsSeen(painting, now), mayRest, now);
+        PageParts.Motion = (_motion.Strength, _motion.Away);
+        PageParts.Painting = painting;
+    }
+
+    /// <summary>The picture behind all of it.</summary>
+    private void ShowBackdrop(double now)
+    {
+        if (!_state.IsOpen) _backdrop.Hide();
+        else if (IsInSongs && _story.IsOn) _backdrop.Show(_story.Direction?.Painting, _story.Staging(now), now);
+        else if (IsInSongs && _moments.Run is EndingPage)
+        {
+            var last = Careers.Campaign.Scenes is { } scenes ? SceneDirections.Of(scenes[^1])?.Painting : null;
+            var painting = last ?? Gallery.For(Page, Careers.Campaign.Key);
+            _backdrop.Show(painting, EndingView.Staging(painting, now), now);
+        }
+        else
+        {
+            var painting = Gallery.For(Page, Careers.Campaign.Key);
+            _backdrop.Show(painting, PageParts.Staging(painting, Progress(now), now), now);
+        }
+
+        if (_state.IsOpen) _backdrop.Expect(ComesNext());
+    }
+
+    /// <summary>What the player will most likely see next: the page after the scene, or the campaign they are on.</summary>
+    private Painting? ComesNext()
+    {
+        if (IsInSongs && _story.IsOn) return Gallery.For(ModPage.Campaign, Careers.Campaign.Key);
+        return _page == ModPage.Start && _menu?.Campaign is { } selected ? Gallery.For(ModPage.Campaign, _allCareers[selected].Campaign.Key) : null;
+    }
+
+    /// <summary>How far the player is in the campaign, from 0 to 1. The signal in its picture grows with it.</summary>
+    private float Progress(double now)
+    {
+        var career = Picker.Career;
+        if (_progress.Career != career || _progress.Second != (long)now) _progress = (career, (long)now, career.Slots.Count(career.IsDone) / (float)Math.Max(1, career.Slots.Count()));
+        return _progress.Part;
     }
 
     /// <summary>In the menus the guitar test gets the buttons to itself, so that trying them does not choose anything.</summary>
@@ -191,9 +302,15 @@ internal sealed class SongListPanel
         HideSetlists();
         _characterView.Hide();
         _shopView.Hide();
+        Updates?.Hide();
         _lookPicture.Release();
+        _lookStage.Release();
+        _guitarStage.Release();
+        _lookStills.Release();
         _preview.Release();
         _story.Forget();
+        _moments.Forget();
+        _backdrop.Hide();
         _entry.Remove();
     }
 
@@ -224,8 +341,14 @@ internal sealed class SongListPanel
 
             _shop.Open(_allCareers);
             _menu = new CampaignMenu(_allCareers.Count);
-            _player.SongEnded = (choice, end) => _shop.SongEnded(Careers.SongEnded(choice.Song, choice.Level, end), Careers); // the campaign cannot change during a song
+            _player.SongEnded = (choice, end) => // the campaign cannot change during a song
+            {
+                var moment = _shop.SongEnded(SongVerdict.For(Careers, choice.Song, choice.Level, end), Careers);
+                if (moment is { Passed: true, Size: MomentSize.Career }) _ended = (Careers, choice.Level);
+                return moment;
+            };
             _player.BattleLost = choice => Careers.BattleLost(choice.Song, choice.Level);
+            _player.BossMet = choice => Careers.BossMet(choice.Song, choice.Level);
         }
 
         if (_player.Casting is not null) _characters.Refresh(); // the player may have unlocked someone since, or beaten a boss
@@ -235,6 +358,7 @@ internal sealed class SongListPanel
         {
             _page = ModPage.Start;
             _story.Forget();
+            _moments.Forget();
         }
 
         _setlists?.ForgetHeldButtons();
@@ -260,25 +384,59 @@ internal sealed class SongListPanel
     {
         _page = ModPage.Campaign;
         Picker.ForgetHeldButtons();
-        _story.Tell(Careers, Picker.Career.Level, Time.unscaledTimeAsDouble, ShowNews);
+        if (!_moments.IsOn) _story.Tell(Careers, Picker.Career.Level, Time.unscaledTimeAsDouble, ShowTrophies, Picker.Slot);
+    }
+
+    /// <summary>After the scene comes what the boss has left. One page is enough, however many there are.</summary>
+    private void ShowTrophies()
+    {
+        var now = Time.unscaledTimeAsDouble;
+        var canPlay = CanPlayAsBoss && _characters.Works;
+        _moments.Show(() => _shop.NewTrophies is { } trophies ? TrophyPage.For(trophies, canPlay, now) : null, now, withGreen =>
+        {
+            if (_shop.NewTrophies is { } seen) _shop.TrophiesSeen(withGreen && seen.All.Count == 1 ? seen.All[0].Best : null);
+            ShowEnding(_ended is { } ended && ended.Book == Careers ? ended.Level : null, ShowNews);
+        });
+    }
+
+    /// <summary>The last page of a career.</summary>
+    /// <param name="level">On which difficulty, or null if none has just ended.</param>
+    private void ShowEnding(Level? level, Action afterwards)
+    {
+        var now = Time.unscaledTimeAsDouble;
+        _moments.Show(() => level is { } ended ? new EndingPage(TourNumbers.Of(Careers, ended, _shop.EverEarned), now) : null, now, _ =>
+        {
+            _ended = null;
+            Picker.ForgetHeldButtons(); // the page does not hear about those that are let go meanwhile
+            afterwards();
+        });
     }
 
     private void Close()
     {
         _story.Close();
+        _moments.Forget();
         _characters.Close();
         _shop.Leave();
         _state.Close();
         _notice.Clear(); // it would go on over the game's own pages
+        _note.Clear();
         _entry.Select();
     }
 
     /// <summary>Tells the player what their last song led to, and goes to what it opened.</summary>
     private void ShowNews()
     {
-        if (Careers.TakeNews() is not { } news) return;
+        if (Careers.TakeNews() is not { } news)
+        {
+            // Other news goes first. This one waits until there is none.
+            if (_notice.Text == "" && _shop.TakeWithinReach() is { } text) _notice.Show(text, Tone.Good, 8);
+            return;
+        }
+
         _notice.Show(news.NewBoss is { } boss && CanPlayAsBoss && _characters.Works ? CharacterTexts.WithNewBoss(news.Text, boss) : news.Text, news.Tone, 20);
         if (news.Next is { } slot) Picker.Select(slot);
+        if (news.Note is { } note) _note.Put(note);
     }
 
     /// <summary>Tells the player if something has to be done before a song can start.</summary>
@@ -308,6 +466,7 @@ internal sealed class SongListPanel
 
     private bool OnMenuInput(int player, MenuButton button, MenuPhase phase)
     {
+        if (phase is MenuPhase.Press or MenuPhase.Repeat) _motion.Touch(isPress: phase == MenuPhase.Press);
         var wasOpen = _state.IsOpen;
         var test = TestHasMenu;
         var ending = _player.Active && GameScenes.InSong && _player.Finale.GameIsLeaving(Time.unscaledTimeAsDouble); // its fail menu may still be there
@@ -322,7 +481,15 @@ internal sealed class SongListPanel
             return true;
         }
 
-        if (_story.IsSecondTap(button, phase, Time.unscaledTimeAsDouble)) return true;
+        if (IsInSongs && _moments.IsOn && step is not (MenuStep.Nothing or MenuStep.GuitarTest))
+        {
+            if (!_moments.Press(button, phase, Time.unscaledTimeAsDouble)) return true;
+            if (button == MenuButton.Red) Sounds?.PlayBackSound();
+            else Sounds?.PlaySubmitSound();
+            return true;
+        }
+
+        if (_story.IsSecondTap(button, phase, Time.unscaledTimeAsDouble) || _moments.IsSecondTap(button, phase, Time.unscaledTimeAsDouble)) return true;
 
         switch (step)
         {
@@ -336,10 +503,11 @@ internal sealed class SongListPanel
             case MenuStep.BackToStart:
                 Sounds?.PlayBackSound();
                 if (_shop.Refuse()) break;
-                _characters.Close();
+                var back = _characters.Close();
                 _shop.Leave();
-                _page = ModPage.Start;
                 _notice.Clear(); // it was about the page that was open
+                _note.Clear();
+                GoBackTo(back, Time.unscaledTimeAsDouble);
                 break;
             case MenuStep.BackToSetlists:
                 Sounds?.PlayBackSound();
@@ -373,6 +541,14 @@ internal sealed class SongListPanel
                 break;
             case MenuStep.MoveInShop:
                 if (_shop.Press(button, phase)) Sounds?.PlayNavigateSound();
+                break;
+            case MenuStep.TakeInUpdates:
+                if (!_green.Allows(Time.unscaledTimeAsDouble)) break;
+                Sounds?.PlaySubmitSound();
+                GoTo(Updates?.Take() ?? ModPage.Start, Time.unscaledTimeAsDouble); // a second tap must not open the browser twice
+                break;
+            case MenuStep.MoveInUpdates:
+                if (Updates?.Press(button, phase) == true) Sounds?.PlayNavigateSound();
                 break;
             case MenuStep.PlaySet:
                 PlaySet(Time.unscaledTimeAsDouble);
@@ -411,6 +587,17 @@ internal sealed class SongListPanel
             return;
         }
 
+        if (Picker.AsksForCharacter(button, phase))
+        {
+            if (_characters.Works)
+            {
+                Sounds?.PlaySubmitSound();
+                GoTo(_characters.Change(Careers.Campaign, ModPage.Campaign), Time.unscaledTimeAsDouble);
+            }
+            else Sounds?.PlayErrorSound();
+            return;
+        }
+
         var before = (Picker.Slot, Picker.Career.Level);
         var venue = Picker.Venue;
         Picker.Press(button, phase);
@@ -421,17 +608,27 @@ internal sealed class SongListPanel
 
     private void TellAgain(Slot slot)
     {
-        if (_story.TellAgain(Picker.Career, slot.Stage, Time.unscaledTimeAsDouble))
+        // The last stage ends with the numbers of the tour, also when the player reads all of it again.
+        var isEnd = (Careers.Campaign.Scenes is null || slot.Stage == Picker.Career.Stages.Count) && TourNumbers.IsComplete(Picker.Career);
+        var level = Picker.Career.Level;
+        Action? afterwards = isEnd ? () => ShowEnding(level, () => { }) : null;
+        if (_story.TellAgain(Picker.Career, slot, Time.unscaledTimeAsDouble, afterwards))
         {
             Sounds?.PlaySubmitSound();
             Picker.ForgetHeldButtons(); // the page does not hear about those that are let go during a scene
             _notice.Clear();
         }
+        else if (isEnd)
+        {
+            Sounds?.PlaySubmitSound();
+            _notice.Clear();
+            afterwards!();
+        }
         else
         {
             Sounds?.PlayErrorSound();
             if (_story.HasFailed) _notice.Show("The story does not work now. See BepInEx\\LogOutput.log.", Tone.Problem);
-            else _notice.Show("There is no story to read here yet.", Tone.Plain);
+            else _notice.Show("Nothing to read here yet. It has not happened.", Tone.Plain);
         }
     }
 
@@ -475,7 +672,14 @@ internal sealed class SongListPanel
         {
             Sounds?.PlaySubmitSound();
             _campaign = campaign;
-            GoTo(_characters.Change(Careers.Campaign), now);
+            GoTo(_characters.Change(Careers.Campaign, ModPage.Start), now);
+            return;
+        }
+
+        if (button == MenuButton.Orange && phase == MenuPhase.Press && Updates?.Enter() == true)
+        {
+            Sounds?.PlaySubmitSound();
+            GoTo(ModPage.Updates, now);
             return;
         }
 
@@ -487,9 +691,14 @@ internal sealed class SongListPanel
     private void TakeInShop(double now)
     {
         if (!_green.Allows(now)) return;
+        var (item, money) = (_shop.Page?.Item, _shop.Money);
         var step = _shop.Take();
         if (step == ShopStep.Nothing) Sounds?.PlayErrorSound();
+        else if (step == ShopStep.Bought && PlayReward is { } play) play(Audio.StoryEffect.Sold);
         else Sounds?.PlaySubmitSound();
+        _isBought = step == ShopStep.Bought;
+        if (_isBought) _sale.Begin(item!.Id, money, now);
+        else if (step != ShopStep.Asked) _sale.End();
         if (step != ShopStep.Nothing) _green.Raise(now); // a second tap must not buy anything, or take off what was just put on
     }
 
@@ -498,6 +707,12 @@ internal sealed class SongListPanel
         if (page == ModPage.Campaign) ShowCampaign();
         else _page = page;
         _green.Raise(now); // a second tap must not pick someone or start a song
+    }
+
+    private void GoBackTo(ModPage page, double now)
+    {
+        if (page == ModPage.Start) _page = page;
+        else GoTo(page, now);
     }
 
     private void Play(double now)
@@ -521,12 +736,13 @@ internal sealed class SongListPanel
         if (HasProblem()) return;
         Sounds?.PlaySubmitSound();
         _notice.Clear(); // or the last song's message would be drawn over this one
-        _story.Tell(Careers, choice.Level, now, () => Start(choice), isBeforeSong: true); // on a difficulty that the player has only just chosen
+        _story.Tell(Careers, choice.Level, now, () => Start(choice), Picker.Slot, choice.Song); // on a difficulty that the player has only just chosen
     }
 
     private void Start(SongChoice choice)
     {
         if (HasProblem()) return; // it may have come up during a scene
+        _note.Clear();
         _shop.SongStarts();
         _player.Start(choice, Time.unscaledTimeAsDouble, _characters.CastFor(Careers.Campaign));
         _state.Close();

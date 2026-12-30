@@ -175,7 +175,7 @@ public sealed class ShowdownTests
         var held = battle.Player.Held.ToList();
         Assert.Equal(loaded, held.Count);
         for (var i = 1; i < held.Count; i++) Assert.NotEqual(held[i - 1], held[i]);
-        Assert.Equal(("Tilt or press Stage Power to send it!", true), (battle.Call!.Detail, battle.Call.Text.EndsWith("loaded!")));
+        Assert.Equal(("Tilt or press Stage Power to send it!", true, CallSound.Loaded), (battle.Call!.Detail, battle.Call.Text.EndsWith("loaded!"), battle.Call.Sound));
 
         for (var sent = 1; sent <= loaded; sent++)
         {
@@ -569,7 +569,7 @@ public sealed class ShowdownTests
         Assert.DoesNotContain("30 seconds", battle.Call.Text);
         Wait(battle, 2);
         var warning = battle.Call;
-        Assert.Equal(("30 seconds left!", false), (warning.Text, warning.IsGood));
+        Assert.Equal(("30 seconds left!", false, CallSound.LastCall), (warning.Text, warning.IsGood, warning.Sound));
         Wait(battle, 5);
         Assert.Same(warning, battle.Call);
     }

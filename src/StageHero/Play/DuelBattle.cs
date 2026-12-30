@@ -32,6 +32,8 @@ internal sealed class DuelBattle : GuitarBattle
     /// <summary>Seconds until Death Drain comes.</summary>
     public double Remaining => Duel.RemainingAt(Time);
 
+    public override double? SecondsLeft => Remaining;
+
     public override void RunOut() => Duel.RunOut();
 
     /// <summary>They cannot lose any more. The game sees the notes in between as missed, so the stars are those of the battle.</summary>

@@ -187,7 +187,8 @@ public sealed class SongPickerTests
 
     private SongPicker Make() => new(_book, Venues, Level.Hard);
 
-    private static CareerBook Book(IReadOnlyList<Song> songs) => new(Campaign.TheLastSignal, songs, new CareerFile("this file does not exist", 7), error => throw new InvalidOperationException(error));
+    /// <summary>It cannot be saved there, which does not matter here.</summary>
+    private static CareerBook Book(IReadOnlyList<Song> songs) => new(Campaign.TheLastSignal, songs, new CareerFile("this file does not exist", 7), _ => { });
 
     private static int Place(SongPicker picker) => picker.Lines.Take(picker.Selected).Count(line => line.Slot is not null);
 

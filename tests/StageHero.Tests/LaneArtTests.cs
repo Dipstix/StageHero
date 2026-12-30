@@ -20,8 +20,8 @@ public class LaneArtTests
     public static IEnumerable<object[]> Lanes => LaneArt.Ids.Select(id => new object[] { id });
 
     [Fact]
-    public void Every_lane_that_is_ready_has_a_picture() =>
-        Assert.Equal(LookCatalogue.Ready.Where(look => look.Kind == LookKind.Lane).Select(look => look.Id).OrderBy(id => id), LaneArt.Ids.OrderBy(id => id));
+    public void Every_lane_that_has_no_effects_has_a_picture() =>
+        Assert.Equal(Array.Empty<string>(), LookCatalogue.Ready.Where(look => look.Kind == LookKind.Lane && look.Effects.Count == 0).Select(look => look.Id).Except(LaneArt.Ids));
 
     [Theory]
     [MemberData(nameof(Lanes))]

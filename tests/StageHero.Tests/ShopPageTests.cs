@@ -154,8 +154,8 @@ public sealed class ShopPageTests : IDisposable
     {
         var item = ShopCatalogue.Guitars[0];
         var kind = ShopCatalogue.Kinds.Single(kind => kind.Id == item.Kind);
-        Assert.Equal($"On stage from your next career song on: {item.Name}.", ShopTexts.After(ShopStep.PutOn, item, kind));
-        Assert.Equal($"Yours, and on stage from your next career song on: {item.Name}.", ShopTexts.After(ShopStep.Bought, item, kind));
+        Assert.Equal($"On stage from your next career song: {item.Name}.", ShopTexts.After(ShopStep.PutOn, item, kind));
+        Assert.Equal($"{item.Name} is yours.", ShopTexts.After(ShopStep.Bought, item, kind));
     }
 
     private ShopPage Page() => new(_book, Kinds, Items, new[] { new StageBoss("keith", "Keith", "", "Tour", IsBeaten: false) });
@@ -182,6 +182,16 @@ public class ShopCatalogueTests
         Assert.All(ShopCatalogue.Guitars, guitar => Assert.InRange(guitar.About.Length, 1, 60));
     }
 
+    /// <summary>In place of a receipt, so there is one for each and it is short.</summary>
+    [Fact]
+    public void Everything_for_sale_has_a_line_of_its_own_for_when_it_is_bought()
+    {
+        var lines = All.Where(item => item.Boss is null).Select(item => item.Sold).ToList();
+        Assert.All(lines, line => Assert.InRange(line?.Length ?? 0, 1, 50));
+        Assert.Distinct(lines);
+        Assert.All(All.Where(item => item.Boss is not null), item => Assert.Null(item.Sold));
+    }
+
     [Fact]
     public void Only_looks_that_are_ready_are_in_the_shop()
     {
@@ -200,14 +210,14 @@ public class ShopCatalogueTests
     [Fact]
     public void The_first_evening_buys_something() => Assert.InRange(Prices[0], 1, Tips.For(Enumerable.Repeat(3, 10), 0));
 
+    /// <summary>So there is something to save for, but nothing is out of reach.</summary>
     [Fact]
-    public void The_Last_Signal_once_buys_a_good_part_and_not_all()
+    public void The_dearest_needs_most_of_The_Last_Signal_and_everything_needs_it_more_than_once()
     {
         var fair = Tips.For(Enumerable.Repeat(3, 95), 7);
-        var perfect = Tips.For(Enumerable.Repeat(5, 95), 7);
-        var all = ShopCatalogue.Items.Sum(item => item.Price); // only what is really for sale
-        Assert.InRange(fair, all / 2, all);
-        Assert.True(perfect < all);
+        Assert.InRange(Prices[^1], 0.8 * fair, fair);
+        Assert.InRange(Prices.Sum(), 2 * fair, 5 * fair);
+        Assert.InRange(Prices.Count(price => price <= fair / 4), 4, Prices.Length); // and most evenings bring something
     }
 
     /// <summary>For everything in the catalogue, in each state that it can be in.</summary>
@@ -240,10 +250,11 @@ public class ShopCatalogueTests
     public void The_texts_fit_on_one_line()
     {
         var texts = All.SelectMany(item => new[] { ShopStep.Bought, ShopStep.PutOn, ShopStep.TookOff }.Select(step => ShopTexts.After(step, item, ShopCatalogue.Kinds.Single(kind => kind.Id == item.Kind))!))
-            .Concat(new[] { ShopTexts.OnlyCareers, ShopTexts.HowGuitarsWork, ShopTexts.Closed, ShopTexts.Empty, ShopTexts.Welcome(12500) });
+            .Concat(new[] { ShopTexts.OnlyCareers, ShopTexts.HowGuitarsWork, ShopTexts.Closed, ShopTexts.Empty, ShopTexts.Welcome(12500), ShopTexts.BossesPaidUp(1000) });
         Assert.All(texts, text => Assert.InRange(text.Length, 1, MostLetters));
-        Assert.Contains($"${Tips.PerStar} ", ShopTexts.HowToEarn);
-        Assert.EndsWith($"${Tips.PerBoss}.", ShopTexts.HowToEarn);
+        Assert.Contains($"${Tips.PerStar} for each new star", ShopTexts.OnlyCareers);
+        Assert.Contains($"${Tips.PerRequest} for each request", ShopTexts.OnlyCareers);
+        Assert.Contains($"${Tips.PerBoss} for the first win", ShopTexts.OnlyCareers);
     }
 }
 
@@ -276,7 +287,7 @@ public sealed class ShopKeeperTests : IDisposable
         Play(_career, 0, 4);
         _shop.Open(new[] { _career });
         Assert.Equal((40, "Tip jar: $40"), (_shop.Money, _shop.TipJar));
-        Assert.Contains("there is $40 in it", _messages.Text);
+        Assert.Contains("have put $40 in it", _messages.Text);
 
         _messages.Clear();
         _shop = Shop();
@@ -318,7 +329,8 @@ public sealed class ShopKeeperTests : IDisposable
     public void The_moment_on_stage_says_what_a_song_brought()
     {
         _shop.Open(new[] { _career });
-        Assert.Equal("+$30 in the tip jar", _shop.SongEnded(Play(_career, 0, 3), _career)!.Extra);
+        var first = _shop.SongEnded(Play(_career, 0, 3), _career)!;
+        Assert.Equal(("+$30 in the tip jar", 30), (first.Extra, first.Tips));
         Assert.Null(_shop.SongEnded(Play(_career, 0, 3), _career)!.Extra);
         Assert.Equal("+$20 in the tip jar", _shop.SongEnded(Play(_career, 0, 5), _career)!.Extra);
         Assert.Equal("Tip jar: $50 (+$50)", _shop.TipJar);
@@ -339,7 +351,7 @@ public sealed class ShopKeeperTests : IDisposable
     {
         _shop.Open(new[] { _career });
         var boss = _career[Level.Hard].Slots.First(slot => slot.Kind == SlotKind.Boss).Song;
-        Assert.Equal("+$80 in the tip jar  |  New trophy: Bell", _shop.SongEnded(_career.SongEnded(boss, Level.Hard, End(3)), _career)!.Extra);
+        Assert.Equal("+$130 in the tip jar  |  New trophy: Bell", _shop.SongEnded(_career.SongEnded(boss, Level.Hard, End(3)), _career)!.Extra);
 
         Assert.True(_shop.Enter(new[] { _career }));
         _shop.Press(MenuButton.Down, MenuPhase.Press);
@@ -387,13 +399,53 @@ public sealed class ShopKeeperTests : IDisposable
         Assert.False(_shop.Refuse());
         _shop.Take();
         Assert.Equal((ShopStep.Bought, 20), (_shop.Take(), _shop.Money));
-        Assert.Equal("Yours, and on stage from your next career song on: Garage.", _messages.Text);
+        Assert.Equal("Garage is yours.", _messages.Text);
         _shop.Take();
-        Assert.Contains("Stage Tour's own lane again", _messages.Text);
+        Assert.Equal("Back to Stage Tour's own lane.", _messages.Text);
         Assert.True(_shop.Press(MenuButton.Down, MenuPhase.Press));
         Assert.Equal("", _messages.Text); // it was about the one before
         _shop.Leave();
         Assert.Equal((null, ShopStep.Nothing, false), (_shop.Page, _shop.Take(), _shop.Press(MenuButton.Down, MenuPhase.Press)));
+    }
+
+    /// <summary>Once for each thing, also after a restart and after the money was spent on something else.</summary>
+    [Fact]
+    public void The_player_hears_once_that_there_is_enough_for_something()
+    {
+        var items = new[] { new ShopItem("a", "lane", "Cheap", "", 20), new ShopItem("b", "lane", "Dear", "", 30), new ShopItem("c", "lane", "Dearest", "", 50), Items[1] };
+        _shop = Shop(items);
+        _shop.Open(new[] { _career });
+        Assert.Null(_shop.TakeWithinReach());
+        _shop.SongEnded(Play(_career, 0, 3), _career);
+        Assert.Equal("Enough in the jar for Dear!", _shop.TakeWithinReach()); // so also for the cheap one
+        Assert.Null(_shop.TakeWithinReach());
+        _shop.SongEnded(Play(_career, 1, 3), _career);
+        _shop = Shop(items);
+        _shop.Open(new[] { _career });
+        Assert.Equal("Enough in the jar for Dearest!", _shop.TakeWithinReach());
+        Assert.Null(_shop.TakeWithinReach());
+    }
+
+    [Fact]
+    public void Nobody_has_to_say_what_the_player_has_seen_in_the_shop()
+    {
+        Play(_career, 0, 5);
+        _shop.Open(new[] { _career });
+        _shop.Enter(new[] { _career });
+        _shop.Leave();
+        Assert.Null(_shop.TakeWithinReach());
+    }
+
+    /// <summary>Files from before the shop said it have nothing about it, and stay good.</summary>
+    [Fact]
+    public void An_older_file_can_still_be_read()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, "shop.json"), "{ \"Version\": 1, \"Earned\": { \"career\": 50 }, \"Owned\": {}, \"Worn\": {} }");
+        _shop = Shop();
+        _shop.Open(new[] { _career });
+        Assert.Equal((50, "Enough in the jar for Garage!"), (_shop.Money, _shop.TakeWithinReach()));
+        Assert.Empty(_errors);
     }
 
     [Fact]
