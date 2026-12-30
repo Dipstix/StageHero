@@ -66,6 +66,9 @@ public sealed class Showdown
     /// <summary>How many more mistakes the boss makes for each time that the player has lost to them, so that nobody is stuck for good.</summary>
     private static readonly ByLevel TiredPerLoss = new(0.3, 0.24, 0.12, 0.12);
 
+    /// <summary>What the player has of the crowd after a last stand, which is just out of the red.</summary>
+    private const double BackTo = 0.25;
+
     /// <summary>All frets of the player are dead for this long at most, because no note can be hit then.</summary>
     public const double DeadSeconds = 2;
 
@@ -102,6 +105,7 @@ public sealed class Showdown
     private Call? _howToSend;
     private bool _fires;
     private double _sentAt = double.NegativeInfinity;
+    private bool _mayStand = true;
 
     /// <param name="notes">How many notes each of them has to play.</param>
     /// <param name="end">When the last note is over, in seconds from the start of the song.</param>
@@ -129,6 +133,9 @@ public sealed class Showdown
 
     /// <summary>The last thing that one of them has sent to the other, also without an attack that has a sign.</summary>
     public Shot? LastShot { get; private set; }
+
+    /// <summary>The boss has the whole crowd, and this is the player's way back. Nothing else moves the crowd in the meantime.</summary>
+    public LastStand? Stand { get; private set; }
 
     /// <summary>When a mistake last moved the crowd, and whether it came to the player.</summary>
     public (double At, bool ToPlayer) LastMove { get; private set; } = (double.NegativeInfinity, true);
@@ -204,13 +211,21 @@ public sealed class Showdown
             _nextAttackAt = now.Time + SecondsToRead; // nobody gets through this part for free
             Say($"{LastCall:0} seconds left!", Crowd > 0.5, now.Time, Crowd > 0.5 ? "Mistakes count triple. Hold on to the crowd!" : "Mistakes count triple. Win the crowd back!", CallSound.LastCall);
         }
-        else SeeWhoLeads(now);
+        else if (Stand is null) SeeWhoLeads(now);
 
         if (!now.IsOver) _overSince = null;
         else _overSince ??= now.Time;
 
-        if (Crowd <= 0) End(DuelResult.Lost, now.Time);
+        if (Stand is { } stand && !now.IsOver)
+        {
+            var isUp = stand.Follow(now.Player.Hit - last.Player.Hit, Math.Max(0, now.Player.Missed - last.Player.Missed) + Math.Max(0, now.Player.Stray - last.Player.Stray), now.Time);
+            if (isUp is true) StandUp(now.Time);
+            else if (isUp is false) End(DuelResult.Lost, now.Time);
+        }
+        else if (Crowd <= 0 && _mayStand && !now.IsOver) BeginStand(now.Time);
+        else if (Crowd <= 0) End(DuelResult.Lost, now.Time);
         else if (now.Time - _overSince >= Finale.SettleSeconds) End(Crowd > 0.5 ? DuelResult.Won : DuelResult.Lost, now.Time);
+        _mayStand |= Crowd >= LastStand.EarnedAt && Stand is null;
         (Player.Health, Rival.Health) = (Crowd, 1 - Crowd);
     }
 
@@ -247,12 +262,29 @@ public sealed class Showdown
         if (Result == DuelResult.None) End(Crowd > 0.5 ? DuelResult.Won : DuelResult.Lost, _last?.Time ?? 0);
     }
 
+    /// <summary>They get their frets back at once, and the boss waits.</summary>
+    private void BeginStand(double time)
+    {
+        _mayStand = false;
+        Player.Clear();
+        Stand = new LastStand(_level, time);
+        Say("Last stand!", false, time, Stand.Rule, CallSound.Crowd);
+    }
+
+    private void StandUp(double time)
+    {
+        Stand = null;
+        Crowd = BackTo;
+        _nextAttackAt = Math.Max(_nextAttackAt, time + LastStand.CalmSeconds);
+        Say("You're back!", true, time, sound: CallSound.Crowd);
+    }
+
     private static double SlipsBetween(Tally before, Tally after) =>
         Math.Max(0, after.Missed - before.Missed) + StrayPart * Math.Max(0, after.Stray - before.Stray);
 
     private void Move(double by, double time)
     {
-        if (by == 0) return;
+        if (by == 0 || Stand is not null) return;
         var loyal = IsHeldUp(time) ? LoyalUnderAttack : Loyal;
         if (by > 0) by *= 1 - loyal * Math.Max(0, Crowd - ClearLead) / (1 - ClearLead);
         var lowest = by < 0 && IsSpared(time) ? Math.Min(Crowd, 0.2) : 0;
@@ -353,7 +385,7 @@ public sealed class Showdown
     /// they wait while their trick is busy, or their last attack has not been dealt with.
     /// </summary>
     private bool CanAttack(ShowdownMoment now) =>
-        _boss.Attacks is { Count: > 0 } && Rival.Strikes.Count == 0 && Player.Strikes.Count == 0
+        Stand is null && _boss.Attacks is { Count: > 0 } && Rival.Strikes.Count == 0 && Player.Strikes.Count == 0
         && RemainingAt(now.Time) >= WarningSeconds + AttackSeconds + _boss.CalmAtEnd
         && now.Turn is null or { LeavesRoom: true, Darkness: <= 0, Alert: null or { Cue: not (Cue.LightsOut or Cue.Bell or Cue.Silence) } };
 
@@ -385,6 +417,7 @@ public sealed class Showdown
     private void End(DuelResult result, double time)
     {
         Result = result;
+        Stand = null;
         IsRattled = false;
         Player.Clear();
         Rival.Clear();

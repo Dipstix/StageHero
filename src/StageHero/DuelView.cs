@@ -59,7 +59,7 @@ internal sealed class DuelView
 
         _sheet.Begin();
         var middles = (You: MiddleOf(you), Boss: MiddleOf(boss));
-        DrawPanel(middles.You, you, "You", battle.Time, isPlayer: true, battle.Duel.IsDraining);
+        DrawPanel(middles.You, you, "You", battle.Time, isPlayer: true, battle.Duel.IsDraining, battle.Duel.Stand);
         DrawPanel(middles.Boss, boss, battle.BossName, battle.Time, isPlayer: false, isDraining: false);
         DrawTimeLeft(battle, (middles.You + middles.Boss) / 2f);
         if (battle.Duel.Call is { } call) Draw(call, battle.Time);
@@ -74,7 +74,7 @@ internal sealed class DuelView
     private float MiddleOf(DuelSide side) => HighwayPicture.PlaceOf(_sheet, side.Highway, 0f, 6f).x;
 
     /// <summary>The right panel is the left one in a mirror, so that both point outwards from the clock.</summary>
-    private void DrawPanel(float middle, DuelSide side, string name, double time, bool isPlayer, bool isDraining)
+    private void DrawPanel(float middle, DuelSide side, string name, double time, bool isPlayer, bool isDraining, LastStand? stand = null)
     {
         var state = side.State;
         var box = new Rect(middle - PanelWidth / 2f, PanelTop, PanelWidth, PanelHeight);
@@ -98,6 +98,8 @@ internal sealed class DuelView
         _sheet.Fill(new Rect(side.IsLeft ? meter.x : meter.xMax - lit, meter.y + 3f, lit, 7f), new Color(1f, 1f, 1f, 0.28f)); // shines like glass
         for (var i = 1; i < MeterLights; i++) _sheet.Fill(new Rect(meter.x + i * meter.width / MeterLights - 1.5f, meter.y, 3f, meter.height), Color.black);
 
+        if (stand is not null) DrawStand(_sheet, meter, stand, side.IsLeft);
+
         // The newest one is next, so it is the big one with its name.
         const float Gap = 6f;
         var bigWidth = meter.width - 2f * SmallSlot;
@@ -109,6 +111,15 @@ internal sealed class DuelView
             if (i >= state.Held.Count) _sheet.Box(area, Color.clear, new Color(1f, 1f, 1f, 0.15f));
             else DrawHeld(state.Held[state.Held.Count - 1 - i], area, side, time, isPlayer, isNext: i == 0, isDraining);
         }
+    }
+
+    /// <summary>In place of an empty meter: one light for each note that it takes to get back up.</summary>
+    public static void DrawStand(Sheet sheet, Rect meter, LastStand stand, bool fromLeft)
+    {
+        sheet.Fill(meter, Color.black);
+        var width = meter.width / stand.Needed;
+        for (var i = 0; i < stand.Needed; i++)
+            sheet.Fill(new Rect((fromLeft ? meter.x + i * width : meter.xMax - (i + 1) * width) + 2f, meter.y, width - 4f, meter.height), i < stand.Done ? Colors.Blue : new Color(1f, 1f, 1f, 0.2f));
     }
 
     private void DrawHeld(Attack attack, Rect area, DuelSide side, double time, bool isPlayer, bool isNext, bool isTooLate)

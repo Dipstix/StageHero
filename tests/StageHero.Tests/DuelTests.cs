@@ -147,6 +147,8 @@ public sealed class DuelTests
         _time = until;
         _player = new Tally(0, 1000, 0, 0);
         Step(duel);
+        Assert.NotNull(duel.Stand);
+        GiveUp(duel);
         Assert.Equal(DuelResult.Lost, duel.Result);
     }
 
@@ -404,6 +406,131 @@ public sealed class DuelTests
         Assert.InRange(_time - start, seconds - 0.1, seconds + 0.6);
     }
 
+    /// <summary>The player falls, and does not get up again.</summary>
+    private void GiveUp(Duel duel)
+    {
+        Wait(duel, LastStand.BreathSeconds);
+        _player = _player with { Missed = _player.Missed + LastStand.MostSlips };
+        Step(duel);
+    }
+
+    private Duel Down(Level level = Level.Hard, Rival? boss = null)
+    {
+        var duel = New(level, boss: boss);
+        _player = _player with { Missed = 100 };
+        _time = Math.Max(_time, 300); // on the lower difficulties nobody can fall before that
+        Step(duel);
+        return duel;
+    }
+
+    private void Play(Duel duel, int hits = 0, int slips = 0)
+    {
+        _player = _player with { Hit = _player.Hit + hits, Missed = _player.Missed + slips };
+        Step(duel);
+    }
+
+    [Theory]
+    [InlineData(Level.Easy, 5)]
+    [InlineData(Level.Medium, 6)]
+    [InlineData(Level.Hard, 8)]
+    [InlineData(Level.Expert, 10)]
+    public void An_empty_rock_meter_is_a_last_stand_and_a_few_hits_bring_the_player_back(Level level, int needed)
+    {
+        var duel = Down(level);
+        Assert.Equal((DuelResult.None, 0.0, needed), (duel.Result, duel.Player.Health, duel.Stand!.Needed));
+        Assert.Equal(("Last stand!", $"Hit {needed} notes to get back up!"), (duel.Call!.Text, duel.Call.Detail));
+
+        Wait(duel, 20); // a part without notes takes nothing away
+        Play(duel, hits: needed - 1, slips: LastStand.MostSlips - 1);
+        Assert.Equal((DuelResult.None, 0.0, needed - 1), (duel.Result, duel.Player.Health, duel.Stand!.Done));
+        Play(duel, hits: 1);
+        Assert.Null(duel.Stand);
+        Assert.Equal((DuelResult.None, "You're back!", true), (duel.Result, duel.Call!.Text, duel.Call.IsGood));
+        Assert.InRange(duel.Player.Health, 1 / 3.0, 0.4);
+    }
+
+    [Fact]
+    public void Mistakes_right_after_the_fall_do_not_count()
+    {
+        var duel = Down();
+        Play(duel, slips: 50);
+        Assert.Equal(DuelResult.None, duel.Result);
+        GiveUp(duel);
+        Assert.Equal(DuelResult.Lost, duel.Result);
+        Assert.Null(duel.Stand);
+    }
+
+    [Fact]
+    public void Another_last_stand_has_to_be_earned()
+    {
+        var duel = Down();
+        Play(duel, hits: 8);
+        Play(duel, slips: 100);
+        Assert.Equal(DuelResult.Lost, duel.Result);
+
+        duel = Down();
+        Play(duel, hits: 8);
+        while (duel.Player.Health < LastStand.EarnedAt) Play(duel, hits: 1);
+        Play(duel, slips: 100);
+        Assert.Equal(DuelResult.None, duel.Result);
+        Assert.NotNull(duel.Stand);
+    }
+
+    [Fact]
+    public void In_a_last_stand_the_attacks_on_the_player_are_gone_and_the_boss_waits()
+    {
+        var duel = New(boss: Boss with { Attacks = new[] { Attack.WhammyBar, Attack.BrokenString } }); // both stay until they are repaired
+        BossWinsPhrase(duel);
+        Wait(duel, 3);
+        Assert.NotEmpty(duel.Player.Strikes);
+        Play(duel, slips: 100);
+        Assert.Empty(duel.Player.Strikes);
+
+        BossWinsPhrase(duel);
+        BossWinsPhrase(duel);
+        Wait(duel, 10);
+        Assert.Equal(2, duel.Rival.Held.Count);
+        Assert.Empty(duel.Player.Strikes);
+
+        Play(duel, hits: 8);
+        Wait(duel, LastStand.CalmSeconds - 0.2);
+        Assert.Empty(duel.Player.Strikes);
+        Wait(duel, 0.5);
+        Assert.NotEmpty(duel.Player.Strikes);
+    }
+
+    [Fact]
+    public void The_player_can_win_from_a_last_stand()
+    {
+        var duel = Down();
+        _rival = new Tally(0, 100, 0, 0);
+        Step(duel);
+        Assert.Equal(DuelResult.Won, duel.Result);
+        Assert.Null(duel.Stand);
+    }
+
+    [Fact]
+    public void Death_drain_ends_a_last_stand()
+    {
+        var duel = Down();
+        _time = 1000;
+        Step(duel);
+        Step(duel);
+        Assert.Equal(DuelResult.Lost, duel.Result);
+    }
+
+    [Fact]
+    public void A_pause_in_a_last_stand_counts_nothing_twice()
+    {
+        var duel = Down();
+        Wait(duel, 2);
+        Play(duel, hits: 3, slips: 4);
+        var (done, left) = (duel.Stand!.Done, duel.Stand.Left);
+        _time -= 2.5;
+        Wait(duel, 2.6);
+        Assert.Equal((done, left), (duel.Stand!.Done, duel.Stand.Left));
+    }
+
     private int MissesIn1000(Duel duel, int lanes) => Enumerable.Range(0, 1000).Count(_ => duel.BossMisses(_time, lanes));
 
     [Fact]
@@ -417,6 +544,7 @@ public sealed class DuelTests
         duel = New();
         _player = new Tally(0, 50, 0, 0);
         Step(duel);
+        GiveUp(duel);
         Assert.Equal((DuelResult.Lost, 0.0, "Rival rocks!"), (duel.Result, duel.Player.Health, duel.Call!.Text));
 
         _rival = new Tally(0, 100, 0, 0); // too late

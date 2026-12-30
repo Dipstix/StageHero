@@ -103,11 +103,51 @@ public sealed class ShowdownTests
     }
 
     [Fact]
-    public void A_player_without_any_crowd_is_out_at_once_and_it_stays_that_way()
+    public void A_player_without_any_crowd_gets_a_last_stand_and_a_few_hits_bring_some_of_it_back()
     {
         var battle = New();
         _player = _player with { Missed = 50 };
         Next(battle);
+        Assert.Equal((DuelResult.None, 0.0, "Last stand!"), (battle.Result, battle.Crowd, battle.Call!.Text));
+
+        _rival = _rival with { Missed = 40 }; // it is the player who has to do it
+        _player = _player with { Hit = battle.Stand!.Needed - 1 };
+        Next(battle);
+        Assert.Equal(0, battle.Crowd);
+        _player = _player with { Hit = battle.Stand!.Needed };
+        Next(battle);
+        Assert.Null(battle.Stand);
+        Assert.Equal((DuelResult.None, 0.25, "You're back!"), (battle.Result, battle.Crowd, battle.Call!.Text));
+
+        _player = _player with { Missed = 100 }; // the next one has to be earned
+        Next(battle);
+        Assert.Equal(DuelResult.Lost, battle.Result);
+    }
+
+    [Fact]
+    public void A_last_stand_that_the_song_does_not_wait_for_is_lost()
+    {
+        var battle = New();
+        _player = _player with { Missed = 50 };
+        Next(battle);
+        Next(battle, isOver: true);
+        Assert.Equal(DuelResult.Lost, battle.Result);
+    }
+
+    private void GiveUp(Showdown battle)
+    {
+        Wait(battle, LastStand.BreathSeconds + 0.1);
+        _player = _player with { Missed = _player.Missed + LastStand.MostSlips };
+        Next(battle);
+    }
+
+    [Fact]
+    public void A_player_who_does_not_get_up_is_out_and_it_stays_that_way()
+    {
+        var battle = New();
+        _player = _player with { Missed = 50 };
+        Next(battle);
+        GiveUp(battle);
         Assert.Equal((DuelResult.Lost, 0.0), (battle.Result, battle.Crowd));
         _rival = _rival with { Missed = 400 };
         Next(battle, isOver: true);
@@ -123,10 +163,11 @@ public sealed class ShowdownTests
         var battle = New(level: level);
         _player = _player with { Missed = 200 };
         Next(battle);
-        Assert.Equal(expected, battle.Result);
+        Assert.Equal(expected == DuelResult.Lost, battle.Stand is not null);
         Wait(battle, 90);
         _player = _player with { Missed = 400 };
         Next(battle);
+        GiveUp(battle);
         Assert.Equal(DuelResult.Lost, battle.Result);
     }
 

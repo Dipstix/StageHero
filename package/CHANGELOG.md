@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1
+
+- **Last stand:** an empty meter in a boss battle is no longer the end. The attacks on you stop, and a few hits bring you back: 5 on Easy, 6 on Medium, 8 on Hard and 10 on Expert. Ten mistakes, and the boss wins. Get back to half, and you have earned another one
+
 ## 0.11.0
 
 **The shop**
