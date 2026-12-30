@@ -7,10 +7,15 @@ using Object = UnityEngine.Object;
 namespace StageHero.Looks;
 
 /// <summary>Light on one highway, that lies over its lane and under its notes. It is a flat picture of our own, which is drawn again for every frame.</summary>
-/// <remarks>The game shows solos in the same way. Notes and frets hide what is behind them, and the far end of the lane fades with all that is on it.</remarks>
+/// <remarks>
+/// The game shows solos in the same way. Notes hide what is behind them, and the far end of the lane fades with all that is on it. The inside of
+/// a fret is lower than the lane, so there the game puts a mark on the screen (in the stencil buffer), and leaves out its solos and beat lines
+/// wherever that is. We do the same.
+/// </remarks>
 internal sealed class LaneLight
 {
-    private const float Above = 0.02f; // as high as the game has its own
+    private const float Above = 0.004f; // lower than the beat lines, which are only 0.02 high
+    private const int FretMark = 1;
     private const int Order = 2790; // just before the solos
 
     private readonly string _id;
@@ -19,6 +24,7 @@ internal sealed class LaneLight
     private readonly Mesh _mesh;
     private readonly Material _material;
     private readonly Texture2D _picture;
+    private readonly bool _sparesFrets;
     private readonly byte[] _pixels = new byte[PowerArt.Width * PowerArt.Height * 4];
     private Task? _drawing;
     private bool _isOld;
@@ -30,6 +36,14 @@ internal sealed class LaneLight
         _picture = new Texture2D(PowerArt.Width, PowerArt.Height, TextureFormat.RGBA32, false) { name = $"Stage Hero {id}", wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontUnloadUnusedAsset };
         _material = new Material(Graphic.defaultGraphicMaterial) { name = $"Stage Hero {id}", renderQueue = Order, mainTexture = _picture, hideFlags = HideFlags.DontUnloadUnusedAsset };
         _material.SetInt("unity_GUIZTestMode", (int)CompareFunction.LessEqual); // or it could be over the notes, as the game's pages are over the stage
+        _sparesFrets = !_material.HasProperty("_Stencil") || !_material.HasProperty("_StencilComp");
+        if (!_sparesFrets)
+        {
+            _material.SetInt("_Stencil", FretMark);
+            _material.SetInt("_StencilComp", (int)CompareFunction.NotEqual);
+            _material.SetInt("_StencilOp", (int)StencilOp.Keep);
+        }
+
         _mesh = Flat(lane.GetComponent<MeshFilter>().sharedMesh.bounds.max.y + Above);
 
         _thing = new GameObject("Stage Hero light") { layer = lane.gameObject.layer };
@@ -65,11 +79,11 @@ internal sealed class LaneLight
         }
 
         _isOld = false;
-        _drawing = Task.Run(() => PowerArt.Draw(_id, moment, _pixels));
+        _drawing = Task.Run(() => PowerArt.Draw(_id, moment, _pixels, _sparesFrets));
     }
 
     /// <summary>For the log.</summary>
-    public string Read() => $"light '{_material.shader.name}' at {_thing.transform.position.y - _thing.transform.parent.position.y + _mesh.bounds.max.y:0.000}, layer {_thing.layer}, order {_material.renderQueue}, {(_renderer.isVisible ? "seen by a camera" : "not seen yet")}";
+    public string Read() => $"light '{_material.shader.name}' at {_thing.transform.position.y - _thing.transform.parent.position.y + _mesh.bounds.max.y:0.000}, layer {_thing.layer}, order {_material.renderQueue}, {(_sparesFrets ? "with a gap for the frets" : "not where the frets are")}, {(_renderer.isVisible ? "seen by a camera" : "not seen yet")}";
 
     public void Destroy()
     {

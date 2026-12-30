@@ -87,6 +87,26 @@ public class PowerArtTests
         }
     }
 
+    [Theory]
+    [MemberData(nameof(Looks))]
+    public void It_can_leave_out_the_frets(string id)
+    {
+        var (whole, spared) = (new byte[PowerArt.Width * PowerArt.Height * 4], new byte[PowerArt.Width * PowerArt.Height * 4]);
+        var before = -1.0;
+        PowerArt.Draw(id, new PowerMoment(1, 3, 6, false), whole);
+        PowerArt.Draw(id, new PowerMoment(1, 3, 6, false), spared, sparesFrets: true);
+        for (var row = 0; row < PowerArt.Height; row++)
+        {
+            var ahead = PowerArt.From + (row + 0.5) / PowerArt.Height * (PowerArt.To - PowerArt.From);
+            var strengths = Enumerable.Range(0, PowerArt.Width).Select(column => (row * PowerArt.Width + column) * 4 + 3).Where(at => whole[at] > 0).ToList();
+            var part = strengths.Count == 0 ? 1 : strengths.Average(at => (double)spared[at] / whole[at]);
+            if (Math.Abs(ahead) <= PowerArt.FretRow) Assert.Equal(0, part); // the frets have their own colours
+            if (Math.Abs(ahead) > 1) Assert.Equal(1, part, 2); // and the rest is as always
+            if (before >= 0) Assert.InRange(Math.Abs(part - before), 0, 0.3); // without a hard edge
+            before = part;
+        }
+    }
+
     [Fact]
     public void The_signal_reaches_the_frets_on_the_beat()
     {

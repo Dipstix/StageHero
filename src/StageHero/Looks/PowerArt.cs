@@ -34,6 +34,9 @@ public static class PowerArt
 
     public const double HalfWidth = 2.5;
 
+    /// <summary>How far the frets reach, to the front and to the back.</summary>
+    public const double FretRow = 0.5;
+
     private static readonly Dictionary<string, PowerLine> Lines = new()
     {
         ["power.signal"] = SignalBars.Draw,
@@ -46,15 +49,18 @@ public static class PowerArt
 
     /// <summary>The picture for the highway, as red, green, blue and alpha, with the line that is nearest to the player first. This can be done on any thread.</summary>
     /// <param name="pixels">Of <see cref="Width"/> by <see cref="Height"/>.</param>
-    public static void Draw(string id, PowerMoment moment, byte[] pixels)
+    /// <param name="sparesFrets">Leaves out the row of the frets, for when nothing else keeps the light off them. The player reads their colours.</param>
+    public static void Draw(string id, PowerMoment moment, byte[] pixels, bool sparesFrets = false)
     {
         Span<Glow> line = new Glow[Width];
         for (var (row, at) = (0, 0); row < Height; row++)
         {
-            Lines[id](From + (row + 0.5) / Height * (To - From), moment, Across, line);
+            var ahead = From + (row + 0.5) / Height * (To - From);
+            var part = sparesFrets ? Roughness.Step(FretRow, FretRow + 0.45, Math.Abs(ahead)) : 1;
+            Lines[id](ahead, moment, Across, line);
             foreach (var glow in line)
             {
-                (pixels[at], pixels[at + 1], pixels[at + 2], pixels[at + 3]) = (Byte(glow.Color.Red), Byte(glow.Color.Green), Byte(glow.Color.Blue), Byte(255 * glow.Strength));
+                (pixels[at], pixels[at + 1], pixels[at + 2], pixels[at + 3]) = (Byte(glow.Color.Red), Byte(glow.Color.Green), Byte(glow.Color.Blue), Byte(255 * glow.Strength * part));
                 at += 4;
             }
         }
