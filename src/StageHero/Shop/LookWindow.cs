@@ -41,7 +41,7 @@ public sealed class LookWindow
     /// <param name="artOf">What there is to show of a look, by its Id, or null.</param>
     /// <param name="show">Gives a picture to the game, in the size of a <see cref="LaneFrame"/>. The points in it change after that.</param>
     /// <param name="lanes">The Ids of all lanes in the shop. They are drawn one after the other while the player looks around, because that takes a second for each.</param>
-    /// <param name="forget">Gives back the memory that is only needed while the shop is open. The floors stay.</param>
+    /// <param name="forget">Lets go of the memory that is only needed while the shop is open. The floors stay.</param>
     /// <param name="run">Does work on another thread.</param>
     public LookWindow(Func<string, LookArt?> artOf, Action<byte[]> show, Action<string> logError, IEnumerable<string> lanes, Action? forget = null, Func<Action, Task>? run = null)
     {

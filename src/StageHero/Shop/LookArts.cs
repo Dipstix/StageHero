@@ -29,7 +29,7 @@ public sealed class LookArts
     /// <summary>What there is to show of a look, by its Id, or null if there is nothing yet.</summary>
     public LookArt? Of(string id) => _all.GetValueOrDefault(id);
 
-    /// <summary>Gives back the memory for the guitar. Only while none is painted.</summary>
+    /// <summary>Lets go of the memory for the guitar. Only while none is painted.</summary>
     public void Forget() => (_guitar, _room) = (null, null);
 
     private static (byte, byte, byte) ColorOf(Paint paint) => ((byte)paint.Red, (byte)paint.Green, (byte)paint.Blue);

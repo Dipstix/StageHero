@@ -46,6 +46,42 @@ public class GuitarTests
         Assert.InRange(neck.Max(place => place.Z), 0.075f, 0.095f);
     }
 
+    /// <summary>A string is hardly wider than a dot of the pictures. If the export gives it too little room there, parts of it are black.</summary>
+    [Theory]
+    [MemberData(nameof(Guitars))]
+    public void All_strings_have_a_color_or_shine(string boss)
+    {
+        var (guitar, color, glow) = (GuitarShape.Of(ModelOf(boss)), PictureOf($"{boss}.color.jpg"), PictureOf($"{boss}.glow.jpg"));
+        var strings = guitar.Corners.Chunk(3).Where(IsOnString).ToList();
+        Assert.Equal(6 * 2 * 2, strings.Count); // two sides of each can be seen from the front, and each is two triangles
+        Assert.Equal(0, strings.Sum(corners => PlacesOn(corners).Count(dot => LightAt(color, dot) + LightAt(glow, dot) < 30)));
+
+        // Long and narrow, over the neck and towards the player.
+        bool IsOnString(int[] corners)
+        {
+            var (a, b, c) = (guitar.Places[corners[0]], guitar.Places[corners[1]], guitar.Places[corners[2]]);
+            var length = new[] { a - b, b - c, c - a }.Max(side => side.Length());
+            var across = Vector3.Cross(b - a, c - a);
+            return length > 0.9f && across.Length() / length < 0.0025f && across.Z > 0.3f * across.Length();
+        }
+
+        IEnumerable<Vector2> PlacesOn(int[] corners)
+        {
+            for (var i = 0; i < 100; i++)
+            {
+                var (ofB, ofC) = ((i + 0.5f) / 100, i * 0.618f % 1);
+                if (ofB + ofC > 1) (ofB, ofC) = (1 - ofB, 1 - ofC);
+                yield return guitar.TexturePlaces[corners[0]] * (1 - ofB - ofC) + guitar.TexturePlaces[corners[1]] * ofB + guitar.TexturePlaces[corners[2]] * ofC;
+            }
+        }
+
+        static int LightAt(PicturePixels picture, Vector2 dot)
+        {
+            var at = ((int)(dot.Y * picture.Height) * picture.Width + (int)(dot.X * picture.Width)) * 4;
+            return Math.Max(picture.Bytes[at], Math.Max(picture.Bytes[at + 1], picture.Bytes[at + 2]));
+        }
+    }
+
     /// <summary>All of them have the head on the right, and lie in the middle of the picture for the whole turn.</summary>
     [Theory]
     [MemberData(nameof(Guitars))]
@@ -119,10 +155,17 @@ public class GuitarTests
         Assert.All(new[] { null, "", " ", "nobody", "nobody SG" }, text => Assert.Null(GuitarFit.Find(text)));
     }
 
-    private static FigureModel ModelOf(string boss)
+    private static FigureModel ModelOf(string boss) => FigureModel.Read(Open($"{boss}.figure"));
+
+    private static PicturePixels PictureOf(string name)
+    {
+        using var file = Open(name);
+        return PicturePixels.Unpack(new BinaryReader(file).ReadBytes((int)file.Length));
+    }
+
+    private static Stream Open(string file)
     {
         var assembly = typeof(GuitarTests).Assembly;
-        var name = assembly.GetManifestResourceNames().Single(name => Path.GetFileName(name) == $"{boss}.figure");
-        return FigureModel.Read(assembly.GetManifestResourceStream(name)!);
+        return assembly.GetManifestResourceStream(assembly.GetManifestResourceNames().Single(name => Path.GetFileName(name) == file))!;
     }
 }
