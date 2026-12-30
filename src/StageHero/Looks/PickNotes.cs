@@ -8,6 +8,9 @@ internal sealed class PickNotes : NoteStyle
 {
     private static readonly (double X, double Y)[] Shape = { (-0.1, 0.062), (0.1, 0.062), (0, -0.118), (-0.1, 0.062) };
 
+    // Made once, because a picture has millions of places that ask for them.
+    private static readonly (double X, double Y)[][] OnCap = Scratches(5), OnDarkCap = Scratches(3);
+
     private static readonly Paint Ivory = new(232, 226, 210);
 
     public override Paint Cap(NoteKind kind, double right, double away)
@@ -17,9 +20,9 @@ internal sealed class PickNotes : NoteStyle
         var pick = Step(0.066, 0.056, inside);
         var line = Line(Math.Abs(inside - 0.062), 0.02, 0.006);
         if (kind == NoteKind.Hopo) return Paint.Grey(255).Under(Paint.Grey(206), far < CapPart.Side ? line : 0);
-        if (kind == NoteKind.Tap) return Paint.Grey(far < CapPart.Side ? 38 : 46).Under(Paint.Grey(70), pick).Under(Paint.Grey(128), line).Lighter(Scratches(right, away, 3) * 30);
+        if (kind == NoteKind.Tap) return Paint.Grey(far < CapPart.Side ? 38 : 46).Under(Paint.Grey(70), pick).Under(Paint.Grey(128), line).Lighter(Deepest(OnDarkCap, right, away) * 30);
         if (far >= CapPart.Side) return Paint.Grey(200);
-        return Paint.Grey(176).Under(Ivory, pick).Under(Paint.Grey(56), line * 0.85).Under(Paint.Grey(120), pick * 0.55 * Scratches(right, away, 5));
+        return Paint.Grey(176).Under(Ivory, pick).Under(Paint.Grey(56), line * 0.85).Under(Paint.Grey(120), pick * 0.55 * Deepest(OnCap, right, away));
     }
 
     public override Paint Ring(NoteKind kind, double part, double turn) => kind == NoteKind.Tap ? Paint.Grey(255) : Paint.Grey(30).Lighter(26 * Scuffs(part, turn, 11));
@@ -41,18 +44,20 @@ internal sealed class PickNotes : NoteStyle
     public override Paint Edge(double around, double up) => Paint.Grey(184 + 10 * Math.Clamp(up, 0, 1)).Under(Paint.Grey(116), 0.8 * Scuffs(up, around * 2 * Math.PI, 41));
 
     /// <summary>Straight scratches, most of them the way a string goes.</summary>
-    private static double Scratches(double right, double away, int seed)
+    private static (double X, double Y)[][] Scratches(int seed) => Enumerable.Range(0, 7).Select(i =>
+    {
+        var angle = 0.5 + 0.7 * (Chance(i, 0, seed) - 0.5);
+        var (x, y) = (0.26 * (Chance(i, 1, seed) - 0.5), 0.26 * (Chance(i, 2, seed) - 0.5));
+        var half = 0.04 + 0.08 * Chance(i, 3, seed);
+        var (dx, dy) = (half * Math.Cos(angle), half * Math.Sin(angle));
+        return new[] { (x - dx, y - dy), (x + dx, y + dy) };
+    }).ToArray();
+
+    /// <summary>1 in the middle of a scratch and 0 where there is none.</summary>
+    private static double Deepest((double X, double Y)[][] scratches, double right, double away)
     {
         double most = 0;
-        for (var i = 0; i < 7; i++)
-        {
-            var angle = 0.5 + 0.7 * (Chance(i, 0, seed) - 0.5);
-            var (x, y) = (0.26 * (Chance(i, 1, seed) - 0.5), 0.26 * (Chance(i, 2, seed) - 0.5));
-            var half = 0.04 + 0.08 * Chance(i, 3, seed);
-            var (dx, dy) = (half * Math.Cos(angle), half * Math.Sin(angle));
-            most = Math.Max(most, Line(Away(right, away, new[] { (x - dx, y - dy), (x + dx, y + dy) }), 0.008, 0.005));
-        }
-
+        foreach (var scratch in scratches) most = Math.Max(most, Line(Away(right, away, scratch), 0.008, 0.005));
         return most;
     }
 
