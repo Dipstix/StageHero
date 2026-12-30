@@ -11,7 +11,7 @@ internal sealed class LanePicture
     private const int Steps = 4;
 
     private readonly string _id;
-    private readonly Task<PicturePixels> _pixels;
+    private Task<PicturePixels>? _pixels;
     private Task<PicturePixels[]>? _lit;
     private Texture2D? _usual;
     private Texture2D[]? _brighter;
@@ -19,16 +19,32 @@ internal sealed class LanePicture
     public LanePicture(string id)
     {
         _id = id;
-        _pixels = Task.Run(() => LaneArt.Draw(id));
+        _pixels = Start();
     }
 
+    /// <summary>It is finished, or it could not be drawn.</summary>
+    public bool IsDrawn => _pixels is null or { IsCompleted: true };
+
     /// <summary>The picture, or null if it is not finished yet. Throws if it could not be drawn.</summary>
-    public Texture2D? Usual => _usual ??= _pixels.IsCompleted ? Make(_pixels.GetAwaiter().GetResult(), _id) : null;
+    public Texture2D? Usual
+    {
+        get
+        {
+            if (_usual is not null || _pixels is not { IsCompleted: true } drawn) return _usual;
+            _usual = Make(drawn.GetAwaiter().GetResult(), _id);
+            _pixels = null; // the graphics card has it now, and it is 5 MB
+            return _usual;
+        }
+    }
 
     /// <summary>Starts on the brighter ones. They need a lot of memory, so this is only for when they are needed.</summary>
-    public void PrepareBrighter() => _lit ??= Task.Run(async () =>
+    public void PrepareBrighter() => _lit ??= Brighter(_pixels ?? Start());
+
+    private Task<PicturePixels> Start() => Task.Run(() => LaneArt.Draw(_id));
+
+    private static Task<PicturePixels[]> Brighter(Task<PicturePixels> drawing) => Task.Run(async () =>
     {
-        var usual = await _pixels;
+        var usual = await drawing;
         return Enumerable.Range(1, Steps).Select(step => LaneArt.Lit(usual, SignalPulse.At((double)step / Steps))).ToArray();
     });
 

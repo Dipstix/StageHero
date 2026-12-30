@@ -3,8 +3,9 @@ using StageHero.Look;
 namespace StageHero.Looks;
 
 /// <summary>
-/// Draws our own floors for the highway. Notes have to stand out on them, so they are as dark as the game's own floor, and have
-/// nothing on them that is round, bright or as colourful as a note, no line across that looks like a beat, and no light along the edges.
+/// Draws our own floors for the highway. Notes have to stand out on them, so they are dark: at most 65 of 255 on average, where the game's
+/// own floor has about 35. They have nothing on them that is round, bright or as colourful as a note, no line across that looks like a beat,
+/// and no light along the edges.
 /// </summary>
 /// <remarks>
 /// The game shows its lane with a part of one picture, and the rest of that is for the metal around it. Ours takes the place of the

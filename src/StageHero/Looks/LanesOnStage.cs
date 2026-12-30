@@ -11,6 +11,7 @@ namespace StageHero.Looks;
 /// Gives the highways of a career song the looks that the player wears, and bosses a lane of their own. Only what is seen changes, and
 /// only in songs that the mod started. Anything that does not fit is left out: the highway is the game's own then, and the song goes on.
 /// </summary>
+/// <remarks>A career song only starts for one player (see StartCheck), so there is one highway that is not the boss's, and at most one light.</remarks>
 internal sealed class LanesOnStage
 {
     private const double CheckAfter = 2;
@@ -43,7 +44,13 @@ internal sealed class LanesOnStage
 
     /// <summary>The mod is starting a song.</summary>
     /// <param name="boss">Who is on stage against the player, by the name of their files, or null.</param>
-    public void Begin(string? boss) => Try(() =>
+    public void Begin(string? boss)
+    {
+        _isOff = false;
+        Try(() => Prepare(boss));
+    }
+
+    private void Prepare(string? boss)
     {
         Clear();
         var worn = Wears?.Invoke() ?? Worn.Nothing;
@@ -58,7 +65,7 @@ internal sealed class LanesOnStage
         {
             if (worn[kind] is { } id && LookCatalogue.Find(id, kind) is null) Plugin.Logger.LogWarning($"This version of Stage Hero cannot show '{id}', so that is the game's own.");
         }
-    });
+    }
 
     /// <summary>The game is about to set the song up, for the first time or again. It makes new highways each time.</summary>
     public void Forget()
@@ -69,8 +76,7 @@ internal sealed class LanesOnStage
         (_timesOn, _wasOn, _sawTop) = (0, false, false);
         _pulse.Reset();
         _clock.Reset();
-        _light?.Destroy();
-        _light = null;
+        PutOutLight();
     }
 
     /// <summary>Call this every frame of the song.</summary>
@@ -85,10 +91,10 @@ internal sealed class LanesOnStage
         if (!_isChecked && _lanes.Count > 0 && _shownFor >= CheckAfter)
         {
             _isChecked = true;
-            foreach (var lane in _lanes) Plugin.Logger.LogInfo($"After {CheckAfter} seconds {WhoseIs(lane)} has {lane.Read()}.");
+            foreach (var lane in _lanes.ToList()) TryWith(lane, () => Plugin.Logger.LogInfo($"After {CheckAfter} seconds {WhoseIs(lane.IsBoss)} has {lane.Read()}."));
         }
 
-        if (_plan.Power is not null && _lanes.Find(lane => !lane.IsBoss) is { } players) Pulse(gameplay, players);
+        if (_plan.Power is not null && _lanes.Find(lane => !lane.IsBoss) is { } players) TryWith(players, () => Pulse(gameplay, players));
     });
 
     /// <summary>The song is over, and so are its pictures.</summary>
@@ -103,7 +109,7 @@ internal sealed class LanesOnStage
     /// <summary>Highways come at the start of the song, and a guitar that was gone for a moment brings a new one.</summary>
     private void Dress(GameplayManager gameplay, Func<Player, bool> isBoss)
     {
-        if (_pictures.Values.Any(picture => picture.Usual is null)) return; // they are still being drawn
+        if (_pictures.Values.Any(picture => !picture.IsDrawn)) return; // they are still being drawn
         for (var i = 0; i < gameplay._controllers.Count; i++)
         {
             if (gameplay._controllers[i].TryCast<FiveFretController>() is not { } controller || controller.Highway == null || !_known.Add(controller.Highway.Pointer)) continue;
@@ -111,12 +117,22 @@ internal sealed class LanesOnStage
             var look = isBosses ? _plan.Boss : _plan.Player;
             if (look is null && (isBosses || _plan.Power is null)) continue;
 
-            var lane = new DressedLane(controller.Highway, isBosses);
+            DressedLane lane;
+            try { lane = new DressedLane(controller.Highway, isBosses); }
+            catch (Exception error)
+            {
+                LogLeftOut(isBosses, error);
+                continue;
+            }
+
             _lanes.Add(lane);
-            var before = lane.Read();
-            if (look is not null) lane.Wear(_pictures[look.Id].Usual!);
-            Plugin.Logger.LogInfo($"{NameOf(look)} is on {WhoseIs(lane)}. Before that it had {before}.");
-            if (!isBosses && _plan.Power is { } power && _pulseBy == PulseBy.Auto) AddLight(power, lane);
+            TryWith(lane, () =>
+            {
+                var before = lane.Read();
+                if (look is not null) lane.Wear(_pictures[look.Id].Usual!);
+                Plugin.Logger.LogInfo($"{NameOf(look)} is on {WhoseIs(isBosses)}. Before that it had {before}.");
+                if (!isBosses && _plan.Power is { } power && _pulseBy == PulseBy.Auto) AddLight(power, lane);
+            });
         }
 
         if (_known.Count > 0) _nextSearch = _shownFor + 0.5;
@@ -125,8 +141,7 @@ internal sealed class LanesOnStage
     /// <summary>If the game does not let us draw on the lane, there is still the pulse of its colour.</summary>
     private void AddLight(Look power, DressedLane lane)
     {
-        _light?.Destroy(); // of a highway that was there before
-        _light = null;
+        PutOutLight(); // of a highway that was there before
         try { if (PowerArt.Ids.Contains(power.Id)) _light = new LaneLight(power.Id, lane.Renderer); }
         catch (Exception error) { Plugin.Logger.LogWarning($"There can be no light on the lane, so only its colour changes with Stage Power. {error}"); }
     }
@@ -151,10 +166,10 @@ internal sealed class LanesOnStage
         if (!_sawTop && _pulse.Level > 0.5)
         {
             _sawTop = true;
-            Plugin.Logger.LogInfo($"In the light of the pulse {WhoseIs(lane)} has {lane.Read()}.");
+            Plugin.Logger.LogInfo($"In the light of the pulse {WhoseIs(lane.IsBoss)} has {lane.Read()}.");
         }
 
-        if (!isOn && _pulse.Level == 0) Plugin.Logger.LogInfo($"Stage Power is over, and {WhoseIs(lane)} has {lane.Read()}.");
+        if (!isOn && _pulse.Level == 0) Plugin.Logger.LogInfo($"Stage Power is over, and {WhoseIs(lane.IsBoss)} has {lane.Read()}.");
     }
 
     private void Shine(GameplayManager gameplay, LaneLight light, bool isOn)
@@ -178,8 +193,8 @@ internal sealed class LanesOnStage
         catch (Exception error)
         {
             Plugin.Logger.LogWarning($"The light on the lane does not work, so only its colour changes with Stage Power in this song. {error}");
-            light.Destroy();
-            (_light, _wasOn) = (null, false);
+            PutOutLight();
+            _wasOn = false;
         }
     }
 
@@ -202,7 +217,7 @@ internal sealed class LanesOnStage
         return double.IsFinite(now) && double.IsFinite(next) && next > now ? (now, next - now) : (time, 1);
     }
 
-    private static string WhoseIs(DressedLane lane) => lane.IsBoss ? "the boss's lane" : "the player's lane";
+    private static string WhoseIs(bool isBoss) => isBoss ? "the boss's lane" : "the player's lane";
 
     private static string NameOf(Look? look) => look is null ? "the game's own look" : $"'{look.Name}'";
 
@@ -213,12 +228,38 @@ internal sealed class LanesOnStage
         catch (Exception error)
         {
             _isOff = true;
-            Plugin.Logger.LogError($"The highways have the game's own look until the game is restarted, because ours do not fit. The song goes on. {error}");
-            foreach (var lane in _lanes)
-            {
-                try { lane.TakeOff(); }
-                catch (Exception another) { Plugin.Logger.LogError($"A highway could not get its own look back. {another}"); }
-            }
+            Plugin.Logger.LogError($"The highways have the game's own look in this song, because ours do not fit. The song goes on. {error}");
+            TakeOff(_lanes.ToList(), withLight: true);
         }
     }
+
+    /// <summary>If something goes wrong with one lane, only that one gets the game's own look.</summary>
+    private void TryWith(DressedLane lane, Action action)
+    {
+        try { action(); }
+        catch (Exception error)
+        {
+            LogLeftOut(lane.IsBoss, error);
+            TakeOff(new[] { lane }, withLight: !lane.IsBoss);
+        }
+    }
+
+    /// <param name="withLight">The light is on the player's lane, so it goes with that.</param>
+    private void TakeOff(IReadOnlyCollection<DressedLane> lanes, bool withLight)
+    {
+        var steps = lanes.Select(lane => (Action)lane.TakeOff);
+        if (withLight) steps = steps.Prepend(PutOutLight);
+        Undo.All(steps.ToList(), another => Plugin.Logger.LogError($"A part of our looks could not be taken off. {another}"));
+        _lanes.RemoveAll(lanes.Contains);
+    }
+
+    private void PutOutLight()
+    {
+        var light = _light;
+        _light = null;
+        light?.Destroy();
+    }
+
+    private static void LogLeftOut(bool isBoss, Exception error) =>
+        Plugin.Logger.LogError($"The game's own look is on {WhoseIs(isBoss)} in this song, because ours does not fit. The song goes on. {error}");
 }

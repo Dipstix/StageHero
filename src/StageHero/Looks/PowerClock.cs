@@ -1,7 +1,7 @@
 namespace StageHero.Looks;
 
 /// <summary>What a look for Stage Power needs to know to draw itself.</summary>
-/// <param name="Strength">From 0 for nothing to be seen to 1. It rises quickly at the start and falls slowly at the end.</param>
+/// <param name="Strength">From 0 for nothing to be seen to 1. It rises at the start and falls at the end, both quickly but not at once.</param>
 /// <param name="Since">How long Stage Power has been on, in seconds.</param>
 /// <param name="Pulses">How many pulses are over, also parts of one. There is a beat at every whole number.</param>
 /// <param name="IsCalm">Nothing may move or pulse, because the player does not want that.</param>
@@ -25,8 +25,8 @@ public readonly record struct PowerMoment(double Strength, double Since, double 
 /// </summary>
 public sealed class PowerClock
 {
-    /// <summary>How long it takes to come and to go, in seconds.</summary>
-    public const double Rise = 0.15, Fall = 0.5;
+    /// <summary>How long it takes to come and to go, in seconds. Notes have their own colours again as soon as Stage Power is over, so it must be gone soon after that.</summary>
+    public const double Rise = 0.15, Fall = 0.2;
 
     private const double MostASecond = 1.5;
 

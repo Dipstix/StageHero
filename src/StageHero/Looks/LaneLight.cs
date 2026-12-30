@@ -33,28 +33,37 @@ internal sealed class LaneLight
     public LaneLight(string id, MeshRenderer lane)
     {
         _id = id;
-        _picture = new Texture2D(PowerArt.Width, PowerArt.Height, TextureFormat.RGBA32, false) { name = $"Stage Hero {id}", wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontUnloadUnusedAsset };
-        _material = new Material(Graphic.defaultGraphicMaterial) { name = $"Stage Hero {id}", renderQueue = Order, mainTexture = _picture, hideFlags = HideFlags.DontUnloadUnusedAsset };
-        _material.SetInt("unity_GUIZTestMode", (int)CompareFunction.LessEqual); // or it could be over the notes, as the game's pages are over the stage
-        _sparesFrets = !_material.HasProperty("_Stencil") || !_material.HasProperty("_StencilComp");
-        if (!_sparesFrets)
+        try
         {
-            _material.SetInt("_Stencil", FretMark);
-            _material.SetInt("_StencilComp", (int)CompareFunction.NotEqual);
-            _material.SetInt("_StencilOp", (int)StencilOp.Keep);
+            _picture = new Texture2D(PowerArt.Width, PowerArt.Height, TextureFormat.RGBA32, false) { name = $"Stage Hero {id}", wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontUnloadUnusedAsset };
+            _material = new Material(Graphic.defaultGraphicMaterial) { name = $"Stage Hero {id}", renderQueue = Order, mainTexture = _picture, hideFlags = HideFlags.DontUnloadUnusedAsset };
+            _material.SetInt("unity_GUIZTestMode", (int)CompareFunction.LessEqual); // or it could be over the notes, as the game's pages are over the stage
+            _sparesFrets = !_material.HasProperty("_Stencil") || !_material.HasProperty("_StencilComp");
+            if (!_sparesFrets)
+            {
+                _material.SetInt("_Stencil", FretMark);
+                _material.SetInt("_StencilComp", (int)CompareFunction.NotEqual);
+                _material.SetInt("_StencilOp", (int)StencilOp.Keep);
+            }
+
+            _mesh = new Mesh { name = "Stage Hero light", hideFlags = HideFlags.DontUnloadUnusedAsset };
+            MakeFlat(_mesh, lane.GetComponent<MeshFilter>().sharedMesh.bounds.max.y + Above);
+
+            _thing = new GameObject("Stage Hero light") { layer = lane.gameObject.layer };
+            _thing.transform.SetParent(lane.transform, false);
+            _thing.AddComponent<MeshFilter>().sharedMesh = _mesh;
+            _renderer = _thing.AddComponent<MeshRenderer>();
+            _renderer.sharedMaterial = _material;
+            _renderer.renderingLayerMask = lane.renderingLayerMask;
+            _renderer.shadowCastingMode = ShadowCastingMode.Off;
+            _renderer.receiveShadows = false;
+            _renderer.enabled = false;
         }
-
-        _mesh = Flat(lane.GetComponent<MeshFilter>().sharedMesh.bounds.max.y + Above);
-
-        _thing = new GameObject("Stage Hero light") { layer = lane.gameObject.layer };
-        _thing.transform.SetParent(lane.transform, false);
-        _thing.AddComponent<MeshFilter>().sharedMesh = _mesh;
-        _renderer = _thing.AddComponent<MeshRenderer>();
-        _renderer.sharedMaterial = _material;
-        _renderer.renderingLayerMask = lane.renderingLayerMask;
-        _renderer.shadowCastingMode = ShadowCastingMode.Off;
-        _renderer.receiveShadows = false;
-        _renderer.enabled = false;
+        catch
+        {
+            Destroy(); // what there is of it already
+            throw;
+        }
     }
 
     /// <summary>Call this every frame. The picture is drawn on another thread and is one frame late. Throws if it could not be drawn.</summary>
@@ -98,15 +107,13 @@ internal sealed class LaneLight
         _picture.Apply(false, false);
     }
 
-    private static Mesh Flat(float height)
+    private static void MakeFlat(Mesh mesh, float height)
     {
         var (side, from, to) = ((float)PowerArt.HalfWidth, (float)PowerArt.From, (float)PowerArt.To);
-        var mesh = new Mesh { name = "Stage Hero light", hideFlags = HideFlags.DontUnloadUnusedAsset };
         mesh.vertices = new Vector3[] { new(-side, height, from), new(side, height, from), new(-side, height, to), new(side, height, to) };
         mesh.uv = new Vector2[] { new(0, 0), new(1, 0), new(0, 1), new(1, 1) };
         mesh.colors = new[] { Color.white, Color.white, Color.white, Color.white };
         mesh.triangles = new[] { 0, 2, 1, 1, 2, 3 };
         mesh.RecalculateBounds();
-        return mesh;
     }
 }

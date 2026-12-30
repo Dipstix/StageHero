@@ -7,7 +7,7 @@ namespace StageHero.Looks;
 internal static class BuildingSite
 {
     private const double Length = LaneArt.Length;
-    private const int Stripes = 12;
+    private const int Stripes = 8; // wide ones, or the edges of the lane would flicker in a fast song
 
     public static Paint At(double across, double along)
     {
@@ -64,7 +64,7 @@ internal static class BuildingSite
         if (fromSide > 0.68) return floor;
         var band = Step(0.64, 0.6, fromSide);
         var stays = Step(0.3, 0.42, Stains(across, along, 0.35, 0.8, Length, 71));
-        var stripe = along / Length * Stripes + fromSide * 0.6;
+        var stripe = along / Length * Stripes + fromSide * 0.4;
         var dark = Step(0.02, 0, Math.Abs(stripe - Math.Floor(stripe) - 0.5) - 0.25);
         return floor.Under(new Paint(122, 97, 30).Under(Paint.Grey(17), dark), (0.12 + 0.85 * stays) * band);
     }
