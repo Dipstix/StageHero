@@ -57,6 +57,11 @@ public sealed class CareerBook
 
     public Career this[Level level] => _careers.TryGetValue(level, out var career) ? career : _careers[level] = new Career(_campaign, _songs, level, _saved.GetValueOrDefault(level));
 
+    /// <summary>The bosses that stand on stage in this campaign, in its order.</summary>
+    public IEnumerable<StageBoss> Bosses => _campaign.Stages.Select((story, i) => (Story: story, IsBeaten: HasBeatenBoss(i)))
+        .Where(stage => stage.Story is { BossName: not null, Figure: not null })
+        .Select(stage => new StageBoss(stage.Story.Figure!, stage.Story.BossName!, (stage.IsBeaten ? stage.Story.AboutBeaten : null) ?? stage.Story.About, _campaign.Name, stage.IsBeaten));
+
     /// <summary>Counts a song that was played to its end.</summary>
     /// <param name="end">How it went, or null if that could not be read.</param>
     /// <returns>What to show on stage, or null if the song could not have counted, such as one in practice.</returns>
@@ -72,10 +77,11 @@ public sealed class CareerBook
         }
 
         var wasCleared = career.IsCleared(song);
+        var stillToBeat = Bosses.Where(boss => !boss.IsBeaten).ToList();
         var pass = career.Pass(song, end!.Value.Stars);
-        _news = before ?? pass;
-        _untoldPass = (song.Id, level, _news);
         Save(level);
+        _news = before ?? pass with { NewBoss = stillToBeat.FirstOrDefault(boss => Bosses.Any(now => now.Id == boss.Id && now.IsBeaten))?.Name };
+        _untoldPass = (song.Id, level, _news);
         return career.MomentAfter(song, passed: true, wasCleared);
     }
 
@@ -130,6 +136,9 @@ public sealed class CareerBook
         this[level].SceneTold();
         Save(level);
     }
+
+    /// <param name="stage">Its place among the stages, from 0.</param>
+    private bool HasBeatenBoss(int stage) => _saved.Keys.Any(level => this[level].HasBeatenBoss(this[level].Stages[stage]));
 
     private bool IsFromBeforeStory(SavedCareer career) => _campaign.Scenes is not null && career is { Told: null, Stars.Count: > 0 };
 

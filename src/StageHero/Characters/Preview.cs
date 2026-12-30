@@ -73,7 +73,7 @@ public sealed class Preview
     public PreviewState State { get; private set; } = PreviewState.Loading;
 
     /// <summary>Call this every frame, also while the page is closed.</summary>
-    /// <param name="wanted">Who the player has selected, or null while the page is closed.</param>
+    /// <param name="wanted">Who the player has selected, or null while the page is closed or while they are on a boss that is locked.</param>
     public void Update(Pick? wanted, double now)
     {
         if (State == PreviewState.Off) return;
@@ -155,5 +155,5 @@ public sealed class Preview
         (_there, _readySince) = (null, null);
     }
 
-    private static string NameOf(Pick pick) => pick.Character is null ? "the usual character" : $"'{pick.Character}' with {(pick.Guitar is null ? "the usual guitar" : $"'{pick.Guitar}'")}";
+    private static string NameOf(Pick pick) => pick.Boss is { } boss ? $"the boss '{boss}'" : pick.Character is null ? "the usual character" : $"'{pick.Character}' with {(pick.Guitar is null ? "the usual guitar" : $"'{pick.Guitar}'")}";
 }

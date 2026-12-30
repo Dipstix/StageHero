@@ -6,10 +6,12 @@ namespace StageHero.Characters;
 
 /// <summary>
 /// The page where the player picks who plays in a campaign, and what each button does there. The first row leaves everything
-/// as it is in Stage Tour, and the people come after it.
+/// as it is in Stage Tour, the people come after it, and then the bosses. Those that the player has not beaten are there to look at, but green does not take them.
 /// </summary>
 public sealed class CharacterPage
 {
+    private const string Bosses = "BOSS";
+
     private readonly Closet _closet;
     private readonly List<Person> _people;
     private readonly List<OwnedGuitar> _guitars;
@@ -29,6 +31,7 @@ public sealed class CharacterPage
         _guitars = closet.Guitars.OrderBy(guitar => guitar.Kind, StringComparer.InvariantCultureIgnoreCase).ThenBy(guitar => guitar.Name, StringComparer.InvariantCultureIgnoreCase).ToList();
 
         // Someone that the player does not have any more does not play either.
+        if (closet.FindBoss(old?.Boss) is { } boss) Selected = _oldRow = _people.Count + 1 + closet.Bosses.ToList().IndexOf(boss);
         if (closet.Find(old?.Character) is not { } found) return;
         Selected = _oldRow = _people.IndexOf(found.Person) + 1;
         _outfits[found.Person] = found.Place;
@@ -41,12 +44,18 @@ public sealed class CharacterPage
     public bool IsFirstTime => _old is null;
 
     /// <summary>How many rows there are.</summary>
-    public int Count => _people.Count + 1;
+    public int Count => _people.Count + 1 + _closet.Bosses.Count;
 
     public int Selected { get; private set; }
 
-    /// <summary>The selected one, or null on the first row.</summary>
+    /// <summary>The selected one, or null on the first row and for a boss.</summary>
     public Person? Person => PersonAt(Selected);
+
+    /// <summary>The selected boss, or null if it is someone else.</summary>
+    public StageBoss? Boss => BossAt(Selected);
+
+    /// <summary>The selected one cannot be picked yet.</summary>
+    public bool IsLocked => Boss is { IsBeaten: false };
 
     /// <summary>The outfit of the selected person that would be picked now.</summary>
     public Outfit? Outfit => OutfitAt(Selected);
@@ -68,8 +77,11 @@ public sealed class CharacterPage
     /// <summary>What the outfit and the guitar are called.</summary>
     public (string Outfit, string Guitar) Names => (Outfit?.Name ?? _closet.UsualCharacter, Guitar?.Name ?? _closet.UsualGuitar);
 
-    /// <summary>What green picks now.</summary>
-    public Pick Pick => new(Outfit?.Id, Guitar?.Id);
+    /// <summary>What green picks now. It does nothing on someone who is locked.</summary>
+    public Pick Pick => new(Outfit?.Id, Guitar?.Id, Boss?.Id);
+
+    /// <summary>Who to show, or null for someone who is locked.</summary>
+    public Pick? Look => IsLocked ? null : Pick;
 
     /// <summary>This is exactly what the player picked before, so green would change nothing.</summary>
     public bool IsOnStageNow => Pick == _old;
@@ -77,13 +89,15 @@ public sealed class CharacterPage
     /// <summary>Whoever plays now is on this row, perhaps in another outfit or with another guitar.</summary>
     public bool IsOnStage(int row) => !IsFirstTime && row == _oldRow;
 
-    public Person? PersonAt(int row) => row == 0 ? null : _people[row - 1];
+    public Person? PersonAt(int row) => row == 0 || row > _people.Count ? null : _people[row - 1];
+
+    public StageBoss? BossAt(int row) => row > _people.Count ? _closet.Bosses[row - 1 - _people.Count] : null;
 
     /// <summary>The outfit that this person has on the page.</summary>
     public Outfit? OutfitAt(int row) => PersonAt(row) is { } person ? person.Outfits[_outfits.GetValueOrDefault(person)] : null;
 
-    /// <summary>The first letter of someone's name.</summary>
-    public string GroupOf(int row) => PersonAt(row) is { } person ? Steps.Letter(person.Name) : "";
+    /// <summary>The first letter of someone's name. The bosses are a group of their own.</summary>
+    public string GroupOf(int row) => PersonAt(row) is { } person ? Steps.Letter(person.Name) : row == 0 ? "" : Bosses;
 
     /// <summary>The page was away for a while, so a button may have been let go since.</summary>
     public void ForgetHeldButtons() => _orangeIsDown = false;

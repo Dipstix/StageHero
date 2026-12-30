@@ -1,6 +1,7 @@
 using StageHero.Careers;
 using StageHero.Characters;
 using StageHero.Play;
+using StageHero.Songs;
 using Xunit;
 
 namespace StageHero.Tests;
@@ -269,6 +270,62 @@ public class CharacterPageTests
         }
     }
 
+    [Fact]
+    public void The_bosses_come_after_the_people_as_a_group_of_their_own()
+    {
+        var page = OpenWithBosses(null);
+        Assert.Equal(new[] { null, null, null, null, null, "Keith", "Goldie" }, Enumerable.Range(0, page.Count).Select(row => page.BossAt(row)?.Name));
+        Assert.Null(page.PersonAt(5));
+
+        Press(page, MenuButton.Up);
+        Assert.Equal("Goldie", page.Boss!.Name);
+        page.Press(MenuButton.Orange, MenuPhase.Press);
+        Press(page, MenuButton.Up);
+        Assert.Equal("Keith", page.Boss!.Name);
+        Press(page, MenuButton.Up);
+        Assert.Equal("Zed", page.Person!.Name);
+        Press(page, MenuButton.Down);
+        Assert.Equal("Keith", page.Boss!.Name);
+    }
+
+    [Fact]
+    public void A_beaten_boss_can_be_picked_and_brings_everything_themselves()
+    {
+        var page = OpenWithBosses(new Pick("Ada1", "Red V"));
+        for (var i = 0; i < 4; i++) Press(page, MenuButton.Down);
+        Assert.False(page.IsLocked);
+        Assert.Equal(new Pick(null, null, "keith"), page.Pick);
+        Assert.Equal(page.Pick, page.Look);
+        Assert.False(Press(page, MenuButton.Blue));
+        Assert.False(Press(page, MenuButton.Yellow));
+        Press(page, MenuButton.Up);
+        Press(page, MenuButton.Up);
+        Press(page, MenuButton.Up);
+        Press(page, MenuButton.Up);
+        Assert.Equal(new Pick("Ada1", "Red V"), page.Pick); // the guitar is still there for the others
+    }
+
+    [Fact]
+    public void A_boss_who_is_not_beaten_is_locked_and_cannot_be_seen()
+    {
+        var page = OpenWithBosses(null);
+        Press(page, MenuButton.Up);
+        Assert.True(page.IsLocked);
+        Assert.Null(page.Look);
+    }
+
+    [Fact]
+    public void The_page_opens_on_the_boss_who_plays_now()
+    {
+        var page = OpenWithBosses(new Pick(null, null, "keith"));
+        Assert.Equal((5, true, true), (page.Selected, page.IsOnStageNow, page.IsOnStage(5)));
+
+        var locked = OpenWithBosses(new Pick(null, null, "goldie"));
+        Assert.Equal((0, false, true), (locked.Selected, locked.IsOnStageNow, locked.IsOnStage(0)));
+    }
+
+    private static CharacterPage OpenWithBosses(Pick? now) => new(Campaign.TheLastSignal, Closet with { Bosses = new[] { new StageBoss("keith", "Keith", "", "The Last Signal", true), new StageBoss("goldie", "Goldie", "", "The Last Signal", false) } }, now);
+
     private static CharacterPage Open(Pick? now) => new(Campaign.TheLastSignal, Closet, now);
 
     private static bool Press(CharacterPage page, MenuButton button) => page.Press(button, MenuPhase.Press);
@@ -355,6 +412,38 @@ public class CharacterTextsTests
         Assert.Equal("This is who plays in every stage of The Last Signal, on every difficulty.", CharacterTexts.Follows(Page(null, guitars: 1)));
     }
 
+    [Fact]
+    public void A_boss_is_named_and_says_how_to_unlock_them()
+    {
+        var closet = Closet with { Bosses = new[] { new StageBoss("keith", "Keith", "About Keith.", "The Last Signal", true), new StageBoss("goldie", "Goldie", "About Goldie.", "Another", false) } };
+        Assert.Equal("On stage in The Last Signal: Keith.", CharacterTexts.OnStage(Campaign.TheLastSignal, new Pick(null, null, "keith"), closet, NameOf));
+        Assert.Equal("On stage in The Last Signal: your usual character, because Goldie is no longer unlocked.", CharacterTexts.OnStage(Campaign.TheLastSignal, new Pick(null, null, "goldie"), closet, NameOf));
+        Assert.Null(CharacterTexts.Missing(new Pick(null, null, "keith"), closet, NameOf));
+        Assert.StartsWith("Goldie is no longer unlocked, so you have your usual character.", CharacterTexts.Missing(new Pick(null, null, "goldie"), closet, NameOf));
+        Assert.StartsWith("The character you picked is no longer unlocked", CharacterTexts.Missing(new Pick(null, null, "gone"), closet, NameOf)); // of a career that is not there now
+
+        var page = new CharacterPage(Campaign.TheLastSignal, closet, new Pick(null, null, "keith"));
+        Assert.Equal("About Keith.", CharacterTexts.About(page));
+        Assert.StartsWith("This is who plays", CharacterTexts.Follows(page));
+        page.Press(MenuButton.Down, MenuPhase.Press);
+        Assert.Contains("Beat them in Another, on any difficulty", CharacterTexts.Follows(page));
+        Assert.Equal("Beat Goldie to unlock.", CharacterTexts.Hint(page, "kept", venuesAreOff: true));
+    }
+
+    [Fact]
+    public void The_news_of_a_new_boss_fits_in_its_line_too()
+    {
+        var career = new Career(Campaign.TheLastSignal, TestSongs.Make(100), Level.Expert);
+        foreach (var stage in career.Stages)
+        {
+            CareerNews? news = null;
+            foreach (var slot in stage.Slots.Where(slot => slot.Kind != SlotKind.Secret).OrderBy(slot => slot.Kind == SlotKind.Boss)) news = career.Pass(slot.Song, 3);
+            var text = CharacterTexts.WithNewBoss(news!.Text, stage.BossName!);
+            Assert.InRange(text.Length, 1, MostLetters);
+            Assert.EndsWith(stage.Number < career.Stages.Count ? "You can play as them now." : $"You can play as {stage.BossName} now.", text);
+        }
+    }
+
     private static CharacterPage Page(Pick? old, int guitars) =>
         new(Campaign.TheLastSignal, Closet with { Guitars = Enumerable.Range(1, guitars).Select(i => new OwnedGuitar($"{i}", $"{i}", "V")).ToList() }, old);
 
@@ -392,6 +481,17 @@ public sealed class PickBookTests : IDisposable
         Assert.Equal(new Pick(null, null), again[Another]); // they were asked, and want no one else
         Assert.Null(again.Problem);
         Assert.Empty(_errors);
+    }
+
+    [Fact]
+    public void A_boss_is_kept_too_and_the_others_are_saved_as_before()
+    {
+        var book = Open();
+        book.Set(Campaign.TheLastSignal, new Pick("a", "g"));
+        Assert.DoesNotContain("Boss", System.IO.File.ReadAllText(File));
+        book.Set(Another, new Pick(null, null, "keith"));
+        Assert.Equal(new Pick(null, null, "keith"), Open()[Another]);
+        Assert.Equal(new Pick("a", "g"), Open()[Campaign.TheLastSignal]);
     }
 
     [Fact]
@@ -638,6 +738,30 @@ public sealed class CharacterPickerTests : IDisposable
         picker.Enter(Career);
         Assert.Contains("not saved now", _messages.Text);
         Assert.Equal(ModPage.Campaign, picker.Take());
+    }
+
+    [Fact]
+    public void A_boss_plays_once_they_are_beaten()
+    {
+        _closet = _closet with { Bosses = new[] { new StageBoss("keith", "Keith", "", "The Last Signal", false) } };
+        _picker.Refresh();
+        _picker.Enter(Career);
+        Press(MenuButton.Up);
+        Assert.False(_picker.CanTake);
+
+        _picker.Close();
+        _closet = _closet with { Bosses = new[] { new StageBoss("keith", "Keith", "", "The Last Signal", true) } };
+        _picker.Refresh();
+        _picker.Enter(Another);
+        Press(MenuButton.Up);
+        Assert.True(_picker.CanTake);
+        _picker.Take();
+        Assert.Equal(new Pick(null, null, "keith"), _picker.CastFor(Another)!.Pick);
+        Assert.Contains("the boss 'keith'", _log.Single());
+
+        _closet = _closet with { Bosses = Array.Empty<StageBoss>() }; // the game no longer lets them be on stage
+        _picker.Refresh();
+        Assert.Null(_picker.CastFor(Another));
     }
 
     private void AssertIsOff(CharacterPicker picker)

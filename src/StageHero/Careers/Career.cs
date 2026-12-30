@@ -27,7 +27,8 @@ public interface INotice
 }
 
 /// <summary>What a song led to: a message, and the song to go to next, or null to stay at this one.</summary>
-public sealed record CareerNews(string Text, Slot? Next = null, Tone Tone = Tone.Good);
+/// <param name="NewBoss">The name of a boss who is beaten for the first time on any difficulty, or null.</param>
+public sealed record CareerNews(string Text, Slot? Next = null, Tone Tone = Tone.Good, string? NewBoss = null);
 
 /// <summary>
 /// The career on one difficulty. Passing enough songs opens the stage's boss, beating the boss opens the next stage, and
@@ -103,6 +104,9 @@ public sealed class Career
 
     /// <summary>It is no longer in the way of what comes next.</summary>
     public bool IsDone(Slot slot) => IsPassed(slot) || IsSkipped(slot);
+
+    /// <summary>The player has passed the song of this stage's boss, whether the game still has it or not.</summary>
+    public bool HasBeatenBoss(Stage stage) => _layout[stage.Number - 1].Boss is { } boss && _stars.ContainsKey(boss);
 
     public bool IsSkipped(Stage stage) => stage.Slots.Any(IsSkipped);
 

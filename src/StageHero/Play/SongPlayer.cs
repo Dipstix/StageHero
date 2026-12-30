@@ -112,6 +112,9 @@ internal sealed class SongPlayer
     /// <summary>Gives everyone on stage their role, or null if the game does not let the mod do that.</summary>
     public Casting? Casting { get; set; }
 
+    /// <summary>Takes away what is left of the boss that the player was on stage, or null if the game does not let them be one.</summary>
+    public Action? ClearPlayersBoss { get; set; }
+
     /// <summary>The player has paused the song, so the game's own menu is up.</summary>
     public bool IsPaused => _gameplay != null && _gameplay.Paused;
 
@@ -196,6 +199,7 @@ internal sealed class SongPlayer
             Guitars.Reset();
             TryShow(BeginAsUsual);
             Want(null);
+            ClearPlayersBoss?.Invoke();
         }
 
         return change;

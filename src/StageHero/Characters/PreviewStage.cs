@@ -3,6 +3,7 @@ using RebirthClient.Common;
 using RebirthClient.Common.Cosmetics;
 using RebirthClient.Common.Cosmetics.Templates;
 using RebirthClient.Common.Menu;
+using StageHero.Figures;
 using StageHero.Look;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -50,12 +51,14 @@ internal sealed class PreviewStage : IPreviewStage
     private Camera? _camera;
     private Mesh? _square;
     private Mesh? _pose;
-    private bool _canPose;
+    private string? _noPose; // why the pose cannot be measured
     private GameObject? _template;
     private PreviewAssetsUnloader? _unloader;
 
     private GameObject? _performer;
     private string _name = "";
+    private string? _boss;
+    private BossFigure? _figure;
     private UniTask? _loading;
     private CancellationTokenSource? _stop;
     private PreviewFrame? _frame;
@@ -76,7 +79,8 @@ internal sealed class PreviewStage : IPreviewStage
         var guitar = pick.Character is null || pick.Guitar is null ? usual.GetInstrumentCosmetic(PersonaInstrument.Guitarist) : CharacterReader.Guitar(pick.Guitar);
         if (character is null || guitar is null) throw new InvalidOperationException("The game does not have this character or this guitar.");
 
-        _name = character.Id;
+        _name = pick.Boss ?? character.Id;
+        _boss = pick.Boss; // who needs someone of the game to be put on
         _frame = null;
         _parts.Clear();
         (_unloader ??= new PreviewAssetsUnloader("StageHero")).Cancel();
@@ -103,8 +107,18 @@ internal sealed class PreviewStage : IPreviewStage
             return PreviewLoad.Stopped;
         }
 
+        _noPose = null;
+        if (_boss is not null)
+        {
+            var started = Time.realtimeSinceStartupAsDouble;
+            _figure = new BossFigure(_performer!.transform, _boss);
+            _figure.PutOn();
+            Plugin.Logger.LogInfo($"Preview: putting on '{_boss}' took {(Time.realtimeSinceStartupAsDouble - started) * 1000:0} ms. Boss figures now: {BossFigure.Count}.");
+        }
+
         foreach (var part in _performer!.GetComponentsInChildren<Renderer>())
         {
+            if (!part.enabled) continue; // replaced by the boss
             var skin = part.TryCast<SkinnedMeshRenderer>();
             if (skin is null && part.TryCast<MeshRenderer>() is null) continue;
             if (part.sharedMaterial != null && part.sharedMaterial.shader.name.Contains("Shadow", StringComparison.Ordinal)) part.enabled = false;
@@ -144,6 +158,8 @@ internal sealed class PreviewStage : IPreviewStage
         }
 
         _performer = null;
+        _figure?.Clear();
+        _figure = null;
     }
 
     public void Release()
@@ -163,7 +179,6 @@ internal sealed class PreviewStage : IPreviewStage
         _root.transform.position = Place;
         _people = Add("People").transform;
         _pose = Keep(new Mesh { name = "Stage Hero pose" });
-        _canPose = true;
         _square = Keep(new Mesh { name = "Stage Hero square" });
         _square.vertices = new[] { new Vector3(-0.5f, -0.5f), new Vector3(-0.5f, 0.5f), new Vector3(0.5f, 0.5f), new Vector3(0.5f, -0.5f) };
         _square.uv = new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f) };
@@ -269,7 +284,7 @@ internal sealed class PreviewStage : IPreviewStage
     /// <summary>For something that bends, the game only knows how much room it could take at most. That can be a fifth too much, so this works out the pose of now.</summary>
     private Bounds RoomOf(Renderer part)
     {
-        if (!_canPose || part.TryCast<SkinnedMeshRenderer>() is not { } skin) return part.bounds;
+        if (_noPose is not null || part.TryCast<SkinnedMeshRenderer>() is not { } skin) return part.bounds;
         try
         {
             skin.BakeMesh(_pose, true);
@@ -282,8 +297,7 @@ internal sealed class PreviewStage : IPreviewStage
         }
         catch (Exception error)
         {
-            _canPose = false;
-            Plugin.Logger.LogWarning($"Preview: people are a little smaller than they could be, because their pose cannot be measured. {error.Message}");
+            _noPose = error.Message;
             return part.bounds;
         }
     }
@@ -304,7 +318,7 @@ internal sealed class PreviewStage : IPreviewStage
     private void Describe(PreviewFrame frame)
     {
         var parts = _parts.Where(part => part != null).ToList();
-        Plugin.Logger.LogInfo(FormattableString.Invariant($"Preview: '{_name}' is {frame.Top:0.00} m high and goes from {frame.Left:0.00} to {frame.Right:0.00}, the window shows {frame.Height(Wide):0.00} m. ") +
+        Plugin.Logger.LogInfo(FormattableString.Invariant($"Preview: '{_name}' is {frame.Top:0.00} m high and goes from {frame.Left:0.00} to {frame.Right:0.00}, the window shows {frame.Height(Wide):0.00} m. ") + $"Measured from {(_noPose is null ? "the pose" : $"the most room that they could take, because {_noPose}")} " +
             $"{parts.Count} parts, layers {List(parts.Select(part => $"{part.gameObject.layer}"))}, light layers {List(parts.Select(part => $"{part.renderingLayerMask}"))}, shaders {List(parts.Where(part => part.sharedMaterial != null).Select(part => part.sharedMaterial.shader.name))}.");
 
         static string List(IEnumerable<string> all) => string.Join(" and ", all.Distinct());

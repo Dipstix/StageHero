@@ -137,6 +137,7 @@ internal sealed class BossOnStage : IBossOnStage
         _figure.BringSet();
         _figure.PutOn();
         _boss = new Performer(performer);
+        Plugin.Logger.LogInfo($"On stage against the player: the boss '{figure}'. Boss figures now: {BossFigure.Count}.");
     }
 
     private void ClearFigure()

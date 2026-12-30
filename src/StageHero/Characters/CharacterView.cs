@@ -36,7 +36,7 @@ internal sealed class CharacterView
         var first = PageParts.FirstRow(page.Selected, page.Count, PageParts.ListRows);
         for (var i = 0; i < Math.Min(PageParts.ListRows, page.Count); i++) DrawRow(page, first + i, new Rect(left, PageParts.ListTop + i * PageParts.RowPitch, listWidth, PageParts.RowHeight));
         PageParts.ScrollBar(_sheet, left, first, PageParts.ListRows, page.Count, listWidth);
-        if (preview != PreviewState.Off) DrawWindow(preview, stage, new Rect(left + ListWidth + 40f, PageParts.ListTop, WindowWidth, PageParts.Bottom - PageParts.ListTop));
+        if (preview != PreviewState.Off) DrawWindow(page, preview, stage, new Rect(left + ListWidth + 40f, PageParts.ListTop, WindowWidth, PageParts.Bottom - PageParts.ListTop));
 
         var side = new Rect(left + PageParts.ContentWidth - PageParts.SideWidth, PageParts.ListTop, PageParts.SideWidth, PageParts.Bottom - PageParts.ListTop - ChoicesHeight - 8f);
         DrawPerson(page, side);
@@ -46,7 +46,7 @@ internal sealed class CharacterView
 
         var buttons = new List<(string, bool, Icon[])>
         {
-            ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), ("Choose", greenWorks, new[] { Icon.Green }), ("Back", true, new[] { Icon.Red }),
+            ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), ("Choose", greenWorks && !page.IsLocked, new[] { Icon.Green }), ("Back", true, new[] { Icon.Red }),
             ("Guitar", page.Person is not null && page.GuitarCount > 1, new[] { Icon.Yellow }), ("Outfit", page.Person is { Outfits.Count: > 1 }, new[] { Icon.Blue }),
         };
         if (page.Count > PageParts.ListRows) buttons.Add(("Hold + strum: next letter", true, new[] { Icon.Orange }));
@@ -59,28 +59,37 @@ internal sealed class CharacterView
         var selected = index == page.Selected;
         PageParts.Row(_sheet, row, selected);
 
-        // Whoever plays now has a tick. The others show the letter that a jump goes to, where a new one begins.
+        var person = page.PersonAt(index);
+        var boss = page.BossAt(index);
+
+        // Whoever plays now has a tick, and a locked boss a padlock. The others show the letter that a jump goes to, where a new one begins.
         if (page.IsOnStage(index)) _sheet.Icon(row.x + 29f, row.y + 23f, 36f, Icon.Tick);
         else if (index == 0) _sheet.Icon(row.x + 27f, row.y + 21f, 40f, Icon.Music, Colors.Orange);
-        else if (page.GroupOf(index - 1) != page.GroupOf(index)) _sheet.Text(new Rect(row.x + 4f, row.y + 2f, 86f, row.height), page.GroupOf(index), Typeface.Title, 38, Colors.Dim, TextAnchor.MiddleCenter);
+        else if (boss is { IsBeaten: false }) _sheet.Icon(row.x + 31f, row.y + 25f, 32f, Icon.Lock, Colors.Dim);
+        else if (boss is not null || page.GroupOf(index - 1) != page.GroupOf(index)) _sheet.Text(new Rect(row.x + 4f, row.y + 2f, 86f, row.height), page.GroupOf(index), Typeface.Title, boss is null ? 38 : 32, boss is null ? Colors.Dim : Colors.Orange, TextAnchor.MiddleCenter);
 
-        var person = page.PersonAt(index);
         var hasMore = person is { Outfits.Count: > 1 };
         const float indent = 94f;
         var width = row.width - indent - 14f;
-        var name = person?.Name ?? CharacterTexts.AsInStageTour;
-        _sheet.Text(new Rect(row.x + indent, row.y + 6f, width, 42f), name, Typeface.Body, _sheet.Measure(name, Typeface.Body, 32).x > width ? 27 : 32, Color.white);
-        _sheet.Text(new Rect(row.x + indent, row.y + 43f, hasMore ? width - 124f : width, 34f), page.OutfitAt(index)?.Name ?? page.UsualCharacter, Typeface.Body, 25, person is null ? selected ? Colors.Text : Colors.Dim : Colors.Blue);
+        var name = boss?.Name ?? person?.Name ?? CharacterTexts.AsInStageTour;
+        _sheet.Text(new Rect(row.x + indent, row.y + 6f, width, 42f), name, Typeface.Body, _sheet.Measure(name, Typeface.Body, 32).x > width ? 27 : 32, boss is { IsBeaten: false } && !selected ? Colors.Dim : Color.white);
+        _sheet.Text(new Rect(row.x + indent, row.y + 43f, hasMore ? width - 124f : width, 34f), boss is not null ? boss.IsBeaten ? $"Boss of {boss.Career}" : CharacterTexts.LockedBoss : page.OutfitAt(index)?.Name ?? page.UsualCharacter, Typeface.Body, 25, person is null && boss is not { IsBeaten: true } ? selected ? Colors.Text : Colors.Dim : Colors.Blue);
         if (hasMore) _sheet.Text(new Rect(row.xMax - 164f, row.y + 43f, 150f, 34f), $"{person!.Outfits.Count} outfits", Typeface.Body, 25, selected ? Colors.Text : Colors.Dim, TextAnchor.MiddleRight);
     }
 
     /// <summary>The picture moves by itself, so the page does not have to be drawn again for it.</summary>
-    private void DrawWindow(PreviewState preview, PreviewStage stage, Rect box)
+    private void DrawWindow(CharacterPage page, PreviewState preview, PreviewStage stage, Rect box)
     {
         _sheet.Box(box, Colors.Panel, Colors.Line);
         if (preview == PreviewState.Shown)
         {
             _sheet.Picture(new Rect(box.x + 2f, box.y + 2f, PreviewStage.Width, PreviewStage.Height), stage.Picture, Color.white);
+            return;
+        }
+
+        if (page.IsLocked)
+        {
+            _sheet.Icon(box.center.x - 48f, box.center.y - 48f, 96f, Icon.Lock, PageParts.Faded(Colors.Dim, 0.5f));
             return;
         }
 
@@ -91,7 +100,7 @@ internal sealed class CharacterView
     private void DrawPerson(CharacterPage page, Rect box)
     {
         const float followsHeight = 104f;
-        PageParts.Side(_sheet, box, page.IsOnStageNow ? "On stage now" : "Press green to choose", page.Person?.Name ?? CharacterTexts.AsInStageTour);
+        PageParts.Side(_sheet, box, page.IsLocked ? "Locked" : page.IsOnStageNow ? "On stage now" : "Press green to choose", page.Boss?.Name ?? page.Person?.Name ?? CharacterTexts.AsInStageTour);
         _sheet.Text(new Rect(box.x + 24f, box.y + 120f, box.width - 48f, box.height - 136f - followsHeight), CharacterTexts.About(page), Typeface.Body, 28, Colors.Text, TextAnchor.UpperLeft, wrap: true);
         _sheet.Fill(new Rect(box.x + 24f, box.yMax - followsHeight, box.width - 48f, 2f), Colors.Line);
         _sheet.Text(new Rect(box.x + 24f, box.yMax - followsHeight + 14f, box.width - 48f, followsHeight - 16f), CharacterTexts.Follows(page), Typeface.Body, 28, Colors.Blue, TextAnchor.UpperLeft, wrap: true);
@@ -101,8 +110,8 @@ internal sealed class CharacterView
     private void DrawChoices(CharacterPage page, Rect box)
     {
         _sheet.Box(box, Colors.Panel, Colors.Line);
-        var (outfit, guitar) = page.Names;
-        const string usual = "From Stage Tour";
+        var (outfit, guitar) = page.Boss is null ? page.Names : (CharacterTexts.OwnOutfit, CharacterTexts.OwnGuitar);
+        var usual = page.Boss is null ? "From Stage Tour" : "Only this one";
         DrawChoice(Icon.Blue, "OUTFIT", outfit, page.Person is { } person ? $"{page.OutfitNumber} of {person.Outfits.Count}" : usual, box.y + 6f, 44f);
         _sheet.Fill(new Rect(box.x + 24f, box.y + 92f, box.width - 48f, 2f), Colors.Line);
         DrawChoice(Icon.Yellow, "GUITAR", guitar, page.Person is null ? usual : page.Guitar is null ? "Your usual one" : $"{page.GuitarNumber} of {page.GuitarCount}", box.y + 100f, 78f);

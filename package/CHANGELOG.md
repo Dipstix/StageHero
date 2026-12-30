@@ -7,6 +7,7 @@
 - Guitar Hero careers: a copy of a song that is damaged, only for Expert or without the boss's part no longer switches a career off, if you have a good one too
 - The Last Signal tells its story: a scene before the first stage and after each boss, from a garage without fans to a show for the whole planet. In a career that you have already begun it goes on with your next boss. Hold orange and press yellow to read a scene again. The setting `ShowScenes` keeps new ones from showing by themselves
 - Careers: pick your character, with an outfit and a guitar, before you start a career. A window shows them live. Change it on the first page with yellow. Your character in Stage Tour itself stays as it is
+- Careers: play as a boss that you have beaten, on any difficulty. Bosses from before this update count too
 - Boss battles: a setting, `ChangeYourNotes`, for bosses that never flip your frets, add notes or change how you play them
 
 ## 0.9.1

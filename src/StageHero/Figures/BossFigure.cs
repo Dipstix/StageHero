@@ -40,6 +40,9 @@ internal sealed class BossFigure
         ("_Highlight_1_direction", new Vector4(1.95f, -2.68f, 5.06f)), ("_SSS_light_direction", new Vector4(0.73f, 1.62f, 0.28f)),
     };
 
+    /// <summary>How many there are now, for the log. More than two during a song, or any after it, would be a mistake.</summary>
+    public static int Count { get; private set; }
+
     private readonly List<Object> _made = new();
     private readonly string _name;
     private readonly Transform _performer;
@@ -51,6 +54,7 @@ internal sealed class BossFigure
     private readonly Mesh _mesh;
     private readonly Material _look;
     private (Mesh Mesh, Material Look)? _set;
+    private bool _isThere;
 
     /// <param name="performer">With the skeleton and the instrument somewhere below it.</param>
     /// <param name="name">The name of the files of the figure.</param>
@@ -66,6 +70,7 @@ internal sealed class BossFigure
         _body = pieces.FirstOrDefault(skin => !IsShadow(skin)) ?? throw new InvalidOperationException($"The performer has no body for '{name}'.");
         (_bones, var rest) = BonesOf(pieces.Prepend(_body).ToList(), model, performer, _instrument.transform);
         _shadow = pieces.FirstOrDefault(IsShadow);
+        (_isThere, Count) = (true, Count + 1);
         try { (_mesh, _look) = (Shape(name, model, rest), Paint(name, _body.sharedMaterial)); }
         catch
         {
@@ -95,6 +100,7 @@ internal sealed class BossFigure
     {
         foreach (var old in _made.Where(old => old != null)) Object.Destroy(old);
         _made.Clear();
+        if (_isThere) (_isThere, Count) = (false, Count - 1);
     }
 
     private static FigureModel Read(string name)

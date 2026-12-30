@@ -62,7 +62,7 @@ public sealed class CharacterPicker
     }
 
     /// <summary>Who plays in the songs of this campaign, or null for the same people as always.</summary>
-    public Cast? CastFor(Campaign campaign) => Works && _book![campaign] is { } pick ? new Cast(campaign.Name, pick) : null;
+    public Cast? CastFor(Campaign campaign) => Works && _book![campaign] is { } pick && (pick.Boss is null || _closet!.FindBoss(pick.Boss) is not null) ? new Cast(campaign.Name, pick) : null;
 
     /// <summary>The player chose this campaign. If they have never picked anyone for it, they are asked first.</summary>
     /// <returns>The page to go to.</returns>
@@ -90,7 +90,10 @@ public sealed class CharacterPicker
         return hasChanged;
     }
 
-    /// <summary>The player wants the selected one.</summary>
+    /// <summary>Whether green does something on the page.</summary>
+    public bool CanTake => Page is { IsLocked: false };
+
+    /// <summary>The player wants the selected one. Only if <see cref="CanTake"/>.</summary>
     /// <returns>The page to go to.</returns>
     public ModPage Take()
     {
@@ -131,7 +134,7 @@ public sealed class CharacterPicker
     private void Save(CharacterPage page)
     {
         var pick = page.Pick;
-        if (!page.IsOnStageNow) _log($"On stage in {page.Campaign.Name} from now on: {(pick.Character is null ? "the usual character" : $"'{pick.Character}', with {(pick.Guitar is null ? "the usual guitar" : $"'{pick.Guitar}'")}")}.");
+        if (!page.IsOnStageNow) _log($"On stage in {page.Campaign.Name} from now on: {(pick.Boss is { } boss ? $"the boss '{boss}'" : pick.Character is null ? "the usual character" : $"'{pick.Character}', with {(pick.Guitar is null ? "the usual guitar" : $"'{pick.Guitar}'")}")}.");
         _book!.Set(page.Campaign, pick); // also if it is the same, because it may not have been saved the last time
         ShowProblem();
     }

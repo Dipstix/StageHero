@@ -622,6 +622,28 @@ public sealed class CareerBookTests : IDisposable
     }
 
     [Fact]
+    public void A_boss_can_be_picked_once_they_are_beaten_on_any_difficulty()
+    {
+        var book = Open();
+        Assert.Equal(new[] { "keith", "kickflip", "lorraine", "foreman", "choirmaster", "goldie", "headliner" }, book.Bosses.Select(boss => boss.Id));
+        Assert.DoesNotContain(book.Bosses, boss => boss.IsBeaten);
+
+        foreach (var i in Enumerable.Range(0, 9)) Play(book, Level.Hard, $"s{i}", 3);
+        Assert.Null(book.TakeNews()!.NewBoss);
+        Play(book, Level.Hard, "s13", 3);
+        Play(book, Level.Hard, "s13", 5); // again from the stage
+        Assert.Equal("Noise-Complaint Keith", book.TakeNews()!.NewBoss);
+        Assert.Equal("keith", book.Bosses.Single(boss => boss.IsBeaten).Id);
+        Assert.Equal("keith", Open().Bosses.Single(boss => boss.IsBeaten).Id); // also after a restart
+
+        Play(book, Level.Hard, "s13", 5);
+        Assert.Null(book.TakeNews()!.NewBoss);
+        var easy = book[Level.Easy].Stages[0].Slots.Single(slot => slot.Kind == SlotKind.Boss).Song.Id;
+        Play(book, Level.Easy, easy, 5);
+        Assert.Null(book.TakeNews()!.NewBoss); // they know that already
+    }
+
+    [Fact]
     public void The_stage_says_what_the_song_meant()
     {
         var book = Open();

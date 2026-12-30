@@ -70,7 +70,7 @@ internal sealed class SongListPanel
         _saves = saves;
         _keepsNotes = keepsNotes;
         _story = new StoryPanel(_green, showsScenes);
-        _characters = new CharacterPicker(CharacterReader.Read, CharacterReader.NameOf, saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
+        _characters = new CharacterPicker(ReadCloset, CharacterReader.NameOf, saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
         _preview = new Preview(_previewStage, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
         GameHooks.MenuInput = OnMenuInput;
         GameHooks.SongFailed = () =>
@@ -143,7 +143,7 @@ internal sealed class SongListPanel
         else HideSetlists();
         if (_state.IsOpen && _page == ModPage.Start) _menuView.Show(_menu!, _pickers, _menu!.IsOnSetlists ? null : _characters.OnStage(_allCareers[_menu.Selected].Campaign), _notice, greenWorks, now);
         else _menuView.Hide();
-        _preview.Update(_state.IsOpen && _page == ModPage.Characters ? _characters.Page?.Pick : null, now);
+        _preview.Update(_state.IsOpen && _page == ModPage.Characters ? _characters.Page?.Look : null, now);
         if (_state.IsOpen && _page == ModPage.Characters)
         {
             var next = _characters.Show(_venuesAreOff, (page, hint) => _characterView.Show(page, hint, _preview.State, _previewStage, _notice, greenWorks, now));
@@ -184,12 +184,11 @@ internal sealed class SongListPanel
         }
 
         if (HasProblem()) return;
-        if (_player.Casting is not null) _characters.Refresh(); // the player may have unlocked someone since
-
+        string? problem = null;
         if (_allCareers.Count == 0)
         {
             Add(Campaign.TheLastSignal, songs);
-            var problem = _library.AddedProblem;
+            problem = _library.AddedProblem;
             foreach (var added in _library.Added)
             {
                 try { Add(added.Campaign, added.Songs); }
@@ -203,8 +202,10 @@ internal sealed class SongListPanel
             _menu = new CampaignMenu(_allCareers.Count);
             _player.SongEnded = (choice, end) => Careers.SongEnded(choice.Song, choice.Level, end); // the campaign cannot change during a song
             _player.BattleLost = choice => Careers.BattleLost(choice.Song, choice.Level);
-            if (problem is not null) _notice.Show(problem, Tone.Problem, 12);
         }
+
+        if (_player.Casting is not null) _characters.Refresh(); // the player may have unlocked someone since, or beaten a boss
+        if (problem is not null) _notice.Show(problem, Tone.Problem, 12);
 
         if (!goOn)
         {
@@ -218,6 +219,10 @@ internal sealed class SongListPanel
         _state.Open();
         if (_page == ModPage.Campaign) ShowCampaign();
     }
+
+    private Closet ReadCloset() => CharacterReader.Read() with { Bosses = CanPlayAsBoss ? _allCareers.SelectMany(career => career.Bosses).ToList() : Array.Empty<StageBoss>() };
+
+    private bool CanPlayAsBoss => _player.ClearPlayersBoss is not null;
 
     private void Add(Campaign campaign, IReadOnlyList<Songs.Song> songs)
     {
@@ -247,7 +252,7 @@ internal sealed class SongListPanel
     private void ShowNews()
     {
         if (Careers.TakeNews() is not { } news) return;
-        _notice.Show(news.Text, news.Tone, 20);
+        _notice.Show(news.NewBoss is { } boss && CanPlayAsBoss && _characters.Works ? CharacterTexts.WithNewBoss(news.Text, boss) : news.Text, news.Tone, 20);
         if (news.Next is { } slot) Picker.Select(slot);
     }
 
@@ -324,6 +329,12 @@ internal sealed class SongListPanel
                 break;
             case MenuStep.PickCharacter:
                 if (!_green.Allows(Time.unscaledTimeAsDouble)) break;
+                if (!_characters.CanTake)
+                {
+                    Sounds?.PlayErrorSound();
+                    break;
+                }
+
                 Sounds?.PlaySubmitSound();
                 GoTo(_characters.Take(), Time.unscaledTimeAsDouble);
                 break;
