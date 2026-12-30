@@ -32,6 +32,7 @@ internal sealed class LanesOnStage
     private PulseBy _pulseBy;
     private double _shownFor;
     private double _nextSearch;
+    private double? _notesAskedAt;
     private bool _isChecked;
     private int _timesOn;
     private bool _wasOn;
@@ -75,7 +76,7 @@ internal sealed class LanesOnStage
     {
         _lanes.Clear();
         _known.Clear();
-        (_shownFor, _nextSearch, _isChecked) = (0, 0, false);
+        (_shownFor, _nextSearch, _notesAskedAt, _isChecked) = (0, 0, null, false);
         (_timesOn, _wasOn, _sawTop) = (0, false, false);
         _pulse.Reset();
         _clock.Reset();
@@ -118,8 +119,9 @@ internal sealed class LanesOnStage
         {
             if (gameplay._controllers[i].TryCast<FiveFretController>() is not { } controller || controller.Highway == null || _known.Contains(controller.Highway.Pointer)) continue;
             var isBosses = isBoss(controller.Player);
-            if (!isBosses && _plan.Notes is { } worn && !DressNotes(worn, controller.Highway)) continue; // the game is not done with them, so next time
+            if (!isBosses && _plan.Notes is { } worn && !DressNotes(worn, controller.Highway) && !IsTooLate()) continue; // the game is not done with them, so next time
             _known.Add(controller.Highway.Pointer);
+            if (!isBosses) _notesAskedAt = null;
             var look = isBosses ? _plan.Boss : _plan.Player;
             if (look is null && (isBosses || _plan.Power is null)) continue;
 
@@ -158,6 +160,15 @@ internal sealed class LanesOnStage
         }
         catch (Exception error) { Plugin.Logger.LogError($"The player has the game's own notes in this song, because ours do not fit. The song goes on. {error}"); }
 
+        return true;
+    }
+
+    /// <summary>The lane and the light do not wait for notes that never get ready.</summary>
+    private bool IsTooLate()
+    {
+        _notesAskedAt ??= _shownFor;
+        if (_shownFor - _notesAskedAt < CheckAfter) return false;
+        Plugin.Logger.LogWarning($"The player has the game's own notes in this song, because the game did not get them ready within {CheckAfter} seconds.");
         return true;
     }
 

@@ -24,7 +24,7 @@ internal sealed class DressedNotes
     private readonly List<Place> _places;
     private Material? _ours;
 
-    /// <summary>Throws if the notes are not made as we know them. Nothing has been changed then.</summary>
+    /// <summary>Throws if the notes are not made as we know them, or do not take our picture. They are the game's own then.</summary>
     public DressedNotes(NoteRenderer notes, Texture picture)
     {
         _places = PlacesIn(notes).ToList(); // look at all of them first
@@ -36,8 +36,16 @@ internal sealed class DressedNotes
         if (old == null || old.width != UsualSize || old.height != UsualSize) throw new InvalidOperationException($"The notes have no picture that we know. They are drawn with '{usual.shader.name}'.");
 
         _ours = new Material(usual) { name = "Stage Hero notes", hideFlags = HideFlags.DontUnloadUnusedAsset };
-        _ours.SetTexture(Picture, picture);
-        foreach (var place in _places) place.Put(_ours);
+        try
+        {
+            _ours.SetTexture(Picture, picture);
+            foreach (var place in _places) place.Put(_ours);
+        }
+        catch
+        {
+            TakeOff(); // nobody else knows about our material yet
+            throw;
+        }
     }
 
     /// <summary>The game has its lists ready.</summary>

@@ -13,11 +13,12 @@ internal static class CapPart
 /// <summary>What a note is made of. Turns are from the side of the player: 0 is right in front.</summary>
 internal abstract class NoteStyle
 {
-    // As strong as the game's own colours, and as far from each other.
-    private static readonly Paint[] Frets = { new(8, 192, 50), new(204, 20, 42), new(222, 208, 24), new(20, 124, 216), new(226, 92, 16) };
+    // As strong as the game's own colours, and as far from each other, also for people who are colour-blind. For them it matters most how
+    // light a colour is: red is dark and green is light, with orange in between.
+    private static readonly Paint[] Frets = { new(8, 212, 64), new(200, 12, 46), new(234, 230, 24), new(20, 137, 226), new(217, 96, 13) };
 
     // On a dark note there is only a thin line of the colour, so that is brighter.
-    private static readonly Paint[] Lines = { new(34, 244, 106), new(254, 10, 56), new(255, 228, 10), new(0, 178, 240), new(255, 128, 0), new(255, 146, 8) };
+    private static readonly Paint[] Lines = { new(30, 230, 112), new(254, 10, 54), new(255, 242, 10), new(0, 178, 240), new(255, 136, 0), new(255, 156, 14) };
 
     /// <param name="right">From the middle, in the measure of the highway.</param>
     /// <param name="away">The same, away from the player.</param>

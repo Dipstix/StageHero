@@ -42,7 +42,7 @@ internal sealed class VinylNotes : NoteStyle
         var vinyl = Fret(color, part, turn);
         var light = Shine(turn);
         vinyl = new Paint(vinyl.Red * (0.98 + 0.2 * light), vinyl.Green * (0.98 + 0.2 * light), vinyl.Blue * (0.98 + 0.2 * light)).Lighter(10 * light);
-        return vinyl.Under(new Paint(vinyl.Red * 0.4, vinyl.Green * 0.4, vinyl.Blue * 0.4), Math.Max(Groove(part, 0.38), Groove(part, 0.68)));
+        return vinyl.Under(new Paint(vinyl.Red * 0.48, vinyl.Green * 0.48, vinyl.Blue * 0.48), Math.Max(Groove(part, 0.38), Groove(part, 0.68)));
     }
 
     public override Paint Edge(double around, double up)
