@@ -40,7 +40,7 @@ public interface IPreviewStage
 /// <summary>
 /// Decides who is in the window on the character page, and when they are loaded and taken away. Nobody is loaded while the player
 /// strums past, and nobody comes before the one before them is gone. The page works without this, so if it fails it is off until
-/// the game is restarted.
+/// the game is restarted. If it fails with a boss, only that boss has no picture.
 /// </summary>
 public sealed class Preview
 {
@@ -53,13 +53,15 @@ public sealed class Preview
     private readonly IPreviewStage _stage;
     private readonly Action<string> _log;
     private readonly Action<string> _logError;
+    private readonly HashSet<Pick> _failed = new();
     private Pick? _wanted;
     private double _wantedSince;
     private Pick? _there; // or on the way
     private double _begun;
     private double _last;
-    private double _slowest; // frame during a load
+    private double _slowest; // frame since the load began
     private double? _readySince;
+    private int _filmed; // how many frames
     private bool _isStopping;
     private bool _isOpen;
 
@@ -73,24 +75,42 @@ public sealed class Preview
     public PreviewState State { get; private set; } = PreviewState.Loading;
 
     /// <summary>Call this every frame, also while the page is closed.</summary>
-    /// <param name="wanted">Who the player has selected, or null while the page is closed or while they are on a boss that is locked.</param>
-    public void Update(Pick? wanted, double now)
+    /// <param name="page">The page, or null while it is closed.</param>
+    public void Update(CharacterPage? page, double now) => Update(page is not null, page?.Look, now);
+
+    /// <param name="wanted">Who the player has selected, or null if nobody may be seen, such as a boss that is locked.</param>
+    public void Update(bool isOpen, Pick? wanted, double now)
     {
         if (State == PreviewState.Off) return;
+        if (!isOpen || wanted is not null && _failed.Contains(wanted)) wanted = null;
         try
         {
             if (wanted != _wanted) (_wanted, _wantedSince) = (wanted, now);
-            if (_there is null) Begin(now);
+            (_slowest, _last) = (Math.Max(_slowest, now - _last), now);
+            if (_there is null) Begin(isOpen, now);
             else if (_readySince is null) Wait(_there, now);
             else if (_there != _wanted && (_wanted is null || HasRested(now))) Clear();
 
             // They stay for a moment when the player goes on, but not in the window, because its text is about someone else then.
             var isShown = _there is not null && _there == _wanted && now - _readySince >= Settle;
-            if (isShown) _stage.Film(now);
+            if (isShown)
+            {
+                if (_filmed++ == 1) _log(FormattableString.Invariant($"Preview: {NameOf(_there!)} was ready after {_readySince - _begun:0.00} s (slowest frame {_slowest * 1000:0} ms), with {_stage.Count} in the window.")); // now the work of the first picture is counted too
+                _stage.Film(now);
+            }
+
             State = isShown ? PreviewState.Shown : PreviewState.Loading;
         }
         catch (Exception error)
         {
+            State = PreviewState.Loading;
+            if (_there is { Boss: not null } boss && TryClear())
+            {
+                _failed.Add(boss);
+                _logError($"Preview: no picture of {NameOf(boss)} until the game is restarted, because it failed. They can still be picked. {error}");
+                return;
+            }
+
             State = PreviewState.Off;
             _logError($"Preview: off until the game is restarted, because it failed{(_there is { } pick ? $" with {NameOf(pick)}" : "")}. Picking a character still works. {error}");
             Release();
@@ -106,16 +126,16 @@ public sealed class Preview
 
     private bool HasRested(double now) => now - _wantedSince >= Rest;
 
-    private void Begin(double now)
+    private void Begin(bool isOpen, double now)
     {
         if (_wanted is not null && HasRested(now))
         {
             _isOpen = true;
-            (_there, _begun, _last, _slowest, _isStopping) = (_wanted, now, now, 0, false);
+            (_there, _begun, _slowest, _filmed, _isStopping) = (_wanted, now, 0, 0, false);
             _log($"Preview: loading {NameOf(_wanted)}.");
             _stage.Load(_wanted);
         }
-        else if (_wanted is null && _isOpen)
+        else if (!isOpen && _isOpen)
         {
             _isOpen = false;
             var left = _stage.Count;
@@ -132,19 +152,15 @@ public sealed class Preview
             _stage.Stop();
         }
 
-        _slowest = Math.Max(_slowest, now - _last);
-        _last = now;
         var load = _stage.Check();
         if (load == PreviewLoad.Running) return;
-        var time = FormattableString.Invariant($"{now - _begun:0.00} s (slowest frame {_slowest * 1000:0} ms)");
         if (load == PreviewLoad.Ready && !_isStopping)
         {
             _readySince = now;
-            _log($"Preview: {NameOf(pick)} was ready after {time}, with {_stage.Count} in the window.");
             return;
         }
 
-        _log($"Preview: stopped loading {NameOf(pick)} after {time}.");
+        _log(FormattableString.Invariant($"Preview: stopped loading {NameOf(pick)} after {now - _begun:0.00} s."));
         if (load == PreviewLoad.Ready) Clear();
         else _there = null;
     }
@@ -153,6 +169,17 @@ public sealed class Preview
     {
         _stage.Clear();
         (_there, _readySince) = (null, null);
+    }
+
+    private bool TryClear()
+    {
+        try
+        {
+            _stage.Stop();
+            Clear();
+            return true;
+        }
+        catch (Exception) { return false; }
     }
 
     private static string NameOf(Pick pick) => pick.Boss is { } boss ? $"the boss '{boss}'" : pick.Character is null ? "the usual character" : $"'{pick.Character}' with {(pick.Guitar is null ? "the usual guitar" : $"'{pick.Guitar}'")}";

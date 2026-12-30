@@ -143,7 +143,7 @@ internal sealed class SongListPanel
         else HideSetlists();
         if (_state.IsOpen && _page == ModPage.Start) _menuView.Show(_menu!, _pickers, _menu!.IsOnSetlists ? null : _characters.OnStage(_allCareers[_menu.Selected].Campaign), _notice, greenWorks, now);
         else _menuView.Hide();
-        _preview.Update(_state.IsOpen && _page == ModPage.Characters ? _characters.Page?.Look : null, now);
+        _preview.Update(_state.IsOpen && _page == ModPage.Characters ? _characters.Page : null, now);
         if (_state.IsOpen && _page == ModPage.Characters)
         {
             var next = _characters.Show(_venuesAreOff, (page, hint) => _characterView.Show(page, hint, _preview.State, _previewStage, _notice, greenWorks, now));

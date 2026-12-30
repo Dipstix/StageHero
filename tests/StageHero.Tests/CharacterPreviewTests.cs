@@ -9,7 +9,7 @@ public class CharacterPreviewTests
     private const double Frame = 0.02;
     private const float Wide = 0.66f;
 
-    private static readonly Pick Ada = new("ada", null), AdaWithRed = new("ada", "red"), Bo = new("bo", null), Usual = new(null, null);
+    private static readonly Pick Ada = new("ada", null), AdaWithRed = new("ada", "red"), Bo = new("bo", null), Usual = new(null, null), Keith = new(null, null, "keith");
 
     private readonly Stage _stage = new();
     private readonly List<string> _log = new();
@@ -243,6 +243,69 @@ public class CharacterPreviewTests
         Assert.Equal((0f, 0.5f, 1.9f), (frame.Left, frame.Right, frame.Top));
     }
 
+    /// <summary>A boss is only put on in <see cref="IPreviewStage.Check"/>, so without it the player would see someone else.</summary>
+    [Fact]
+    public void The_next_one_is_not_ready_because_the_one_before_was()
+    {
+        Show(Ada);
+        _stage.Next = PreviewLoad.Running;
+        Run(Keith, 2);
+        Assert.Equal((Keith, PreviewState.Loading), (_stage.There, _preview.State));
+        Assert.True(_stage.Checks > 10);
+        _stage.Next = PreviewLoad.Ready;
+        Run(Keith, 0.1);
+        Assert.Equal(PreviewState.Loading, _preview.State);
+        Show(Keith);
+    }
+
+    [Fact]
+    public void A_locked_boss_only_empties_the_window()
+    {
+        Show(Ada);
+        Run(null, 2, isOpen: true);
+        Assert.Equal((null, PreviewState.Loading, 0), (_stage.There, _preview.State, _stage.Releases));
+        Assert.DoesNotContain(_log, line => line.Contains("closed"));
+        Show(Bo);
+        Run(null, 1, isOpen: true);
+        Run(null, 1);
+        Assert.Equal(1, _stage.Releases);
+    }
+
+    [Theory]
+    [InlineData(nameof(IPreviewStage.Load))]
+    [InlineData(nameof(IPreviewStage.Check))]
+    [InlineData(nameof(IPreviewStage.Film))]
+    public void A_boss_who_cannot_be_made_is_the_only_one_without_a_picture(string broken)
+    {
+        Show(Ada);
+        Run(null, 1, isOpen: true);
+        _stage.Broken = broken;
+        Run(Keith, 2);
+        Assert.Equal((null, PreviewState.Loading), (_stage.There, _preview.State));
+        Assert.Contains("no picture of the boss 'keith'", _errors.Single());
+        _stage.Broken = null;
+        Show(Bo);
+        Run(Keith, 2); // not tried again
+        Assert.Equal(new[] { Ada, Keith, Bo }, _stage.Loads);
+        Assert.Equal((1, 1), (_errors.Count, _stage.Most));
+    }
+
+    /// <summary>What is done in a frame only shows in how late the next one comes.</summary>
+    [Fact]
+    public void The_slowest_frame_counts_all_the_work_up_to_the_first_picture()
+    {
+        _stage.Next = PreviewLoad.Running;
+        Run(Ada, 0.5);
+        _stage.Next = PreviewLoad.Ready;
+        Run(Ada, Frame);
+        _now += 0.3; // the last part of the work
+        Show(Ada);
+        Assert.Contains("(slowest frame 320 ms)", _log[^1]);
+
+        Show(Bo);
+        Assert.Contains("(slowest frame 20 ms)", _log[^1]);
+    }
+
     private void Show(Pick pick)
     {
         _stage.Next = PreviewLoad.Ready;
@@ -250,12 +313,14 @@ public class CharacterPreviewTests
         Assert.Equal(PreviewState.Shown, _preview.State);
     }
 
-    private void Run(Pick? wanted, double seconds)
+    private void Run(Pick? wanted, double seconds) => Run(wanted, seconds, wanted is not null);
+
+    private void Run(Pick? wanted, double seconds, bool isOpen)
     {
         for (var end = _now + seconds; _now < end; _now += Frame)
         {
             _stage.NextFrame();
-            _preview.Update(wanted, _now);
+            _preview.Update(isOpen, wanted, _now);
         }
     }
 
@@ -271,6 +336,8 @@ public class CharacterPreviewTests
         public Pick? There { get; private set; }
 
         public List<Pick> Loads { get; } = new();
+
+        public int Checks { get; private set; }
 
         public int Stops { get; private set; }
 
@@ -293,6 +360,7 @@ public class CharacterPreviewTests
         public void Load(Pick pick)
         {
             Loads.Add(pick);
+            Checks = 0;
             There = pick;
             Most = Math.Max(Most, ++Count);
             Try(nameof(Load));
@@ -302,6 +370,7 @@ public class CharacterPreviewTests
 
         public PreviewLoad Check()
         {
+            Checks++;
             Assert.NotNull(There);
             Try(nameof(Check));
             if (Next == PreviewLoad.Stopped) Leave();
