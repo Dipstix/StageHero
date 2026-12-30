@@ -3,6 +3,7 @@
 ## 0.11.1
 
 - **Last stand:** an empty meter in a boss battle is no longer the end. The attacks on you stop, and a few hits bring you back: 5 on Easy, 6 on Medium, 8 on Hard and 10 on Expert. Ten mistakes, and the boss wins. Get back to half, and you have earned another one
+- **Quicker repairs** in the battles of Guitar Hero III: a broken string takes half the taps, and dead frets take 2 or 3 pushes of the whammy bar instead of 3 to 6. Your own attacks last as long as before
 
 ## 0.11.0
 

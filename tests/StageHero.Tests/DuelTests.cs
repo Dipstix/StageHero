@@ -256,10 +256,10 @@ public sealed class DuelTests
     }
 
     [Theory]
-    [InlineData(Level.Easy, 6, 3)]
-    [InlineData(Level.Medium, 8, 4)]
-    [InlineData(Level.Hard, 10, 5)]
-    [InlineData(Level.Expert, 12, 6)]
+    [InlineData(Level.Easy, 3, 2)]
+    [InlineData(Level.Medium, 4, 2)]
+    [InlineData(Level.Hard, 5, 3)]
+    [InlineData(Level.Expert, 6, 3)]
     public void A_broken_string_and_the_whammy_bar_wait_until_they_are_repaired(Level level, int taps, int pushes)
     {
         var duel = After(Attack.BrokenString, byPlayer: false, level);
@@ -286,6 +286,17 @@ public sealed class DuelTests
         Assert.Empty(duel.Player.Strikes);
     }
 
+    [Theory]
+    [InlineData(Level.Easy, 6, 3)]
+    [InlineData(Level.Medium, 8, 4)]
+    [InlineData(Level.Hard, 10, 5)]
+    [InlineData(Level.Expert, 12, 6)]
+    public void The_boss_needs_more_to_repair_than_the_player(Level level, int taps, int pushes)
+    {
+        Assert.Equal(taps, After(Attack.BrokenString, byPlayer: true, level).Rival.Strikes.Single().Left);
+        Assert.Equal(pushes, After(Attack.WhammyBar, byPlayer: true, level).Rival.Strikes.Single().Left);
+    }
+
     [Fact]
     public void Another_broken_string_is_another_fret_until_there_are_none_left()
     {
@@ -297,7 +308,7 @@ public sealed class DuelTests
         }
 
         Use(duel, Attack.BrokenString, byPlayer: false);
-        Assert.Equal(new[] { 6, 6, 12 }, duel.Player.Strikes.Select(strike => strike.Left).OrderBy(left => left));
+        Assert.Equal(new[] { 3, 3, 6 }, duel.Player.Strikes.Select(strike => strike.Left).OrderBy(left => left));
     }
 
     /// <summary>Sends an attack off at once.</summary>

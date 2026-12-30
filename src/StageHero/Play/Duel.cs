@@ -169,8 +169,11 @@ public sealed class Duel
 
     private static readonly ByLevel PlayerGain = new(0.0145, 0.01, 0.00875, 0.0075);
     private static readonly ByLevel PlayerLoss = new(0.02, 0.01, 0.01335, 0.0187);
-    private static readonly ByLevel Taps = new(6, 8, 10, 12);
-    private static readonly ByLevel Pushes = new(3, 4, 5, 6);
+    // The player needs half as many as in the original. The boss still needs all of them, or the player's attacks would do less.
+    private static readonly ByLevel PlayerTaps = new(3, 4, 5, 6);
+    private static readonly ByLevel PlayerPushes = new(2, 2, 3, 3);
+    private static readonly ByLevel BossTaps = new(6, 8, 10, 12);
+    private static readonly ByLevel BossPushes = new(3, 4, 5, 6);
 
     private readonly Rival _boss;
     private readonly Level _level;
@@ -410,8 +413,8 @@ public sealed class Duel
         var start = now.Time + (attack is Attack.DoubleNotes or Attack.DifficultyUp ? Math.Max(BoltSeconds, now.Lead) : BoltSeconds);
         at.Hit(attack switch
         {
-            Attack.BrokenString => new Strike(attack, now.Time, start, double.PositiveInfinity, LaneToBreak(at), (int)Taps[_level]),
-            Attack.WhammyBar => new Strike(attack, now.Time, start, double.PositiveInfinity, Left: (int)Pushes[_level]),
+            Attack.BrokenString => new Strike(attack, now.Time, start, double.PositiveInfinity, LaneToBreak(at), (int)(byPlayer ? BossTaps : PlayerTaps)[_level]),
+            Attack.WhammyBar => new Strike(attack, now.Time, start, double.PositiveInfinity, Left: (int)(byPlayer ? BossPushes : PlayerPushes)[_level]),
             Attack.AmpOverload => new Strike(attack, now.Time, start, start + 7.5),
             _ => new Strike(attack, now.Time, start, start + 5),
         });

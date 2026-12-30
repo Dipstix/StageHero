@@ -179,8 +179,8 @@ Who has an attack is for the usual setting, see [above](#with-the-notes-as-they-
 | Amp overload | Each note goes away and comes back by itself, and the highway shakes | 7.5 seconds | All |
 | Difficulty up | The notes are those of the next difficulty. There is none on Expert | 5 seconds | All |
 | Double notes | Single notes become pairs and pairs become threes, by a fixed table, and all have to be strummed | 5 seconds | All |
-| Whammy bar | All frets are dead | You push the whammy bar 3, 4, 5 or 6 times | All |
-| Broken string | One fret is dead, or one more if you have one already | You tap it 6, 8, 10 or 12 times | Count Chopula and Hal Fyre |
+| Whammy bar | All frets are dead | You push the whammy bar 2, 2, 3 or 3 times | All |
+| Broken string | One fret is dead, or one more if you have one already | You tap it 3, 4, 5 or 6 times | Count Chopula and Hal Fyre |
 | Lefty flip | The highway is turned around | 5 seconds | Hal Fyre |
 
 Where there are four numbers, they are for Easy to Expert. The same attack again adds to the one that is on.
@@ -189,6 +189,7 @@ These things are not as in the original:
 
 - Count Chopula's rock meter fills half as fast on Medium, Hard and Expert. We let the computer play the real songs 60 times by these rules. With the original's number, even a player who hits 98% of the notes lost two of three battles on Hard. With ours, one who hits 92% wins about half of them, about as many as against Jon Protello. That was before there was a last stand. Nobody has tuned this with a guitar yet.
 - Difficulty up and double notes start with the first notes that cannot be seen yet. Stage Tour shows notes earlier than Guitar Hero III, so that takes about four seconds instead of two.
+- You repair a broken string and dead frets with half as many taps and pushes. The original's 12 taps and 6 pushes on Expert felt too long to a player. The boss still needs all of them (6, 8, 10 or 12 taps, and 3, 4, 5 or 6 pushes), so your attacks do as much as before.
 - Steal power is not here, because the original only has it when two players battle.
 
 The bosses are characters of our own with joke names, not the real guitarists of the original: Jon Protello is a robot made of an amplifier and a television, Count Chopula a vampire, and Hal Fyre a manager from hell. 
