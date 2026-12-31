@@ -1,4 +1,7 @@
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using Il2CppInterop.Runtime.InteropTypes;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using RebirthClient.Common.Visuals.Highway;
 using RebirthClient.Gameplay.Controllers;
 using RebirthCommon.Engine;
@@ -226,10 +229,13 @@ internal sealed class DuelSide
         _time = time;
         while (State.NoteChanges.TryDequeue(out var change))
         {
-            var list = _notes.Renderer.ActiveNotes;
-            var drawn = Drawn(list);
-            _notes.Change(change, drawn.Next);
-            if (change.Attack == Attack.DoubleNotes) list._Count_k__BackingField = drawn.Follow(Notes, Notes.FirstFrom(change.From));
+            _notes.Change(change);
+            if (change.Attack != Attack.DoubleNotes) continue;
+            var (from, notes, tails) = (Notes.FirstFrom(change.From), _notes.Renderer.ActiveNotes, _notes.Renderer.ActiveSustains);
+            MakeRoom(notes);
+            MakeRoom(tails);
+            notes._Count_k__BackingField = Drawn(notes).Follow(Notes, from);
+            tails._Count_k__BackingField = DrawnTails(tails).Follow(Notes, from);
         }
 
         var flip = State.Suffers(Attack.LeftyFlip, time);
@@ -302,9 +308,29 @@ internal sealed class DuelSide
     private static DrawnNotes Drawn(ManagedList<RenderNote> list)
     {
         if (Unsafe.SizeOf<RenderNote>() != DrawnNotes.Size) throw new InvalidOperationException("The way the game draws notes has changed.");
-        var buffer = list._buffer;
-        return new DrawnNotes(IntPtr.Add(buffer.Pointer, 4 * IntPtr.Size), list.Count, buffer.Length); // what is in an array comes after its head
+        return new DrawnNotes(Contents(list._buffer), list.Count, list._buffer.Length);
     }
+
+    private static DrawnTails DrawnTails(ManagedList<RenderSustain> list)
+    {
+        if (Unsafe.SizeOf<RenderSustain>() != Play.DrawnTails.Size) throw new InvalidOperationException("The way the game draws held notes has changed.");
+        return new DrawnTails(Contents(list._buffer), list.Count, list._buffer.Length);
+    }
+
+    /// <summary>Twice as much as there is now, as the game does it itself when a list is full.</summary>
+    private static void MakeRoom<T>(ManagedList<T> list) where T : unmanaged
+    {
+        var (old, count) = (list._buffer, list.Count);
+        if (count * 2 <= old.Length) return;
+        var bigger = new Il2CppStructArray<T>(count * 2);
+        var bytes = new byte[count * Unsafe.SizeOf<T>()];
+        Marshal.Copy(Contents(old), bytes, 0, bytes.Length);
+        Marshal.Copy(bytes, 0, Contents(bigger), bytes.Length);
+        list._buffer = bigger;
+    }
+
+    /// <summary>What is in an array of the game comes after its head.</summary>
+    private static IntPtr Contents(Il2CppObjectBase array) => IntPtr.Add(array.Pointer, 4 * IntPtr.Size);
 
     private static GuitarLaneMask Fret(int lane) => (GuitarLaneMask)((int)GuitarLaneMask.Green << lane);
 

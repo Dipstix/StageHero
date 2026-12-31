@@ -45,8 +45,7 @@ internal sealed class DuelNotes
     public NoteRenderer Renderer => _highway.Renderer;
 
     /// <summary>Changes the coming notes. Those of another difficulty may not be seen yet.</summary>
-    /// <param name="nextToDraw">Notes before this one can be seen already. If they are held they stay as they are.</param>
-    public void Change(NoteChange change, int nextToDraw)
+    public void Change(NoteChange change)
     {
         if (change.Attack == Attack.DoubleNotes || _harder is not { } harder) // a song without a harder part has more frets instead
         {
@@ -56,7 +55,7 @@ internal sealed class DuelNotes
                 for (var i = notes.FirstFrom(change.From); i < end; i++)
                 {
                     notes.MakeStrum(i); // the original has no hammer-ons during this either
-                    if (i >= nextToDraw || notes.HeldWith(i) == 0) notes.Double(i, _frets);
+                    notes.Double(i, _frets);
                 }
             }
 

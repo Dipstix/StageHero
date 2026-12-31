@@ -75,7 +75,6 @@ public sealed class LiveNotesTests : IDisposable
     {
         var notes = Of(Note(1, 2 | 4), Note(2, 2 | 4), Note(3, 4 | 8 | 16), Note(4, 32 | 16), Note(5, 1));
         var drawn = Drawn(12, (0, 1, 2, 0), (1, 1, 2, 1), (2, 2, 2, 0), (2, 3, 2, 0), (3, 5, 0, 0));
-        Assert.Equal(4, drawn.Next);
 
         drawn = drawn with { Count = drawn.Follow(notes, from: 1) };
         Assert.Equal(new[] { (0, 1, 2, 0), (1, 1, 2, 1), (2, 2, 0, 0), (2, 3, 0, 0), (2, 4, 0, 0), (3, 5, 0, 0), (3, 4, 0, 0) }, drawn.All.Select(note => (DrawnNotes.NumberOf(note), (int)Marshal.ReadByte(note, 12), (int)Marshal.ReadByte(note, 13), (int)DrawnNotes.StateOf(note))));
@@ -89,7 +88,30 @@ public sealed class LiveNotesTests : IDisposable
         var drawn = Drawn(2, (0, 1, 0, 0), (1, 1, 0, 0));
         Assert.Equal(2, drawn.Follow(Of(Note(1, 2 | 4), Note(2, 2 | 4)), 0));
         Assert.Equal(new[] { 0, 1 }, drawn.All.Select(DrawnNotes.NumberOf));
-        Assert.Equal(0, Drawn(2).Next);
+    }
+
+    [Fact]
+    public void Held_notes_on_the_highway_get_a_second_tail()
+    {
+        var notes = Of(Note(1, 2, 2), Note(2, 2, 2), Note(3, 4 | 8, 4, 8), Note(4, 32));
+        for (var i = 1; i < 4; i++) notes.Double(i, 5);
+
+        // Two starts, the number of the note, its own number, the lane, whether it is in a phrase, and the state.
+        var bytes = new byte[8 * DrawnTails.Size];
+        var tails = new (int Note, int Own, int Lane)[] { (0, 0, 1), (1, 1, 1), (2, 2, 2), (2, 3, 3) };
+        for (var i = 0; i < tails.Length; i++)
+        {
+            BitConverter.GetBytes(tails[i].Note).CopyTo(bytes, i * 32 + 16);
+            BitConverter.GetBytes(tails[i].Own).CopyTo(bytes, i * 32 + 20);
+            bytes[i * 32 + 24] = (byte)tails[i].Lane;
+            bytes[i * 32 + 25] = 1;
+        }
+
+        var place = Take(bytes);
+        var drawn = new DrawnTails(place, 4, 8);
+        Assert.Equal(5, drawn.Follow(notes, from: 1));
+        Assert.Equal(new[] { (0, 1, 1), (1, 1, 1), (1, 2, 1), (2, 2, 1), (3, 3, 1) }, Enumerable.Range(0, 5).Select(i => (Marshal.ReadInt32(place, i * 32 + 20), (int)Marshal.ReadByte(place, i * 32 + 24), (int)Marshal.ReadByte(place, i * 32 + 25))));
+        Assert.Equal(5, (drawn with { Count = 5 }).Follow(notes, from: 1));
     }
 
     [Fact]
