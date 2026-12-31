@@ -29,6 +29,10 @@ public sealed class TiltSwitch
     private float _heldAt;
     private double _heldSince;
     private double? _last;
+    private bool _startsAgain;
+
+    /// <summary>During a pause the player can sit down in another way or put the guitar away. However it is held after that is where it starts from.</summary>
+    public void Forget() => _startsAgain = true;
 
     /// <summary>Whether it was raised since last time. Ask this every frame.</summary>
     /// <param name="isUp">What the game says.</param>
@@ -38,6 +42,12 @@ public sealed class TiltSwitch
     {
         var (wasUp, passed) = (_wasUp, Math.Min(now - (_last ?? now), LongestFrame));
         (_wasUp, _last) = (isUp, now);
+        if (_startsAgain)
+        {
+            (_startsAgain, _isRaised, _lowest, _upSince, _downSince) = (false, false, tilt is { } held && float.IsFinite(held) ? held : 1, null, null);
+            return false;
+        }
+
         if (tilt is not { } height || !float.IsFinite(height)) return isUp && !wasUp;
 
         if (_isRaised)

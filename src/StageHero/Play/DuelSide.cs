@@ -124,6 +124,9 @@ internal sealed class DuelSide
         return wants;
     }
 
+    /// <summary>The song is paused, so the way in which the guitar is held then does not count.</summary>
+    public void ForgetTilt() => _tilt.Forget();
+
     /// <summary>How long a note can be seen before it has to be played.</summary>
     public double Lead => Highway.SpawnTimeOffset.ToSeconds() + 0.1;
 

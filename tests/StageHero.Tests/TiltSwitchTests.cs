@@ -121,4 +121,18 @@ public sealed class TiltSwitchTests
         tilt.IsRaised(false, 0.66f, 3);
         Assert.True(tilt.IsRaised(false, 0.66f, 3.05));
     }
+
+    [Theory]
+    [InlineData(0.3f, 0.65f, false)]
+    [InlineData(0.1f, 0.45f, false)]
+    [InlineData(0.3f, 0.8f, true)]
+    public void Another_way_to_sit_after_a_pause_is_not_a_tilt_but_the_next_one_is(float before, float after, bool isUp)
+    {
+        var tilt = new TiltSwitch();
+        for (var i = 0; i < 60; i++) Assert.False(tilt.IsRaised(false, before, i / 60.0));
+        tilt.Forget();
+        for (var i = 0; i < 60; i++) Assert.False(tilt.IsRaised(isUp, after, 5 + i / 60.0));
+        for (var i = 0; i < 30; i++) Assert.False(tilt.IsRaised(false, 0.2f, 6 + i / 60.0));
+        Assert.Contains(true, Enumerable.Range(0, 10).Select(i => tilt.IsRaised(false, 0.6f, 6.5 + i / 60.0)).ToList());
+    }
 }

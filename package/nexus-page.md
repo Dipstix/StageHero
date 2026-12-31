@@ -41,7 +41,7 @@ The main file plus the careers of Guitar Hero I, II and III, for songs you alrea
 
 1. `banner.png` as the header
 2. `career.jpg` as the main image
-3. `story.jpg`, `shop.jpg`, `looks.jpg`, `bosses.jpg`, `intro.jpg`, `attack.jpg`, `win.jpg`, `trophy.jpg`, `character.jpg`, `gh-bosses.jpg`, `gh-battle.jpg`, `gh-careers.jpg`, `gh-career.jpg`, `setlists.jpg`, `menu.jpg`
+3. `story.jpg`, `shop.jpg`, `looks.jpg`, `bosses.jpg`, `intro.jpg`, `attack.jpg`, `win.jpg`, `trophy.jpg`, `character.jpg`, `gh-bosses.jpg`, `gh-battle.jpg`, `gh-careers.jpg`, `gh-career.jpg`, `setlists.jpg`, `options.jpg`, `menu.jpg`
 
 Take the pictures of older versions off the page. `lanes.webp` moves, and the description below shows it by itself.
 
@@ -59,6 +59,7 @@ Captions to paste with them:
 - `character.jpg`: Pick who plays for you. Beat a boss, and you can play as them
 - `gh-bosses.jpg`: The three bosses of the Guitar Hero III career, for players with their own songs (the optional file)
 - `gh-battle.jpg`: Guitar battle against Hal Fyre
+- `options.jpg`: Cannot stand one of the bosses' attacks? Turn it off
 - `gh-careers.jpg`: Choose a career, play a setlist, or spend your tips. The Guitar Hero careers are in the optional file, and need your own songs
 - `gh-career.jpg`: The Guitar Hero III career, with your own songs
 - `setlists.jpg`: Just want to play? A random song, a random set or your own list

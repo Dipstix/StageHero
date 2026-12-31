@@ -103,6 +103,8 @@ It is all play money. Nothing costs real money, and nothing makes a song easier.
 
 **Play it your way.** The [options](docs/playing.md#options) have a switch for every attack that a boss can send, and for the story, the moving pictures, the pulsing lights and more.
 
+![The options: a list of switches in front of the painting of the backstage room. The attack broken string is off, and all others are on](docs/images/options.jpg)
+
 **Just want to play?** [Setlists](docs/playing.md#play-setlists) give you a random song, a random set, or your own list in a row, and there your scores count as always.
 
 ## The Guitar Hero careers
