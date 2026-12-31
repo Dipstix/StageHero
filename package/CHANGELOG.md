@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12.0
+
+- **Options in the game:** every setting has a page now, on the first page of Stage Hero. No more editing files
+- **A switch for each boss attack:** cannot stand flipped frets? Turn them off
+- **Bring in your own songs from the game** (Own Songs version): it finds their folders on your PC, and shows how much of each career you have
+- **The band plays along** with your own songs: the drummer drums, the singer sings, and the bassist plays when there is bass
+- **Bosses feel your attacks more:** they miss more notes while one is on them. Double notes hit them almost at once
+- **Stage Power in battles works the first time:** a quick lift of the neck is enough, however you hold your guitar, and a press that comes a moment too early still counts
+- **The story, told better:** new words for all eight scenes, and an ending that is not quite the end
+
 ## 0.11.1
 
 - **Last stand:** an empty meter in a boss battle is no longer the end. The attacks on you stop, and a few hits bring you back: 5 on Easy, 6 on Medium, 8 on Hard and 10 on Expert. Ten mistakes, and the boss wins. Get back to half, and you have earned another one

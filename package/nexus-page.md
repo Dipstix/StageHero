@@ -143,9 +143,9 @@ A black window opens with the game. [b]Leave it open.[/b] The first start can ta
 [size=5][b]Good to know[/b][/size]
 [list]
 [*][b]This is a beta[/b] for one player on lead guitar, tested with a five-fret guitar on one Windows PC. Slower PCs and AMD graphics cards are not tested yet, so please tell me how it runs on yours
-[*][b]Flashing lights[/b] in some boss battles. Those cannot be turned off, but the looks from the shop can: set PulsingLane to false in BepInEx\config\com.stagehero.mod.cfg, and they no longer pulse with the song. [url=https://github.com/Dipstix/StageHero/blob/main/docs/playing.md#flashing-lights]More about this[/url]
+[*][b]Flashing lights[/b] in some boss battles. Those cannot be turned off, but the looks from the shop can: turn off Pulsing lights in the options, and they no longer pulse with the song. [url=https://github.com/Dipstix/StageHero/blob/main/docs/playing.md#flashing-lights]More about this[/url]
 [*][b]Not in the menu?[/b] Press F9. F8 tests your guitar
-[*][b]Hate it when bosses mess with your notes?[/b] Turn that off with ChangeYourNotes in BepInEx\config\com.stagehero.mod.cfg
+[*][b]Hate it when bosses mess with your notes?[/b] Turn that off in the options, or switch off single attacks
 [*][b]Two bonus tweaks:[/b] no intro videos, and frets that stay lit while you hold them. You can turn both off in the same file
 [*][b]Tells you about new versions.[/b] Once a day it asks GitHub for the newest version number. It sends nothing about you, but GitHub sees your IP address, as with any visit. Turn it off with Check under [Updates] in the same file
 [*][b]Stuck on loading?[/b] Restart the game. Its sound sometimes fails to start, also without mods
