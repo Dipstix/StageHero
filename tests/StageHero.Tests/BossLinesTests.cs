@@ -34,7 +34,7 @@ public sealed class BossLinesTests : IDisposable
         });
         Assert.All(Story.TheLastSignal, boss => Assert.Equal((2, true), (boss.Lines!.Notes.Length, boss.Lines.NoteFrom is not null)));
         Assert.All(Gh3Story.Tiers, tier => Assert.True(tier.Lines is null or { Notes.Length: 0 }));
-        Assert.Equal(Story.TheLastSignal.Select(boss => boss.Lines), Campaign.TheLastSignal.KeepingNotes().Stages.Select(boss => boss.Lines));
+        Assert.Equal(Story.TheLastSignal.Select(boss => boss.Lines), new BossRules(KeepsNotes: true, new HashSet<Attack>()).For(Campaign.TheLastSignal).Stages.Select(boss => boss.Lines));
     }
 
     /// <summary>The widths in the game were measured with its own typefaces. This keeps a new line from being much longer than those.</summary>

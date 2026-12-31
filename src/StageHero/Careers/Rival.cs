@@ -26,4 +26,10 @@ public sealed record Rival(
 {
     /// <summary>The boss does not win attacks that change what the player has to play. The player still can.</summary>
     public bool KeepsNotes { get; init; }
+
+    /// <summary>The attacks that the boss does not win, because the player does not want them. The player still can.</summary>
+    public IReadOnlySet<Attack> Off { get; init; } = new HashSet<Attack>();
+
+    /// <summary>The boss may do this to the player.</summary>
+    public bool Sends(Attack attack) => !Off.Contains(attack) && !(KeepsNotes && Duel.ChangesNotes(attack));
 }

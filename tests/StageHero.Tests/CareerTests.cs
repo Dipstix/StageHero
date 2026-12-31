@@ -646,7 +646,7 @@ public sealed class CareerBookTests : IDisposable
     [Fact]
     public void The_player_can_be_the_same_bosses_if_those_keep_their_notes()
     {
-        CareerBook Keeping() => new(Campaign.TheLastSignal.KeepingNotes(), TestSongs.Make(95), new CareerFile(File, 7), _errors.Add);
+        CareerBook Keeping() => new(new BossRules(KeepsNotes: true, new HashSet<Attack>()).For(Campaign.TheLastSignal), TestSongs.Make(95), new CareerFile(File, 7), _errors.Add);
         Assert.Equal(Open().Bosses, Keeping().Bosses);
 
         Play(Keeping(), Level.Hard, "s13", 3);

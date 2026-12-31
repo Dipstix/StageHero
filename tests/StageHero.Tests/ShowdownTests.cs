@@ -812,7 +812,7 @@ public sealed class ShowdownTests
     [Fact]
     public void Bosses_who_keep_the_notes_have_other_tricks_and_attacks()
     {
-        var stages = Campaign.TheLastSignal.KeepingNotes().Stages;
+        var stages = new BossRules(KeepsNotes: true, new HashSet<Attack>()).For(Campaign.TheLastSignal).Stages;
         Assert.All(stages, story =>
         {
             Assert.NotEmpty(story.Contender!.Attacks!);

@@ -11,13 +11,13 @@ using GameSongs = Il2CppSystem.Collections.Generic.List<SongEntry>;
 using GameGenres = Il2CppSystem.Collections.Generic.SortedDictionary<string, Il2CppSystem.Collections.Generic.List<string>>;
 
 /// <summary>
-/// The songs that Stage Hero adds to the game: only those of the careers, from the folder that the player chose. They are read
+/// The songs that Stage Hero adds to the game: only those of the careers, from the folders that the player chose. They are read
 /// where they are, and nothing is copied or changed.
 /// </summary>
 internal sealed class AddedSongs
 {
-    private readonly string _folder;
-    private readonly bool _isOurs;
+    private readonly IReadOnlyList<string> _folders;
+    private readonly string? _ours; // the one that is made for the player, if they use it
     private readonly int _mainThread = Environment.CurrentManagedThreadId;
     private readonly ConcurrentDictionary<string, SongNode> _nodes = new();
     private readonly HashSet<string> _covers = new(); // those that were read, or could not be
@@ -25,9 +25,14 @@ internal sealed class AddedSongs
     private IReadOnlyDictionary<string, SongFolder> _songs = new Dictionary<string, SongFolder>();
     private bool _isDone;
 
-    /// <param name="folder">Where the player's songs are, see <see cref="SongSearch"/>.</param>
-    /// <param name="isOurs">The player has chosen no other folder. Then it is made for them, with a note in it.</param>
-    public AddedSongs(string folder, bool isOurs) => (_folder, _isOurs) = (folder, isOurs);
+    /// <param name="setting">Where the player's songs are, see <see cref="SongPlaces"/>.</param>
+    public AddedSongs(string setting, string gameFolder)
+    {
+        _folders = SongPlaces.Read(setting, gameFolder);
+        _ours = _folders.FirstOrDefault(folder => SongPlaces.IsOurs(folder, gameFolder));
+    }
+
+    private string Where => string.Join("' and '", _folders);
 
     /// <summary>The careers that are complete, with their songs by their Ids in the game.</summary>
     public IReadOnlyList<(GhCareer Career, IReadOnlyList<StageSongs> Tiers)> Careers { get; private set; } = Array.Empty<(GhCareer, IReadOnlyList<StageSongs>)>();
@@ -58,7 +63,7 @@ internal sealed class AddedSongs
             if (copies.Tiers is { } tiers) ready.Add(new(career, tiers, copies.Songs.Select(song => song.Folder).ToList(), copies.Songs.Select(song => maker.Create(song.Folder, song.Chart)).ToList()));
         }
 
-        if (ready.Count == 0 && Problem is null) Fail(_isOurs ? $"Put your own songs in '{SongsNote.Folder}' in the game folder. The note in there says how." : "None of them has its songs in your SongsFolder.", $"'{_folder}' has {found.Count} songs. Stage Hero looks {SongSearch.Depth} folders deep, and knows a song by its title and artist, or by an unlock_id such as gh3_1.1 in its song.ini.");
+        if (ready.Count == 0 && Problem is null) Fail("To import your own songs, go to Options and then Your songs.", $"'{Where}' has {found.Count} songs. Stage Hero looks {SongSearch.Depth} folders deep, and knows a song by its title and artist, or by an unlock_id such as gh3_1.1 in its song.ini.");
         WriteNote(songsOf);
         var entries = ready.SelectMany(career => career.Entries).ToList();
         _songs = ready.SelectMany(career => career.Songs).ToDictionary(song => song.Id);
@@ -93,9 +98,11 @@ internal sealed class AddedSongs
     /// <summary>The songs in the player's folder, or null if there is no such folder.</summary>
     private IReadOnlyList<AddedSong>? FindSongs()
     {
-        if (_isOurs) MakeFolder();
-        if (Directory.Exists(_folder)) return SongSearch.In(_folder, Plugin.Logger.LogWarning);
-        Fail("They need your own songs. Set SongsFolder in BepInEx\\config\\com.stagehero.mod.cfg to where they are.", $"There is no folder '{_folder}'.");
+        if (_ours is not null) MakeFolder(_ours);
+        var there = _folders.Where(Directory.Exists).ToList();
+        foreach (var folder in _folders.Except(there)) Plugin.Logger.LogWarning($"There is no folder '{folder}', so its songs are not there.");
+        if (there.Count > 0) return there.SelectMany(folder => SongSearch.In(folder, Plugin.Logger.LogWarning)).DistinctBy(song => song.Id, StringComparer.OrdinalIgnoreCase).ToList();
+        Fail("The folder with your songs is not there. Go to Options and then Your songs.", $"There is no folder '{Where}'.");
         return null;
     }
 
@@ -107,27 +114,27 @@ internal sealed class AddedSongs
         {
             if (copies.ForLonger.Count > 0) Plugin.Logger.LogInfo($"{career.Name} has {count} songs. For the version with {version.Longer!.SongCount}, add these: {string.Join(", ", copies.ForLonger)}.");
         }
-        else if (!version.IsMostlyThere(missing)) Plugin.Logger.LogInfo($"The {career.Name} career is not there: {missing.Count} of its {count} songs are not in '{_folder}'.");
+        else if (!version.IsMostlyThere(missing)) Plugin.Logger.LogInfo($"The {career.Name} career is not there: {missing.Count} of its {count} songs are not in '{Where}'.");
         else
         {
             var details = copies.Unreadable.Select(copy => $"  {copy}").ToList();
-            if (missing.Count > 0) details.Insert(0, $"Not found in '{_folder}': {string.Join(", ", missing)}. If one of them is there under another title, add {Example(version, missing)} to its song.ini.");
+            if (missing.Count > 0) details.Insert(0, $"Not found in '{Where}': {string.Join(", ", missing)}. If one of them is there under another title, add {Example(version, missing)} to its song.ini.");
             var problem = missing.Count > 0 ? $"{missing.Count} of its {count} songs {(missing.Count == 1 ? "is" : "are")} missing." : $"{copies.Missing.Count} of its songs could not be read.";
             Warn($"The {career.Name} career is off. {problem}", string.Join(Environment.NewLine, details));
         }
     }
 
-    private void MakeFolder()
+    private static void MakeFolder(string folder)
     {
-        try { Directory.CreateDirectory(_folder); }
+        try { Directory.CreateDirectory(folder); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { Plugin.Logger.LogWarning($"The folder for your songs could not be made. {error.Message}"); }
     }
 
     /// <summary>Only in the folder that is ours. One that the player has chosen is never written to.</summary>
     private void WriteNote(IReadOnlyList<CareerSongs> songsOf)
     {
-        if (!_isOurs) return;
-        try { File.WriteAllText(Path.Combine(_folder, SongsNote.FileName), SongsNote.Write(songsOf)); }
+        if (_ours is null) return;
+        try { File.WriteAllText(Path.Combine(_ours, SongsNote.FileName), SongsNote.Write(songsOf)); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { Plugin.Logger.LogWarning($"The note about your songs could not be written. {error.Message}"); }
     }
 

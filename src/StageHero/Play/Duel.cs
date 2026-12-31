@@ -404,9 +404,11 @@ public sealed class Duel
     {
         // Never the same twice in a row, nor the same as the one it will wait next to. On Expert there is no difficulty to go up to.
         Attack? neighbour = winner.Held.Count == 0 ? null : winner.Held[Math.Min(winner.Held.Count, Duellist.MostHeld - 1) - 1];
-        var all = _boss.Attacks.Where(prize => (prize != Attack.DifficultyUp || _level != Level.Expert) && (winner == Player || !_boss.KeepsNotes || !ChangesNotes(prize))).ToList();
+        var all = _boss.Attacks.Where(prize => (prize != Attack.DifficultyUp || _level != Level.Expert) && (winner == Player || _boss.Sends(prize))).ToList();
         var prizes = all.Where(prize => prize != winner.LastDealt && prize != neighbour).ToList();
         if (prizes.Count == 0) prizes = all.Where(prize => prize != winner.LastDealt).ToList(); // a boss who keeps the notes can have only two
+        if (prizes.Count == 0) prizes = all; // or the player has left them only one
+        if (prizes.Count == 0) return; // or none
         var prize = prizes[_random.Next(prizes.Count)];
         winner.Take(prize, time);
         if (winner == Player) Say($"Tilt for {NameOf(prize).ToLowerInvariant()}!", true, time);

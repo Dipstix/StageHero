@@ -29,6 +29,9 @@ internal sealed class StoryPanel
         _teller = new StoryTeller(green, tellsByItself);
     }
 
+    /// <summary>The player wants to see new scenes when it is time for them.</summary>
+    public bool TellsByItself { set => _teller.TellsByItself = value; }
+
     /// <summary>It is off until the game is restarted.</summary>
     public bool HasFailed => _hasFailed;
 

@@ -8,7 +8,8 @@ public sealed class CareerBook
     /// <summary>After this many lost battles the player may skip the boss, as in the original.</summary>
     public const int LossesToSkip = 4;
 
-    private readonly Campaign _campaign;
+    private readonly Campaign _written; // with bosses who may do everything
+    private Campaign _campaign;
     private readonly IReadOnlyList<Song> _songs;
     private readonly CareerFile _file;
     private readonly Action<string> _logError;
@@ -27,7 +28,7 @@ public sealed class CareerBook
     public CareerBook(Campaign campaign, IReadOnlyList<Song> songs, CareerFile file, Action<string> logError, Func<int, int>? pick = null)
     {
         _pick = pick ?? Random.Shared.Next;
-        _campaign = campaign;
+        _written = _campaign = campaign;
         _songs = songs;
         _file = file;
         _logError = logError;
@@ -54,6 +55,13 @@ public sealed class CareerBook
     }
 
     public Campaign Campaign => _campaign;
+
+    /// <summary>From now on the bosses keep to these. The progress stays as it is, but every <see cref="Career"/> has to be asked for again.</summary>
+    public void Use(BossRules rules)
+    {
+        _campaign = rules.For(_written);
+        _careers.Clear();
+    }
 
     /// <summary>Whether what the player passed so far would be there after a restart.</summary>
     public bool IsSaved { get; private set; } = true;
