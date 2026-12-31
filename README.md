@@ -50,7 +50,7 @@ All of it runs from the main menu, with your guitar from start to finish. Career
 
 *Your garage. Tuesday. There's no money for an amp, so you take one home from the trash. It hums even when it's unplugged, as if someone is on the other end.*
 
-![Four painted scenes of the story: a guitarist practices in a garage in the rain, Noise-Complaint Keith measures the noise at your door, a crane lifts a tour bus with a chimney, and a bus full of singers drives past a billboard with your face on it](docs/images/story.jpg)
+![Four painted scenes of the story: a guitarist practices in a garage in the rain, Noise-Complaint Keith measures the noise at your door, a crane lifts a tour bus with a chimney, and a bus full of singers drives past a billboard with your band on it](docs/images/story.jpg)
 
 That is how **The Last Signal** begins. After every boss the story goes on in a painted scene with a moving camera, its own sounds, and a taste of the song that comes next: a van that only turns left, a sandwich named after you, a choir that joins the tour. Seven venues later the whole planet is listening, and maybe not only this planet. The last page shows your own tour in numbers.
 
