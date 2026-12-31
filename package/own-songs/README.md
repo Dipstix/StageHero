@@ -8,12 +8,19 @@ Remember working your way up through **Guitar Hero I, II and III**? Now do it in
 
 - **The original careers**, tier by tier, encores and all, each with a painted page of its own
 - **The guitar battles are back.** Lefty flip, broken string, whammy bar: the lot
-- **New faces:** Jon Protello, Count Chopula and Hal Fyre. Beat them, take their guitars, and play as them
 - **No risk to your saves.** Careers leave your scores, XP, achievements and leaderboards as they are
+
+## Three bosses, three guitar battles
 
 ![Jon Protello, Count Chopula and Hal Fyre](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-bosses.jpg)
 
+- **Jon Protello:** the prototype. Half amp, half television, all solo
+- **Count Chopula:** eight hundred years of practice, all of it at night
+- **Hal Fyre:** your manager. You should have read the contract
+
 ![A guitar battle against Hal Fyre](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-battle.jpg)
+
+They play their half of the song, you play yours. Win attacks, **tilt to fire**, and empty their rock meter before the time runs out. Beat them, and you can take their guitars and play as them.
 
 ## And all of Stage Hero too
 

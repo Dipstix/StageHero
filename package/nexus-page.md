@@ -115,7 +115,20 @@ Stars, requests and boss wins fill your tip jar. The shop empties it.
 Pick who plays for you, and see them live while you choose. Beat a boss, and you can play as them too. Just want to play? [b]Setlists[/b] give you a random song, a random set, or your own list in a row.
 
 [size=5][b]Got your own Guitar Hero songs?[/b][/size]
-Grab the optional file [b]Stage Hero - Own Songs[/b] instead. It is this mod [b]plus the full careers of Guitar Hero I, II and III[/b], guitar battles included. Face [b]Jon Protello[/b], [b]Count Chopula[/b] and [b]Hal Fyre[/b]. You bring the songs, it brings the rest: [url=https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md]here is how[/url].
+Grab the optional file [b]Stage Hero - Own Songs[/b] instead. It is this mod [b]plus the full careers of Guitar Hero I, II and III[/b], tier by tier, encores and all. And yes, [b]the guitar battles are back[/b].
+
+[center][img]https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-bosses.jpg[/img][/center]
+
+[list]
+[*][b]Jon Protello:[/b] the prototype. Half amp, half television, all solo
+[*][b]Count Chopula:[/b] eight hundred years of practice, all of it at night
+[*][b]Hal Fyre:[/b] your manager. You should have read the contract
+[/list]
+[center][img]https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-battle.jpg[/img][/center]
+
+They play their half of the song, you play yours. Win attacks, [b]tilt to fire[/b], and empty their rock meter before the time runs out. Lefty flip, broken string, whammy bar: the lot. Beat them, and you can take their guitars and play as them.
+
+[b]No songs included.[/b] You bring your own, it brings the rest: [url=https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md]here is how[/url].
 
 [size=5][b]Install[/b][/size]
 [list=1]
