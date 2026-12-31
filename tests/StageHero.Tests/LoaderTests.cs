@@ -8,6 +8,7 @@ using Xunit;
 namespace StageHero.Tests;
 
 /// <summary>The songs are written here as MIDI files with 480 ticks to a beat and, unless it changes, half a second to a beat.</summary>
+[Collection(Alone.Name)]
 public sealed class LoaderTests : IDisposable
 {
     private const int Expert = 96;

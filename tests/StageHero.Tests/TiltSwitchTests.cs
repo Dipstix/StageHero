@@ -112,4 +112,13 @@ public sealed class TiltSwitchTests
         Assert.Equal(0, Hold(false, null, 1));
         Assert.Equal(1, Hold(true, null, 1));
     }
+
+    [Fact]
+    public void A_guitar_that_is_raised_while_the_game_hangs_counts_too()
+    {
+        var tilt = new TiltSwitch();
+        for (var i = 0; i < 60; i++) Assert.False(tilt.IsRaised(false, 0.3f, i / 60.0));
+        tilt.IsRaised(false, 0.66f, 3);
+        Assert.True(tilt.IsRaised(false, 0.66f, 3.05));
+    }
 }

@@ -4,6 +4,7 @@ using Xunit;
 
 namespace StageHero.Tests;
 
+[Collection(Alone.Name)]
 public sealed class ImportTests : IDisposable
 {
     private readonly string _pc = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"stage-hero-import-{Guid.NewGuid():N}")).FullName;
@@ -170,11 +171,12 @@ public sealed class ImportTests : IDisposable
         page.Take();
         Assert.True(page.IsStopping);
         page.Leave();
-        await Until(page, () => ended == 2 && !page.IsSearching);
+        for (var i = 0; ended < 2 && i < 1000; i++) await Task.Delay(10);
+        Assert.Equal((2, 2), (started, ended));
         Assert.Null(page.Careers);
+
+        await Until(page, () => page.Careers is not null && !page.IsSearching); // also when the game opens the page again by itself
         Assert.False(page.IsProblem);
-        page.Enter();
-        await Until(page, () => page.Careers is not null);
         Assert.Equal(3, started);
     }
 

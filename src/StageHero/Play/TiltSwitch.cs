@@ -18,6 +18,7 @@ public sealed class TiltSwitch
     private const float Still = 0.15f;
     private const float Down = 0.2f; // from the highest it has been
     private const double Drift = 0.15; // a second, so that a new way to sit becomes the usual one
+    private const double LongestFrame = 0.1; // or after a hitch of the game a guitar that is raised would seem to have been up all the time
 
     private bool _wasUp;
     private bool _isRaised;
@@ -35,7 +36,7 @@ public sealed class TiltSwitch
     /// <param name="now">In seconds, from a clock that does not stand still.</param>
     public bool IsRaised(bool isUp, float? tilt, double now)
     {
-        var (wasUp, passed) = (_wasUp, now - (_last ?? now));
+        var (wasUp, passed) = (_wasUp, Math.Min(now - (_last ?? now), LongestFrame));
         (_wasUp, _last) = (isUp, now);
         if (tilt is not { } height || !float.IsFinite(height)) return isUp && !wasUp;
 

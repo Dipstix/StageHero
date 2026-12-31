@@ -50,6 +50,7 @@ public sealed class ImportPage
     private SongsFound? _seen;
     private volatile int _soFar;
     private bool _hasSearched;
+    private bool _wasLeft;
 
     /// <param name="setting">See <see cref="SongPlaces"/>.</param>
     /// <param name="gameFolder">Where the game is.</param>
@@ -94,7 +95,7 @@ public sealed class ImportPage
     /// <summary>The player opens the page.</summary>
     public void Enter()
     {
-        News = null;
+        (News, _wasLeft) = (null, false);
         if (_seen is null && _looking is null) Look();
     }
 
@@ -104,12 +105,14 @@ public sealed class ImportPage
         _stop?.Cancel();
         _leaveSearch?.Cancel();
         _leaveCount?.Cancel();
+        _wasLeft = true;
         if (_seen is null) _looking = null; // so that it starts again when the player comes back
     }
 
-    /// <summary>Call this every frame while the page is open.</summary>
+    /// <summary>Call this every frame while the page is open. The game can close and open it by itself, and then nobody calls <see cref="Enter"/>.</summary>
     public void Update()
     {
+        if (_wasLeft) Enter();
         if (_looking is { IsCompleted: true } looked)
         {
             _looking = null;

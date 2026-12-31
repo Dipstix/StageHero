@@ -10,7 +10,7 @@ public static class SongCounter
     {
         var songs = folders.Select(folder => Directory.Exists(folder) ? SongSearch.In(folder, _ => { }, leave) : null).ToList();
         var all = songs.OfType<IReadOnlyList<AddedSong>>().SelectMany(each => each).DistinctBy(song => song.Id, StringComparer.OrdinalIgnoreCase).ToList();
-        var careers = GhCareer.All.Select(career => SongCopies.For(career, all).ForNote(career.Name)).Select(career => new CareerCount(career.Name, career.Good, career.Count)).ToList();
+        var careers = GhCareer.All.Select(career => SongCopies.For(career, all, leave).ForNote(career.Name)).Select(career => new CareerCount(career.Name, career.Good, career.Count)).ToList();
         return new(folders.Zip(songs, (folder, found) => new SongPlace(folder, found?.Count ?? 0, found is null ? 0 : ForCareers(found))).ToList(), careers);
     }
 

@@ -141,6 +141,7 @@ public class GitHubReleaseTests
     }
 }
 
+[Collection(Alone.Name)]
 public sealed class UpdateKeeperTests : IDisposable
 {
     private static readonly DateTimeOffset Noon = new(2030, 1, 1, 12, 0, 0, TimeSpan.Zero);

@@ -5,6 +5,7 @@ using Xunit;
 namespace StageHero.Tests;
 
 /// <summary>Songs with 192 ticks to a beat and, unless it changes, half a second to a beat.</summary>
+[Collection(Alone.Name)]
 public class ChartFileTests
 {
     [Fact]
