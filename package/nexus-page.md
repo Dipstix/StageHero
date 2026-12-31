@@ -50,7 +50,7 @@ Captions to paste with them:
 - `career.jpg`: Your career: seven stages on every difficulty
 - `story.jpg`: A painted story between the stages, from a garage to the whole planet
 - `shop.jpg`: Eight living highways in the shop. This one eats your notes
-- `looks.jpg`: Event horizon in a song: a black hole, vinyl notes and blue static fire
+- `looks.jpg`: The deep in a song, with bottled lightning and a radio tower. It is looking at you
 - `bosses.jpg`: Six of the seven bosses. You meet the last one yourself
 - `intro.jpg`: Every boss has something to say to you first
 - `attack.jpg`: Load attacks with Stage Power phrases, and bring a boss to their knees

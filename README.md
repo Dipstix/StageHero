@@ -87,9 +87,9 @@ Stars, requests and boss wins fill your tip jar, and the [shop](docs/playing.md#
 - **Three Stage Powers**: amps that rise and howl, a radio tower that answers, and fire that burns blue
 - **Boss guitars** that no real shop would sell you: a shovel, a skateboard, a golden harp. Seven in The Last Signal, and three more in Guitar Hero III
 
-![Event horizon in a real song, with vinyl notes and Stage Power on: the lane bends around a black hole, and blue fire burns along its edges](docs/images/looks.jpg)
+![The deep in a real song, with Stage Power on: a huge eye opens under the notes, lightning breaks out of them, and a radio tower glows at the end of the lane, in front of the band](docs/images/looks.jpg)
 
-*The same highway in a song, with vinyl notes and Blue static fire.*
+*The deep in a song, with Bottled lightning and The Signal.*
 
 It is all play money. Nothing costs real money, and nothing makes a song easier.
 
