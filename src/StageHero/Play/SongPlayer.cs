@@ -139,6 +139,9 @@ internal sealed class SongPlayer
     /// <summary>What is on in this song.</summary>
     public Cheats CheatsNow => _cheats.Now;
 
+    /// <summary>All of the band is there, and the song counts in.</summary>
+    public bool HasStarted => _gameplay != null && _gameplay._songStarted;
+
     /// <summary>The player has paused the song, so the game's own menu is up.</summary>
     public bool IsPaused => _gameplay != null && _gameplay.Paused;
 

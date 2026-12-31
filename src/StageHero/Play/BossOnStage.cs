@@ -106,6 +106,7 @@ internal sealed class BossOnStage : IBossOnStage
         else if (_isActing && _boss is not { IsThere: true }) Rest();
         else Try(() =>
         {
+            if (!_isActing && _boss is { IsThere: true } boss && _player.HasStarted) _camera.LookAround(boss.Template.transform); // before the first note, because it can cost a frame
             _camera.Follow(now);
             if (_beatenAt is { } at) _boss?.StayDown(now - at);
         });

@@ -100,8 +100,10 @@ The tiers and songs are in the order of the originals. To go on, pass this many 
 | Career | Easy | Medium | Hard and Expert | Then |
 |---|---|---|---|---|
 | Guitar Hero, 6 tiers | 3 | 4 | 5 | the next tier |
-| Guitar Hero II, 8 tiers | 3 | 4 | all | an encore, which opens the next tier |
-| Guitar Hero III, 8 tiers | 3 | 3 | 4 | an encore. In tiers 2 and 5 a boss comes first, and the last tier ends with one |
+| Guitar Hero II, 8 tiers | 3 | 4 | all | the next tier, and an encore as an extra |
+| Guitar Hero III, 8 tiers | 3 | 3 | 4 | the next tier, and an encore as an extra. In tiers 2 and 5 a boss comes first, and the last tier ends with one |
+
+You never have to play an encore to go on. It pays more, and the crowd would love it.
 
 The first two games left out their last tier or the encores on Easy. Here you can play everything on every difficulty.
 

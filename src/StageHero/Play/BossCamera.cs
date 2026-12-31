@@ -86,7 +86,7 @@ internal sealed class BossCamera
         Follow(now);
     }
 
-    /// <summary>Learns once what could be in the way. That takes a moment, so it is best while the song still loads.</summary>
+    /// <summary>Learns once what could be in the way. That takes a moment, so it is best before the first note.</summary>
     public void LookAround(Transform own)
     {
         if (_lookedAround == own) return;

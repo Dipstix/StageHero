@@ -80,10 +80,10 @@ Before you start a career for the first time, you pick who plays for you in it: 
 
 The crowd leaves money for a good show. You spend it in the **Shop**, at the bottom of the first page, next to the setlists. Tips are play money: nothing here costs real money.
 
-- Each new star in a career song puts **$10** in the tip jar, on every difficulty. So a song with three stars pays $30, and if you play it again with five, $20 more. The first win against each boss puts in **$100**. After the song you see on stage how much it was, and the page of the career says what is in the jar.
-- **Requests** pay too. Once you have passed three normal songs on a difficulty, the crowd wants to hear one of them again. That song has the word REQUEST next to its stars, and its stage has a white slip at the top of the page. Select it to read the wish, and how many stars they ask for. Play it like that, and the crowd pays **$30** and thinks of another song.
+- Each new star in a career song puts money in the tip jar, on every difficulty: **$1,000** for each of the first three, $1,300 for the fourth and $1,600 for the fifth. Later stages pay up to twice as much, some crowds are more generous than others, and encores and secret songs pay extra. The first win against a boss puts in **$10,000** in the first stage and **$40,000** in the last. After the song you see on stage how much it was, and the page of the career says what is in the jar.
+- **Requests** pay too. Once you have passed three normal songs on a difficulty, the crowd wants to hear one of them again. That song has the word REQUEST next to its stars, and its stage has a white slip at the top of the page. Select it to read the wish, and how many stars they ask for. Play it like that, and the crowd pays **$3,000 or more** and thinks of another song.
 - A request never asks for more than one star above your best. If you pass the song with fewer stars than they want, they ask for one star less the next time. It never changes the notes or the difficulty. There is no hurry: a request waits until you play it, and you can leave it alone. Every career has one on each difficulty, but never for a boss, an encore or a secret song.
-- All careers fill the same jar. What you had played before there was a tip jar counts too.
+- All careers fill the same jar. What you had played before there was a tip jar counts too. All amounts got a hundred times larger once, and so did what you already had.
 - In the shop, **blue** goes to the next kind of thing, such as notes, and strumming goes through what there is. **Green** buys something: it asks first, and a second green pays. Then you have it on stage in career songs. Press **green** on what you have to put it on or take it off.
 - The window on the right shows the selected look on a piece of highway, together with what you have on already. A guitar turns around in it.
 - A thing with a padlock is a **trophy**. Beat its boss on any difficulty, and it is yours for free. Bosses that you beat before count too.
@@ -94,6 +94,14 @@ The crowd leaves money for a good show. You spend it in the **Shop**, at the bot
 - Setlists and quickplay pay nothing, and there everything looks as always.
 - What you have is in `%APPDATA%\StageHero\shop.json`, with a backup next to it. If you delete a career, your money and your things stay, and playing it again pays once you get further than you were.
 - To start the shop over, close the game and delete both `shop.json` and `shop.json.bak`. Then you own nothing but your trophies, and all that your careers are worth now is back in the jar.
+
+## Collect achievements
+
+Stage Hero has achievements of its own: 28, and 6 more in the version for your own songs. Open **Stage Hero** and strum to **Achievements** at the bottom of its first page to see them all, and how far you are.
+
+- What you had played before counts too. Only a few have to happen while you play, such as a song without a miss.
+- They are only in Stage Hero. Nothing goes to Steam, and Stage Tour's own achievements stay as they are.
+- What you have is in `%APPDATA%\StageHero\achievements.json`. It stays yours, also if you begin a career again.
 
 ## Play setlists
 
@@ -118,11 +126,26 @@ Open **Stage Hero**, strum to **Setlists** at the bottom of its first page, and 
 
 Open **Stage Hero**, strum to **Options** at the bottom of its first page, and press **green**. Every setting of the mod is there: what the bosses may do to you, the story, the looks, the keys and more.
 
-- They are on tabs: songs, bosses, story, looks, guitar and game. Strum past the last line for the next tab, or hold **orange** and strum to jump there.
+- They are on tabs: songs, bosses, story, looks, guitar, cheats and game. Strum past the last line for the next tab, or hold **orange** and strum to jump there.
 - **Green** changes the selected one. Where there are more than two choices, **yellow** goes back one.
 - Everything is saved at once. A few only count after a restart, and the page says so.
 - The version for your own songs also has **Your songs** at the top of the first tab. It finds the folders with your Guitar Hero songs for you, see [here](guitar-hero.md#set-up).
 - The same settings are in `BepInEx\config\com.stagehero.mod.cfg` in the game folder. Mod managers show them too.
+
+### Cheats
+
+You may know these from Guitar Hero III. No codes to remember: they are switches in the options. They work in career songs, not in setlists or quickplay.
+
+| Cheat | What it does | Does the song count? |
+|---|---|---|
+| **No Fail** | No song stops when the crowd gives up on you. This is Stage Tour's own switch, for every song in the game | Only if the crowd did not give up |
+| **Hyperspeed** | The notes come faster, in five steps up to twice as fast. They stay in time with the song | Yes |
+| **Precision Mode** | You have half the usual time to hit each note | Yes |
+| **Easy Expert** | You have half as much time again to hit each note, on every difficulty | No |
+| **Performance Mode** | No notes and no scores, only the stage. Songs with a boss keep their notes | Yes |
+| **Air Guitar** | Your character plays on nothing at all | Yes |
+
+**No song stops any more?** Then No Fail is on. The game's fail menu has a switch for it, and it stays on for all songs. Turn it off here, or in the settings of Stage Tour. Stage Hero tells you when it is on.
 
 ## Flashing lights
 
@@ -159,6 +182,7 @@ To switch it on or off yourself, use **Look for a newer version** in the [option
 
 These work in every song, also outside the careers. You can turn each of them off in the [options](#options).
 
+- **Reconnect by itself**: a guitar that drops out gets its player back as soon as it is there again, without pressing Start, and never becomes a second player.
 - **Skip the intro videos**: the game goes straight to its title screen.
 - **Steady frets**: a fret that you hold stays down and lit until you let it go. Without it the game moves it at every hit and strum, and its glow blinks.
 

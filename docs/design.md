@@ -36,7 +36,7 @@ The solo careers of the first three Guitar Hero games, played with the player's 
 - **Guitar Hero II** has 8 tiers and 8 encores: 5 songs in each tier on the Xbox 360, and 4 in another order on the PlayStation 2. The longer career comes first if the player has both. If one of the songs that only this one needs has no good copy, the shorter career is there instead, and the note about the songs says why. The songs needed are as in the first game, and all of them if there are only 4. The original has no encores on Easy. Ours has.
 - We know that those games ask for 3 to 5 songs, but not exactly how many on which difficulty, so these numbers are ours *(proposed)*.
 - **Guitar Hero III** has 8 tiers of 4 songs, 7 encores and 3 bosses. The three bosses usually have no `unlock_id`, so they are found by their titles. It takes the career's own versions, in which the player and the boss each have half of the song. The longer versions that were sold as extras usually have no part for the boss, so nobody could win a battle with them. A copy without Stage Power phrases is not used for a battle either, because then the player gets no attacks.
-- 3 of a tier's 4 songs on Easy and Medium, and all 4 on Hard and Expert, open the encore, or the boss if there is one. The encore comes after the boss and opens the next tier. Tier 8 ends with its boss. An encore stays a surprise until it opens.
+- 3 of a tier's 4 songs on Easy and Medium, and all 4 on Hard and Expert, open the encore, or the boss if there is one. A beaten boss opens the next tier. Without a boss, those songs do. The encore opens at the same moment and is extra: it pays more, but nobody has to play it to go on. Tier 8 ends with its boss. An encore stays a surprise until it opens.
 - The three bosses are guitar battles, see below.
 - Stage Tour has seven venues, so some tiers share one *(proposed)*.
 - Progress is in `guitar-hero-1.json`, `guitar-hero-2.json` and `guitar-hero-3.json`, next to the other career's `career.json`. It is kept by the place of a song in the career, so folders can be moved and renamed.
@@ -174,7 +174,7 @@ The rules and numbers are those of the boss battles in Guitar Hero III, as other
 - Double notes and difficulty up come in at the far end of the highway if the boss sends them, so the player can always read what they have to play. The boss does not have to read. So double notes of the player start 0.6 seconds after they are sent, also for the notes that can be seen already. The notes of another difficulty still come in at the far end, but they confuse the boss after 0.6 seconds.
 - If both still stand near the end of the song, the boss wins with Death Drain. It cannot be stopped. If the song ends before that has emptied your rock meter, you have lost too.
 - If you lose you get the game's own fail menu, 1.5 seconds later so that you see it happen. It starts on Restart Song, and says who won. A win ends the song after 0.8 seconds. Only after Hal Fyre the song jumps to its last 51 seconds, and you play those alone and cannot fail any more. The win counts before that, so leaving early loses nothing. A win gives 3 to 5 stars for how full your rock meter is.
-- After four lost battles you may skip Jon Protello or Count Chopula, with green while you hold orange on the campaign page. Then the encore is open, but the boss does not count as passed. You can beat them later. Hal Fyre cannot be skipped. The lost battles are counted for each difficulty, and only until the game closes.
+- After four lost battles you may skip Jon Protello or Count Chopula, with green while you hold orange on the campaign page. Then the next tier and the encore are open, but the boss does not count as passed. You can beat them later. Hal Fyre cannot be skipped. The lost battles are counted for each difficulty, and only until the game closes.
 - There is no battle in practice. If the boss is not on stage any more, the song goes on without the battle. If your guitar drops out, the boss leaves too, and the game closes the song as it always does. The log says why.
 
 Who has an attack is for the usual setting, see [above](#with-the-notes-as-they-were-written).
@@ -210,7 +210,7 @@ Two small changes to Stage Tour itself work in every song and menu, not only in 
 
 ## The end of a song
 
-After the player's last note, the notes, scores and menus go away and only the stage is left. Big words over a picture of the signal say how it went. They stay for four seconds, over the rest of the song if there is any, and wait if the player pauses. A boss gets a bigger show of six seconds, and has the last word in it. An encore says what is open now. The Headliner gets the whole screen for eight. Then come the game's results, and then the Stage Hero page with what the song opened. The words are our own, except that the Guitar Hero III career says "You rock!" and "Song failed" as the original did.
+After the player's last note, the notes, scores and menus go away and only the stage is left. Big words over a picture of the signal say how it went. They stay for four seconds, over the rest of the song if there is any, and wait if the player pauses. A boss gets a bigger show of six seconds, and has the last word in it. A boss says what is open now, and that the crowd wants an encore if there is one. The Headliner gets the whole screen for eight. Then come the game's results, and then the Stage Hero page with what the song opened. The words are our own, except that the Guitar Hero III career says "You rock!" and "Song failed" as the original did.
 
 | Ending | Words |
 |---|---|
@@ -259,8 +259,9 @@ Before a career starts for the first time, the player picks who is on stage in i
 
 Career songs earn money, and the player spends it on looks in a shop that all careers share. The money in the story is something else: that belongs to the band in it, so the pages always say "tip jar".
 
-- $10 for each new star, counted for each song and difficulty, $100 for each boss, once for all difficulties, and $30 for each request. What is in the jar is never saved. It is what the careers are worth, minus what was paid for what the player owns. So progress from before the update counts, nothing can be paid twice, and two files cannot disagree.
-- A boss paid $50 at first. The careers are worth more now, so bosses from before pay the rest by themselves, once. `BossPay` in `shop.json` has what a boss paid when each career was last counted, and only serves to say on the first page, once, that the bosses paid up. A career that is counted for the first time gives no such gift, because all of it is new.
+- A song pays for each new star, on each difficulty: $1,000 for each of the first three, $1,300 for the fourth and $1,600 for the fifth. The places get bigger, so that goes up from stage to stage, to twice as much in the last one. No two crowds are alike: some songs bring up to a fifth more, always the same ones. An encore pays half as much again, and a secret song a quarter. A boss pays $10,000 in the first stage and up to $40,000 in the last, once for all difficulties. All of it is in `Tips`.
+- Money is counted in hundreds of dollars, also in `shop.json`. So a file from before the large amounts is still right: what cost $250 then was 250 of them. No song and no boss pays less than it did, so everybody who played before has more than they had. What is in the jar is never saved. It is what the careers are worth, minus what was paid for what the player owns. So progress from before the update counts, nothing can be paid twice, and two files cannot disagree.
+- If an update pays more, the player gets the rest by itself, once. `BossPay` in `shop.json` has a number for the pay when each career was last counted, and only serves to say that on the first page, once. A career that is counted for the first time gives no such gift, because all of it is new.
 - `shop.json` also has the most that each career was ever worth. Without that, the money of a career would go when its file is deleted or damaged, when its songs are gone, or in the build without the Guitar Hero careers. A career that is begun again pays when it goes beyond that.
 - A career that cannot be saved pays nothing for now. What was passed in it is forgotten after a restart, and the shop should not pay for something that the career will forget.
 - The file has what was paid for each thing. If an update changes a price, that is for who does not have it yet. What this version of the mod does not know stays in the file, and still counts as paid.
@@ -281,26 +282,44 @@ Career songs earn money, and the player spends it on looks in a shop that all ca
 
 ### Requests
 
-The money above comes from new stars, so it runs out. A request always pays: the crowd asks for a song that the player has passed on this difficulty, and gives $30 for it.
+The money above comes from new stars, so it runs out. A request always pays: the crowd asks for a song that the player has passed on this difficulty, and pays for it: $3,000 and $500 for each star they ask for, and up to twice as much in the last stage.
 
 - Each career has one request on each difficulty, once three of its normal songs are passed. It is never a boss, an encore or a secret song, and never the song that was just played. Songs in setlists have nothing to do with it.
 - Two times out of three the crowd wants as many stars as the player's best, and else one more. If the best is five, it is five again or just any pass. A pass with fewer stars makes the wish one star smaller. Otherwise a player who always gets three stars would be stuck with the first wish for four. Nothing else changes a request, and there is no button for another one.
 - The wishes are in `Careers/RequestWords.cs`. One does not come again within ten on the same difficulty, and two difficulties never have the same one at a time.
 - The career file has them in `Requests`: how many were played, the song, the stars, and the numbers of the last ten wishes. It is not there until the first one, and files from before that get theirs when the player looks at the difficulty. A request that is not fair, or for a song that is gone, is replaced by another.
-- The money of the requests is a source of its own in `shop.json` for each career, such as `career.requests`. It is $30 for each one played, and like the rest it only pays for what goes beyond the most that it ever was. There is one difference: a career that is begun again has forgotten how many there were, but the page promises $30, so a request that was just played always pays.
+- The money of the requests is a source of its own in `shop.json` for each career, such as `career.requests`. Like the rest it only pays for what goes beyond the most that it ever was. There is one difference: a career that is begun again has forgotten how many there were, but the page promises money, so a request that was just played always pays.
 - If the tip jar does not work or the career cannot be saved, the page does not show the request, because nobody would pay for it.
 - The tag is dark on white. All other colours on the page are those of the frets or of the page itself.
 
-What one time through a career pays, on one difficulty and with its bosses, without requests:
+What one time through The Last Signal pays, with 95 songs and 7 bosses, on one difficulty and without requests:
 
-| Career | Songs | Bosses | 3 stars | 4 stars | 5 stars |
-| --- | --- | --- | --- | --- | --- |
-| The Last Signal | 95 | 7 | $3,550 | $4,500 | $5,450 |
-| Guitar Hero | 30 | 0 | $900 | $1,200 | $1,500 |
-| Guitar Hero II | 48 | 0 | $1,440 | $1,920 | $2,400 |
-| Guitar Hero III | 42 | 3 | $1,560 | $1,980 | $2,400 |
+| 3 stars | 4 stars | 5 stars |
+| --- | --- | --- |
+| $633,100 | $839,300 | $1,091,800 |
 
-The cheapest thing costs $250, which is nine songs with three stars: a first evening. Then there is something new to buy every few evenings: four more things for $400 to $900. Dead channel, The Signal and Bottled lightning cost $1,200 each, because those are what players want most, and Blue static fire and The deep are a little dearer. **Event horizon** for $3,000 is dear on purpose. It takes most of what The Last Signal pays once with three stars on one difficulty. Everything together costs $12,750, more than three times as much. Other difficulties, careers and stars pay for the rest, or requests: with The Last Signal alone, a player who always gets three stars has it all after about 410 songs on four difficulties, or about 500 on one. With four stars it is about 300 and 460.
+The cheapest thing costs $25,000, which is about eight songs with three stars: a first evening. Then there is something new to buy every few evenings: four more things for $45,000 to $110,000. Dead channel, The Signal and Bottled lightning cost $150,000 each, because those are what players want most, and Blue static fire and The deep are a little dearer. **Event horizon** for $540,000 is dear on purpose. It takes most of what The Last Signal pays once with three stars on one difficulty. Everything together costs $1,765,000, almost three times as much. Other difficulties, careers and stars pay for the rest, or requests.
+
+## Achievements
+
+Stage Hero has achievements of its own, on a page of their own. They have nothing to do with Steam or with Stage Tour, and nothing is sent anywhere.
+
+- There are 28 for everybody, and 6 more in the version for the player's own songs. The list is `AchievementList`, and `GhAchievements` for those 6.
+- Most are worked out from the saved careers and the shop (`PlayerRecord`). So what was played before this update counts, and the page can say how far the player is. Five can only be seen when they happen, such as a song without a miss (`Feat`).
+- An achievement that the player has once is theirs for good, also if a career is begun again. `achievements.json` in the saves folder has which ones, with a backup next to it.
+- News about them waits until everything else has been said. After an update that finds many at once, one line sums them up.
+- If something about them fails, their page is off until the game is restarted. The careers never depend on them.
+
+## Cheats
+
+The options have a tab with the cheats that Guitar Hero III players know. They are for career songs only (`Cheats`, `CheatsInSong`), and setlists never have them, because those count in Stage Tour.
+
+- **Hyperspeed**, **Precision Mode**, **Performance Mode** and **Air Guitar** make a song harder or only change what is seen, so it counts. **Easy Expert** makes it easier, so it does not count, and the player reads that before and after the song.
+- Precision Mode and Easy Expert use the game's own scale for the time in which a note can be hit: half, and one and a half times as long. If both are on, Precision Mode wins.
+- Performance Mode takes the notes and scores away as the end of a song does, and gives them back in a pause. It leaves songs with a boss alone, whose tricks have to be seen.
+- **No Fail** is Stage Tour's own switch, for the whole game. The game marks a song as failed also when No Fail keeps it going, so such a song does not count in a career (read in the code). The page says once when it is on.
+- The game's fail menu comes up while the player is still strumming, and has that switch two strums down. In the first second and a half it does not react to a press, so nobody turns it on without seeing it. That is for every song.
+- Large gems are not there: the game draws all notes at once, in one size.
 
 ## Looks
 

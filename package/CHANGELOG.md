@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.0
+
+- **Achievements:** 28 of Stage Hero's own, and 6 more in the Own Songs version. What you have played already counts. They are only in the mod, not on Steam
+- **Old-school cheats** in Options: Hyperspeed, Precision Mode, Performance Mode, Air Guitar and Easy Expert, and a switch for Stage Tour's own No Fail
+- **Bigger money:** songs pay thousands now, and not the same every time. The fourth and fifth star, later stages, encores and secret songs pay more, and the last boss leaves you $40,000. What you had grew with it, and nothing that you own is lost
+- **Encores are optional:** beat the boss and the next stage is open. The encore is there if you want it
+- **Reconnecting:** a guitar that drops out plays on as soon as it is back, without pressing Start, and never becomes a second player
+- **No Fail stays off until you want it:** a few stray strums and a press on the fail menu could switch it on for every song. In the first moment that press does nothing now, and Stage Hero tells you when No Fail is on
+- **Fixed:** the last page of a career came again after every song you replayed, green in the shop could buy after a held strum, the looks from the shop could turn simple after one slow moment, a beaten boss got up again during a pause, and a few smaller things
+
 ## 0.12.0
 
 - **Options in the game:** every setting is on a page now, sorted on tabs, from the first page of Stage Hero. No more editing files
