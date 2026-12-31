@@ -48,7 +48,7 @@ public sealed class TrophyPage : PageRun
 
         var boxes = last.Items.Where(item => item != last.Best).Select(item => new TrophyBox("Also yours: a lane", item.Name)).ToList();
         if (canPlay) boxes.Add(new TrophyBox("New character", $"Play as {last.BossName}"));
-        if (news.Dollars > 0) boxes.Add(new TrophyBox("In the tip jar", $"+{Tips.Money(news.Dollars)}"));
+        if (news.Money > 0) boxes.Add(new TrophyBox("In the tip jar", $"+{Tips.Money(news.Money)}"));
         return new($"{last.BossName} left you", last.Best.Name, TrophyLines.About(last), boxes, last.Best, isOne: true, now);
     }
 

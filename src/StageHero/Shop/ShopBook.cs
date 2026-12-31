@@ -7,7 +7,7 @@ namespace StageHero.Shop;
 /// <param name="Owned">What the player has, and what they paid for it. Trophies are free.</param>
 /// <param name="Worn">What they wear, by the kind of thing.</param>
 /// <param name="Told">What they know that they can pay for. Files from before this was in them have none.</param>
-/// <param name="BossPay">What a boss paid when each campaign was last counted. The first files do not have this.</param>
+/// <param name="BossPay">Which <see cref="Tips.Rates"/> there were when each campaign was last counted. The first files do not have this.</param>
 public sealed record SavedShop(int Version, Dictionary<string, int> Earned, Dictionary<string, int> Owned, Dictionary<string, string> Worn, List<string>? Told = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, int>? BossPay = null);
 
@@ -77,15 +77,18 @@ public sealed class ShopBook
     /// <summary>How much this source has paid so far.</summary>
     public int EarnedFrom(string source) => _earned.GetValueOrDefault(source);
 
-    /// <summary>Whether this campaign has already paid something, and has never been counted with this much for each boss.</summary>
-    public bool WasPaidLess(string career, int perBoss) => _earned.ContainsKey(career) && _bossPay.GetValueOrDefault(career) < perBoss;
+    /// <summary>What this campaign was last counted with, or 0.</summary>
+    public int RatesOf(string career) => _bossPay.GetValueOrDefault(career);
+
+    /// <summary>Whether this campaign has already paid something, and has never been counted with these.</summary>
+    public bool WasPaidLess(string career, int rates) => _earned.ContainsKey(career) && RatesOf(career) < rates;
 
     /// <summary>Puts what is new in the tip jar, and gives the player what they have won. That stays theirs, also if the career is not there any more.</summary>
-    /// <param name="sources">Each with its name, and what all of it is worth now, as <see cref="Tips.For"/> says.</param>
+    /// <param name="sources">Each with its name, and what all of it is worth now, as <see cref="Tips"/> says.</param>
     /// <param name="trophies">All that they have won so far.</param>
-    /// <param name="bosses">The campaigns among them, and what each boss in those counts for.</param>
+    /// <param name="counted">The campaigns among them, and the rates that they are counted with.</param>
     /// <returns>How much went in, and which trophies are new.</returns>
-    public (int Added, IReadOnlyList<string> Won) Earn(IEnumerable<(string Name, int Worth)> sources, IEnumerable<string> trophies, (IEnumerable<string> Careers, int Pay)? bosses = null)
+    public (int Added, IReadOnlyList<string> Won) Earn(IEnumerable<(string Name, int Worth)> sources, IEnumerable<string> trophies, (IEnumerable<string> Careers, int Rates)? counted = null)
     {
         if (!IsOpen) return (0, Array.Empty<string>());
         var added = 0;
@@ -98,8 +101,8 @@ public sealed class ShopBook
         }
 
         var won = trophies.Where(id => _owned.TryAdd(id, 0)).ToList();
-        var raised = bosses is var (careers, pay) ? careers.Where(career => WasPaidLess(career, pay)).ToList() : new();
-        foreach (var career in raised) _bossPay[career] = bosses!.Value.Pay;
+        var raised = counted is var (careers, rates) ? careers.Where(career => WasPaidLess(career, rates)).ToList() : new();
+        foreach (var career in raised) _bossPay[career] = counted!.Value.Rates;
         if (added > 0 || won.Count > 0 || raised.Count > 0) Save();
         return (added, won);
     }

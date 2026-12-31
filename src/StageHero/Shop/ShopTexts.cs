@@ -6,7 +6,7 @@ namespace StageHero.Shop;
 public static class ShopTexts
 {
     /// <summary>What pays and what shows the looks.</summary>
-    public const string OnlyCareers = "Career songs show your looks and fill the tip jar: $10 for each new star, $30 for each request, $100 for the first win over a boss.";
+    public const string OnlyCareers = "Career songs show your looks and fill the tip jar. New stars, requests and bosses pay, and later stages pay more.";
 
     /// <summary>The character page has a guitar for each career too. This one goes first.</summary>
     public const string HowGuitarsWork = "In career songs, this guitar takes the place of the one from the character page. A boss brings their own.";
@@ -71,8 +71,8 @@ public static class ShopTexts
     /// <summary>Said once for each thing, on the page of a career.</summary>
     public static string WithinReach(ShopItem item) => $"Enough in the jar for {item.Name}!";
 
-    /// <summary>The bosses that the player beat when that paid less.</summary>
-    public static string BossesPaidUp(int money) => $"The bosses paid up: +{Tips.Money(money)} in the tip jar.";
+    /// <summary>For what the player did when that paid less.</summary>
+    public static string PaidUp(int money) => $"The crowds pay better now, also for what you have played: +{Tips.Money(money)} in the tip jar.";
 
     /// <summary>The first time that there is a tip jar.</summary>
     public static string Welcome(int money) => $"New: a tip jar! Your songs so far have put {Tips.Money(money)} in it. The shop is next to the setlists.";

@@ -10,5 +10,5 @@ public sealed record Trophy(string Boss, string BossName, IReadOnlyList<ShopItem
 }
 
 /// <summary>The trophies that the player has not seen yet.</summary>
-/// <param name="Dollars">What the last song has put in the tip jar.</param>
-public sealed record NewTrophies(IReadOnlyList<Trophy> All, int Dollars);
+/// <param name="Money">What the last song has put in the tip jar.</param>
+public sealed record NewTrophies(IReadOnlyList<Trophy> All, int Money);

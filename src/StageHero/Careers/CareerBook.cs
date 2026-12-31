@@ -73,8 +73,11 @@ public sealed class CareerBook
         .Where(stage => stage.Story.Figure is not null)
         .Select(stage => new StageBoss(stage.Story.Figure!, stage.Story.BossName!, (stage.IsBeaten ? stage.Story.AboutBeaten : null) ?? stage.Story.About, _campaign.Name, stage.IsBeaten));
 
-    /// <summary>The most stars of each passed song on each difficulty, also of songs that the game no longer has.</summary>
-    public IEnumerable<int> Stars => _saved.Values.SelectMany(career => career.Stars.Values);
+    /// <summary>Each passed song on each difficulty with its most stars, also those that the game no longer has.</summary>
+    public IEnumerable<PaidSong> PaidSongs => _saved.Values.SelectMany(career => career.Stars.Select(song => PaidSong.In(career.Stages, song.Key, song.Value)));
+
+    /// <summary>Counted from 1.</summary>
+    public IEnumerable<int> StagesOfBeatenBosses => Enumerable.Range(1, _campaign.Stages.Count).Where(stage => _campaign.Stages[stage - 1].Figure is not null && HasBeatenBoss(stage - 1));
 
     /// <summary>Counts a song that was played to its end.</summary>
     /// <param name="end">How it went, or null if that could not be read.</param>
@@ -101,11 +104,11 @@ public sealed class CareerBook
         Save(level);
 
         // The crowd only asks for songs that were passed before, so there is no other news about this one.
-        if (answer != RequestAnswer.None) _news = new(answer == RequestAnswer.Played ? RequestWords.Thanks(career.Requests.Current, _campaign.Word) : RequestWords.Missed(asked!.Stars));
+        if (answer != RequestAnswer.None) _news = new(answer == RequestAnswer.Played ? RequestWords.Thanks(asked!.Pay, career.Requests.Current, _campaign.Word) : RequestWords.Missed(asked!.Stars));
         else _news = before ?? pass with { NewBoss = stillToBeat.FirstOrDefault(boss => Bosses.Any(now => now.Id == boss.Id && now.IsBeaten))?.Name };
         _untoldPass = (song.Id, level, _news);
         var moment = career.MomentAfter(song, passed: true, wasCleared);
-        return answer == RequestAnswer.Played ? moment with { IsRequest = true } : moment;
+        return answer == RequestAnswer.Played ? moment with { RequestPay = asked!.Pay } : moment;
     }
 
     /// <summary>How many requests the player has played, on all difficulties.</summary>

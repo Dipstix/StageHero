@@ -21,7 +21,10 @@ public sealed record EndMoment(bool Passed, string Title, string Detail, MomentS
     public bool IsBossWin { get; init; }
 
     /// <summary>The crowd had asked for this song, and got what it wanted.</summary>
-    public bool IsRequest { get; init; }
+    public bool IsRequest => RequestPay > 0;
+
+    /// <summary>What it pays for that, or 0 if it had not asked.</summary>
+    public int RequestPay { get; init; }
 
     /// <summary>The title in one line, or for a boss in two that are about as long, so that the words can be bigger.</summary>
     public IReadOnlyList<string> TitleLines

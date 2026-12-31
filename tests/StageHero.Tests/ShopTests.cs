@@ -186,31 +186,65 @@ public sealed class ShopBookTests : IDisposable
 
     [Theory]
     [InlineData(0, "$0")]
-    [InlineData(90, "$90")]
-    [InlineData(12500, "$12,500")]
+    [InlineData(90, "$9,000")]
+    [InlineData(12500, "$1,250,000")]
+    [InlineData(int.MaxValue, "$214,748,364,700")]
     public void Money_looks_the_same_in_every_language(int dollars, string expected) => Assert.Equal(expected, Tips.Money(dollars));
 
     [Theory]
-    [InlineData(6, 50)]
-    [InlineData(5, 50)]
-    [InlineData(3, 30)]
+    [InlineData(6, 5)]
     [InlineData(-1, 0)]
-    public void A_song_pays_for_none_to_five_stars(int stars, int expected)
+    public void A_song_pays_for_none_to_five_stars(int stars, int counts) => Assert.Equal(Tips.ForSong(Song("a", counts, 3), 7), Tips.ForSong(Song("a", stars, 3), 7));
+
+    /// <summary>What a player has is the most that their career was ever worth. If that was more than now, their next stars would bring nothing.</summary>
+    [Fact]
+    public void Nothing_pays_less_than_it_ever_did()
     {
-        Assert.Equal(expected, Tips.For(new[] { stars }, 0));
-        Assert.Equal(expected + 30 + 200, Tips.For(new[] { stars, 3 }, 2));
+        foreach (var stages in new[] { 1, 6, 7, 8 })
+        {
+            foreach (var stage in Enumerable.Range(1, stages))
+            {
+                Assert.InRange(Tips.ForBoss(stage, stages), 100, 400);
+                Assert.All(Enumerable.Range(0, 6), wish => Assert.InRange(Tips.ForRequest(stage, stages, wish), Tips.PerRequest, 110));
+                foreach (var kind in Enum.GetValues<SlotKind>())
+                foreach (var id in Enumerable.Range(0, 200).Select(i => $"song {i}"))
+                foreach (var stars in Enumerable.Range(1, 5))
+                {
+                    var added = Tips.ForSong(new(id, stars, stage, kind), stages) - Tips.ForSong(new(id, stars - 1, stage, kind), stages);
+                    Assert.InRange(added, 10, 60); // for each single star
+                }
+            }
+        }
     }
+
+    [Fact]
+    public void Later_stages_harder_stars_and_the_songs_themselves_make_a_difference()
+    {
+        Assert.True(Tips.ForSong(Song("a", 3, 7), 7) >= 1.9 * Tips.ForSong(Song("a", 3, 1), 7));
+        Assert.True(Tips.ForSong(Song("a", 5, 1), 7) >= 1.9 * Tips.ForSong(Song("a", 3, 1), 7));
+        Assert.True(Tips.ForSong(new("a", 3, 4, SlotKind.Secret), 7) > Tips.ForSong(Song("a", 3, 4), 7));
+        Assert.True(Enumerable.Range(0, 95).Select(i => Tips.ForSong(Song($"song {i}", 3, 1), 7)).Distinct().Count() >= 5);
+        Assert.Equal(new[] { 100, 120, 160, 210, 260, 330, 400 }, Enumerable.Range(1, 7).Select(stage => Tips.ForBoss(stage, 7)));
+    }
+
+    /// <summary>These numbers must stay the same, also in another version of .NET, or the same career would be worth something else.</summary>
+    [Theory]
+    [InlineData("a", 5, 1, 70)]
+    [InlineData("Artist|Title", 3, 4, 50)]
+    public void A_song_always_pays_the_same(string id, int stars, int stage, int expected) => Assert.Equal(expected, Tips.ForSong(Song(id, stars, stage), 7));
 
     [Fact]
     public void A_page_says_what_is_in_the_jar_and_what_is_new()
     {
-        Assert.Equal("Tip jar: $1,240", Tips.InJar(1240, 0));
-        Assert.Equal("Tip jar: $1,240 (+$30)", Tips.InJar(1240, 30));
+        Assert.Equal("Tip jar: $124,000", Tips.InJar(1240, 0));
+        Assert.Equal("Tip jar: $124,000 (+$3,000)", Tips.InJar(1240, 30));
         Assert.Null(Tips.Added(0, Array.Empty<string>()));
-        Assert.Equal("+$30 in the tip jar", Tips.Added(30, Array.Empty<string>()));
-        Assert.Equal("+$80 in the tip jar  |  New trophy: Building site", Tips.Added(80, new[] { "Building site" }));
+        Assert.Equal("+$3,000 in the tip jar", Tips.Added(30, Array.Empty<string>()));
+        Assert.Equal("+$8,000 in the tip jar  |  New trophy: Building site", Tips.Added(80, new[] { "Building site" }));
         Assert.Equal("New trophies: Building site, The shovel", Tips.Added(0, new[] { "Building site", "The shovel" }));
     }
+
+    private static PaidSong Song(string id, int stars, int stage) => new(id, stars, stage, SlotKind.Song);
 
     private void Write(string contents)
     {
@@ -236,15 +270,15 @@ public sealed class CareerWorthTests : IDisposable
         var book = Open();
         Assert.Equal(0, WorthOf(book));
         Play(book, Level.Hard, Song(book, Level.Hard, 0), 3);
-        Assert.Equal(30, WorthOf(book));
+        Assert.Equal(33, WorthOf(book));
         Play(book, Level.Hard, Song(book, Level.Hard, 0), 2); // worse than before
-        Assert.Equal(30, WorthOf(book));
+        Assert.Equal(33, WorthOf(book));
         Play(book, Level.Hard, Song(book, Level.Hard, 0), 5);
-        Assert.Equal(50, WorthOf(book));
+        Assert.Equal(65, WorthOf(book));
         Play(book, Level.Easy, Song(book, Level.Easy, 0), 4);
-        Assert.Equal((90, 90), (WorthOf(book), WorthOf(Open())));
+        Assert.Equal((112, 112), (WorthOf(book), WorthOf(Open())));
         book.SongEnded(Song(book, Level.Hard, 1), Level.Hard, End(5) with { Failed = true });
-        Assert.Equal(90, WorthOf(book));
+        Assert.Equal(112, WorthOf(book));
     }
 
     [Fact]
@@ -252,9 +286,9 @@ public sealed class CareerWorthTests : IDisposable
     {
         var book = Open();
         Play(book, Level.Hard, Boss(book, Level.Hard), 3);
-        Assert.Equal(130, WorthOf(book));
+        Assert.Equal(133, WorthOf(book));
         Play(book, Level.Expert, Boss(book, Level.Expert), 3);
-        Assert.Equal(160, WorthOf(book));
+        Assert.Equal(166, WorthOf(book));
     }
 
     [Fact]
@@ -267,9 +301,9 @@ public sealed class CareerWorthTests : IDisposable
 
     /// <summary>The prices in the shop follow from these.</summary>
     [Theory]
-    [InlineData(3, 3550)]
-    [InlineData(4, 4500)]
-    [InlineData(5, 5450)]
+    [InlineData(3, 6331)]
+    [InlineData(4, 8393)]
+    [InlineData(5, 10918)]
     public void The_Last_Signal_pays_this_much_on_one_difficulty(int stars, int expected)
     {
         var book = Open();

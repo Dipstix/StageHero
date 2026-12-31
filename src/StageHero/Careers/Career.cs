@@ -62,7 +62,7 @@ public sealed class Career
         foreach (var song in playable.Where(song => !_layout.Any(stage => stage.Has(song.Id)))) AddSecret(song, byId);
 
         Stages = campaign.Stages.Select((story, i) => new Stage(i + 1, story, SlotsOf(i + 1, _layout[i], byId))).ToList();
-        Requests = new Requests(Slots, _stars, saved?.Requests);
+        Requests = new Requests(Slots, _stars, saved?.Requests, Stages.Count);
 
         // A career from before there were scenes goes on with the next one, not with all that it has missed.
         _told = saved?.Told ?? (_stars.Count > 0 ? ClearedStages + 1 : 0);

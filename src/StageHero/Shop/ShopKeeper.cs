@@ -46,7 +46,7 @@ public sealed class ShopKeeper
         var gift = Count(careers).Gift;
         if ((_book.LoadProblem ?? _book.SaveProblem) is { } problem) _notice.Show(problem, Tone.Problem, 20);
         else if (_book.IsNew && Money > 0 && _items.Count > 0) _notice.Show(ShopTexts.Welcome(Money), Tone.Good, 20);
-        else if (gift > 0) _notice.Show(ShopTexts.BossesPaidUp(gift), Tone.Good, 20);
+        else if (gift > 0) _notice.Show(ShopTexts.PaidUp(gift), Tone.Good, 20);
     });
 
     /// <summary>Everything that the crowd ever paid, or null if nobody knows.</summary>
@@ -78,7 +78,7 @@ public sealed class ShopKeeper
         if (moment is not { Passed: true }) return moment;
         Try(() =>
         {
-            var (added, trophies, _) = Count(new[] { career }, moment.IsRequest);
+            var (added, trophies, _) = Count(new[] { career }, moment.RequestPay);
             _newTips += added; // a song can be played again from the stage
             moment = moment with { Extra = Tips.Added(added, trophies.Select(item => item.Name), moment.IsRequest), Tips = added };
         });
@@ -169,19 +169,23 @@ public sealed class ShopKeeper
     public bool Show(Action<ShopPage, int> draw) => Page is { } page && Try(() => draw(page, Money));
 
     /// <summary>What all stars and bosses of a career are worth. The requests are apart from that.</summary>
-    public static int WorthOf(CareerBook career, int perBoss = Tips.PerBoss) => Tips.For(career.Stars, career.Bosses.Count(boss => boss.IsBeaten), perBoss);
+    public static int WorthOf(CareerBook career)
+    {
+        var stages = career.Campaign.Stages.Count;
+        return career.PaidSongs.Sum(song => Tips.ForSong(song, stages)) + career.StagesOfBeatenBosses.Sum(stage => Tips.ForBoss(stage, stages));
+    }
 
     /// <summary>Puts what is new in these careers in the tip jar, and gives the player their trophies. For a career that is not being saved, that waits until it is.</summary>
-    /// <param name="playedRequest">The player has just played a request, in the only one of these careers.</param>
-    /// <returns>How much went in, the new trophies, and how much of the money is for bosses that were paid less before.</returns>
-    private (int Added, IReadOnlyList<ShopItem> Trophies, int Gift) Count(IEnumerable<CareerBook> careers, bool playedRequest = false)
+    /// <param name="requestPay">What the crowd pays for the request that the player has just played, in the only one of these careers.</param>
+    /// <returns>How much went in, the new trophies, and how much of the money is for what an older version paid less for.</returns>
+    private (int Added, IReadOnlyList<ShopItem> Trophies, int Gift) Count(IEnumerable<CareerBook> careers, int requestPay = 0)
     {
         var saved = careers.Where(career => career.IsSaved).ToList();
         var beaten = saved.SelectMany(career => career.Bosses).Where(boss => boss.IsBeaten).Select(boss => boss.Id).ToHashSet();
-        var gift = saved.Where(career => _book.WasPaidLess(career.Campaign.Key, Tips.PerBoss)).Sum(career => GiftOf(career));
-        var sources = saved.SelectMany(career => new[] { (career.Campaign.Key, WorthOf(career)), (RequestsOf(career), RequestsWorth(career, playedRequest)) });
+        var gift = saved.Where(career => _book.WasPaidLess(career.Campaign.Key, Tips.Rates)).Sum(career => GiftOf(career));
+        var sources = saved.SelectMany(career => new[] { (career.Campaign.Key, WorthOf(career)), (RequestsOf(career), RequestsWorth(career, requestPay)) });
         var (added, won) = _book.Earn(sources, _items.Where(item => item.Boss is { } boss && beaten.Contains(boss)).Select(item => item.Id),
-            (saved.Select(career => career.Campaign.Key), Tips.PerBoss));
+            (saved.Select(career => career.Campaign.Key), Tips.Rates));
         var trophies = _items.Where(item => won.Contains(item.Id)).ToList();
         foreach (var boss in saved.SelectMany(career => career.Bosses))
         {
@@ -192,19 +196,18 @@ public sealed class ShopKeeper
         return (added, trophies, gift);
     }
 
-    /// <summary>What the higher pay for bosses adds to what this career has already paid.</summary>
+    /// <summary>What the higher pay adds to what this career has already paid.</summary>
     private int GiftOf(CareerBook career)
     {
         var paid = _book.EarnedFrom(career.Campaign.Key);
-        return Math.Max(paid, WorthOf(career)) - Math.Max(paid, WorthOf(career, Tips.PerBossAtFirst));
+        return Math.Max(paid, WorthOf(career)) - Math.Max(paid, Tips.Before(career.PaidSongs, career.StagesOfBeatenBosses.Count(), _book.RatesOf(career.Campaign.Key)));
     }
 
     /// <summary>What the player's file calls the requests of a career.</summary>
     private static string RequestsOf(CareerBook career) => $"{career.Campaign.Key}.requests";
 
     /// <summary>A career that was begun again has forgotten its requests. The one that was just played is paid all the same, because the page has promised that.</summary>
-    private int RequestsWorth(CareerBook career, bool playedOne) =>
-        Math.Max(career.RequestsPlayed * Tips.PerRequest, playedOne ? _book.EarnedFrom(RequestsOf(career)) + Tips.PerRequest : 0);
+    private int RequestsWorth(CareerBook career, int pay) => Math.Max(career.RequestsPlayed * Tips.PerRequest, _book.EarnedFrom(RequestsOf(career)) + pay);
 
     /// <returns>False if it failed, now or before.</returns>
     private bool Try(Action action)

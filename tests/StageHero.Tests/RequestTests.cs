@@ -125,7 +125,7 @@ public sealed class RequestTests : IDisposable
     {
         var book = Open(new SavedRequests(4, "s1", 4, new[] { 0 }));
         Assert.Equal("Someone at the bar wants this one again. Four stars.", Now(book)!.Wish);
-        Assert.Equal("The crowd pays $30 if you pass this song with four stars. Fall short, and they settle for three stars.", RequestWords.Goal(Now(book)!));
+        Assert.Equal("The crowd pays $5,000 if you pass this song with four stars. Fall short, and they settle for three stars.", RequestWords.Goal(Now(book)!));
 
         Assert.False(book.SongEnded(Song("s1"), Level.Hard, End(3))!.IsRequest);
         Assert.Equal("Passed! The crowd had asked for four stars. Now they settle for three stars.", book.TakeNews()!.Text);
@@ -133,9 +133,9 @@ public sealed class RequestTests : IDisposable
 
         Play(book, "s1", 0);
         Play(book, "s1", 0);
-        Assert.Equal("The crowd pays $30 if you pass this song with one star. Fall short, and any pass will do.", RequestWords.Goal(Now(book)!));
+        Assert.Equal("The crowd pays $3,500 if you pass this song with one star. Fall short, and any pass will do.", RequestWords.Goal(Now(book)!));
         Play(book, "s1", 0);
-        Assert.Equal("The crowd pays $30 if you play this song to its end.", RequestWords.Goal(Now(book)!));
+        Assert.Equal("The crowd pays $3,000 if you play this song to its end.", RequestWords.Goal(Now(book)!));
         Assert.True(book.SongEnded(Song("s1"), Level.Hard, End(0))!.IsRequest);
         Assert.Equal((5, 3), (book.RequestsPlayed, book[Level.Hard].Stars(Song("s1")))); // the player's best is still theirs
     }
@@ -149,7 +149,7 @@ public sealed class RequestTests : IDisposable
         Assert.Equal((SongVerdict.Request, true, MomentSize.Song), (moment.Title, moment.IsRequest, moment.Size));
         var next = Now(book)!;
         var news = book.TakeNews()!;
-        Assert.Equal(new CareerNews($"You played the request, and the crowd paid $30! The next one is in stage 1: {next.Slot.Song.Title}"), news);
+        Assert.Equal(new CareerNews($"You played the request, and the crowd paid $4,500! The next one is in stage 1: {next.Slot.Song.Title}"), news);
 
         Assert.False(SongVerdict.For(book, Song("s1"), Level.Hard, End(3))!.IsRequest); // from the stage once more
         Assert.Equal((SongVerdict.AllStars, SongVerdict.Better, SongVerdict.Request), (SongVerdict.Words(5, 5, true), SongVerdict.Words(4, 3, true), SongVerdict.Words(1, 1, true)));
@@ -236,24 +236,26 @@ public sealed class RequestTests : IDisposable
     {
         var (book, shop) = (Open(new SavedRequests(0, "s1", 4, new[] { 0 })), Shop());
         shop.Open(new[] { book });
-        Assert.Equal(120, shop.Money); // four songs with three stars
+        Assert.Equal(129, shop.Money); // four songs with three stars
 
         Assert.Null(End(shop, book, "s1", 3)!.Extra);
         var moment = End(shop, book, "s1", 4)!; // three would have been enough by now
-        Assert.Equal(("+$40 in the tip jar  |  Request played!", 40), (moment.Extra, moment.Tips));
+        Assert.Equal(("+$6,000 in the tip jar  |  Request played!", 15 + 45), (moment.Extra, moment.Tips));
         Assert.Null(End(shop, book, "s1", 4)!.Extra);
-        Assert.Equal(160, shop.Money);
+        Assert.Equal(189, shop.Money);
 
         for (var i = 0; i < 2; i++)
         {
             (book, shop) = (Open(), Shop());
             shop.Open(new[] { book });
-            Assert.Equal(160, shop.Money);
+            Assert.Equal(189, shop.Money);
         }
 
         var next = Now(book)!;
         var best = book[Level.Hard].Stars(next.Slot.Song)!.Value;
-        Assert.Equal(30 + 10 * Math.Max(0, next.Stars - best), End(shop, book, next.Slot.Song.Id, next.Stars)!.Tips);
+        Assert.Equal(next.Pay + ForSong(Math.Max(next.Stars, best)) - ForSong(best), End(shop, book, next.Slot.Song.Id, next.Stars)!.Tips);
+
+        int ForSong(int stars) => Tips.ForSong(new(next.Slot.Song.Id, stars, next.Slot.Stage, SlotKind.Song), 7);
     }
 
     /// <summary>What was played while the shop was off is paid by the next count.</summary>
@@ -265,7 +267,7 @@ public sealed class RequestTests : IDisposable
         Play(book, "s1", 3);
         var shop = Shop();
         shop.Open(new[] { Open() });
-        Assert.Equal(150, shop.Money);
+        Assert.Equal(159, shop.Money);
     }
 
     /// <summary>It has forgotten how many there were, but the page says that this one pays.</summary>
@@ -274,31 +276,32 @@ public sealed class RequestTests : IDisposable
     {
         var shop = Shop();
         shop.Open(new[] { Open(new SavedRequests(10, "s1", 3, new[] { 0 })) });
-        Assert.Equal(420, shop.Money);
+        Assert.Equal(429, shop.Money);
 
         Delete(CareerPath);
         var book = OpenWithFour();
         shop = Shop();
         shop.Open(new[] { book });
-        Assert.Equal(420, shop.Money);
-        Assert.Equal(30 + 420, Paid(book, shop));
+        Assert.Equal(429, shop.Money);
+        var paid = Paid(book, shop);
         shop = Shop();
         shop.Open(new[] { Open() });
-        Assert.Equal(450, shop.Money);
-        Assert.Equal(30 + 450, Paid(book, shop));
+        Assert.Equal(429 + paid, shop.Money);
+        Paid(book, shop);
 
         static int Paid(CareerBook of, ShopKeeper to)
         {
             var request = of[Level.Hard].Requests.Current!;
             var before = to.Money;
             to.SongEnded(of.SongEnded(request.Slot.Song, Level.Hard, End(request.Stars)), of);
-            Assert.InRange(to.Money - before, 30, 30);
-            return to.Money;
+            Assert.InRange(request.Pay, 30, 60);
+            Assert.InRange(to.Money - before, request.Pay, request.Pay + 20); // and maybe a new star
+            return to.Money - before;
         }
     }
 
     [Fact]
-    public void Bosses_from_before_pay_the_rest_once_and_say_so()
+    public void What_was_played_before_pays_the_rest_once_and_says_so()
     {
         var book = OpenWithFour();
         Play(book, "s13", 3);
@@ -306,29 +309,30 @@ public sealed class RequestTests : IDisposable
         var messages = new Messages();
         var shop = Shop(messages);
         shop.Open(new[] { book });
-        Assert.Equal((130, "The bosses paid up: +$50 in the tip jar."), (shop.Money, messages.Text)); // 120 for songs, 30 and 100 for the boss
+        Assert.Equal((142, ShopTexts.PaidUp(62)), (shop.Money, messages.Text)); // 129 for songs, 33 and 100 for the boss, and 120 is spent
         Assert.Contains("\"BossPay\"", File.ReadAllText(Path.Combine(_folder, "shop.json")));
 
         messages = new Messages();
         shop = Shop(messages);
         shop.Open(new[] { book });
-        Assert.Equal((130, ""), (shop.Money, messages.Text));
+        Assert.Equal((142, ""), (shop.Money, messages.Text));
 
-        book.SongEnded(book[Level.Hard].Slots.First(slot => slot is { Stage: 2, Kind: SlotKind.Boss }).Song, Level.Hard, End(3)); // while the shop did not work
+        var boss = book[Level.Hard].Slots.First(slot => slot is { Stage: 2, Kind: SlotKind.Boss }).Song;
+        book.SongEnded(boss, Level.Hard, End(3)); // while the shop did not work
         shop = Shop(messages);
         shop.Open(new[] { book });
-        Assert.Equal((260, ""), (shop.Money, messages.Text)); // that is no gift
+        Assert.Equal((142 + 120 + Tips.ForSong(new(boss.Id, 3, 2, SlotKind.Boss), 7), ""), (shop.Money, messages.Text)); // that is no gift
     }
 
     [Fact]
-    public void Only_what_bosses_add_is_called_a_gift()
+    public void Only_what_the_better_pay_adds_is_called_a_gift()
     {
         var book = OpenWithFour();
         Play(book, "s13", 3);
         WriteShop("{\"career\":170}", "{}"); // a song was not counted yet
         var messages = new Messages();
         Shop(messages).Open(new[] { book });
-        Assert.Contains("+$50 ", messages.Text);
+        Assert.Contains("+$6,200 ", messages.Text);
 
         Delete(Path.Combine(_folder, "shop.json"));
         WriteShop("{\"career\":900}", "{}"); // the career was begun again, and has paid all of this
@@ -345,7 +349,7 @@ public sealed class RequestTests : IDisposable
         var messages = new Messages();
         Shop(messages).Open(new[] { book });
         Assert.StartsWith("New: a tip jar!", messages.Text);
-        Assert.Contains("$250", messages.Text);
+        Assert.Contains("$26,200", messages.Text);
         Shop(messages = new Messages()).Open(new[] { book });
         Assert.Equal("", messages.Text);
     }
