@@ -31,6 +31,8 @@ internal sealed class SetPlayer
     /// <summary>How the last set went, or null if there is nothing to say about it.</summary>
     public string? Summary => _run.Summary;
 
+    public bool WasWholeShow => _run.WasWholeShow;
+
     /// <summary>The title of the song that the game could not start, if that ended the last set.</summary>
     public string? FailedSong => _run.FailedSong;
 

@@ -152,10 +152,15 @@ public sealed class CareerBook
     }
 
     /// <summary>The careers on the difficulties that the player has played.</summary>
+    public IEnumerable<Career> Played => All;
+
     private IEnumerable<Career> All => _saved.Keys.Select(level => this[level]);
 
     /// <summary>The player has lost a guitar battle, whether they try again or not. This is forgotten when the game closes.</summary>
     public void BattleLost(Song song, Level level) => _losses[(song.Id, level)] = _losses.GetValueOrDefault((song.Id, level)) + 1;
+
+    /// <summary>Since the game was started. A boss who is tried again from the stage is not met again.</summary>
+    public bool HasLostTo(Song song, Level level) => _losses.ContainsKey((song.Id, level));
 
     public bool CanSkip(Slot slot, Level level) =>
         this[level] is var career && career.RivalOf(slot) is { CanBeSkipped: true } && !career.IsDone(slot) && _losses.GetValueOrDefault((slot.Song.Id, level)) >= LossesToSkip;

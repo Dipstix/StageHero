@@ -5,6 +5,9 @@ namespace StageHero.Careers;
 /// <param name="AsChosen">It was played by one player, on lead guitar, at the difficulty they chose in the list.</param>
 public readonly record struct SongEnd(bool Failed, bool Practice, bool Bot, bool AsChosen, int SpeedPercentage, int Stars)
 {
+    /// <summary>Every note was hit, and there was no strum too many.</summary>
+    public bool IsFlawless { get; init; } = false;
+
     /// <summary>In a guitar battle, winning it is what counts, however the crowd felt. The stars are for how it was won.</summary>
     public SongEnd AfterBattle(bool isWon, int stars) => this with { Failed = Failed || !isWon, Stars = stars };
 }
@@ -22,6 +25,9 @@ public sealed record PlayedSong(IReadOnlyList<PlayedPart> Parts, bool HasFailed,
 
     public bool HasLostBattle { get; init; }
 
+    /// <summary>The player hit every note, without a strum too many.</summary>
+    public bool IsFlawless { get; init; }
+
     /// <summary>How the guitar battle went, if there was one.</summary>
     public (bool IsWon, int Stars)? Battle { get; init; }
 
@@ -29,7 +35,7 @@ public sealed record PlayedSong(IReadOnlyList<PlayedPart> Parts, bool HasFailed,
     public SongEnd ToEnd(Func<bool> hadBossNotes)
     {
         var asChosen = PassCheck.IsAsChosen(Parts, WithBoss) && hadBossNotes();
-        var end = new SongEnd(HasFailed || HasFailedBefore || HasLostBattle, Practice: IsPractice, Bot: IsByBot, asChosen, SpeedPercentage, Stars);
+        var end = new SongEnd(HasFailed || HasFailedBefore || HasLostBattle, Practice: IsPractice, Bot: IsByBot, asChosen, SpeedPercentage, Stars) { IsFlawless = IsFlawless };
         return Battle is var (isWon, stars) ? end.AfterBattle(isWon, stars) : end;
     }
 }

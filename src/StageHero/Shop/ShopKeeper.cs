@@ -1,3 +1,4 @@
+using StageHero.Achievements;
 using StageHero.Careers;
 using StageHero.Play;
 
@@ -51,6 +52,9 @@ public sealed class ShopKeeper
 
     /// <summary>Everything that the crowd ever paid, or null if nobody knows.</summary>
     public int? EverEarned => _hasFailed || !_book.IsOpen ? null : _book.EverEarned;
+
+    /// <summary>For the achievements.</summary>
+    public ShopRecord Record => new(EverEarned ?? 0, _hasFailed ? 0 : _items.Count(item => item.Boss is null && _book.Owns(item.Id)));
 
     /// <summary>The trophies that the player has not been shown yet, or null.</summary>
     public NewTrophies? NewTrophies => _hasFailed || _newTrophies.Count == 0 ? null : new(_newTrophies.ToList(), _newTips);

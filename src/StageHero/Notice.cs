@@ -13,7 +13,7 @@ internal sealed class Notice : INotice
     private readonly Sheet _sheet = new("message", 30002);
     private double _seconds;
     private double? _until;
-    private (string Text, Tone Tone, double Seconds)? _next;
+    private readonly List<(string Text, Tone Tone, double Seconds)> _next = new();
 
     /// <summary>The message, or an empty text.</summary>
     public string Text { get; private set; } = "";
@@ -31,16 +31,31 @@ internal sealed class Notice : INotice
     /// <summary>What was up already comes back after this one.</summary>
     public void ShowFirst(string text, Tone tone, double seconds = 6)
     {
-        _next = Text == "" ? null : (Text, Tone, _seconds);
+        if (Text != "") _next.Insert(0, (Text, Tone, _seconds));
         Show(text, tone, seconds);
+    }
+
+    /// <summary>Shows this when nothing else is up any more.</summary>
+    public void ShowLater(string text, Tone tone, double seconds = 6)
+    {
+        if (Text == "") Show(text, tone, seconds);
+        else _next.Add((text, tone, seconds));
     }
 
     public void Clear()
     {
         Text = "";
-        if (_next is not { } next) return;
-        _next = null;
-        Show(next.Text, next.Tone, next.Seconds);
+        if (_next.Count == 0) return;
+        var (text, tone, seconds) = _next[0];
+        _next.RemoveAt(0);
+        Show(text, tone, seconds);
+    }
+
+    /// <summary>Also what was still to come.</summary>
+    public void Forget()
+    {
+        _next.Clear();
+        Clear();
     }
 
     /// <summary>Gets the message to put on screen. Its time starts now, so one from before the menu appeared is not missed.</summary>

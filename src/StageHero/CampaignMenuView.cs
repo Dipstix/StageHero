@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace StageHero;
 
-/// <summary>Draws the first page: a card for each campaign, with its stages and how far the player is, and the setlists, the shop and the options below them.</summary>
+/// <summary>Draws the first page: a card for each campaign, with its stages and how far the player is, and the setlists, the shop, the achievements and the options below them.</summary>
 internal sealed class CampaignMenuView
 {
     private const float Top = 144f;
@@ -25,10 +25,11 @@ internal sealed class CampaignMenuView
     /// <summary>Shows the page. Like the campaign page it is only worked out again if it changed, or once a second.</summary>
     /// <param name="onStage">Who plays in the selected campaign, or null if the player cannot pick that.</param>
     /// <param name="tipJar">What is in it, or null if the shop does not work.</param>
+    /// <param name="achievements">How many the player has, or null if that does not work.</param>
     /// <param name="update">That there is a newer version, or null.</param>
-    public void Show(CampaignMenu menu, IReadOnlyList<SongPicker> pickers, string? onStage, string? tipJar, string? update, Notice notice, bool greenWorks, double now)
+    public void Show(CampaignMenu menu, IReadOnlyList<SongPicker> pickers, string? onStage, string? tipJar, string? achievements, string? update, Notice notice, bool greenWorks, double now)
     {
-        var wanted = (menu.Selected, onStage, tipJar, update, notice.Read(), greenWorks, PageParts.Seen(now));
+        var wanted = (menu.Selected, onStage, tipJar, achievements, update, notice.Read(), greenWorks, PageParts.Seen(now));
         if (wanted.Equals(_drawn)) return;
         _drawn = wanted;
 
@@ -37,15 +38,18 @@ internal sealed class CampaignMenuView
         PageParts.Heading(_sheet, left, "Stage Hero", "Choose a career, play a setlist, or spend your tips", Colors.Text, isComplete: false);
         var width = (PageParts.ContentWidth + Gap) / pickers.Count - Gap;
         for (var i = 0; i < pickers.Count; i++) DrawCard(pickers[i].Career, new Rect(left + i * (width + Gap), Top, width, CardBottom - Top), i == menu.Selected);
-        const float third = (PageParts.ContentWidth - 2f * Gap) / 3f;
-        var strip = new Rect(left, PageParts.Bottom - StripHeight, third, StripHeight);
-        DrawStrip(strip, menu.IsOnSetlists, "Setlists", "Random songs, or a list of your own");
+        const float gap = 20f, quarter = (PageParts.ContentWidth - 3f * gap) / 4f;
+        var strip = new Rect(left, PageParts.Bottom - StripHeight, quarter, StripHeight);
+        DrawStrip(strip, menu.IsOnSetlists, "Setlists", "Random, or a list of yours");
         _sheet.Icon(strip.x + 30f, strip.y + 26f, 48f, Icon.Music, Colors.Orange);
-        strip.x += third + Gap;
+        strip.x += quarter + gap;
         DrawStrip(strip, menu.IsOnShop, "Shop", tipJar ?? "Closed now");
         _sheet.Text(new Rect(strip.x + 24f, strip.y + 4f, 60f, strip.height), "$", Typeface.Title, 64, Colors.Orange, TextAnchor.MiddleCenter);
-        strip.x += third + Gap;
-        DrawStrip(strip, menu.IsOnOptions, "Options", menu.HasOwnSongs ? "Import songs, boss attacks and more" : "Boss attacks, story, looks and more");
+        strip.x += quarter + gap;
+        DrawStrip(strip, menu.IsOnAchievements, "Achievements", achievements ?? "Off now");
+        _sheet.Star(new Rect(strip.x + 28f, strip.y + 24f, 52f, 52f), new Color(0.75f, 0.45f, 0.05f), Colors.Orange);
+        strip.x += quarter + gap;
+        DrawStrip(strip, menu.IsOnOptions, "Options", menu.HasOwnSongs ? "Import songs, and more" : "Bosses, looks and more");
         for (var i = 0; i < 3; i++) // three sliders
         {
             var y = strip.y + 32f + i * 18f;
@@ -89,7 +93,8 @@ internal sealed class CampaignMenuView
             _sheet.Box(strip, new Color(0f, 0f, 0f, 0f), Color.white);
         }
 
-        _sheet.Text(new Rect(strip.x + 104f, strip.y + 6f, strip.width - 120f, 56f), title.ToUpperInvariant(), Typeface.Title, 54, selected ? Color.white : Colors.Dim);
+        var fits = Math.Min(1f, (strip.width - 116f) / _sheet.Measure(title.ToUpperInvariant(), Typeface.Title, 54).x);
+        _sheet.Text(new Rect(strip.x + 104f, strip.y + 6f, strip.width - 104f, 56f), title.ToUpperInvariant(), Typeface.Title, (int)(54 * fits), selected ? Color.white : Colors.Dim);
         _sheet.Text(new Rect(strip.x + 104f, strip.y + 56f, strip.width - 120f, 34f), about, Typeface.Body, 24, selected ? Colors.Text : Colors.Dim);
     }
 

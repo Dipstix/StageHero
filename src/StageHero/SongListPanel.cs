@@ -2,6 +2,7 @@ using RebirthClient.Common;
 using RebirthClient.Common.Menu;
 using RebirthClient.Common.Menu.Dialogs;
 using RebirthClient.Common.Menu.Pages;
+using StageHero.Achievements;
 using StageHero.Backdrops;
 using StageHero.Careers;
 using StageHero.Characters;
@@ -76,6 +77,8 @@ internal sealed class SongListPanel
     private (CareerBook Book, Level Level)? _ended; // the career that the player has just come to the end of
     private bool _isBought; // since the last frame
     private (Career Career, long Second, float Part) _progress;
+    private AchievementKeeper? _achievements; // with the careers
+    private readonly AchievementView _achievementView = new();
 
     /// <param name="saves">The folder for the player's progress.</param>
     /// <param name="rules">What the bosses may do to the player now.</param>
@@ -185,6 +188,12 @@ internal sealed class SongListPanel
         if (setChange == SetChange.FailedToStart) _notice.Show($"Stage Tour could not start '{_sets.FailedSong}'.", Tone.Problem, 12);
         if (change == RunChange.Unprotected) _notice.Show("Stage Hero left that song, because it would have counted in Stage Tour.", Tone.Problem);
         if (setChange == SetChange.Over && _sets.Summary is { } summary) _notice.Show(summary, Tone.Good);
+        if (setChange == SetChange.Over && _sets.WasWholeShow)
+        {
+            _achievements?.Happened(Feat.Setlist);
+            TellAchievements();
+        }
+
         ForgetSolvedProblem();
 
         var inMenu = GameScenes.InMenu;
@@ -216,10 +225,11 @@ internal sealed class SongListPanel
         var greenWorks = !_green.IsUp(now);
         if (_state.IsOpen && _page == ModPage.Setlists) TrySetlists(setlists => Show(setlists, greenWorks, now));
         else HideSetlists();
-        if (_state.IsOpen && _page == ModPage.Start) _menuView.Show(_menu!, _pickers, _menu!.Campaign is { } selected ? _characters.OnStage(_allCareers[selected].Campaign) : null, _shop.TipJar, Updates?.Line, _notice, greenWorks, now);
+        if (_state.IsOpen && _page == ModPage.Start) _menuView.Show(_menu!, _pickers, _menu!.Campaign is { } selected ? _characters.OnStage(_allCareers[selected].Campaign) : null, _shop.TipJar, _achievements?.Summary, Updates?.Line, _notice, greenWorks, now);
         else _menuView.Hide();
         if (!_state.IsOpen || _page != ModPage.Updates) Updates?.Hide();
         else if (Updates?.Show(greenWorks, now) != true) GoTo(ModPage.Start, now);
+        ShowAchievements(now);
         if (!_state.IsOpen || _page != ModPage.Options) Options?.Hide();
         else if (Options?.Show(greenWorks, now) != true) GoTo(ModPage.Start, now);
         if (!_state.IsOpen || _page != ModPage.YourSongs) YourSongs?.Hide();
@@ -251,6 +261,18 @@ internal sealed class SongListPanel
         if (IsInSongs && !IsCovered) _view.Show(Picker, _venuesAreOff, _notice, greenWorks, Careers.IsSaved, _shop.TipJar, _characters.Who(Careers.Campaign), _note.Read(Picker.Career.Level, Picker.Slot?.Stage, now), now);
         else _view.Hide();
         ShowBackdrop(now);
+    }
+
+    private void ShowAchievements(double now)
+    {
+        if (_state.IsOpen && _page == ModPage.Achievements && _achievements?.Page is { } page) _achievementView.Show(page, _notice, now);
+        else _achievementView.Hide();
+    }
+
+    /// <summary>What the player has just reached. Other news goes first.</summary>
+    private void TellAchievements()
+    {
+        if (_achievements?.TakeNews() is { } text) _notice.ShowLater(text, Tone.Good, 12);
     }
 
     /// <summary>Lets the painting be seen when a page opens, and when nobody plays.</summary>
@@ -313,6 +335,7 @@ internal sealed class SongListPanel
         HideSetlists();
         _characterView.Hide();
         _shopView.Hide();
+        _achievementView.Hide();
         Updates?.Hide();
         Options?.Hide();
         YourSongs?.Hide();
@@ -354,13 +377,16 @@ internal sealed class SongListPanel
             }
 
             _shop.Open(_allCareers);
+            _achievements = new AchievementKeeper(_saves, AchievementsFor(_allCareers), () => _allCareers, () => _shop.Record, Plugin.Logger.LogError);
+            _achievements.Open();
             _menu = new CampaignMenu(_allCareers.Count) { HasOwnSongs = YourSongs is not null };
             _player.SongEnded = (choice, end) => // the campaign cannot change during a song
             {
                 Careers.CrowdPays = _shop.TipJar is not null;
+                var feats = Feats.Of(Careers, choice.Song, choice.Level, end);
                 var moment = _shop.SongEnded(SongVerdict.For(Careers, choice.Song, choice.Level, end), Careers);
                 if (moment is { EndsCareer: true }) _ended = (Careers, choice.Level);
-                return moment;
+                return _achievements?.SongEnded(moment, feats) ?? moment;
             };
             _player.BattleLost = choice => Careers.BattleLost(choice.Song, choice.Level);
             _player.BossMet = choice => Careers.BossMet(choice.Song, choice.Level);
@@ -371,6 +397,7 @@ internal sealed class SongListPanel
 
         if (!goOn)
         {
+            TellAchievements();
             _page = ModPage.Start;
             _story.Forget();
             _moments.Forget();
@@ -382,6 +409,15 @@ internal sealed class SongListPanel
         _venuesAreOff = SongPlayer.VenuesAreOff;
         _state.Open();
         if (_page == ModPage.Campaign) ShowCampaign();
+    }
+
+    private static IReadOnlyList<Achievement> AchievementsFor(IEnumerable<CareerBook> careers)
+    {
+#if GUITAR_HERO
+        return AchievementList.ForAll.Concat(careers.SelectMany(career => GhAchievements.Of(career.Campaign.Key))).ToList();
+#else
+        return AchievementList.ForAll;
+#endif
     }
 
     private Closet ReadCloset() => CharacterReader.Read() with { Bosses = CanPlayAsBoss ? _allCareers.SelectMany(career => career.Bosses).ToList() : Array.Empty<StageBoss>() };
@@ -445,7 +481,7 @@ internal sealed class SongListPanel
         YourSongs?.Leave();
         _shop.Leave();
         _state.Close();
-        _notice.Clear(); // it would go on over the game's own pages
+        _notice.Forget(); // it would go on over the game's own pages
         _note.Clear();
         _entry.Select();
     }
@@ -532,6 +568,7 @@ internal sealed class SongListPanel
                 var back = _page == ModPage.YourSongs ? ModPage.Options : _characters.Close();
                 YourSongs?.Leave();
                 _shop.Leave();
+                _achievements?.Leave();
                 _notice.Clear(); // it was about the page that was open
                 _note.Clear();
                 GoBackTo(back, Time.unscaledTimeAsDouble);
@@ -590,6 +627,9 @@ internal sealed class SongListPanel
                 break;
             case MenuStep.MoveInOptions:
                 if (Options?.Press(button, phase) == true) Sounds?.PlayNavigateSound();
+                break;
+            case MenuStep.MoveInAchievements:
+                if (_achievements?.Page?.Press(button, phase) == true) Sounds?.PlayNavigateSound();
                 break;
             case MenuStep.TakeInYourSongs:
                 if (!_green.Allows(Time.unscaledTimeAsDouble)) break;
@@ -706,6 +746,14 @@ internal sealed class SongListPanel
                 return;
             }
 
+            if (_menu.IsOnAchievements)
+            {
+                if (_achievements?.Enter() == true) GoTo(ModPage.Achievements, now);
+                else _notice.Show("The achievements do not work now. See BepInEx\\LogOutput.log.", Tone.Problem);
+                _achievements?.TakeNews(); // the page has it
+                return;
+            }
+
             if (_menu.IsOnOptions)
             {
                 GoTo(ModPage.Options, now); // which goes back by itself if it does not work
@@ -753,7 +801,12 @@ internal sealed class SongListPanel
         else if (step == ShopStep.Bought && PlayReward is { } play) play(Audio.StoryEffect.Sold);
         else Sounds?.PlaySubmitSound();
         _isBought = step == ShopStep.Bought;
-        if (_isBought) _sale.Begin(item!.Id, money, now);
+        if (_isBought)
+        {
+            _sale.Begin(item!.Id, money, now);
+            _achievements?.Happened();
+            TellAchievements();
+        }
         else if (step != ShopStep.Asked) _sale.End();
         if (step != ShopStep.Nothing) _green.Raise(now); // a second tap must not buy anything, or take off what was just put on
     }

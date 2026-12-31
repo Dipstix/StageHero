@@ -35,6 +35,9 @@ public static class ShopCatalogue
     /// <summary>The looks that can be shown. For each kind the cheapest is the first, and the trophies are the last.</summary>
     public static IReadOnlyList<ShopItem> Items { get; } = From(LookCatalogue.Ready);
 
+    /// <summary>How many of them cost something. The others are trophies.</summary>
+    public static int ForSale { get; } = Items.Count(item => item.Boss is null);
+
     /// <summary>The Ids of the lanes among them.</summary>
     public static IEnumerable<string> Lanes => Items.Where(item => item.Kind == IdOf(LookKind.Lane)).Select(item => item.Id);
 

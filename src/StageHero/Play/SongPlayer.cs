@@ -492,6 +492,7 @@ internal sealed class SongPlayer
         {
             WithBoss = Guitars.HasBoss,
             HasLostBattle = Guitars.IsLost,
+            IsFlawless = IsFlawless(gameplay),
             Battle = Guitars.Battle is { } duel ? (duel.Result == DuelResult.Won, duel.Stars) : null,
         }.ToEnd(HadBossNotes);
 
@@ -501,6 +502,17 @@ internal sealed class SongPlayer
             var had = true;
             if (_bossHasNotes) TryBoss(() => had = BossBattle.HadNotes(player!, _run.Choice!.Boss!));
             return had;
+        }
+    }
+
+    /// <summary>Only an achievement asks for this, so a song counts also if it cannot be read.</summary>
+    private bool IsFlawless(GameplayManager gameplay)
+    {
+        try { return PlayerPart(gameplay)?.EngineControl?.GetStats() is { NotesHit: > 0, NotesMissed: 0, Overstrums: 0 }; }
+        catch (Exception error)
+        {
+            Plugin.Logger.LogWarning($"Stage Hero cannot see whether there were misses in this song. {error}");
+            return false;
         }
     }
 
