@@ -70,6 +70,8 @@ internal static class GameHooks
         catch (Exception error) { Plugin.Logger.LogError($"You cannot pick a boss that you have beaten, because that does not fit this version of the game. {error}"); }
         try { HookMoves(player); }
         catch (Exception error) { Plugin.Logger.LogWarning($"The band can be seen jumping in a long shot, because our moves do not fit this version of the game. {error}"); }
+        try { Hooking.HookAll($"{Plugin.Id}.fails", typeof(GameHooks), hook => hook(typeof(FailMenu), "OnEnable", null, nameof(AfterFailMenu))); }
+        catch (Exception error) { Plugin.Logger.LogWarning($"The achievements do not notice a failed song, because that does not fit this version of the game. {error}"); }
         try { HookHits(); }
         catch (Exception error) { Plugin.Logger.LogError($"Our lanes do not notice the notes that you hit, because that does not fit this version of the game. {error}"); }
         try { HookGuitar(player); }
@@ -166,6 +168,8 @@ internal static class GameHooks
     {
         if (_player?.Guitars is { Battle: not null } stage) stage.InBattle(battle => battle.AfterNotes(__instance), always: true);
     }
+
+    private static void AfterFailMenu() => Run(player => player.CrowdGaveUp());
 
     private static void BeforeQuit() => Run(player => player.Guitars.GiveUp());
 

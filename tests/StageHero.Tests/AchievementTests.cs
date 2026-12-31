@@ -20,10 +20,10 @@ public sealed class AchievementTests : IDisposable
     public void Each_has_an_id_and_a_name_of_its_own_and_fits_on_its_line()
     {
         var all = Everything();
-        Assert.Equal(34, all.Count);
+        Assert.Equal(28 + 5 + 27 + 24, all.Count);
         Assert.Equal(all.Count, all.Select(each => each.Id).Distinct().Count());
-        Assert.Equal(all.Count, all.Select(each => each.Name).Distinct().Count());
-        Assert.All(all, each => Assert.InRange(each.Name.Length, 3, 24));
+        Assert.Equal(all.Count, all.Select(each => (each.Group, each.Name)).Distinct().Count()); // two of the old games had some of the same names
+        Assert.All(all, each => Assert.InRange(each.Name.Length, 3, 25));
         Assert.All(all, each => Assert.InRange(each.About.Length, 10, 78));
         Assert.All(all, each => Assert.True(each.Goal > 0));
         Assert.Equal(all.Select(each => each.Group).Distinct().Count(), all.Zip(all.Skip(1), (a, b) => a.Group != b.Group).Count(isNew => isNew) + 1); // those of a group are together
@@ -228,7 +228,7 @@ public sealed class AchievementTests : IDisposable
     [InlineData(Level.Expert, true, new[] { Feat.NoMiss, Feat.NoMissOnExpert })]
     [InlineData(Level.Expert, false, new Feat[0])]
     public void A_song_without_a_miss(Level level, bool isFlawless, Feat[] expected) =>
-        Assert.Equal(expected, Feats.Of(_career, _career[level].Slots.First().Song, level, End(3) with { IsFlawless = isFlawless }));
+        Assert.Equal(expected, Feats.Of(_career, _career[level].Slots.First().Song, level, End(3) with { Numbers = new(9000, 90, 100, 0, isFlawless ? 0 : 1, 2, false) }));
 
     [Fact]
     public void Another_games_career_brings_its_own()
@@ -236,10 +236,10 @@ public sealed class AchievementTests : IDisposable
         var book = new CareerBook(Gh3Songs.Campaign, Gh3Songs.Songs, Gh3Songs.Campaign.FileIn(_folder), _errors.Add);
         var keeper = new AchievementKeeper(_folder, AchievementList.ForAll.Concat(GhAchievements.Of("guitar-hero-3")).ToList(), () => new[] { _career, book }, () => _shop, _errors.Add);
         keeper.Open();
-        Assert.Equal("0 of 31", keeper.Summary);
+        Assert.Equal("0 of 52", keeper.Summary);
         foreach (var slot in book[Level.Easy].Slots.ToList()) book.SongEnded(slot.Song, Level.Easy, End(3));
         keeper.Enter();
-        Assert.All(keeper.Page!.Lines.Where(line => line.Achievement.Group == "Guitar Hero"), line => Assert.True(line.IsDone));
+        Assert.Equal(new[] { "gh3.tour.easy", "gh3.encores", "gh3.bosses" }, keeper.Page!.Lines.Where(line => line.IsDone && line.Achievement.Group == "Guitar Hero III").Select(line => line.Achievement.Id));
         Assert.False(keeper.Page.Lines.Single(line => line.Achievement.Id == "signal.any").IsDone);
     }
 

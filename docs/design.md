@@ -304,9 +304,11 @@ The cheapest thing costs $25,000, which is about eight songs with three stars: a
 
 Stage Hero has achievements of its own, on a page of their own. They have nothing to do with Steam or with Stage Tour, and nothing is sent anywhere.
 
-- There are 28 for everybody, and 6 more in the version for the player's own songs. The list is `AchievementList`, and `GhAchievements` for those 6.
-- Most are worked out from the saved careers and the shop (`PlayerRecord`). So what was played before this update counts, and the page can say how far the player is. Five can only be seen when they happen, such as a song without a miss (`Feat`).
-- An achievement that the player has once is theirs for good, also if a career is begun again. `achievements.json` in the saves folder has which ones, with a backup next to it.
+- There are 28 for everybody (`AchievementList`), and 56 more in the version for the player's own songs (`GhAchievements`): 5 for the first Guitar Hero, 27 for the second and 24 for the third. Each game's are only there with its career.
+- Guitar Hero II and III had achievements on the Xbox 360. Those for one player that make sense here have the same names and goals. Left out are those for two players, online games, the shops, songs outside the career, and 750,000 points in one song, which is more than any song of the career is worth. Awards that were called after a real person have names of our own, and the first game had none, so its five are ours. Goals in points can stay as they are, because Stage Tour counts points as Guitar Hero did: 50 for a note, up to four times that, and double with Star Power.
+- In the old games each difficulty was for itself. Here a harder career is worth the easier ones too.
+- Most are worked out from the saved careers and the shop (`PlayerRecord`). So what was played before this update counts, and the page can say how far the player is. Others can only be seen when they happen, such as a song without a miss (`Feat`), or 500 notes in a row in a song of one game (`Achievement.When`). Three are about more than one song and nothing else remembers them, so `Counters` counts notes, points and failed songs from this version on.
+- An achievement that the player has once is theirs for good, also if a career is begun again. `achievements.json` in the saves folder has which ones and what was counted, with a backup next to it.
 - News about them waits until everything else has been said. After an update that finds many at once, one line sums them up.
 - If something about them fails, their page is off until the game is restarted. The careers never depend on them.
 

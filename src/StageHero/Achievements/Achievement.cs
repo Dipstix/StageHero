@@ -12,8 +12,11 @@ public enum Feat { NoMiss, NoMissOnExpert, FirstTry, OldRival, Setlist }
 /// <param name="Feat">Or what has to happen once.</param>
 public sealed record Achievement(string Id, string Group, string Name, string About, int Goal, Func<PlayerRecord, int> Now, Feat? Feat = null)
 {
+    /// <summary>Or which song has to be passed or failed once, or null if it is not about that.</summary>
+    public Func<SongPlayed, bool>? When { get; init; }
+
     /// <summary>What the player has, up to the goal.</summary>
     public int Progress(PlayerRecord record) => Math.Clamp(Now(record), 0, Goal);
 
-    public bool IsReached(PlayerRecord record) => Feat is null && Now(record) >= Goal;
+    public bool IsReached(PlayerRecord record) => Feat is null && When is null && Now(record) >= Goal;
 }

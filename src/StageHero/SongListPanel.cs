@@ -387,8 +387,9 @@ internal sealed class SongListPanel
                 var feats = Feats.Of(Careers, choice.Song, choice.Level, end);
                 var moment = _shop.SongEnded(SongVerdict.For(Careers, choice.Song, choice.Level, end), Careers);
                 if (moment is { EndsCareer: true }) _ended = (Careers, choice.Level);
-                return _achievements?.SongEnded(moment, feats) ?? moment;
+                return _achievements?.SongEnded(moment, feats, SongPlayed.Of(Careers, choice.Song, choice.Level, end?.Numbers ?? default)) ?? moment;
             };
+            _player.SongFailedAt = (choice, part) => _achievements?.SongFailed(SongPlayed.Of(Careers, choice.Song, choice.Level, default, part));
             _player.BattleLost = choice => Careers.BattleLost(choice.Song, choice.Level);
             _player.BossMet = choice => Careers.BossMet(choice.Song, choice.Level);
         }
@@ -503,6 +504,7 @@ internal sealed class SongListPanel
         {
             // Other news goes first. This one waits until there is none.
             if (_notice.Text == "" && _shop.TakeWithinReach() is { } text) _notice.Show(text, Tone.Good, 8);
+            TellAchievements();
             TellCheats();
             return;
         }
@@ -510,6 +512,7 @@ internal sealed class SongListPanel
         _notice.Show(news.NewBoss is { } boss && CanPlayAsBoss && _characters.Works ? CharacterTexts.WithNewBoss(news.Text, boss) : news.Text, news.Tone, 20);
         if (news.Next is { } slot) Picker.Select(slot);
         if (news.Note is { } note) _note.Put(note);
+        TellAchievements();
         TellCheats();
     }
 
@@ -843,6 +846,7 @@ internal sealed class SongListPanel
         if (Picker.TrySkip())
         {
             Sounds?.PlaySubmitSound();
+            _achievements?.Happened();
             ShowNews();
             _green.Raise(now); // a second tap must not start the encore
             return;

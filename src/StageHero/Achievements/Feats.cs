@@ -14,7 +14,7 @@ public static class Feats
     public static IReadOnlyList<Feat> Of(CareerBook careers, Song song, Level level, SongEnd? end)
     {
         var feats = new List<Feat>();
-        if (end is { IsFlawless: true })
+        if (end is { Numbers.IsFlawless: true })
         {
             feats.Add(Feat.NoMiss);
             if (level == Level.Expert) feats.Add(Feat.NoMissOnExpert);

@@ -97,9 +97,9 @@ The crowd leaves money for a good show. You spend it in the **Shop**, at the bot
 
 ## Collect achievements
 
-Stage Hero has achievements of its own: 28, and 6 more in the version for your own songs. Open **Stage Hero** and strum to **Achievements** at the bottom of its first page to see them all, and how far you are.
+Stage Hero has achievements of its own: 28, and in the version for your own songs [56 more for the Guitar Hero careers](guitar-hero.md#achievements). Open **Stage Hero** and strum to **Achievements** at the bottom of its first page to see them all, and how far you are.
 
-- What you had played before counts too. Only a few have to happen while you play, such as a song without a miss.
+- What you had played before counts too. Some have to happen while you play, such as a song without a miss.
 - They are only in Stage Hero. Nothing goes to Steam, and Stage Tour's own achievements stay as they are.
 - What you have is in `%APPDATA%\StageHero\achievements.json`. It stays yours, also if you begin a career again.
 

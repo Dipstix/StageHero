@@ -48,6 +48,7 @@ internal sealed class SongPlayer
     private Action? _giveBack;
     private Action? _beginAsUsual;
     private bool _showFailed;
+    private bool _hasGivenUp; // the crowd, in this song
     private readonly CheatsInSong _cheats = new();
     private double _shownFor;
     private double _lastFrame;
@@ -84,6 +85,9 @@ internal sealed class SongPlayer
     /// quit before that. A battle can be won earlier, and then it is called at that moment. Without a SongEnd if that could not be read. Returns what to show on stage.
     /// </summary>
     public Func<SongChoice, SongEnd?, EndMoment?>? SongEnded { get; set; }
+
+    /// <summary>Called once when the crowd gives up, with how much of the song was played by then, from 0 to 1. Not for a lost battle.</summary>
+    public Action<SongChoice, double>? SongFailedAt { get; set; }
 
     /// <summary>Called when the player has lost a guitar battle. They can still try again from the stage.</summary>
     public Action<SongChoice>? BattleLost { get; set; }
@@ -242,6 +246,7 @@ internal sealed class SongPlayer
     {
         _protected = false;
         _gameplay = null;
+        _hasGivenUp = false;
         Battle = null;
         _earlyWin = default;
         Guitars.Reset(); // after a restart
@@ -504,7 +509,7 @@ internal sealed class SongPlayer
         {
             WithBoss = Guitars.HasBoss,
             HasLostBattle = Guitars.IsLost,
-            IsFlawless = IsFlawless(gameplay),
+            Numbers = ReadNumbers(gameplay),
             HadHelp = _cheats.Now.HelpsPlayer,
             HadNoFail = NoFail.IsOn && !Guitars.IsLost, // a lost battle is not up to the crowd
             Battle = Guitars.Battle is { } duel ? (duel.Result == DuelResult.Won, duel.Stars) : null,
@@ -520,14 +525,26 @@ internal sealed class SongPlayer
     }
 
     /// <summary>Only an achievement asks for this, so a song counts also if it cannot be read.</summary>
-    private bool IsFlawless(GameplayManager gameplay)
+    private SongNumbers ReadNumbers(GameplayManager gameplay)
     {
-        try { return PlayerPart(gameplay)?.EngineControl?.GetStats() is { NotesHit: > 0, NotesMissed: 0, Overstrums: 0 }; }
+        try
+        {
+            if (PlayerPart(gameplay) is not { EngineControl: { } part } player || part.GetStats() is not { } stats) return default;
+            return new(stats.Score, stats.MaxStreak, stats.NotesHit, stats.NotesMissed, stats.Overstrums, stats.PowerActivations, player.Player.Profile.LeftyFlip);
+        }
         catch (Exception error)
         {
-            Plugin.Logger.LogWarning($"Stage Hero cannot see whether there were misses in this song. {error}");
-            return false;
+            Plugin.Logger.LogWarning($"Stage Hero cannot see how many notes and points there were in this song. {error}");
+            return default;
         }
+    }
+
+    /// <summary>The fail menu has come up. The player can still try again from there, so this is not the end of the song.</summary>
+    public void CrowdGaveUp()
+    {
+        if (_hasGivenUp || _gameplay == null || _gameplay.IsPracticeMode || Guitars.IsLost || PlayerPart(_gameplay)?.EngineControl is not { NoteCount: > 0 } part) return;
+        _hasGivenUp = true;
+        SongFailedAt?.Invoke(_run.Choice!, Math.Clamp(part.NoteIndex / (double)part.NoteCount, 0, 1));
     }
 
     /// <summary>The place of the boss among the results, which are in the order of the players on stage, or -1.</summary>

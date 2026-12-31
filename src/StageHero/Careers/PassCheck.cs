@@ -1,12 +1,20 @@
 namespace StageHero.Careers;
 
+/// <summary>How the player played a song, in numbers. Only achievements ask for these, so they are all 0 if they could not be read.</summary>
+/// <param name="StarPowers">How often they used Star Power.</param>
+/// <param name="IsLefty">Lefty Flip was on.</param>
+public readonly record struct SongNumbers(int Score, int LongestStreak, int NotesHit, int NotesMissed, int Overstrums, int StarPowers, bool IsLefty)
+{
+    /// <summary>Every note was hit, and there was no strum too many.</summary>
+    public bool IsFlawless => this is { NotesHit: > 0, NotesMissed: 0, Overstrums: 0 };
+}
+
 /// <summary>How a song went that was played to its end.</summary>
 /// <param name="Failed">The crowd gave up on the player at some point, even if they carried on after that.</param>
 /// <param name="AsChosen">It was played by one player, on lead guitar, at the difficulty they chose in the list.</param>
 public readonly record struct SongEnd(bool Failed, bool Practice, bool Bot, bool AsChosen, int SpeedPercentage, int Stars)
 {
-    /// <summary>Every note was hit, and there was no strum too many.</summary>
-    public bool IsFlawless { get; init; } = false;
+    public SongNumbers Numbers { get; init; } = default;
 
     /// <summary>A cheat made it easier.</summary>
     public bool HadHelp { get; init; } = false;
@@ -31,8 +39,7 @@ public sealed record PlayedSong(IReadOnlyList<PlayedPart> Parts, bool HasFailed,
 
     public bool HasLostBattle { get; init; }
 
-    /// <summary>The player hit every note, without a strum too many.</summary>
-    public bool IsFlawless { get; init; }
+    public SongNumbers Numbers { get; init; }
 
     public bool HadHelp { get; init; }
 
@@ -45,7 +52,7 @@ public sealed record PlayedSong(IReadOnlyList<PlayedPart> Parts, bool HasFailed,
     public SongEnd ToEnd(Func<bool> hadBossNotes)
     {
         var asChosen = PassCheck.IsAsChosen(Parts, WithBoss) && hadBossNotes();
-        var end = new SongEnd(HasFailed || HasFailedBefore || HasLostBattle, Practice: IsPractice, Bot: IsByBot, asChosen, SpeedPercentage, Stars) { IsFlawless = IsFlawless, HadHelp = HadHelp, HadNoFail = HadNoFail };
+        var end = new SongEnd(HasFailed || HasFailedBefore || HasLostBattle, Practice: IsPractice, Bot: IsByBot, asChosen, SpeedPercentage, Stars) { Numbers = Numbers, HadHelp = HadHelp, HadNoFail = HadNoFail };
         return Battle is var (isWon, stars) ? end.AfterBattle(isWon, stars) : end;
     }
 }

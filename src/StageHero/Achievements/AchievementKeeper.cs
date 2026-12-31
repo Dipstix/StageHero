@@ -12,6 +12,7 @@ public sealed class AchievementKeeper
     private readonly Func<ShopRecord> _shop;
     private readonly Action<string> _logError;
     private readonly HashSet<Feat> _feats = new();
+    private readonly HashSet<string> _byOneSong = new(); // the ids of what a song has brought
     private readonly List<Achievement> _untold = new();
     private string? _welcome;
     private bool _hasFailed;
@@ -44,15 +45,31 @@ public sealed class AchievementKeeper
     });
 
     /// <summary>Looks at the careers and the shop again, and adds to the moment on stage what the player has reached.</summary>
-    public EndMoment? SongEnded(EndMoment? moment, IEnumerable<Feat> feats)
+    /// <param name="song">The song, or null if that could not be read.</param>
+    public EndMoment? SongEnded(EndMoment? moment, IEnumerable<Feat> feats, SongPlayed? song = null)
     {
         if (moment is not { Passed: true }) return moment;
         Try(() =>
         {
             _feats.UnionWith(feats);
+            Count(song);
             if (_book.Add(Reached()) is { Count: > 0 } fresh) moment = moment with { Extra = WithNames(moment.Extra, fresh) };
         });
         return moment;
+    }
+
+    /// <summary>The crowd gave up. Whatever this brings is said in the menu, because on stage there is a bigger problem.</summary>
+    public void SongFailed(SongPlayed? song) => Try(() =>
+    {
+        Count(song);
+        _untold.AddRange(_book.Add(Reached()));
+    });
+
+    private void Count(SongPlayed? song)
+    {
+        if (song is null) return;
+        foreach (var (name, more) in Counters.Of(song)) _book.Count(name, more);
+        _byOneSong.UnionWith(All.Where(each => each.When?.Invoke(song) == true).Select(each => each.Id));
     }
 
     /// <summary>Something happened away from a career song.</summary>
@@ -82,12 +99,12 @@ public sealed class AchievementKeeper
 
     public void Leave() => Page = null;
 
-    private PlayerRecord Record() => new(_careers(), _shop());
+    private PlayerRecord Record() => new(_careers(), _shop(), _book.Counts);
 
     private IEnumerable<Achievement> Reached()
     {
         var record = Record();
-        return All.Where(each => each.IsReached(record) || each.Feat is { } feat && _feats.Contains(feat));
+        return All.Where(each => each.IsReached(record) || each.Feat is { } feat && _feats.Contains(feat) || _byOneSong.Contains(each.Id));
     }
 
     /// <summary>With as many names as there is room for.</summary>

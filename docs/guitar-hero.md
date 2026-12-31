@@ -120,6 +120,15 @@ The first two games left out their last tier or the encores on Easy. Here you ca
 - Beat Hal Fyre in the last tier, and the song jumps to its last part. You play that alone, and you cannot fail any more. The win already counts.
 - After four lost battles against Jon Protello or Count Chopula you can skip them: hold orange and press green on the career page. The losses are counted for each difficulty, and forgotten when you close the game. You can come back and beat them later.
 
+## Achievements
+
+Each career brings its own: 5 for Guitar Hero, 27 for Guitar Hero II and 24 for Guitar Hero III. They are on the **Achievements** page of Stage Hero, below the others.
+
+- **You may remember most of them.** Guitar Hero II and III had achievements on the Xbox 360, and those for one player are back with the same names and goals: the 100K Club, Guitarmaggedon, Gold Streaker, Who Needs the Power. A few have a new name, and those of the first game are new, because it had none.
+- Passed songs, stars, tiers and bosses from before count. Points, streaks and failed songs count from version 0.13.0 on.
+- A streak or a score counts when you pass the song, in the career of that game.
+- Finish a career on Expert, and you have those for the easier ones too. Only **Solo Career** wants all four.
+
 ## Good to know
 
 - **The band plays along.** Your song files say when there is singing, drums and bass, so the singer sings, and the drummer and the bassist play when their part does. Without a drum part in the files the drummer keeps the beat. It is close, not exact, and only for venues that are on.

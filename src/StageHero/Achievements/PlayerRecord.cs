@@ -16,12 +16,16 @@ public sealed class PlayerRecord
 {
     private readonly Dictionary<string, (SlotKind Kind, int Stars)> _songs = new();
     private readonly HashSet<(string Career, Level Level)> _complete = new();
-    private readonly HashSet<string> _withEverySong = new(), _bosses = new();
-    private readonly Dictionary<string, int> _encores = new();
+    private readonly HashSet<(string Career, Level Level)> _fiveStars = new();
+    private readonly HashSet<string> _withEverySong = new(), _bosses = new(), _withSkip = new();
+    private readonly Dictionary<string, int> _encores = new(), _stages = new();
+    private readonly IReadOnlyDictionary<string, int> _counts;
 
-    public PlayerRecord(IEnumerable<CareerBook> careers, ShopRecord shop)
+    /// <param name="counts">What <see cref="Counters"/> counts, by its name.</param>
+    public PlayerRecord(IEnumerable<CareerBook> careers, ShopRecord shop, IReadOnlyDictionary<string, int>? counts = null)
     {
         Shop = shop;
+        _counts = counts ?? new Dictionary<string, int>();
         foreach (var book in careers.Where(book => book.IsSaved))
         {
             var key = book.Campaign.Key;
@@ -33,6 +37,9 @@ public sealed class PlayerRecord
             {
                 if (TourNumbers.IsComplete(career)) _complete.Add((key, career.Level));
                 if (career.Slots.Any() && career.Slots.All(slot => career.Stars(slot.Song) is not null)) _withEverySong.Add(key);
+                if (career.Slots.Any() && career.Slots.All(slot => slot.Kind == SlotKind.Boss || career.Stars(slot.Song) >= 5)) _fiveStars.Add((key, career.Level));
+                if (career.Slots.Any(career.IsSkipped)) _withSkip.Add(key);
+                if (career.Stages.Count > 0) _stages[key] = Math.Max(career.Current.Number, _stages.GetValueOrDefault(key));
                 HasCleanStage |= career.Stages.Any(stage => stage.Slots.Count > 0 && stage.Slots.All(slot => career.Stars(slot.Song) >= 5));
             }
         }
@@ -65,4 +72,18 @@ public sealed class PlayerRecord
     public bool HasEverySong(string career) => _withEverySong.Contains(career);
 
     public int EncoresOf(string career) => _encores.GetValueOrDefault(career);
+
+    /// <summary>Five stars for every song of this career, on this difficulty or a harder one. A boss is there to be beaten, so those do not count.</summary>
+    public bool AllFiveStars(string career, Level from) => _fiveStars.Any(each => each.Career == career && each.Level >= from);
+
+    /// <summary>The furthest stage of this career that is open on any difficulty, or 0 if the player has not begun it.</summary>
+    public int StageOf(string career) => _stages.GetValueOrDefault(career);
+
+    /// <summary>The player went on without beating a boss of this career, and has not beaten them since.</summary>
+    public bool HasSkipped(string career) => _withSkip.Contains(career);
+
+    public int Counted(string name) => Math.Max(0, _counts.GetValueOrDefault(name));
+
+    /// <summary>The highest of all counts whose names begin like this.</summary>
+    public int MostCounted(string start) => _counts.Where(each => each.Key.StartsWith(start, StringComparison.Ordinal)).Select(each => each.Value).Append(0).Max();
 }
