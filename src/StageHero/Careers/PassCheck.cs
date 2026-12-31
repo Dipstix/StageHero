@@ -8,6 +8,12 @@ public readonly record struct SongEnd(bool Failed, bool Practice, bool Bot, bool
     /// <summary>Every note was hit, and there was no strum too many.</summary>
     public bool IsFlawless { get; init; } = false;
 
+    /// <summary>A cheat made it easier.</summary>
+    public bool HadHelp { get; init; } = false;
+
+    /// <summary>Stage Tour's No Fail was on, so the player saw no fail menu.</summary>
+    public bool HadNoFail { get; init; } = false;
+
     /// <summary>In a guitar battle, winning it is what counts, however the crowd felt. The stars are for how it was won.</summary>
     public SongEnd AfterBattle(bool isWon, int stars) => this with { Failed = Failed || !isWon, Stars = stars };
 }
@@ -28,6 +34,10 @@ public sealed record PlayedSong(IReadOnlyList<PlayedPart> Parts, bool HasFailed,
     /// <summary>The player hit every note, without a strum too many.</summary>
     public bool IsFlawless { get; init; }
 
+    public bool HadHelp { get; init; }
+
+    public bool HadNoFail { get; init; }
+
     /// <summary>How the guitar battle went, if there was one.</summary>
     public (bool IsWon, int Stars)? Battle { get; init; }
 
@@ -35,7 +45,7 @@ public sealed record PlayedSong(IReadOnlyList<PlayedPart> Parts, bool HasFailed,
     public SongEnd ToEnd(Func<bool> hadBossNotes)
     {
         var asChosen = PassCheck.IsAsChosen(Parts, WithBoss) && hadBossNotes();
-        var end = new SongEnd(HasFailed || HasFailedBefore || HasLostBattle, Practice: IsPractice, Bot: IsByBot, asChosen, SpeedPercentage, Stars) { IsFlawless = IsFlawless };
+        var end = new SongEnd(HasFailed || HasFailedBefore || HasLostBattle, Practice: IsPractice, Bot: IsByBot, asChosen, SpeedPercentage, Stars) { IsFlawless = IsFlawless, HadHelp = HadHelp, HadNoFail = HadNoFail };
         return Battle is var (isWon, stars) ? end.AfterBattle(isWon, stars) : end;
     }
 }
@@ -51,6 +61,8 @@ public static class PassCheck
         { Bot: true } => "Not passed: a bot played this song.",
         { AsChosen: false } => "Not passed: it has to be one player on lead guitar, at the difficulty you chose.",
         { SpeedPercentage: < 100 } => "Not passed: the song has to be at full speed.",
+        { HadHelp: true } => "Not passed: Easy Expert was on. You can turn it off in Options, under Cheats.",
+        { Failed: true, HadNoFail: true } => "Not passed: the crowd gave up, and No Fail kept the song going. You can turn it off in Options, under Cheats.",
         { Failed: true } => "Not passed: you failed during the song.",
         _ => null,
     };

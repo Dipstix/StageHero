@@ -1,5 +1,7 @@
 using HarmonyLib;
+using RebirthClient.Common.Menu;
 using RebirthClient.Common.Visuals.Highway;
+using RebirthClient.Gameplay.Menu;
 using RebirthClient.Persistent;
 using UnityEngine;
 
@@ -7,7 +9,7 @@ namespace StageHero.Play;
 
 /// <summary>
 /// Small changes to the game itself, in every song and not only in the career. Each can be turned off in the settings file.
-/// They only change what is seen, never which notes are hit.
+/// They never change which notes are hit.
 /// </summary>
 internal sealed class Tweaks
 {
@@ -25,6 +27,11 @@ internal sealed class Tweaks
         var tweaks = _active = new Tweaks { _steadyFrets = steadyFrets };
         var harmony = new Harmony(Plugin.Id + ".tweaks");
         if (skipIntro) Try("The intro videos cannot be skipped", () => harmony.Hook(typeof(Tweaks), typeof(IntroContainer), "Start", prefix: nameof(SkipIntro)));
+        Try("The No Fail switch cannot be kept from a stray press", () =>
+        {
+            harmony.Hook(typeof(NoFail), typeof(FailMenu), "OnEnable", postfix: nameof(NoFail.AfterFailMenu));
+            harmony.Hook(typeof(NoFail), typeof(ToggleField), "OnSubmit", prefix: nameof(NoFail.BeforeSwitch));
+        });
         Try("Held frets cannot be kept steady", () => harmony.Hook(typeof(Tweaks), typeof(Fret), "Awake", postfix: nameof(AddFret)));
         return tweaks;
     }

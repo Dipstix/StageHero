@@ -1,9 +1,11 @@
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using RebirthClient.Common.Cosmetics.Templates;
+using RebirthClient.Common.Players;
 using RebirthClient.Venues.Common;
 using StageHero.Figures;
 using StageHero.Play;
+using UnityEngine;
 
 namespace StageHero.Characters;
 
@@ -36,10 +38,22 @@ internal static class GuitarOnStage
     private static void AfterPerformer(GuitaristPerformerTemplate __instance)
     {
         if (_player is not { Active: true, Profile: { } profile } || _player.Cast is { Pick.Boss: not null }) return;
-        if (Wanted is not { } fit) return;
+        var isAir = _player.CheatsNow.HidesGuitar;
+        if (Wanted is not { } fit)
+        {
+            if (isAir) TryAir(__instance, profile);
+            return;
+        }
+
         try
         {
             if (__instance.GetComponent<PersonaProfileReference>()?.Profile?.Pointer != profile.Pointer) return;
+            if (isAir)
+            {
+                TryAir(__instance, profile);
+                return;
+            }
+
             Clear();
             var usual = __instance.SpawnedInstrumentName;
             _guitar = new BossGuitar(__instance, fit);
@@ -52,6 +66,19 @@ internal static class GuitarOnStage
             Plugin.Logger.LogError($"The guitar of '{fit.Boss}' could not be put on stage, so the player has their usual one. {error}");
             Clear();
         }
+    }
+
+    /// <summary>The performer plays on nothing. The hands still go where the guitar would be.</summary>
+    private static void TryAir(GuitaristPerformerTemplate performer, Profile profile)
+    {
+        try
+        {
+            if (performer.GetComponent<PersonaProfileReference>()?.Profile?.Pointer != profile.Pointer) return;
+            Clear();
+            foreach (var part in performer.GetComponentInChildren<GuitarAndBassCosmeticInfo>(true).GetComponentsInChildren<Renderer>(true)) part.enabled = false;
+            Plugin.Logger.LogInfo("On stage: the player plays air guitar.");
+        }
+        catch (Exception error) { Plugin.Logger.LogError($"The player could not play air guitar, so they have their guitar. {error}"); }
     }
 
     private static void Clear()

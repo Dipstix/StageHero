@@ -31,6 +31,7 @@ internal sealed class SongListPanel
     private readonly Hotkey _key;
     private readonly GuitarPanel _guitarTest;
     private readonly Notice _notice;
+    private string? _cheatWarning; // the player knows about this
     private readonly string _saves;
     private readonly Func<BossRules> _rules;
     private readonly ListState _state = new();
@@ -393,6 +394,7 @@ internal sealed class SongListPanel
         }
 
         if (_player.Casting is not null) _characters.Refresh(); // the player may have unlocked someone since, or beaten a boss
+        TellCheats();
         if (problem is not null) _notice.ShowFirst(problem, Tone.Problem, 12); // the shop says some things only once
 
         if (!goOn)
@@ -418,6 +420,14 @@ internal sealed class SongListPanel
 #else
         return AchievementList.ForAll;
 #endif
+    }
+
+    /// <summary>Says so once when a cheat keeps songs from counting, and again after that has changed. No Fail can be turned on in the middle of a song.</summary>
+    private void TellCheats()
+    {
+        var warning = Cheats.Warning(NoFail.IsOn, _player.WantedCheats());
+        if (warning != _cheatWarning && warning is not null) _notice.ShowLater(warning, Tone.Plain, 12);
+        _cheatWarning = warning;
     }
 
     private Closet ReadCloset() => CharacterReader.Read() with { Bosses = CanPlayAsBoss ? _allCareers.SelectMany(career => career.Bosses).ToList() : Array.Empty<StageBoss>() };

@@ -48,6 +48,7 @@ internal sealed class SongPlayer
     private Action? _giveBack;
     private Action? _beginAsUsual;
     private bool _showFailed;
+    private readonly CheatsInSong _cheats = new();
     private double _shownFor;
     private double _lastFrame;
     private double _canSkipFrom;
@@ -132,6 +133,12 @@ internal sealed class SongPlayer
     /// <summary>What the highways look like, or null if that is always the game's own.</summary>
     public LanesOnStage? Lanes { get; set; }
 
+    /// <summary>What the player has turned on. It is asked for at the start of each song.</summary>
+    public Func<Cheats> WantedCheats { get; set; } = () => Cheats.None;
+
+    /// <summary>What is on in this song.</summary>
+    public Cheats CheatsNow => _cheats.Now;
+
     /// <summary>The player has paused the song, so the game's own menu is up.</summary>
     public bool IsPaused => _gameplay != null && _gameplay.Paused;
 
@@ -202,6 +209,7 @@ internal sealed class SongPlayer
         if (GameScenes.InSong && _gameplay != null)
         {
             UpdateFinale(_gameplay, now);
+            _cheats.Update(this, PlayerPart(_gameplay), BossPart(_gameplay), mayHide: _run.Choice!.Boss is null && _run.Choice.Rival is null); // before the boss, who only speeds up notes that are slower
             TryShow(() => UpdateStage(_gameplay, now));
             Lanes?.Update(_gameplay, Guitars.IsBoss);
         }
@@ -242,6 +250,7 @@ internal sealed class SongPlayer
         _giveBack = () => server.IsLoggedIn = loggedIn;
         server.IsLoggedIn = false;
 
+        _cheats.Begin(WantedCheats());
         var profile = GlobalVariables.Players.GetFirstValidPlayer().Profile; // the boss of a guitar battle joins later, and can come before the player
         Profile = profile; // before anything asks who the player is
         Casting?.Begin(profile.Pointer);
@@ -493,6 +502,8 @@ internal sealed class SongPlayer
             WithBoss = Guitars.HasBoss,
             HasLostBattle = Guitars.IsLost,
             IsFlawless = IsFlawless(gameplay),
+            HadHelp = _cheats.Now.HelpsPlayer,
+            HadNoFail = NoFail.IsOn,
             Battle = Guitars.Battle is { } duel ? (duel.Result == DuelResult.Won, duel.Stars) : null,
         }.ToEnd(HadBossNotes);
 

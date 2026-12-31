@@ -51,7 +51,7 @@ public sealed class Plugin : BasePlugin
 
         try
         {
-            var player = new SongPlayer { Lanes = new LanesOnStage(pulses, simpleLooks) };
+            var player = new SongPlayer { Lanes = new LanesOnStage(pulses, simpleLooks), WantedCheats = () => options.Cheats };
             GameHooks.Apply(player);
             GameHooks.Keys = new[] { listKey, panelKey };
             parts.AddReconnect(GameHooks.Reconnect = new Guitar.Reconnect(() => options.KeepsPlaces.Value));
