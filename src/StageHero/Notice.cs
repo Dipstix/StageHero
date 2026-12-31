@@ -13,6 +13,7 @@ internal sealed class Notice : INotice
     private readonly Sheet _sheet = new("message", 30002);
     private double _seconds;
     private double? _until;
+    private (string Text, Tone Tone, double Seconds)? _next;
 
     /// <summary>The message, or an empty text.</summary>
     public string Text { get; private set; } = "";
@@ -27,14 +28,29 @@ internal sealed class Notice : INotice
         _until = null;
     }
 
-    public void Clear() => Text = "";
+    /// <summary>What was up already comes back after this one.</summary>
+    public void ShowFirst(string text, Tone tone, double seconds = 6)
+    {
+        _next = Text == "" ? null : (Text, Tone, _seconds);
+        Show(text, tone, seconds);
+    }
+
+    public void Clear()
+    {
+        Text = "";
+        if (_next is not { } next) return;
+        _next = null;
+        Show(next.Text, next.Tone, next.Seconds);
+    }
 
     /// <summary>Gets the message to put on screen. Its time starts now, so one from before the menu appeared is not missed.</summary>
     public string Read()
     {
         var now = Time.unscaledTimeAsDouble;
         _until ??= now + _seconds;
-        if (now >= _until) Clear();
+        if (now < _until) return Text;
+        Clear();
+        if (Text != "") _until = now + _seconds;
         return Text;
     }
 

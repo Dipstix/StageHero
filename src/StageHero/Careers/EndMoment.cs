@@ -20,6 +20,9 @@ public sealed record EndMoment(bool Passed, string Title, string Detail, MomentS
     /// <summary>The player has just won against a boss. An encore is as big, but nobody lost it.</summary>
     public bool IsBossWin { get; init; }
 
+    /// <summary>The career has just been completed, for the first time on this difficulty.</summary>
+    public bool EndsCareer { get; init; }
+
     /// <summary>The crowd had asked for this song, and got what it wanted.</summary>
     public bool IsRequest => RequestPay > 0;
 

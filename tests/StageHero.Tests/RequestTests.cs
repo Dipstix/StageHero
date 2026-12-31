@@ -258,6 +258,18 @@ public sealed class RequestTests : IDisposable
         int ForSong(int stars) => Tips.ForSong(new(next.Slot.Song.Id, stars, next.Slot.Stage, SlotKind.Song), 7);
     }
 
+    /// <summary>The page has not shown it either.</summary>
+    [Fact]
+    public void Without_a_tip_jar_nobody_hears_about_requests_but_they_count()
+    {
+        var book = Open(new SavedRequests(0, "s1", 3, new[] { 0 }));
+        book.TakeNews();
+        book.CrowdPays = false;
+        Assert.False(book.SongEnded(Song("s1"), Level.Hard, End(3))!.IsRequest);
+        Assert.DoesNotContain("crowd", book.TakeNews()!.Text);
+        Assert.Equal(1, Open().RequestsPlayed);
+    }
+
     /// <summary>What was played while the shop was off is paid by the next count.</summary>
     [Fact]
     public void A_request_that_was_not_paid_yet_is_paid_later()

@@ -97,7 +97,8 @@ public sealed class CareerBook
         var stillToBeat = Bosses.Where(boss => !boss.IsBeaten).ToList();
         var isFirstPass = career.Stars(song) is null;
         var asked = career.Requests.Current;
-        var answer = career.Requests.Answer(song, end!.Value.Stars);
+        var answer = career.Requests.Answer(song, end!.Value.Stars); // counts also if nobody pays, so that it is paid later
+        if (!CrowdPays) answer = RequestAnswer.None;
         var pass = career.Pass(song, end.Value.Stars);
         if (isFirstPass) pass = pass with { Note = TakeNote(career, song) };
         Ask(career, song);
@@ -110,6 +111,9 @@ public sealed class CareerBook
         var moment = career.MomentAfter(song, passed: true, wasCleared);
         return answer == RequestAnswer.Played ? moment with { RequestPay = asked!.Pay } : moment;
     }
+
+    /// <summary>There is a tip jar. Without one the page does not show what the crowd asks for, so there is nothing to say about it.</summary>
+    public bool CrowdPays { get; set; } = true;
 
     /// <summary>How many requests the player has played, on all difficulties.</summary>
     public int RequestsPlayed => All.Sum(career => career.Requests.Played);

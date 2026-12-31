@@ -61,6 +61,17 @@ public sealed class ShopPageTests : IDisposable
         Assert.Equal((ShopStep.Asked, 500), (page.Take(), _book.Money));
     }
 
+    /// <summary>Or the second green would buy something that nobody asked about.</summary>
+    [Fact]
+    public void A_strum_bar_that_is_held_also_forgets_the_question()
+    {
+        var page = Page();
+        page.Take();
+        Assert.True(page.Press(MenuButton.Down, MenuPhase.Repeat));
+        Assert.NotEqual("garage", page.Item.Id);
+        Assert.False(page.IsAsking);
+    }
+
     /// <summary>There is nothing to go to with a strum.</summary>
     [Theory]
     [InlineData(MenuButton.Down)]

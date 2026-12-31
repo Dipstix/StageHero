@@ -40,40 +40,40 @@ public class CareerWordsTests
     public void A_stage_with_only_an_encore()
     {
         _career = Gh3Songs.Career(Level.Hard);
-        Says("4 songs until the encore", "4 songs to go", "Pass all 4 songs to open the encore.", "Pass 4 songs and the crowd calls you back.");
+        Says("4 songs to go", "4 songs to go", "Pass all 4 songs to open tier 2 and the encore.", "Pass 4 songs to open tier 2 and the encore.");
 
         Pass(4);
-        Says("Encore!", "Encore!", "The crowd wants an encore. It is at the end of this tier.", "The crowd is calling you back!");
-        Assert.Equal("Pass the encore to open tier 2.", CareerWords.Goal(_career, Slot(1, SlotKind.Encore)));
+        Says("Cleared", "Cleared", "The crowd wants an encore. It is at the end of this tier. Tier 2 is open too.", "The crowd is calling you back!");
+        Assert.Equal("The crowd wants an encore. Tier 2 is open too.", CareerWords.Goal(_career, Slot(1, SlotKind.Encore)));
 
         Pass(1, SlotKind.Encore);
         Says("Cleared", "Cleared", "Every song in this tier is passed. Play any of them again for more stars.", "Encore played. Some of them are still clapping.");
     }
 
     [Theory]
-    [InlineData(false, "Jon Protello beaten", "A fuller rock meter at the end gives more stars.", "Jon Protello is beaten. The encore is next.")]
-    [InlineData(true, "Jon Protello skipped", "You skipped Jon Protello. Come back any time!", "You skipped Jon Protello, but can still win this battle. The encore is next.")]
+    [InlineData(false, "Jon Protello beaten", "A fuller rock meter at the end gives more stars.", "The crowd wants an encore. It is at the end of this tier. Tier 3 is open too.")]
+    [InlineData(true, "Jon Protello skipped", "You skipped Jon Protello. Come back any time!", "You skipped Jon Protello, but can still win this battle.")]
     public void A_stage_with_a_guitar_battle_before_the_encore(bool skips, string status, string nextStep, string goal)
     {
         _career = Gh3Songs.Career(Level.Hard);
         Pass(4);
-        Pass(1, SlotKind.Encore);
         Says("4 songs until the boss", "4 songs to go", "Pass all 4 songs to face Jon Protello.", "Pass 4 songs to get your shot at the boss.", number: 2);
 
         Pass(4, number: 2);
         Says("Jon Protello is waiting", "Boss is waiting", "Jon Protello is waiting for you at the end of this tier.", "Stage Power phrases give attacks. Tilt to send them!", number: 2);
         var boss = Slot(2, SlotKind.Boss);
-        Assert.Equal("Knock out Jon Protello before time runs out. Then the crowd wants an encore.", CareerWords.Goal(_career, boss));
+        Assert.Equal("Knock out Jon Protello before time runs out. That opens tier 3 and the encore.", CareerWords.Goal(_career, boss));
 
-        Assert.False(CareerWords.OnlyEncoreIsLeft(_career, _career.Stages[1]));
+        Assert.False(_career.EncoreIsWaiting(_career.Stages[1]));
         if (skips) _career.Skip(boss);
         else Pass(1, SlotKind.Boss, number: 2);
         Assert.Equal(goal, CareerWords.Goal(_career, boss));
-        Assert.Equal("Encore!", CareerWords.Status(_career, _career.Stages[1]));
-        Assert.True(CareerWords.OnlyEncoreIsLeft(_career, _career.Stages[1]));
+        Assert.Equal(status, CareerWords.Status(_career, _career.Stages[1]));
+        Assert.Equal(("End of tier 2", "The encore", "One more song", "The crowd is calling you back!"), CareerWords.Ending(_career, _career.Stages[1]));
+        Assert.True(_career.EncoreIsWaiting(_career.Stages[1]) && _career.IsOpen(_career.Stages[2]));
 
         Pass(1, SlotKind.Encore, number: 2);
-        Assert.False(CareerWords.OnlyEncoreIsLeft(_career, _career.Stages[1]));
+        Assert.False(_career.EncoreIsWaiting(_career.Stages[1]));
         Assert.Equal(skips ? "You skipped Jon Protello, but can still win this battle." : "Every song in this tier is passed. Play any of them again for more stars.", CareerWords.Goal(_career, boss));
         Assert.Equal(status, CareerWords.Status(_career, _career.Stages[1]));
         Assert.Equal(nextStep, CareerWords.NextStep(_career, _career.Stages[1]));

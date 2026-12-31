@@ -366,7 +366,7 @@ public sealed class UpdateKeeperTests : IDisposable
     {
         Choose(Started("0.12.0"), UpdateChoice.Never);
         Assert.False(_isOn);
-        Assert.Contains(@"set Check = true in BepInEx\config\com.stagehero.mod.cfg", _notice.Text);
+        Assert.Contains("in Options, under Game", _notice.Text);
 
         _now = Noon.AddDays(5);
         var file = File.ReadAllText(FilePath);

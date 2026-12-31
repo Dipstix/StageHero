@@ -63,12 +63,14 @@ public sealed class StageMood
     /// <param name="streak">How many notes were hit without a miss.</param>
     /// <param name="scroll">How far the notes have come.</param>
     /// <param name="passed">In seconds, since last time.</param>
-    public void Update(bool isPowerOn, double beat, double beatsASecond, int streak, double scroll, double passed)
+    /// <param name="isLoading">The song has not started, so it says nothing about the computer if this takes long.</param>
+    public void Update(bool isPowerOn, double beat, double beatsASecond, int streak, double scroll, double passed, bool isLoading = false)
     {
-        _slowFor = passed > SlowFrame ? _slowFor + passed : Math.Max(0, _slowFor - passed);
+        passed = Math.Clamp(passed, 0, 0.1); // also when the song jumps back after a pause, or the computer was busy with something else once
+        if (isLoading) _slowFor = 0;
+        else _slowFor = passed > SlowFrame ? _slowFor + passed : Math.Max(0, _slowFor - passed);
         if (_decides && _slowFor > Patience) IsSimple = true;
 
-        passed = Math.Clamp(passed, 0, 0.1); // also when the song jumps back after a pause
         _clock.Update(isPowerOn, beat, beatsASecond, passed);
         Clock += _isCalm ? passed / 2 : passed;
         Scroll = scroll;

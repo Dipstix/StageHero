@@ -20,6 +20,7 @@ internal sealed class RivalPlayer
 
     private readonly LocalPlayer _player;
     private PlayerPanelContainer? _bar;
+    private double _looksFrom;
     private PlayerPanel? _seat;
     private bool _canSit = true;
     private bool _isOffTheBar;
@@ -73,10 +74,15 @@ internal sealed class RivalPlayer
         {
             if (_seat == null)
             {
-                var bar = UnityEngine.Object.FindAnyObjectByType<PlayerPanelContainer>(UnityEngine.FindObjectsInactive.Include);
-                if (bar == null || !bar.PlayerPanelsInitialized) return;
-                _bar = bar;
-                _seat = bar.GetPanel(Place);
+                if (_bar == null) // looking through everything there is takes a while
+                {
+                    if (UnityEngine.Time.unscaledTimeAsDouble < _looksFrom) return;
+                    _looksFrom = UnityEngine.Time.unscaledTimeAsDouble + 1;
+                    _bar = UnityEngine.Object.FindAnyObjectByType<PlayerPanelContainer>(UnityEngine.FindObjectsInactive.Include);
+                }
+
+                if (_bar == null || !_bar.PlayerPanelsInitialized) return;
+                _seat = _bar.GetPanel(Place);
             }
 
             if (_seat.Player is not { } there || there.Pointer != _player.Pointer) return;

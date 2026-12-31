@@ -325,6 +325,7 @@ internal sealed class SongPlayer
         if (gameplay.Paused)
         {
             _canSkipFrom = _shownFor + SkipDelay;
+            Stage?.Update(_shownFor); // holds a boss who is down where they are
             return;
         }
 

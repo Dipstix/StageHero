@@ -82,13 +82,16 @@ internal sealed class BossCamera
         camera.Lens = lens;
         camera.Priority = BeforeAllOthers;
         _camera = camera;
-        if (_lookedAround != own)
-        {
-            _lookedAround = own;
-            TryToClear(() => _view.LookAround(own));
-        }
-
+        LookAround(own);
         Follow(now);
+    }
+
+    /// <summary>Learns once what could be in the way. That takes a moment, so it is best while the song still loads.</summary>
+    public void LookAround(Transform own)
+    {
+        if (_lookedAround == own) return;
+        _lookedAround = own;
+        TryToClear(() => _view.LookAround(own));
     }
 
     public void Follow(double now)
@@ -149,7 +152,12 @@ internal sealed class BossCamera
 
     public void Hide()
     {
-        if (_camera != null) UnityEngine.Object.Destroy(_camera.gameObject);
+        if (_camera != null)
+        {
+            _camera.gameObject.SetActive(false); // destroyed only after this frame, and the boss may change their pose in it
+            UnityEngine.Object.Destroy(_camera.gameObject);
+        }
+
         _view.Restore();
         _camera = null;
     }

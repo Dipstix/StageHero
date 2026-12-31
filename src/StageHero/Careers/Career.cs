@@ -33,7 +33,7 @@ public sealed record CareerNews(string Text, Slot? Next = null, Tone Tone = Tone
 
 /// <summary>
 /// The career on one difficulty. Passing enough songs opens the stage's boss, beating the boss opens the next stage, and
-/// passing every song opens the stage's secret ones. In some campaigns a stage ends with an encore, which comes after the
+/// passing every song opens the stage's secret ones. In some campaigns a stage has an encore, which comes after the
 /// boss or takes its place, and then the encore opens the next stage. A stage can also have neither, and then enough songs do that.
 /// </summary>
 public sealed class Career
@@ -153,16 +153,20 @@ public sealed class Career
     /// <summary>A stage that the player has passed songs in stays open, whatever a game update does to the one before it.</summary>
     public bool IsOpen(Stage stage) => stage.Number == 1 || IsCleared(Stages[stage.Number - 2]) || _stars.Keys.Any(_layout[stage.Number - 1].Has);
 
-    /// <summary>The boss is beaten, or the encore is passed if there is one. If there is no such song, enough other songs will do.</summary>
+    /// <summary>The boss is out of the way. Without a boss, enough other songs will do. An encore is extra, except the one that ends a career.</summary>
     public bool IsCleared(Stage stage) => IsOpen(stage) &&
-        (_layout[stage.Number - 1].Last is { } last && _stars.ContainsKey(last) || HasNoEnd(stage) && SongsToGo(stage) == 0);
+        (HasBeatenBoss(stage) || stage.Slots.Any(slot => IsLast(slot) && IsDone(slot))
+            || _layout[stage.Number - 1].Last is { } last && _stars.ContainsKey(last) || HasNoEnd(stage) && SongsToGo(stage) == 0);
 
     /// <summary>Who the player has to beat next in this stage, or null if an encore comes next.</summary>
     public string? NextBoss(Stage stage) => HasEncore(stage) && Of(stage, SlotKind.Boss).All(IsDone) ? null : stage.BossName;
 
-    public bool HasEncore(Stage stage) => _layout[stage.Number - 1].Encore is not null;
+    public bool HasEncore(Stage stage) => stage.Slots.Any(slot => slot.Kind == SlotKind.Encore);
 
-    /// <summary>No song ends this stage, because the campaign has none for it or the game no longer has it. So enough other songs open the next one.</summary>
+    /// <summary>The player can play the encore, and has not passed it yet.</summary>
+    public bool EncoreIsWaiting(Stage stage) => Of(stage, SlotKind.Encore).Any(slot => !IsPassed(slot) && WhyLocked(slot) is null);
+
+    /// <summary>No single song ends this stage, because it has no boss or the game no longer has their song. So enough other songs open the next one.</summary>
     public bool HasNoEnd(Stage stage) => !stage.Slots.Any(IsLast);
 
     /// <summary>What the end of this stage leads to, such as "open stage 3".</summary>
@@ -199,7 +203,7 @@ public sealed class Career
         if (!IsOpen(stage))
         {
             var before = Stages[slot.Stage - 2];
-            var how = HasNoEnd(before) ? $"Pass {ToGo(before)} in {Campaign.Word} {before.Number}" : HasEncore(before) ? $"Pass the encore of {Campaign.Word} {before.Number}" : $"Beat {before.BossName}";
+            var how = HasNoEnd(before) ? $"Pass {ToGo(before)} in {Campaign.Word} {before.Number}" : $"Beat {before.BossName}";
             return $"{how} to {WhatOpens(before)}.";
         }
 
@@ -218,7 +222,7 @@ public sealed class Career
     {
         _skipped.Add(slot.Song.Id);
         var stage = Stages[slot.Stage - 1];
-        return new($"{stage.BossName} is skipped. {EncoreCall}", stage.Slots.FirstOrDefault(each => each.Kind == SlotKind.Encore), Tone.Plain);
+        return new($"{stage.BossName} is skipped. {WhatIsOpen(stage)}", Of(stage, SlotKind.Encore).Concat(Stages[stage.Number].Slots).FirstOrDefault(each => !IsDone(each) && WhyLocked(each) is null), Tone.Plain);
     }
 
     public CareerNews Pass(Song song, int stars)
@@ -236,15 +240,16 @@ public sealed class Career
         {
             return stage.Number == Stages.Count
                 ? new($"Career complete on {Level}! {(Level < Level.Expert ? $"Ready for {Level + 1}?" : "There is nothing harder. We looked.")}")
-                : new($"{(!IsLast(slot) ? "Passed!" : HasEncore(stage) ? "What an encore!" : $"You beat {stage.BossName}!")} {NextStageIsOpen(stage)}", opened.FirstOrDefault(each => each.Stage > stage.Number));
+                : new($"{(slot.Kind == SlotKind.Boss ? $"You beat {stage.BossName}!" : "Passed!")} {WhatIsOpen(stage)}", opened.FirstOrDefault(each => each.Kind == SlotKind.Encore || each.Stage > stage.Number));
         }
 
         return opened.FirstOrDefault() switch
         {
             _ when wasSkipped => new($"You beat {stage.BossName} after all!"),
             { Kind: SlotKind.Boss } boss => new($"Passed! {stage.BossName} is waiting for you.", boss),
-            { Kind: SlotKind.Encore } encore => new($"{(slot.Kind == SlotKind.Boss ? $"You beat {stage.BossName}!" : "Passed!")} {EncoreCall}", encore),
-            { Kind: SlotKind.Secret } secret => new($"All {Of(stage, SlotKind.Song).Count()} songs passed! The secret song is open: {secret.Song.Title}", IsCleared(stage) ? secret : Of(stage, SlotKind.Boss).First()),
+            { Kind: SlotKind.Encore } encore => new($"Passed! {EncoreCall}", encore),
+            { Kind: SlotKind.Secret } secret => new($"All {Of(stage, SlotKind.Song).Count()} songs passed! The secret song is open: {secret.Song.Title}", IsCleared(stage) ? secret : Of(stage, SlotKind.Boss).FirstOrDefault() ?? secret),
+            _ when slot.Kind == SlotKind.Encore && isFirstPass => new("What an encore!", Slots.FirstOrDefault(each => each.Stage > stage.Number && !IsDone(each) && WhyLocked(each) is null)),
             _ when SongsToGo(stage) > 0 => new($"Passed! {ToGo(stage)} {ToWhat(stage)}.", isFirstPass ? NextToPass(song) : null),
             _ => new("Passed!", isFirstPass ? NextToPass(song) : null),
         };
@@ -281,6 +286,7 @@ public sealed class Career
             var title = isBoss ? stage.Story.WinLine : "What an encore!";
             var isTheEnd = IsLast(slot) && stage.Number == Stages.Count;
             if (isBoss && stage.Story.Lines is { } lines && (wasCleared || !isTheEnd)) return new(true, title, BossLines.Quote(lines.Loses), isTheEnd ? MomentSize.Career : MomentSize.Boss); // the page says what has opened
+            if (wasCleared) return new(true, title, song.Title, MomentSize.Boss); // nothing opens a second time
             return IsLast(slot) ? Opening(title) : new(true, title, EncoreCall, MomentSize.Boss);
         }
 
@@ -290,19 +296,19 @@ public sealed class Career
             : NextBoss(stage) is { } boss ? $"{boss} is waiting for you" : EncoreCall);
 
         EndMoment Opening(string title) => stage.Number == Stages.Count
-            ? new(true, title, $"Career complete on {Level}", MomentSize.Career)
-            : new(true, title, NextStageIsOpen(stage), MomentSize.Boss);
+            ? new(true, title, $"Career complete on {Level}", MomentSize.Career) { EndsCareer = true }
+            : new(true, title, WhatIsOpen(stage), MomentSize.Boss);
     }
 
     public bool IsCleared(Song song) => IsCleared(Stages[Find(song).Stage - 1]);
 
-    private string NextStageIsOpen(Stage stage) => $"{Campaign.StageWord} {stage.Number + 1} is open: {Stages[stage.Number].Title}";
+    private string WhatIsOpen(Stage stage) => $"{Campaign.StageWord} {stage.Number + 1} is open{(EncoreIsWaiting(stage) ? ", and the crowd wants an encore!" : $": {Stages[stage.Number].Title}")}";
 
     /// <summary>What a stage's normal songs lead to.</summary>
     private string ToWhat(Stage stage) => HasNoEnd(stage) ? $"to {WhatOpens(stage)}" : NextBoss(stage) is { } boss ? $"to face {boss}" : "until the encore";
 
-    /// <summary>This song opens the next stage.</summary>
-    private bool IsLast(Slot slot) => _layout[slot.Stage - 1].Last == slot.Song.Id;
+    /// <summary>This song opens the next stage, or ends the career.</summary>
+    private bool IsLast(Slot slot) => slot.Kind == SlotKind.Boss || slot.Kind == SlotKind.Encore && slot.Stage == Stages.Count && !Of(Stages[^1], SlotKind.Boss).Any();
 
     public SavedCareer Save() => new(_layout, new Dictionary<string, int>(_stars), _skipped.Count == 0 ? null : _skipped.ToList(), Campaign.Scenes is null ? null : _told, Copy(_met), Copy(_notes), Requests.Save());
 

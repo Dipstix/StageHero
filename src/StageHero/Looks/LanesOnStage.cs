@@ -196,7 +196,7 @@ internal sealed class LanesOnStage
         if (_player == null || _player.Highway is not { } highway || highway == null) return; // the guitar is gone for a moment
         var (beat, speed) = BeatOf(gameplay);
         var (wasSimple, wasOn) = (_mood.IsSimple, _mood.Power > 0);
-        _mood.Update(highway.PowerActive, beat, speed, _player.EngineControl.GetStats().CurrentStreak, highway.VisualTime.ToSeconds() * highway.EffectiveTrackSpeed, Time.unscaledDeltaTime);
+        _mood.Update(highway.PowerActive, beat, speed, _player.EngineControl.GetStats().CurrentStreak, highway.VisualTime.ToSeconds() * highway.EffectiveTrackSpeed, Time.unscaledDeltaTime, isLoading: !gameplay._songStarted);
         show.Show();
         if (_mood.IsSimple && !wasSimple) Plugin.Logger.LogInfo("This computer is too slow for all of our effects, so they do less from now on.");
         if (_mood.Power > 0 && !wasOn && _powerIsEffect) Plugin.Logger.LogInfo($"Stage Power is on, at {speed:0.00} beats a second.");

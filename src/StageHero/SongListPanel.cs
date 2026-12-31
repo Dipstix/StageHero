@@ -357,8 +357,9 @@ internal sealed class SongListPanel
             _menu = new CampaignMenu(_allCareers.Count) { HasOwnSongs = YourSongs is not null };
             _player.SongEnded = (choice, end) => // the campaign cannot change during a song
             {
+                Careers.CrowdPays = _shop.TipJar is not null;
                 var moment = _shop.SongEnded(SongVerdict.For(Careers, choice.Song, choice.Level, end), Careers);
-                if (moment is { Passed: true, Size: MomentSize.Career }) _ended = (Careers, choice.Level);
+                if (moment is { EndsCareer: true }) _ended = (Careers, choice.Level);
                 return moment;
             };
             _player.BattleLost = choice => Careers.BattleLost(choice.Song, choice.Level);
@@ -366,7 +367,7 @@ internal sealed class SongListPanel
         }
 
         if (_player.Casting is not null) _characters.Refresh(); // the player may have unlocked someone since, or beaten a boss
-        if (problem is not null) _notice.Show(problem, Tone.Problem, 12);
+        if (problem is not null) _notice.ShowFirst(problem, Tone.Problem, 12); // the shop says some things only once
 
         if (!goOn)
         {

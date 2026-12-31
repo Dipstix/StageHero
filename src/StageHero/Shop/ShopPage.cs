@@ -69,7 +69,8 @@ public sealed class ShopPage
             case MenuButton.Right or MenuButton.Blue when isPress: Turn(1); break;
         }
 
-        if (isPress && button != MenuButton.Green) IsAsking = false; // whatever they want, it is not to buy this now
+        // Whatever they want, it is not to buy this now. A strum bar that is still held also goes on to another one.
+        if (isPress && button != MenuButton.Green || (_kind, Selected) != (before._kind, before.Selected)) IsAsking = false;
         return before != (_kind, Selected, IsAsking);
     }
 

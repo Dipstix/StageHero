@@ -722,7 +722,7 @@ public sealed class CareerBookTests : IDisposable
 
         var book = Open();
         foreach (var slot in stages.SelectMany(stage => stage.Slots).Where(slot => (slot.Stage, slot.Kind) != (7, SlotKind.Boss))) Play(book, Level.Hard, slot.Song.Id, 3);
-        Assert.Equal(new EndMoment(true, "They heard you", "Career complete on Hard", MomentSize.Career), book.SongEnded(stages[^1].Slots.Single(slot => slot.Kind == SlotKind.Boss).Song, Level.Hard, Passed));
+        Assert.Equal(new EndMoment(true, "They heard you", "Career complete on Hard", MomentSize.Career) { EndsCareer = true }, book.SongEnded(stages[^1].Slots.Single(slot => slot.Kind == SlotKind.Boss).Song, Level.Hard, Passed));
         Assert.Equal(new EndMoment(true, "They heard you", "\"In a thousand worlds, nobody ever clapped.\"", MomentSize.Career), book.SongEnded(stages[^1].Slots.Single(slot => slot.Kind == SlotKind.Boss).Song, Level.Hard, Passed)); // the career was complete before that
     }
 

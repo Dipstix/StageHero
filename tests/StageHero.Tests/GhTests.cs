@@ -205,6 +205,20 @@ public class OtherGhSetlistTests
         Assert.Equal(new[] { "Shout at the Devil" }, broken.Missing);
     }
 
+    /// <summary>There is nothing after it, so this one is not extra.</summary>
+    [Fact]
+    public void The_last_encore_of_the_second_game_ends_the_career()
+    {
+        var tiers = GhSetlists.Gh2.Find(SongsOf(GhSetlists.Gh2), out _)!;
+        var career = new Career(GhCareer.All[1].With(tiers), tiers.SelectMany(tier => tier.All).Select(id => new Song(id, id, "", 60, 1, 1, 1, 1)).ToList(), Level.Hard);
+        foreach (var slot in career.Slots.Where(slot => slot.Kind == SlotKind.Song).ToList()) career.Pass(slot.Song, 3);
+        Assert.Equal(7, career.Stages.Count(career.IsCleared));
+        Assert.Equal("Pass the encore to complete the career.", CareerWords.Goal(career, career.Slots.Last()));
+        Assert.StartsWith("Career complete on Hard!", career.Pass(career.Slots.Last().Song, 3).Text);
+        Assert.True(career.MomentAfter(career.Slots.Last().Song, passed: true).EndsCareer);
+        Assert.False(career.MomentAfter(career.Slots.Last().Song, passed: true, wasCleared: true).EndsCareer);
+    }
+
     /// <summary>Without an encore the songs of a tier open the next one themselves.</summary>
     [Fact]
     public void In_the_first_game_enough_songs_open_the_next_tier()
@@ -266,22 +280,22 @@ public sealed class Gh3CareerTests : IDisposable
     }
 
     [Fact]
-    public void Four_songs_open_the_encore_and_that_opens_the_next_tier()
+    public void Four_songs_open_the_next_tier_and_the_encore_which_is_extra()
     {
         var encore = Slot("gh3_1enc");
         Assert.True(_career.IsHidden(encore));
         Assert.Equal("Pass 4 songs in this tier to open the encore.", _career.WhyLocked(encore));
-        Assert.Equal("Pass the encore of tier 1 to open tier 2.", _career.WhyLocked(Slot("gh3_2.1")));
+        Assert.Equal("Pass 4 songs in tier 1 to open tier 2.", _career.WhyLocked(Slot("gh3_2.1")));
 
-        Assert.Equal(new CareerNews("Passed! 3 more songs until the encore.", Slot("gh3_1.2")), Pass("gh3_1.1"));
+        Assert.Equal(new CareerNews("Passed! 3 more songs to open tier 2.", Slot("gh3_1.2")), Pass("gh3_1.1"));
         Pass("gh3_1.2");
         Pass("gh3_1.3");
-        Assert.Equal(new CareerNews("Passed! The crowd wants an encore!", encore), Pass("gh3_1.4"));
+        Assert.Equal(new CareerNews("Passed! Tier 2 is open, and the crowd wants an encore!", encore), Pass("gh3_1.4"));
         Assert.Null(_career.NextBoss(_career.Stages[0]));
         Assert.False(_career.IsHidden(encore));
-        Assert.False(_career.IsOpen(_career.Stages[1]));
+        Assert.True(_career.IsOpen(_career.Stages[1]));
 
-        Assert.Equal(new CareerNews("What an encore! Tier 2 is open: Your First Real Gig", Slot("gh3_2.1")), Pass("gh3_1enc"));
+        Assert.Equal(new CareerNews("What an encore!", Slot("gh3_2.1")), Pass("gh3_1enc"));
         Assert.True(_career.IsCleared(_career.Stages[0]));
     }
 
@@ -297,22 +311,22 @@ public sealed class Gh3CareerTests : IDisposable
         Assert.Equal("Beat Jon Protello to open the encore.", _career.WhyLocked(Slot("gh3_2enc")));
         Assert.Equal("Jon Protello", _career.NextBoss(_career.Stages[1]));
 
-        Assert.Equal(new CareerNews("You beat Jon Protello! The crowd wants an encore!", Slot("gh3_2enc")), Pass("morello"));
-        Assert.False(_career.IsCleared(_career.Stages[1]));
+        Assert.Equal(new CareerNews("You beat Jon Protello! Tier 3 is open, and the crowd wants an encore!", Slot("gh3_2enc")), Pass("morello"));
+        Assert.True(_career.IsCleared(_career.Stages[1]) && _career.IsOpen(_career.Stages[2]));
         Assert.Null(_career.NextBoss(_career.Stages[1]));
 
-        Pass("gh3_2enc");
-        Assert.True(_career.IsOpen(_career.Stages[2]));
+        Assert.Equal(new CareerNews("What an encore!", Slot("gh3_3.1")), Pass("gh3_2enc"));
     }
 
     [Fact]
     public void The_stage_says_what_each_song_led_to()
     {
         Assert.Equal(new EndMoment(false, "Song failed", "The crowd has tuned out"), Moment("gh3_1.1", passed: false));
-        Assert.Equal(new EndMoment(true, "You rock!", "3 more songs until the encore"), Moment("gh3_1.1"));
+        Assert.Equal(new EndMoment(true, "You rock!", "3 more songs to open tier 2"), Moment("gh3_1.1"));
         PassTier(1, encore: false);
-        Assert.Equal(new EndMoment(true, "You rock!", "The crowd wants an encore!"), Moment("gh3_1.4"));
-        Assert.Equal(new EndMoment(true, "What an encore!", "Tier 2 is open: Your First Real Gig", MomentSize.Boss), Moment("gh3_1enc"));
+        Assert.Equal(new EndMoment(true, "You rock!", "Tier 2 is open, and the crowd wants an encore!", MomentSize.Boss), Moment("gh3_1.4"));
+        var encore = Slot("gh3_1enc").Song;
+        Assert.Equal(new EndMoment(true, "What an encore!", encore.Title, MomentSize.Boss), _career.MomentAfter(encore, passed: true, wasCleared: true));
 
         PassTier(2, encore: false);
         Assert.Equal(new EndMoment(false, "Song failed", "Jon Protello wins this time"), Moment("morello", passed: false));
@@ -328,7 +342,6 @@ public sealed class Gh3CareerTests : IDisposable
         var news = new List<string>();
         while (career.Slots.FirstOrDefault(slot => career.WhyLocked(slot) is null && career.Stars(slot.Song) is null) is { } next)
         {
-            Assert.All(career.Stages.SkipWhile(career.IsCleared).Skip(1), stage => Assert.False(career.IsOpen(stage)));
             news.Add(career.Pass(next.Song, 3).Text);
         }
 
@@ -412,9 +425,9 @@ public sealed class Gh3CareerTests : IDisposable
         Assert.True(picker.TrySkip());
 
         var (career, tier) = (picker.Career, picker.Career.Stages[1]);
-        Assert.Equal(new CareerNews("Jon Protello is skipped. The crowd wants an encore!", career.Slots.First(slot => slot.Song.Id == "gh3_2enc"), Tone.Plain), book.TakeNews());
+        Assert.Equal(new CareerNews("Jon Protello is skipped. Tier 3 is open, and the crowd wants an encore!", career.Slots.First(slot => slot.Song.Id == "gh3_2enc"), Tone.Plain), book.TakeNews());
         Assert.True(career.IsSkipped(boss) && career.IsSkipped(tier));
-        Assert.Equal(4, career.Passed(tier)); // it opens the encore, but is not a pass
+        Assert.Equal(4, career.Passed(tier)); // it opens what comes next, but is not a pass
         Assert.Null(career.WhyLocked(tier.Slots[^1]));
         Assert.False(picker.CanSkip);
         Assert.True(new Career(Gh3Songs.Campaign, Gh3Songs.Songs, Level.Hard, File().Load(out _)[Level.Hard]).IsSkipped(tier)); // also after a restart

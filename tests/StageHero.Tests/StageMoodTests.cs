@@ -115,7 +115,9 @@ public class StageMoodTests
     public void A_slow_computer_gets_simple_effects_for_good_and_one_long_wait_does_not_count()
     {
         var mood = new StageMood(pulses: true);
-        for (var i = 0; i < 600; i++) mood.Update(false, 0, 2, 0, 0, i == 300 ? 2.5 : Frame);
+        for (var i = 0; i < 600; i++) mood.Update(false, 0, 2, 0, 0, i == 300 ? 10 : Frame);
+        Assert.False(mood.IsSimple);
+        for (var i = 0; i < 200; i++) mood.Update(false, 0, 2, 0, 0, 0.2, isLoading: true);
         Assert.False(mood.IsSimple);
         for (var i = 0; i < 200; i++) mood.Update(false, 0, 2, 0, 0, 1 / 30.0);
         Assert.True(mood.IsSimple);
