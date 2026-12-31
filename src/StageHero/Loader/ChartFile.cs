@@ -13,6 +13,8 @@ public static class ChartFile
     private const int Tapped = 6;
     private const int Open = 7;
     private const int PowerPhrase = 2;
+    private const int SecondKick = 32;
+    private const int FirstCymbal = 66;
 
     // Beyond this a number must be damaged, and it still fits when it is multiplied with a tempo.
     private const long LastTick = 100_000_000;
@@ -33,10 +35,26 @@ public static class ChartFile
         if (signatures.Count == 0 || signatures[0].Tick > 0) signatures.Insert(0, (0, 4, 2));
 
         var closeTicks = SongNotes.CloseTicks(ini, (int)resolution);
+        var events = Moments(parts, "Events").Where(line => line.Code == "E").Select(line => (line.Tick, line.Text)).ToList();
         return new(
-            (int)resolution, tempos, signatures,
-            Moments(parts, "Events").Where(line => line.Code == "E").Select(line => (line.Tick, line.Text)).ToList(), Array.Empty<(long, bool)>(),
-            Part(parts, "Single", closeTicks), Part(parts, "DoubleBass", closeTicks), Part(parts, "DoubleRhythm", closeTicks), Delay(Number(parts, "Offset") ?? 0));
+            (int)resolution, tempos, signatures, events, Array.Empty<(long, bool)>(),
+            Part(parts, "Single", closeTicks), Part(parts, "DoubleBass", closeTicks), Part(parts, "DoubleRhythm", closeTicks), Delay(Number(parts, "Offset") ?? 0)) { Drums = Drums(parts), Words = SongNotes.WordsIn(events) };
+    }
+
+    /// <summary>The drums on expert. A yellow, blue or green note is a tom if the file marks others as cymbals and not this one.</summary>
+    private static List<(long, int)> Drums(Dictionary<string, List<string>> parts)
+    {
+        var lines = Moments(parts, "ExpertDrums").Where(line => line.Code == "N" && line.First is not null).ToList();
+        var marksCymbals = lines.Any(line => line.First is >= FirstCymbal and < FirstCymbal + 3);
+        return lines.GroupBy(line => line.Tick).Select(chord => (chord.Key, chord.Aggregate(0, (all, line) => all | LaneOf(line.First!.Value, chord)))).Where(chord => chord.Item2 != 0).ToList();
+
+        int LaneOf(long lane, IEnumerable<Moment> chord) => lane switch
+        {
+            0 or SecondKick => DrumHit.Kick,
+            1 => DrumHit.Snare,
+            2 or 3 or 4 => (marksCymbals && !chord.Any(line => line.First == FirstCymbal + lane - 2) ? DrumHit.HighTom : DrumHit.HiHat) << (int)lane - 2,
+            _ => 0,
+        };
     }
 
     /// <summary>The file has seconds. More than a minute is no delay.</summary>

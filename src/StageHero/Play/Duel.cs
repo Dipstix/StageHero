@@ -54,6 +54,9 @@ public sealed record Strike(Attack Attack, double Sent, double Start, double End
     /// <summary>When it hit, which is again if the same attack comes on top of it.</summary>
     public double HitAt { get; init; } = Sent + Duel.BoltSeconds;
 
+    /// <summary>From when on the notes are other ones, if it changes them. The boss can be confused before that.</summary>
+    public double NotesFrom { get; init; } = Start;
+
     public bool IsOn(double time) => time >= Start && time < End;
 }
 
@@ -112,17 +115,17 @@ public sealed class Duellist
     internal void Hit(Strike strike)
     {
         HitAt = strike.HitAt;
-        var from = strike.Start;
+        var (from, seconds) = (strike.NotesFrom, strike.End - strike.NotesFrom);
         var same = _strikes.FindIndex(each => each.Attack == strike.Attack && each.Lane == strike.Lane);
         if (same < 0) _strikes.Add(strike);
         else
         {
             var old = _strikes[same];
             from = Math.Max(from, old.End);
-            _strikes[same] = old with { HitAt = strike.HitAt, End = double.IsInfinity(old.End) ? old.End : from + strike.End - strike.Start, Left = old.Left + strike.Left };
+            _strikes[same] = old with { HitAt = strike.HitAt, End = double.IsInfinity(old.End) ? old.End : from + seconds, Left = old.Left + strike.Left };
         }
 
-        if (strike.Attack is Attack.DoubleNotes or Attack.DifficultyUp) NoteChanges.Enqueue(new(strike.Attack, from, from + strike.End - strike.Start));
+        if (strike.Attack is Attack.DoubleNotes or Attack.DifficultyUp) NoteChanges.Enqueue(new(strike.Attack, from, from + seconds));
     }
 
     internal void Repair(Attack attack, int lane, int times, double time)
@@ -166,6 +169,8 @@ public sealed class Duel
     private const double DrainPace = 0.1;
     private const double BackTo = 0.35; // just out of the red
     private const double LongestRewind = 3; // after a pause the game goes back 2.5 seconds
+    private const double SecondsUntilSeen = 0.6; // so that nothing changes about a note that is just being played
+    private const double MoreSlips = 1.2; // than the original's, so that an attack does more to the boss
 
     private static readonly ByLevel PlayerGain = new(0.0145, 0.01, 0.00875, 0.0075);
     private static readonly ByLevel PlayerLoss = new(0.02, 0.01, 0.01335, 0.0187);
@@ -181,7 +186,7 @@ public sealed class Duel
     private DuelMoment? _last;
     private readonly List<int> _taps = new();
     private int _pushes;
-    private bool _wantsToFire;
+    private readonly PowerRequest _request = new();
     private double _bossFiresAt = double.PositiveInfinity;
     private double _bossTapsAt;
     private double _bossPushesAt;
@@ -256,14 +261,19 @@ public sealed class Duel
         }
 
         // What the player does during the way back below counts once the song is where it was.
-        _wantsToFire |= now.Fires;
+        if (now.Fires) _request.Ask(Math.Max(now.Time, last.Time));
         _taps.AddRange(now.Taps);
         _pushes += now.Pushes;
 
         // After a pause nothing happens until the song is back where it was. What is counted then was counted before.
         if (now.Time < last.Time)
         {
-            if (last.Time - now.Time > LongestRewind) _last = now;
+            if (last.Time - now.Time > LongestRewind)
+            {
+                _last = now;
+                _request.Forget();
+            }
+
             return;
         }
 
@@ -283,8 +293,7 @@ public sealed class Duel
         Player.Forget(now.Time);
         Rival.Forget(now.Time);
 
-        if (_wantsToFire && !isDraining) Fire(Player, Rival, now);
-        _wantsToFire = false;
+        if (_request.Take(now.Time, canSend: Player.Held.Count > 0 && !isDraining)) Fire(Player, Rival, now);
         while (!isDraining && Stand is null && now.Time >= _calmUntil && (Rival.Held.Count > 1 || (Rival.Held.Count == 1 && now.Time >= _bossFiresAt))) Fire(Rival, Player, now);
 
         if (_warning is null && !isDraining && RemainingAt(now.Time) <= LastCall)
@@ -316,8 +325,8 @@ public sealed class Duel
             {
                 Attack.WhammyBar => 1,
                 Attack.BrokenString when (lanes & 1 << strike.Lane) != 0 => 1,
-                Attack.BrokenString => strike.Left >= 3 ? _boss.SlipsOnBrokenString[_level] : 0,
-                _ => _boss.Slips[_level],
+                Attack.BrokenString => strike.Left >= 3 ? _boss.SlipsOnBrokenString[_level] * MoreSlips : 0,
+                _ => _boss.Slips[_level] * MoreSlips,
             };
             for (var i = 0; i < frets; i++) if (_random.NextDouble() < chance) return true; // any fret can go wrong, and chords have more of them
         }
@@ -409,13 +418,17 @@ public sealed class Duel
         if (from.Next() is not { } attack) return;
         var byPlayer = from == Player;
 
-        // New notes come in at the far end, and the ones that can be seen already stay as they are.
-        var start = now.Time + (attack is Attack.DoubleNotes or Attack.DifficultyUp ? Math.Max(BoltSeconds, now.Lead) : BoltSeconds);
+        // For the player new notes come in at the far end, and the ones that can be seen already stay as they are. The boss does not
+        // have to read them, so there it is a moment after the bolt. Only the notes of another difficulty cannot come sooner.
+        var changesNotes = attack is Attack.DoubleNotes or Attack.DifficultyUp;
+        var newNotes = now.Time + (byPlayer && attack == Attack.DoubleNotes ? SecondsUntilSeen : Math.Max(BoltSeconds, now.Lead));
+        var start = !changesNotes ? now.Time + BoltSeconds : byPlayer ? Math.Min(newNotes, now.Time + SecondsUntilSeen) : newNotes;
         at.Hit(attack switch
         {
             Attack.BrokenString => new Strike(attack, now.Time, start, double.PositiveInfinity, LaneToBreak(at), (int)(byPlayer ? BossTaps : PlayerTaps)[_level]),
             Attack.WhammyBar => new Strike(attack, now.Time, start, double.PositiveInfinity, Left: (int)(byPlayer ? BossPushes : PlayerPushes)[_level]),
             Attack.AmpOverload => new Strike(attack, now.Time, start, start + 7.5),
+            Attack.DoubleNotes or Attack.DifficultyUp => new Strike(attack, now.Time, start, newNotes + 5) { NotesFrom = newNotes },
             _ => new Strike(attack, now.Time, start, start + 5),
         });
         if (at == Rival && attack == Attack.BrokenString) _bossTapsAt = Math.Max(_bossTapsAt, start);

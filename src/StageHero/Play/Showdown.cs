@@ -43,8 +43,8 @@ public sealed class Showdown
     private const double LongestToCount = 1; // from when the boss gets a note wrong until the game counts it
     private const double Lead = 0.03; // over the middle, so that one note does not change who is said to lead
     private const double SecondsBetweenLeads = 8;
-    private const double SecondsBetweenWeapons = 0.25; // so that tilting and pressing the button at once is one
-    private const double SlipsWhenFlipped = 0.6;
+    private const double SlipsWhenFlipped = 0.7;
+    private const double SlipsOnOtherStrings = 0.2; // while one is broken
     private const double MostTiredSlips = 0.75; // so that they still play
     private const int MostLosses = 6;
     private const double FocusWhenBehind = 0.5; // fewer mistakes when the player has the whole crowd, so that it stays exciting
@@ -103,7 +103,7 @@ public sealed class Showdown
     private bool _hasFoughtBack;
     private bool _hasLoaded;
     private Call? _howToSend;
-    private bool _fires;
+    private readonly PowerRequest _request = new();
     private double _sentAt = double.NegativeInfinity;
     private bool _mayStand = true;
 
@@ -172,10 +172,15 @@ public sealed class Showdown
         // After a pause nothing happens until the song is back where it was. What is counted then was counted before.
         _taps.AddRange(now.Taps);
         _pushes += now.Pushes;
-        _fires |= now.Fires;
+        if (now.Fires) _request.Ask(Math.Max(now.Time, last.Time));
         if (now.Time < last.Time)
         {
-            if (last.Time - now.Time > LongestRewind) _last = now;
+            if (last.Time - now.Time > LongestRewind)
+            {
+                _last = now;
+                _request.Forget();
+            }
+
             return;
         }
 
@@ -184,8 +189,7 @@ public sealed class Showdown
         Rival.Forget(now.Time);
         // Half, but never nothing.
         if (now.Turn is { PowerLoss: > 0 } taken && !now.PowerIsOn) for (var left = (int)Math.Ceiling(Player.Held.Count * taken.PowerLoss); left > 0; left--) Player.Next();
-        if (_fires) Send(now.Time);
-        _fires = false;
+        if (_request.Take(now.Time, canSend: Player.Held.Count > 0)) Send(now.Time);
         Rattle(now);
         var (forBoss, forPlayer) = (now.Turn?.CrowdPerHit ?? 1, now.Turn?.CrowdPerSlip ?? 1);
         if (now.PowerIsOn) forBoss = Math.Max(1, forBoss); // Stage Power is there to help
@@ -238,6 +242,7 @@ public sealed class Showdown
         {
             Attack.WhammyBar => 1,
             Attack.BrokenString when (lanes & 1 << strike.Lane) != 0 => 1,
+            Attack.BrokenString => SlipsOnOtherStrings,
             Attack.LeftyFlip => SlipsWhenFlipped,
             _ => 0,
         });
@@ -363,7 +368,7 @@ public sealed class Showdown
         if (IsRattled)
         {
             Rival.Hit(new Strike(Attack.AmpOverload, now.Time, now.Time + Duel.BoltSeconds, double.PositiveInfinity, Left: 1));
-            if (now.Time - _sentAt > SecondsBetweenWeapons) LastShot = new Shot(Attack.AmpOverload, ByPlayer: true, now.Time);
+            if (now.Time - _sentAt > PowerRequest.SecondsBetween) LastShot = new Shot(Attack.AmpOverload, ByPlayer: true, now.Time);
         }
         else Rival.Repair(Attack.AmpOverload, 0, 1, Math.Max(now.Time, Rival.HitAt));
     }
@@ -371,7 +376,7 @@ public sealed class Showdown
     /// <summary>One for each time the player asks, and the newest goes first.</summary>
     private void Send(double time)
     {
-        if (time - _sentAt < SecondsBetweenWeapons || Player.Next() is not { } attack) return;
+        if (Player.Next() is not { } attack) return;
         _sentAt = time;
         Sent++;
         if (Call == _howToSend) Call = null; // they have found out

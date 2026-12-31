@@ -11,6 +11,11 @@ public static class SongMidi
     private const int PowerKey = 116;
     private const int BarKey = 12;
     private const int BeatKey = 13;
+    private const int SecondKickKey = 95;
+    private const int FirstDrumKey = 96;
+    private const int FirstTomKey = 110;
+    private const int LowestVoice = 36;
+    private const int HighestVoice = 84;
 
     public static SongNotes Read(byte[] midi, SongIni ini)
     {
@@ -19,7 +24,26 @@ public static class SongMidi
             file.Resolution, file.Tempos.ToList(), file.Signatures.ToList(),
             file.Tracks.Where(track => Is(track, "EVENTS")).SelectMany(track => track.Texts).ToList(),
             file.Tracks.Where(track => Is(track, "BEAT")).SelectMany(track => track.Keys).Where(key => key.Key is BarKey or BeatKey).Select(key => (key.Start, key.Key == BarKey)).ToList(),
-            Part(file, ini, "PART GUITAR", "T1 GEMS"), Part(file, ini, "PART BASS"), Part(file, ini, "PART RHYTHM"));
+            Part(file, ini, "PART GUITAR", "T1 GEMS"), Part(file, ini, "PART BASS"), Part(file, ini, "PART RHYTHM")) { Drums = DrumsIn(file), Words = WordsIn(file) };
+    }
+
+    /// <summary>The drums on expert. A yellow, blue or green note is a cymbal, unless the file marks it as a tom.</summary>
+    private static List<(long Tick, int Lanes)> DrumsIn(MidiFile file)
+    {
+        if (file.Tracks.FirstOrDefault(track => Is(track, "PART DRUMS")) is not { } track) return new();
+        var toms = Enumerable.Range(0, 3).Select(color => new Marks(Ranges(track, FirstTomKey + color))).ToList();
+        return track.Keys.Where(key => key.Key is >= SecondKickKey and < FirstDrumKey + LanesPerLevel).GroupBy(key => key.Start).OrderBy(chord => chord.Key)
+            .Select(chord => (chord.Key, chord.Select(key => LaneOf(key.Key - FirstDrumKey, chord.Key)).Aggregate(0, (all, lane) => all | lane))).ToList();
+
+        int LaneOf(int lane, long tick) => lane <= 0 ? DrumHit.Kick : lane == 1 ? DrumHit.Snare : (toms[lane - 2].Has(tick) ? DrumHit.HighTom : DrumHit.HiHat) << lane - 2;
+    }
+
+    /// <summary>Every word or syllable that is sung. A plus only holds the one before it.</summary>
+    private static List<(long Start, long End)> WordsIn(MidiFile file)
+    {
+        if (file.Tracks.FirstOrDefault(track => Is(track, "PART VOCALS")) is not { } track) return SongNotes.WordsIn(file.Tracks.Where(each => Is(each, "EVENTS")).SelectMany(each => each.Texts));
+        var ends = track.Keys.Where(key => key.Key is >= LowestVoice and <= HighestVoice).GroupBy(key => key.Start).ToDictionary(key => key.Key, key => key.Max(each => each.End));
+        return track.Texts.Where(text => text.Text.Trim() is { Length: > 0 } word && word[0] is not ('[' or '+')).Select(text => (text.Tick, ends.GetValueOrDefault(text.Tick, text.Tick))).OrderBy(word => word.Tick).ToList();
     }
 
     private static bool Is(MidiTrack track, string name) => track.Name.Trim().Equals(name, StringComparison.OrdinalIgnoreCase);

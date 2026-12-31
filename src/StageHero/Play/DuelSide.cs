@@ -1,9 +1,9 @@
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 using RebirthClient.Common.Visuals.Highway;
 using RebirthClient.Gameplay.Controllers;
 using RebirthCommon.Engine;
 using RebirthCommon.Engine.Guitar;
+using RebirthCommon.Lists;
 using RebirthCommon.Parsing.Guitar;
 using StageHero.Guitar;
 using StageHero.Songs;
@@ -18,8 +18,6 @@ internal sealed class DuelSide
     private const float ShakeSeconds = 0.05f;
     private const float Push = 0.45f;
     private const float PushSeconds = 0.1f;
-    private const int DrawnNoteSize = 16; // its time, its number, its lane, two more bytes and what has happened to it
-    private const int StateAt = 15;
 
     private readonly bool _isLefty;
     private readonly EngineConfig _config;
@@ -226,7 +224,14 @@ internal sealed class DuelSide
     public void Suffer(double time)
     {
         _time = time;
-        while (State.NoteChanges.TryDequeue(out var change)) _notes.Change(change);
+        while (State.NoteChanges.TryDequeue(out var change))
+        {
+            var list = _notes.Renderer.ActiveNotes;
+            var drawn = Drawn(list);
+            _notes.Change(change, drawn.Next);
+            if (change.Attack == Attack.DoubleNotes) list._Count_k__BackingField = drawn.Follow(Notes, Notes.FirstFrom(change.From));
+        }
+
 
         var flip = State.Suffers(Attack.LeftyFlip, time);
         if (flip != _isFlipped) Highway.SetLeftyFlip(flip != _isLefty);
@@ -279,11 +284,11 @@ internal sealed class DuelSide
             return;
         }
 
-        foreach (var note in DrawnNotes(renderer))
+        foreach (var note in Drawn(renderer.ActiveNotes).All)
         {
-            if (Marshal.ReadByte(note, StateAt) != (byte)RenderNoteState.Idle || !_flicker.Hides(Marshal.ReadInt32(note, sizeof(long)), _time)) continue;
-            Marshal.WriteByte(note, StateAt, (byte)RenderNoteState.Hit);
-            _hidden.Add(Marshal.ReadInt32(note, sizeof(long)));
+            if (DrawnNotes.StateOf(note) != (byte)RenderNoteState.Idle || !_flicker.Hides(DrawnNotes.NumberOf(note), _time)) continue;
+            DrawnNotes.SetState(note, (byte)RenderNoteState.Hit);
+            _hidden.Add(DrawnNotes.NumberOf(note));
         }
     }
 
@@ -291,16 +296,15 @@ internal sealed class DuelSide
     public void ShowNotes(NoteRenderer renderer)
     {
         if (_hidden.Count == 0 || renderer.Pointer != _notes.Renderer.Pointer) return;
-        foreach (var note in DrawnNotes(renderer)) if (_hidden.Contains(Marshal.ReadInt32(note, sizeof(long)))) Marshal.WriteByte(note, StateAt, (byte)RenderNoteState.Idle);
+        foreach (var note in Drawn(renderer.ActiveNotes).All) if (_hidden.Contains(DrawnNotes.NumberOf(note))) DrawnNotes.SetState(note, (byte)RenderNoteState.Idle);
         _hidden.Clear();
     }
 
-    private static IEnumerable<IntPtr> DrawnNotes(NoteRenderer renderer)
+    private static DrawnNotes Drawn(ManagedList<RenderNote> list)
     {
-        if (Unsafe.SizeOf<RenderNote>() != DrawnNoteSize) throw new InvalidOperationException("The way the game draws notes has changed.");
-        var list = renderer.ActiveNotes;
-        var first = IntPtr.Add(list._buffer.Pointer, 4 * IntPtr.Size); // what is in an array comes after its head
-        return Enumerable.Range(0, list.Count).Select(i => IntPtr.Add(first, i * DrawnNoteSize));
+        if (Unsafe.SizeOf<RenderNote>() != DrawnNotes.Size) throw new InvalidOperationException("The way the game draws notes has changed.");
+        var buffer = list._buffer;
+        return new DrawnNotes(IntPtr.Add(buffer.Pointer, 4 * IntPtr.Size), list.Count, buffer.Length); // what is in an array comes after its head
     }
 
     private static GuitarLaneMask Fret(int lane) => (GuitarLaneMask)((int)GuitarLaneMask.Green << lane);

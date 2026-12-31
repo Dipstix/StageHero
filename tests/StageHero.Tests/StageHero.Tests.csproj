@@ -9,7 +9,7 @@
   <ItemGroup>
     <Compile Include="..\..\src\StageHero\Guitar\*.cs" Exclude="..\..\src\StageHero\Guitar\GuitarReader.cs" LinkBase="Guitar" />
     <Compile Include="..\..\src\StageHero\Songs\*.cs" Exclude="..\..\src\StageHero\Songs\SongReader.cs;..\..\src\StageHero\Songs\SongLibrary.cs;..\..\src\StageHero\Songs\SongExport.cs;..\..\src\StageHero\Songs\GhReader.cs" LinkBase="Songs" />
-    <Compile Include="..\..\src\StageHero\Loader\MidiFile.cs;..\..\src\StageHero\Loader\ChartFile.cs;..\..\src\StageHero\Loader\Song*.cs;..\..\src\StageHero\Loader\Staging.cs" Exclude="..\..\src\StageHero\Loader\SongSound.cs" LinkBase="Loader" />
+    <Compile Include="..\..\src\StageHero\Loader\MidiFile.cs;..\..\src\StageHero\Loader\ChartFile.cs;..\..\src\StageHero\Loader\Song*.cs;..\..\src\StageHero\Loader\Staging.cs;..\..\src\StageHero\Loader\Band.cs" Exclude="..\..\src\StageHero\Loader\SongSound.cs" LinkBase="Loader" />
     <Compile Include="..\..\src\StageHero\Audio\Synth.cs;..\..\src\StageHero\Audio\StoryEffect.cs;..\..\src\StageHero\Audio\MomentSynth.cs;..\..\src\StageHero\Audio\Tape.cs;..\..\src\StageHero\Audio\WavFile.cs" LinkBase="Audio" />
     <Compile Include="..\..\src\StageHero\Backdrops\*.cs" Exclude="..\..\src\StageHero\Backdrops\Backdrop.cs" LinkBase="Backdrops" />
     <EmbeddedResource Include="..\..\src\StageHero\Audio\Story\*.ogg" LogicalName="StageHero.Story.%(Filename)%(Extension)" />

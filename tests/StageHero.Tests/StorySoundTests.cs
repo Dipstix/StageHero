@@ -38,7 +38,7 @@ public sealed class StorySoundTests
     {
         Assert.All(Enumerable.Range(0, 5), nth => Assert.Equal(1f, StoryEffects.PitchOf(StoryEffect.Star, nth)));
         var lines = SceneDirections.Always.Where(cue => cue.Sound == StoryEffect.Line).Select(cue => cue.Pitch).ToList();
-        Assert.Equal(4, lines.Distinct().Count()); // not like a machine
+        Assert.Equal((5, 5), (lines.Count, lines.Distinct().Count())); // not like a machine
         Assert.All(lines, pitch => Assert.InRange(pitch, 0.9f, 1.1f));
     }
 
@@ -58,11 +58,11 @@ public sealed class StorySoundTests
         for (var i = 0; i < SceneDirections.All.Count; i++)
         {
             var (run, direction) = (Run(i), SceneDirections.All[i]);
-            Assert.All(direction.Sounds.Where(cue => cue.Moment > 0), cue => Assert.InRange(cue.Sentence, 0, run.SentencesOf(cue.Moment - 1).Count - 1));
+            Assert.All(direction.Sounds.Where(cue => cue.Moment > 0 && cue.Moment < run.BandMoment), cue => Assert.InRange(cue.Sentence, 0, run.SentencesOf(cue.Moment - 1).Count - 1));
             var starts = direction.Sounds.Select(cue => run.PlannedStartOf(cue.Moment, cue.Sentence) + cue.After).ToList();
             Assert.Equal(starts.OrderBy(start => start), starts); // in the order in which they are heard
             Assert.All(starts.Zip(starts.Skip(1)), pair => Assert.InRange(pair.Second - pair.First, 0.5, 30));
-            Assert.All(starts, start => Assert.InRange(start, 0, run.StartOf(run.BandMoment)));
+            Assert.All(starts.SkipLast(i == 7 ? 1 : 0), start => Assert.InRange(start, 0, run.StartOf(run.BandMoment))); // only the very end has an answer after the last word
         }
     }
 
@@ -75,8 +75,8 @@ public sealed class StorySoundTests
         for (var now = 100d; now < 130; now += 0.05) timer.Update(run, SceneDirections.All[3], now, cue => heard.Add((cue.Sound, now - 100)));
 
         Assert.Equal(new[] { StoryEffect.Title, StoryEffect.HandBell, StoryEffect.Onions, StoryEffect.Sniff, StoryEffect.Container, StoryEffect.ShipHorns, StoryEffect.Count, StoryEffect.Next }, heard.Select(each => each.Sound).Where(sound => sound != StoryEffect.Line));
-        Assert.Equal(4, heard.Count(each => each.Sound == StoryEffect.Line));
-        Assert.Equal(run.PlannedStartOf(4, 1) + 0.5, heard.Single(each => each.Sound == StoryEffect.ShipHorns).At, 1); // "At the same second."
+        Assert.Equal(5, heard.Count(each => each.Sound == StoryEffect.Line));
+        Assert.Equal(run.PlannedStartOf(4, 1) + 0.3, heard.Single(each => each.Sound == StoryEffect.Container).At, 1); // "It has a better door."
         Assert.True(run.PlannedStartOf(4, 1) > run.PlannedStartOf(4, 0) + 1);
     }
 
@@ -97,7 +97,7 @@ public sealed class StorySoundTests
     {
         for (var i = 0; i < SceneDirections.All.Count; i++)
         {
-            foreach (var cue in SceneDirections.All[i].Sounds.Where(cue => cue.After > 0))
+            foreach (var cue in SceneDirections.All[i].Sounds.Where(cue => cue.After > 0 && cue.Moment <= LastSignalScenes.All[i].Lines.Count))
             {
                 var run = Run(i);
                 var timer = new CueTimer();

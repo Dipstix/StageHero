@@ -100,7 +100,7 @@ internal sealed class GameSong
     private static DifficultyInfo HowHard(SongChart song)
     {
         var ratings = DifficultyInfo.DEFAULT;
-        var chart = GameChart.Build(song);
+        var chart = GameChart.Build(song, withBand: false);
         try
         {
             if (song.Lead is not null)

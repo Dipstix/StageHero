@@ -162,7 +162,7 @@ internal static class LoaderHooks
     [MethodImpl(MethodImplOptions.NoInlining)] // so that only this fails if the game no longer has it, and not every song
     private static IntPtr ListForPreviews() => PreviewContext._excludedStems.Pointer;
 
-    private static bool LoadLipSync(SongEntryExtensions.__c__DisplayClass3_0 __instance, ref LipSyncData? __result) => Load(__instance.song?.Id, "the singer", _ => ClosedMouth(), ref __result);
+    private static bool LoadLipSync(SongEntryExtensions.__c__DisplayClass3_0 __instance, ref LipSyncData? __result) => Load(__instance.song?.Id, "the singer", song => MouthOf(song), ref __result);
 
     /// <summary>False if the song is ours, and then the game's own way is skipped. Null tells the game that it did not work.</summary>
     private static bool Load<T>(string? id, string what, Func<SongFolder, T?> load, ref T? result) where T : class
@@ -224,20 +224,31 @@ internal static class LoaderHooks
         catch (Exception error) { Plugin.Logger.LogError($"Stage Hero could not keep this song out of Stage Tour's saves. {error}"); }
     }
 
+    private static LipSyncData MouthOf(SongFolder song)
+    {
+        try { return Mouths(new Band(song.ReadChart()).Mouths.Select(mouth => (mouth.Time, mouth.Shape == Mouth.Closed ? null : (Viseme?)(int)mouth.Shape)).ToList()); }
+        catch (Exception error)
+        {
+            Plugin.Logger.LogWarning($"The singer does not sing along in '{song.Title}'. {error}");
+            return Mouths(Array.Empty<(long, Viseme?)>());
+        }
+    }
+
     /// <summary>The game looks up the shape of the singer's mouth without checking that there is one. So it is closed from long before the song until long after.</summary>
-    private static unsafe LipSyncData ClosedMouth()
+    private static unsafe LipSyncData Mouths(IReadOnlyList<(long Time, Viseme? Shape)> mouths)
     {
         const long never = 1_000_000_000_000;
         var type = GameMemory.ClassOf<LipSyncViseme>();
         var optional = GameMemory.ClassOf<Il2CppSystem.Nullable<Viseme>>();
         var shape = GameMemory.OffsetOf(type, "<Viseme>k__BackingField");
         var shapes = new List<Il2CppObjectBase>();
-        foreach (var time in new[] { -never, never, never + 1 })
+        foreach (var (time, mouth) in mouths.Prepend((-never, null)).Append((never, null)).Append((never + 1, null)))
         {
             var data = GameMemory.NewBox(type, out var box);
             *(long*)(data + GameMemory.OffsetOf(type, "<Position>k__BackingField")) = time;
-            *(bool*)(data + shape + GameMemory.OffsetOf(optional, "hasValue")) = true;
-            *(int*)(data + shape + GameMemory.OffsetOf(optional, "value")) = (int)Viseme.Mbp;
+            *(bool*)(data + shape + GameMemory.OffsetOf(optional, "hasValue")) = mouth is not null;
+            *(int*)(data + shape + GameMemory.OffsetOf(optional, "value")) = (int)(mouth ?? Viseme.Mbp);
+            if (mouth is not null) *(float*)(data + GameMemory.OffsetOf(type, "<Weight>k__BackingField")) = 1f;
             shapes.Add(new LipSyncViseme(box));
         }
 

@@ -41,6 +41,35 @@ public sealed class TiltSwitchTests
         }
     }
 
+    [Theory]
+    [InlineData(0.35f, 0.7f)] // always held a little high, so it never comes below a fixed height
+    [InlineData(0.1f, 0.45f)] // not up far enough for the game
+    [InlineData(0.6f, 0.95f)]
+    public void It_counts_from_where_the_guitar_usually_is(float usual, float raised)
+    {
+        Hold(false, usual, 5);
+        for (var i = 0; i < 5; i++)
+        {
+            Assert.Equal(1, Hold(false, raised, 0.3));
+            Assert.Equal(0, Hold(false, usual, 0.3));
+        }
+    }
+
+    [Fact]
+    public void Moving_about_while_playing_does_not_count()
+    {
+        Hold(false, 0.3f, 2);
+        for (var i = 0; i < 50; i++) Assert.Equal(0, Hold(false, 0.35f + 0.14f * MathF.Sin(i), 0.2));
+    }
+
+    [Fact]
+    public void Another_way_to_sit_becomes_the_usual_one()
+    {
+        Hold(false, 0f, 2);
+        for (var tilt = 0f; tilt < 0.5f; tilt += 0.01f) Assert.Equal(0, Hold(false, tilt, 0.1));
+        Assert.Equal(1, Hold(false, 0.9f, 0.3));
+    }
+
     [Fact]
     public void A_guitar_that_shakes_counts_once()
     {

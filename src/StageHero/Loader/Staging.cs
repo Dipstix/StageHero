@@ -26,7 +26,7 @@ public sealed class Staging
 
     private const int Anyone = 0, Guitarist = 1;
 
-    public Staging(SongChart song) : this(song.Beats, song.Sections, song.End) { }
+    public Staging(SongChart song) : this(song.Beats, song.Parts, song.End) { }
 
     /// <param name="end">When the song is over.</param>
     public Staging(IReadOnlyList<(long Time, bool IsBar)> beats, IReadOnlyList<(long Time, string Name)> sections, long end)
@@ -91,9 +91,12 @@ public sealed class Staging
             _ => (Feeling.Excited, "pop_chorus", Anyone),
         };
 
-        // The start of a word is enough, as in "verses" or "solo2". But "end" is not in "bend".
-        bool Has(params string[] words) => words.Any(word => Regex.IsMatch(name, $@"(?<![a-z]){word}"));
+        bool Has(params string[] words) => Staging.Has(name, words);
     }
+
+    /// <summary>The start of a word is enough, as in "verses" or "solo2". But "end" is not in "bend".</summary>
+    /// <param name="name">In small letters.</param>
+    internal static bool Has(string name, IEnumerable<string> words) => words.Any(word => Regex.IsMatch(name, $@"(?<![a-z]){word}"));
 
     /// <summary>Only what changes.</summary>
     private static void Add<T>(List<(long, T Value)> list, long time, T value)

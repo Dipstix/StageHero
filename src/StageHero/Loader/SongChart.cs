@@ -26,13 +26,15 @@ public sealed class SongChart
     private const long LongestSong = 30 * 60 * 1_000_000L;
     private const int MostBeats = 20_000;
 
+    private static readonly string[] PartNames = { "intro", "verse", "chorus", "bridge", "solo", "outro" };
+
     private readonly SongNotes _notes;
     private readonly List<(long Tick, long PerQuarter, long Time)> _tempos = new();
 
     /// <param name="isBattle">A boss plays the second part. That is the rhythm guitar, and the bass only if the other is not complete.</param>
     public SongChart(SongNotes notes, SongIni ini, bool isBattle = false)
     {
-        _notes = notes;
+        (_notes, IsBattle) = (notes, isBattle);
 
         foreach (var (tick, perQuarter) in notes.Tempos)
         {
@@ -47,6 +49,11 @@ public sealed class SongChart
 
         var texts = notes.Events.Select(text => (text.Tick, Text: text.Text.Trim().Trim('[', ']').Trim())).OrderBy(text => text.Tick).ToList();
         Sections = texts.Select(text => (Time: TimeOf(text.Tick), Name: SectionName(text.Text))).Where(section => section.Name.Length > 0).ToList();
+
+        Marks = texts.Select(text => (TimeOf(text.Tick), text.Text.ToLowerInvariant())).ToList();
+        Parts = Sections.Count > 0 ? Sections : Marks.Where(mark => PartNames.Contains(mark.Text)).ToList();
+        Drums = notes.Drums.OrderBy(hit => hit.Tick).Select(hit => (hit.Tick, TimeOf(hit.Tick), hit.Lanes)).ToList();
+        Words = notes.Words.OrderBy(word => word.Start).Select(word => (TimeOf(word.Start), TimeOf(word.End))).ToList();
 
         var all = new[] { Lead, Second }.OfType<GuitarPart>().SelectMany(part => part.Levels).SelectMany(level => level).ToList();
         LastNote = all.Count == 0 ? 0 : all.Max(note => note.Held.Count == 0 ? note.Time : note.Held.Max(held => held.EndTime));
@@ -65,6 +72,20 @@ public sealed class SongChart
     public IReadOnlyList<(long Tick, int Beats, int UnitPower)> Signatures { get; }
 
     public IReadOnlyList<(long Time, string Name)> Sections { get; }
+
+    /// <summary>The same, or the parts of a song for the first Guitar Hero, which says less about them. Only the band and the lights use these.</summary>
+    public IReadOnlyList<(long Time, string Name)> Parts { get; }
+
+    /// <summary>All texts for the whole song, in small letters.</summary>
+    public IReadOnlyList<(long Time, string Text)> Marks { get; }
+
+    /// <summary>What the drums play, if the file has them.</summary>
+    public IReadOnlyList<(long Tick, long Time, int Lanes)> Drums { get; }
+
+    /// <summary>When each word is sung, if the file has them.</summary>
+    public IReadOnlyList<(long Start, long End)> Words { get; }
+
+    public bool IsBattle { get; }
 
     /// <summary>The lines over the highway. The first beat of a bar has a heavier one.</summary>
     public IReadOnlyList<(long Time, bool IsBar)> Beats { get; }
@@ -110,7 +131,10 @@ public sealed class SongChart
         return time + (tick - start) * perQuarter / Resolution;
     }
 
-    private long TickOf(long time)
+    /// <summary>How long a quarter note is at that time, in microseconds.</summary>
+    public long QuarterAt(long time) => _tempos[LastTempo(tempo => tempo.Time <= time)].PerQuarter;
+
+    public long TickOf(long time)
     {
         var (tick, perQuarter, start) = _tempos[LastTempo(tempo => tempo.Time <= time)];
         return tick + (time - start) * Resolution / perQuarter;

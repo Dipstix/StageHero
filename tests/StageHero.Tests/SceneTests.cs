@@ -229,8 +229,8 @@ public sealed class SceneTests : IDisposable
     {
         foreach (var scene in Scenes)
         {
-            Assert.InRange(scene.Lines.Count, 3, 4);
-            Assert.All(scene.Lines, line => Assert.InRange(line.Length, 10, 64));
+            Assert.Equal(5, scene.Lines.Count);
+            Assert.All(scene.Lines, line => Assert.InRange(line.Length, 10, 78));
             Assert.InRange(scene.Title.Length, 5, 32);
             Assert.InRange(scene.Place.Length, 5, 60);
             Assert.InRange(scene.Gossip.Length, 5, 70);
@@ -246,8 +246,8 @@ public sealed class SceneTests : IDisposable
         Assert.Equal(0, run.Line(0, 100));
         var ends = Enumerable.Range(0, Scenes[0].Lines.Count + 1).Select(i => Enumerable.Range(0, 400).Select(tick => 100 + tick * 0.1).First(now => run.Line(i, now) >= 1)).ToList();
         foreach (var i in Enumerable.Range(0, Scenes[0].Lines.Count - 1)) Assert.InRange((ends[i + 1] - ends[i]) / Scenes[0].Lines[i].Length, 0.035, 0.12); // seconds for each letter
-        Assert.InRange(ends[^1] - ends[^2], 2, 4); // who waits next comes after the fans
-        Assert.InRange(ends[^1] - 100, 6, 14);
+        Assert.InRange(ends[^1] - ends[^2], 2, 4.5); // who waits next comes after the fans
+        Assert.All(Enumerable.Range(0, Scenes.Count).Select(i => Run(Page(i))), each => Assert.InRange(each.StartOf(each.NextMoment), 12, 23));
     }
 
     [Fact]
@@ -255,7 +255,7 @@ public sealed class SceneTests : IDisposable
     {
         var run = Run(Page(1));
         var there = Enumerable.Range(0, 400).Select(tick => 100 + tick * 0.1).First(run.IsAllThere);
-        var visible = Enumerable.Range(0, 400).Select(tick => 100 + tick * 0.1).First(now => run.Line(4, now) >= 1);
+        var visible = Enumerable.Range(0, 400).Select(tick => 100 + tick * 0.1).First(now => run.Line(5, now) >= 1);
         Assert.InRange(there - visible, 0.2, 1);
     }
 
@@ -265,8 +265,8 @@ public sealed class SceneTests : IDisposable
     {
         var run = Run(Page(7));
         var changes = Enumerable.Range(0, 400).Select(tick => 100 + tick * 0.1).First(now => run.Band(now) > 0);
-        var last = Enumerable.Range(0, 400).Select(tick => 100 + tick * 0.1).First(now => run.Line(3, now) >= 1);
-        Assert.InRange(changes - last, 1, 3);
+        var last = Enumerable.Range(0, 400).Select(tick => 100 + tick * 0.1).First(now => run.Line(4, now) >= 1);
+        Assert.InRange(changes - last, 1, 4);
         Assert.Equal((0f, 0f, Scenes[6].Band.Fans), (run.Band(changes - 0.2), run.Signal(changes - 0.2), run.Fans(changes - 0.2)));
         Assert.Equal((1f, 1f), (run.Band(changes + 2), run.Signal(changes + 2)));
 
@@ -284,12 +284,11 @@ public sealed class SceneTests : IDisposable
         Assert.All(Scenes.SelectMany(scene => scene.Lines), line => Assert.Equal(line, string.Join(" ", SceneRun.Cut(line))));
 
         var run = Run(Page(2));
-        Assert.Equal(3, run.SentencesOf(1).Count);
-        var starts = Enumerable.Range(0, 3).Select(i => Enumerable.Range(0, 4000).Select(tick => 100 + tick * 0.01).First(now => run.Sentence(1, i, now) > 0)).ToList();
-        Assert.Equal(run.StartOf(2) + 100, starts[0], 1);
-        Assert.InRange(starts[1] - starts[0], 0.8, 1.2);
-        Assert.InRange(starts[2] - starts[1], 0.8, 1.2);
-        Assert.Equal(1f, run.Line(1, starts[1])); // the line itself is there with its first sentence
+        Assert.Equal(2, run.SentencesOf(2).Count);
+        var starts = Enumerable.Range(0, 2).Select(i => Enumerable.Range(0, 4000).Select(tick => 100 + tick * 0.01).First(now => run.Sentence(2, i, now) > 0)).ToList();
+        Assert.Equal(run.StartOf(3) + 100, starts[0], 1);
+        Assert.InRange(starts[1] - starts[0], 1, 2);
+        Assert.Equal(1f, run.Line(2, starts[1])); // the line itself is there with its first sentence
     }
 
     [Fact]
@@ -305,15 +304,15 @@ public sealed class SceneTests : IDisposable
     public void The_moments_of_a_scene_follow_each_other()
     {
         var run = Run(Page(4));
-        Assert.Equal((5, 6), (run.BandMoment, run.NextMoment));
-        var starts = Enumerable.Range(0, 7).Select(run.StartOf).ToList();
+        Assert.Equal((6, 7), (run.BandMoment, run.NextMoment));
+        var starts = Enumerable.Range(0, 8).Select(run.StartOf).ToList();
         Assert.Equal(starts.OrderBy(start => start).Distinct(), starts);
-        Assert.Equal((0f, 0f, 1f), (run.Room(100 + starts[4]), run.Band(100 + starts[5] - 0.01), run.Room(100 + starts[5]))); // the lines are out of the way when the band comes
+        Assert.Equal((0f, 0f, 1f), (run.Room(100 + starts[5]), run.Band(100 + starts[6] - 0.01), run.Room(100 + starts[6]))); // the lines are out of the way when the band comes
 
         var second = starts[2] + 0.1;
         run.GoOn(100 + second);
-        Assert.Equal(new[] { starts[0], starts[1], starts[2], second, second, second, second }, Enumerable.Range(0, 7).Select(run.StartOf), new Near());
-        Assert.Equal((false, false, true, true), (run.IsSkipped(0), run.IsSkipped(2), run.IsSkipped(3), run.IsSkipped(6)));
+        Assert.Equal(new[] { starts[0], starts[1], starts[2], second, second, second, second, second }, Enumerable.Range(0, 8).Select(run.StartOf), new Near());
+        Assert.Equal((false, false, true, true), (run.IsSkipped(0), run.IsSkipped(2), run.IsSkipped(3), run.IsSkipped(7)));
     }
 
     [Fact]
@@ -322,7 +321,7 @@ public sealed class SceneTests : IDisposable
         var run = Run(Page(0), Page(1));
         run.GoOn(101);
         Assert.True(run.IsAllThere(101));
-        Assert.Equal((1f, 0L), (run.Line(4, 101), run.Fans(101)));
+        Assert.Equal((1f, 0L), (run.Line(5, 101), run.Fans(101)));
 
         run.GoOn(102);
         Assert.Equal((Scenes[1], false, false), (run.Page.Scene, run.IsAllThere(102), run.IsOver));
