@@ -394,7 +394,6 @@ internal sealed class SongListPanel
         }
 
         if (_player.Casting is not null) _characters.Refresh(); // the player may have unlocked someone since, or beaten a boss
-        TellCheats();
         if (problem is not null) _notice.ShowFirst(problem, Tone.Problem, 12); // the shop says some things only once
 
         if (!goOn)
@@ -410,7 +409,8 @@ internal sealed class SongListPanel
         Options?.ForgetHeldButtons();
         _venuesAreOff = SongPlayer.VenuesAreOff;
         _state.Open();
-        if (_page == ModPage.Campaign) ShowCampaign();
+        if (_page == ModPage.Campaign) ShowCampaign(); // with the news, and what there is to say after that
+        else TellCheats();
     }
 
     private static IReadOnlyList<Achievement> AchievementsFor(IEnumerable<CareerBook> careers)
@@ -503,12 +503,14 @@ internal sealed class SongListPanel
         {
             // Other news goes first. This one waits until there is none.
             if (_notice.Text == "" && _shop.TakeWithinReach() is { } text) _notice.Show(text, Tone.Good, 8);
+            TellCheats();
             return;
         }
 
         _notice.Show(news.NewBoss is { } boss && CanPlayAsBoss && _characters.Works ? CharacterTexts.WithNewBoss(news.Text, boss) : news.Text, news.Tone, 20);
         if (news.Next is { } slot) Picker.Select(slot);
         if (news.Note is { } note) _note.Put(note);
+        TellCheats();
     }
 
     /// <summary>Tells the player if something has to be done before a song can start.</summary>

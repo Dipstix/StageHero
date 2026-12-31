@@ -211,8 +211,8 @@ internal sealed class SongPlayer
 
         if (GameScenes.InSong && _gameplay != null)
         {
-            UpdateFinale(_gameplay, now);
             _cheats.Update(this, PlayerPart(_gameplay), BossPart(_gameplay), mayHide: _run.Choice!.Boss is null && _run.Choice.Rival is null); // before the boss, who only speeds up notes that are slower
+            UpdateFinale(_gameplay, now);
             TryShow(() => UpdateStage(_gameplay, now));
             Lanes?.Update(_gameplay, Guitars.IsBoss);
         }
@@ -506,7 +506,7 @@ internal sealed class SongPlayer
             HasLostBattle = Guitars.IsLost,
             IsFlawless = IsFlawless(gameplay),
             HadHelp = _cheats.Now.HelpsPlayer,
-            HadNoFail = NoFail.IsOn,
+            HadNoFail = NoFail.IsOn && !Guitars.IsLost, // a lost battle is not up to the crowd
             Battle = Guitars.Battle is { } duel ? (duel.Result == DuelResult.Won, duel.Stars) : null,
         }.ToEnd(HadBossNotes);
 

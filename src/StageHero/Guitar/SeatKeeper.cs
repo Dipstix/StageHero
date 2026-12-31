@@ -51,7 +51,6 @@ public sealed class SeatKeeper
     public const double SwapSeconds = 10;
 
     private readonly Place[] _places;
-    private readonly HashSet<(int, int)> _twins = new();
     private HashSet<int> _idle = new(); // what nobody played with at the last look
     private (Gear Gear, JoinButtons Held, double Since)? _asks;
 
@@ -95,7 +94,7 @@ public sealed class SeatKeeper
     {
         var others = seated.Where(each => each.Gear.Route != gear.Route).ToList();
         if (held == JoinButtons.None || others.Count == 0) return JoinAnswer.Yes;
-        if (IsTwin(gear, held, others)) return JoinAnswer.No;
+        if (IsTwin(held, others)) return JoinAnswer.No;
         _asks ??= (gear, held, now);
         return JoinAnswer.Wait;
     }
@@ -105,20 +104,17 @@ public sealed class SeatKeeper
     public Gear? Settle(IReadOnlyList<(Gear Gear, JoinButtons Held)> seated, double now)
     {
         if (_asks is not var (gear, held, since)) return null;
-        var isTwin = IsTwin(gear, held, seated.Where(each => each.Gear.Route != gear.Route));
+        var isTwin = IsTwin(held, seated.Where(each => each.Gear.Route != gear.Route));
         if (!isTwin && now - since < TwinSeconds) return null;
         _asks = null;
         return isTwin ? null : gear;
     }
 
-    private bool IsTwin(Gear gear, JoinButtons held, IEnumerable<(Gear Gear, JoinButtons Held)> others)
+    private bool IsTwin(JoinButtons held, IEnumerable<(Gear Gear, JoinButtons Held)> others)
     {
-        foreach (var (other, itsHeld) in others)
+        foreach (var (_, itsHeld) in others)
         {
-            if (_twins.Contains((gear.Id, other.Id))) return true;
-            if ((itsHeld & held) != held) continue;
-            _twins.Add((gear.Id, other.Id));
-            return true;
+            if ((itsHeld & held) == held) return true;
         }
 
         return false;

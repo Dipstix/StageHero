@@ -87,8 +87,15 @@ public class SeatKeeperTests
     public void The_other_half_with_the_same_press_is_no_new_player()
     {
         Assert.Equal(JoinAnswer.No, Ask(Half, JoinButtons.Start, 0, (Guitar, JoinButtons.Start)));
-        Assert.Equal(JoinAnswer.No, Ask(Half, JoinButtons.Start, 60, (Guitar, JoinButtons.None))); // and it is known from now on
         Assert.False(_keeper.IsAsked);
+    }
+
+    [Fact]
+    public void Two_players_who_once_pressed_together_can_still_both_join()
+    {
+        Assert.Equal(JoinAnswer.No, Ask(Half, JoinButtons.Start, 0, (Guitar, JoinButtons.Start)));
+        Assert.Equal(JoinAnswer.Wait, Ask(Half, JoinButtons.Start, 60, (Guitar, JoinButtons.None)));
+        Assert.Equal(Half, _keeper.Settle(new[] { (Guitar, JoinButtons.None) }, 60.01 + SeatKeeper.TwinSeconds));
     }
 
     [Fact]

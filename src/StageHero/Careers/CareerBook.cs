@@ -89,7 +89,7 @@ public sealed class CareerBook
         var before = _untoldPass is { } untold && untold.Song == song.Id && untold.Level == level ? untold.News : null;
         if (PassCheck.FindProblem(end) is { } problem)
         {
-            if (before is null) _news = new(end is { Failed: true, Practice: false } ? career.WhenFailed(song, career.Slots.Any(slot => slot.Song.Id == song.Id && CanSkip(slot, level))) : problem, Tone: end is null ? Tone.Problem : Tone.Plain);
+            if (before is null) _news = new(end is { Failed: true, Practice: false, HadHelp: false, HadNoFail: false } ? career.WhenFailed(song, career.Slots.Any(slot => slot.Song.Id == song.Id && CanSkip(slot, level))) : problem, Tone: end is null ? Tone.Problem : Tone.Plain);
             return PassCheck.OnlyFailed(end) ? career.MomentAfter(song, passed: false) : null;
         }
 
@@ -141,7 +141,7 @@ public sealed class CareerBook
     }
 
     /// <summary>What the boss of this stage says before the next battle, or null for their first dare. It is another line each time, whatever the difficulty.</summary>
-    public string? Rematch(Stage stage) => stage.Story.Lines?.Rematch(All.Sum(career => career.TimesMet(career.Stages[stage.Number - 1])));
+    public string? Rematch(Stage stage) => stage.Story.Lines?.Rematch(TimesMet(stage.Number));
 
     /// <summary>The boss has been introduced to the player. Whoever tries again after that has no introduction, so that does not count.</summary>
     public void BossMet(Song song, Level level)
@@ -160,7 +160,11 @@ public sealed class CareerBook
     public void BattleLost(Song song, Level level) => _losses[(song.Id, level)] = _losses.GetValueOrDefault((song.Id, level)) + 1;
 
     /// <summary>Since the game was started. A boss who is tried again from the stage is not met again.</summary>
-    public bool HasLostTo(Song song, Level level) => _losses.ContainsKey((song.Id, level));
+    public bool HasLostTo(Song song) => _losses.Keys.Any(lost => lost.Item1 == song.Id);
+
+    /// <summary>How many times the player has met the boss of a stage, on all difficulties.</summary>
+    /// <param name="stage">Counted from 1.</param>
+    public int TimesMet(int stage) => All.Sum(career => career.TimesMet(career.Stages[stage - 1]));
 
     public bool CanSkip(Slot slot, Level level) =>
         this[level] is var career && career.RivalOf(slot) is { CanBeSkipped: true } && !career.IsDone(slot) && _losses.GetValueOrDefault((slot.Song.Id, level)) >= LossesToSkip;

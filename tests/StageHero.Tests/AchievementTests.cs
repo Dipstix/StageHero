@@ -198,6 +198,31 @@ public sealed class AchievementTests : IDisposable
         IReadOnlyList<Feat> FeatsAt(Slot slot) => Feats.Of(_career, slot.Song, Level.Hard, End(3));
     }
 
+    [Fact]
+    public void A_boss_is_the_same_one_on_every_difficulty()
+    {
+        var song = Boss.Song;
+        _career.BossMet(song, Level.Medium);
+        _career.BattleLost(song, Level.Medium);
+        for (var i = 0; i < 2; i++) _career.BossMet(song, Level.Hard);
+        Assert.Empty(Feats.Of(_career, song, Level.Hard, End(3))); // met before, and lost
+        for (var i = 0; i < 2; i++) _career.BossMet(song, Level.Expert);
+        Assert.Equal(new[] { Feat.OldRival }, Feats.Of(_career, song, Level.Hard, End(3)));
+        _career.SongEnded(song, Level.Medium, End(3));
+        Assert.Empty(Feats.Of(_career, song, Level.Hard, End(3))); // beaten already
+    }
+
+    [Theory]
+    [InlineData(true, false, "Easy Expert")]
+    [InlineData(false, true, "No Fail")]
+    public void The_player_reads_which_cheat_kept_a_song_from_counting(bool hadHelp, bool hadNoFail, string expected)
+    {
+        _career.SongEnded(Slots[0].Song, Level.Hard, End(3) with { Failed = true, HadHelp = hadHelp, HadNoFail = hadNoFail });
+        Assert.Contains(expected, _career.TakeNews()!.Text);
+        _career.SongEnded(Slots[0].Song, Level.Hard, End(3) with { Failed = true });
+        Assert.DoesNotContain("Options", _career.TakeNews()!.Text);
+    }
+
     [Theory]
     [InlineData(Level.Hard, true, new[] { Feat.NoMiss })]
     [InlineData(Level.Expert, true, new[] { Feat.NoMiss, Feat.NoMissOnExpert })]

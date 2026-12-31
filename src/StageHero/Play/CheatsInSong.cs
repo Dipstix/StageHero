@@ -26,7 +26,7 @@ internal sealed class CheatsInSong
     /// <param name="mayHide">There is no boss, whose tricks have to be seen.</param>
     public void Update(SongPlayer song, PlayerController? player, PlayerController? rival, bool mayHide)
     {
-        if (Now == Cheats.None) return;
+        if (_hasFailed || Now == Cheats.None) return; // an easier song still does not count
         try
         {
             SpeedUp(player);
@@ -37,9 +37,9 @@ internal sealed class CheatsInSong
                 _player = config.Pointer;
             }
 
-            if (!Now.HidesNotes || !mayHide || song.Finale.HasBegun) return; // the end of a song has a curtain of its own
+            if (!Now.HidesNotes || !mayHide) return;
             if (song.IsPaused) _curtain.Open(); // the menus are behind it too
-            else _curtain.Close(song);
+            else if (!song.Finale.HasBegun) _curtain.Close(song); // the end of a song has a curtain of its own
         }
         catch (Exception error)
         {
