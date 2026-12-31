@@ -104,6 +104,9 @@ The first two games left out their last tier or the encores on Easy. Here you ca
 
 - **There are three:** Jon Protello, the half amplifier, half television prototype. Count Chopula, who has practised for eight hundred years. And Hal Fyre, your manager, who hopes that you never read the contract. These characters are our own, so your song files may still have the names of the original guitarists. You see them on stage unless venues are off in the game's settings.
 - **Bosses are guitar battles.** They play their half of the song on a second highway. Finish a battle phrase to get an attack, and tilt your guitar or press the Stage Power button to send off the newest one. Attacks do the most while the boss has many notes to play. Empty their rock meter before the time at the top runs out.
+
+![A guitar battle against Hal Fyre: your highway is on the left and theirs on the right, each with its own rock meter and attacks, and the time you have left is between them](images/gh-battle.jpg)
+
 - The fuller your own rock meter at the end, the more stars you get. The percentage in the results is of the notes you came to, not of the whole song.
 - Beat Hal Fyre in the last tier, and the song jumps to its last part. You play that alone, and you cannot fail any more. The win already counts.
 - After four lost battles against Jon Protello or Count Chopula you can skip them: hold orange and press green on the career page. The losses are counted for each difficulty, and forgotten when you close the game. You can come back and beat them later.
