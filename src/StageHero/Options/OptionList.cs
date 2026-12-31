@@ -63,6 +63,9 @@ internal sealed class OptionList
         SteadyFrets = Bind(Guitar, config, Tweaks, "SteadyFrets", "Steady frets", "Frets that you hold stay lit and down",
             "Frets that are held down stay lit and down, instead of jumping up with each strum and hit.",
             "Frets that you hold down stay lit and down, instead of jumping up with each strum and hit. This is for every song in Stage Tour, and counts from the next song.");
+        KeepsPlaces = Bind(Guitar, config, Tweaks, "KeepPlaces", "Reconnect by itself", "A guitar that drops out gets its place back",
+            "A guitar or controller that drops out and comes back gets its player back at once, and one guitar never becomes a second player. Set this to false to leave that to the game.",
+            "If your guitar drops out, you play on as soon as it is back, without pressing Start. And one guitar never becomes a second player. This is for all of Stage Tour. Off leaves it to the game.");
         GuitarAtStart = Bind(Guitar, config, Panel, "ShowAtStart", "Guitar test at the start", "Show it when the game starts",
             "Show the guitar test when the game starts.",
             "The guitar test shows what your guitar sends to the game. You can always open it with Start on the pages of Stage Hero.", usually: false);
@@ -97,6 +100,8 @@ internal sealed class OptionList
     public ConfigEntry<EffectWork> Effects { get; }
 
     public ConfigEntry<bool> SteadyFrets { get; }
+
+    public ConfigEntry<bool> KeepsPlaces { get; }
 
     public ConfigEntry<bool> SkipIntro { get; }
 

@@ -119,6 +119,9 @@ internal sealed class ModParts
         Add("name on the results screen", _ => results.Update(player.Active, player.Guitars.Battle));
     }
 
+    /// <summary>Gives a guitar that comes back to the player who had it.</summary>
+    public void AddReconnect(Guitar.Reconnect reconnect) => Add("reconnecting of guitars", reconnect.Update, reconnect.TurnOff);
+
     public void Update()
     {
         var now = Time.unscaledTimeAsDouble;

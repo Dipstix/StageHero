@@ -34,6 +34,9 @@ internal static class GameHooks
     /// <summary>The game could not load or set up a song, and goes back to the menu by itself.</summary>
     public static Action? SongFailed { get; set; }
 
+    /// <summary>Keeps the place of a player whose guitar drops out.</summary>
+    public static Guitar.Reconnect? Reconnect { get; set; }
+
     /// <summary>The keys the mod uses itself.</summary>
     public static IReadOnlyList<Hotkey> Keys { get; set; } = Array.Empty<Hotkey>();
 
@@ -124,7 +127,7 @@ internal static class GameHooks
     /// <summary>On the title screen any key joins its keyboard as the player, in place of the guitar. The mod's own keys must not. And in a battle, the boss must not get it.</summary>
     private static bool BeforeJoinPlayer(InputManager __instance, InputDevice device)
     {
-        try { return (device.TryCast<Keyboard>() is null || !Keys.Any(key => key.IsDown)) && _player?.Guitars.LetsJoin(__instance, device) != false; }
+        try { return (device.TryCast<Keyboard>() is null || !Keys.Any(key => key.IsDown)) && _player?.Guitars.LetsJoin(__instance, device) != false && Reconnect?.MayJoin(__instance, device) != false; }
         catch (Exception error)
         {
             Plugin.Logger.LogError($"Stage Hero could not check who is joining. {error}");

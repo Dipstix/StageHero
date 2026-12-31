@@ -54,6 +54,7 @@ public sealed class Plugin : BasePlugin
             var player = new SongPlayer { Lanes = new LanesOnStage(pulses, simpleLooks) };
             GameHooks.Apply(player);
             GameHooks.Keys = new[] { listKey, panelKey };
+            parts.AddReconnect(GameHooks.Reconnect = new Guitar.Reconnect(() => options.KeepsPlaces.Value));
             var list = new SongListPanel(library, player, listKey, guitarTest, notice, saves, () => options.Rules, options.ShowScenes.Value, pulses, simpleLooks, () => options.MovingPictures.Value);
             parts.AddCareers(player, list, () => options.PlayPreviews.Value, () => options.StorySounds.Value, pulses);
             list.Updates = new UpdatePanel(new UpdateSetting(() => options.UpdateCheck.Value, () => options.UpdateCheck.Value = false), saves, notice);
