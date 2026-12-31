@@ -27,7 +27,7 @@ public sealed record Cheats(int Hyperspeed = 0, bool IsPrecise = false, bool IsE
     {
         (true, true) => "No Fail and Easy Expert are on, so your songs do not count. Turn them off in Options, under Cheats.",
         (false, true) => "Easy Expert is on, so your songs do not count. You can turn it off in Options, under Cheats.",
-        (true, false) => "No Fail is on in Stage Tour, so no song stops, but one where the crowd gives up does not count. You can turn it off in Options, under Cheats.",
+        (true, false) => "No Fail is on, so you can lose the crowd and play on, but that does not count. It is in Options, under Cheats.",
         _ => null,
     };
 }

@@ -68,6 +68,8 @@ internal static class GameHooks
         catch (Exception error) { Plugin.Logger.LogError($"You cannot pick a character for a campaign, because that does not fit this version of the game. {error}"); }
         try { HookBossAsPlayer(player); }
         catch (Exception error) { Plugin.Logger.LogError($"You cannot pick a boss that you have beaten, because that does not fit this version of the game. {error}"); }
+        try { HookMoves(player); }
+        catch (Exception error) { Plugin.Logger.LogWarning($"The band can be seen jumping in a long shot, because our moves do not fit this version of the game. {error}"); }
         try { HookHits(); }
         catch (Exception error) { Plugin.Logger.LogError($"Our lanes do not notice the notes that you hit, because that does not fit this version of the game. {error}"); }
         try { HookGuitar(player); }
@@ -85,6 +87,10 @@ internal static class GameHooks
     /// <inheritdoc cref="HookFigures"/>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void HookBossAsPlayer(SongPlayer player) => Characters.BossAsPlayer.Apply(player);
+
+    /// <inheritdoc cref="HookFigures"/>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void HookMoves(SongPlayer player) => BandMoves.Apply(() => player.Active);
 
     /// <inheritdoc cref="HookFigures"/>
     [MethodImpl(MethodImplOptions.NoInlining)]

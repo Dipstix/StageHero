@@ -13,7 +13,7 @@ public sealed record Option(string Section, string Title, string About, string M
     /// <summary>It can only be on or off.</summary>
     public bool IsSwitch { get; private init; }
 
-    public bool IsOff => IsSwitch && Shown == Off;
+    public bool IsOff => Shown == Off;
 
     /// <summary>What it comes down to now.</summary>
     public string Shown => Overruled?.Invoke() is null ? Value() : Off;

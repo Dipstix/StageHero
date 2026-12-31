@@ -62,7 +62,7 @@ public static class PassCheck
         { AsChosen: false } => "Not passed: it has to be one player on lead guitar, at the difficulty you chose.",
         { SpeedPercentage: < 100 } => "Not passed: the song has to be at full speed.",
         { HadHelp: true } => "Not passed: Easy Expert was on. You can turn it off in Options, under Cheats.",
-        { Failed: true, HadNoFail: true } => "Not passed: the crowd gave up, and No Fail kept the song going. You can turn it off in Options, under Cheats.",
+        { Failed: true, HadNoFail: true } => "Not passed: the crowd gave up, and No Fail played on. You can turn it off in Options, under Cheats.",
         { Failed: true } => "Not passed: you failed during the song.",
         _ => null,
     };

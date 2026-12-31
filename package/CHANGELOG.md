@@ -7,6 +7,7 @@
 - **Bigger money:** songs pay thousands now, and not the same every time. The fourth and fifth star, later stages, encores and secret songs pay more, and the last boss leaves you $40,000. What you had grew with it, and nothing that you own is lost
 - **Encores are optional:** beat the boss and the next stage is open. The encore is there if you want it
 - **Reconnecting:** a guitar that drops out plays on as soon as it is back, without pressing Start, and never becomes a second player
+- **No more jumping band:** in a long shot, such as the introduction of a boss, the others in the band could suddenly be somewhere else when their animation started again. Now they flow into another one
 - **No Fail stays off until you want it:** a few stray strums and a press on the fail menu could switch it on for every song. In the first moment that press does nothing now, and Stage Hero tells you when No Fail is on
 - **Fixed:** the last page of a career came again after every song you replayed, green in the shop could buy after a held strum, the looks from the shop could turn simple after one slow moment, a beaten boss got up again during a pause, and a few smaller things
 

@@ -60,7 +60,8 @@ public class CheatTests
         var easy = new Cheats(IsEasy: true);
         var warnings = new[] { Cheats.Warning(true, Cheats.None), Cheats.Warning(false, easy), Cheats.Warning(true, easy) };
         Assert.Equal(3, warnings.Distinct().Count());
-        Assert.All(warnings, warning => Assert.Contains("in Options, under Cheats", warning));
+        Assert.All(warnings, warning => Assert.Contains("in Options, under Cheats", warning, StringComparison.OrdinalIgnoreCase));
+        Assert.All(warnings, warning => Assert.InRange(warning!.Length, 1, 115)); // the line has room for no more
         Assert.Null(Cheats.Warning(false, new Cheats(Hyperspeed: 5, IsPrecise: true)));
     }
 
