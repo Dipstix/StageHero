@@ -57,9 +57,10 @@ internal sealed class EffectThing
     public static Material MaterialOf(string effect) => Effects.Make(effect) ?? throw new InvalidOperationException($"There is no effect '{effect}' here.");
 
     /// <summary>The shape of an effect. Our effects move their points themselves, so the game cannot know where they are, and must not leave the shape out.</summary>
-    public static Mesh MeshOf(string effect)
+    /// <param name="kind">For notes, see <see cref="EffectShape.For"/>.</param>
+    public static Mesh MeshOf(string effect, int kind = 0, bool isOpen = false)
     {
-        var shape = EffectShape.For(effect);
+        var shape = EffectShape.For(effect, kind, isOpen);
         var (places, normals, extras) = (shape.Places, shape.Normals, shape.Extras);
         var points = places.Length / 3;
         var (at, to, more) = (new Vector3[points], new Vector3[points], new Vector4[points]);

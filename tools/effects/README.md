@@ -13,7 +13,7 @@ In the mod, `Effects.Make("Lanes/Deep")` gives a material with the effect `Stage
 ## What is where
 
 - `Assets/Lanes`: worlds under the lane. Each is a flat shape on the lane, and the effect finds out for every point of the screen what can be seen below it.
-- `Assets/Notes`: notes with a shape and light of their own. The game still says where they are.
+- `Assets/Notes`: notes with a shape and light of their own. The game still says where they are. The three kinds must be told apart at a glance, also at the far end, in a grey picture and in Stage Power: full of its colour with a small dark middle to strum, small and high with a white light without one, and a thin black plate with a line and a cross to tap.
 - `Assets/Hits`: what happens at a fret when a note is hit.
 - `Assets/Power`: Stage Power. One look can have several parts, such as the walls and the sparks.
 - `Assets/Guitars`: what is alive on the guitars of the bosses. `Skin` lies on the guitar, `Air` is around it, and `Body` is the guitar itself in the shop, where the game has no lamps.
@@ -33,6 +33,8 @@ C:/pictures/two.png lane=Deep notes=Storm hits=Storm power=BlueFire time=15 stre
 ```
 
 `time` is where the song is and `on` for how long Stage Power has been on, both in seconds. `calm=1` is for the player who does not want pulses, and `simple=1` for a slow computer. `shop=1` draws the window of the shop, `notes=Plain` the plain notes in it, and `cost=1` says how long the graphics card needs. `cam=2.8,-4.2,22,40` puts the camera somewhere else (up, ahead, how far it looks down, its angle), `speed=10` lets the notes come slower and closer together, and `kind=HOPO` (or `Tap`, or `Default`) makes them all of one kind. `guitar=fyre turn=30` draws a guitar from the folder in `EFFECT_GUITARS`. Then run `UNITY='C:/.../Editor/Unity.exe' EFFECT_SHOTS=C:/pictures/list.txt tools/effects/preview.sh`.
+
+`put=1.5:Default:02;4:HOPO:1;7:Tap:o` puts these notes on the lane and no others: how far away they are, how they are played, and the frets from 0 to 4, or `o` for an open note. `phrase=1` gives open notes the colour of a phrase that fills Stage Power.
 
 ## Rules for every effect
 

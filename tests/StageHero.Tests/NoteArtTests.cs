@@ -86,7 +86,7 @@ public class NoteArtTests
     {
         double Cap(NoteKind kind) => Light(Average(id, Green, kind, 0, 0.5));
         double Ring(NoteKind kind) => Light(Average(id, Green, kind, 0.5, 0.7));
-        Assert.InRange(Cap(NoteKind.Strum), 70, 86); // the game's own are 80, 100 and 23
+        Assert.InRange(Cap(NoteKind.Strum), 45, 62); // the game's own are 80, 100 and 23. A strum is darker here, so that it is far from white
         Assert.InRange(Cap(NoteKind.Hopo), 96, 100);
         Assert.InRange(Cap(NoteKind.Tap), 0, 34);
         Assert.InRange(Ring(NoteKind.Strum), 0, 26);
@@ -107,7 +107,7 @@ public class NoteArtTests
 
     /// <summary>The game shows a piece of the picture for each part of a note. Those are where they are in the game's own.</summary>
     [Theory]
-    [InlineData(74, 60, 186)] // the cap of a strum
+    [InlineData(74, 60, 130)] // the cap of a strum
     [InlineData(74, 200, 50)] // of a tap
     [InlineData(103, 634, 255)] // of a note without a strum
     [InlineData(118, 627, 255)] // the ring of a tap

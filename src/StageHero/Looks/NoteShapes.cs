@@ -14,6 +14,13 @@ public static class NoteShapes
         ["Octane_Default"] = 1082, ["Octane_HOPO"] = 1114, ["Octane_Tap_Default"] = 1086, // for all frets while Stage Power is on
     };
 
+    /// <summary>The bars for notes without a fret, and the number of their colour for our effects. The game shows no difference between a strum, one without a strum and a tap there.</summary>
+    private static readonly Dictionary<string, int> Open = new()
+    {
+        ["Kick_Default"] = 6, ["Kick_SP"] = 7, // the second one fills Stage Power
+        ["Kick_Octane"] = 5, // while Stage Power is on
+    };
+
     private static readonly string[] Colors = { "Green", "Red", "Yellow", "Blue", "Orange", "Octane" }, Kinds = { "Default", "HOPO", "Tap" };
 
     /// <summary>All of them.</summary>
@@ -28,6 +35,9 @@ public static class NoteShapes
         var words = name.Split('_');
         return (Array.IndexOf(Colors, words[0]), Array.IndexOf(Kinds, words[1]));
     }
+
+    /// <summary>The number of the colour of an open note, or null for anything else.</summary>
+    public static int? OpenColorOf(string name) => Open.TryGetValue(name, out var color) ? color : null;
 
     /// <summary>True for a note that ours is made for, and false for anything else. Throws if it is one that has changed.</summary>
     public static bool IsOurs(string name, int corners)

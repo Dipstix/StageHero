@@ -22,19 +22,21 @@ internal sealed class DressedNotes
     private static readonly int Boxed = 2 * IntPtr.Size; // the game counts places in a struct from a head that it does not have in a list
 
     private readonly List<Place> _places;
-    private readonly Dictionary<string, Material> _ours = new(); // by the name of the shape
+    private readonly Dictionary<Meaning, Material> _ours = new();
+    private readonly Dictionary<(int Kind, bool IsOpen), Mesh> _shapes = new();
     private readonly string _look = "";
-    private Mesh? _shape;
+    private readonly OpenNotes? _open;
 
     /// <summary>Gives the notes another picture. Throws if they are not made as we know them, or do not take it. They are the game's own then.</summary>
-    public DressedNotes(NoteRenderer notes, Texture picture) : this(notes)
+    public DressedNotes(NoteRenderer notes, Texture picture)
     {
+        _places = FretsIn(notes);
         _look = $"picture '{picture.name}'";
         var usual = _places[0].Usual;
         var old = usual.HasProperty(Picture) ? usual.GetTexture(Picture) : null;
         if (old == null || old.width != UsualSize || old.height != UsualSize) throw new InvalidOperationException($"The notes have no picture that we know. They are drawn with '{usual.shader.name}'.");
         Material? all = null;
-        PutOn(null, _ =>
+        PutOn(_ => null, _ =>
         {
             if (all is not null) return all;
             all = new Material(usual) { name = "Stage Hero notes", hideFlags = HideFlags.DontUnloadUnusedAsset };
@@ -44,35 +46,54 @@ internal sealed class DressedNotes
     }
 
     /// <summary>Gives the notes another shape and a material of our own, with their colour and kind in it. Throws if they are not made as we know them, or there is no such effect.</summary>
-    public DressedNotes(NoteRenderer notes, string effect) : this(notes)
+    public DressedNotes(NoteRenderer notes, string effect)
     {
         _look = $"effect '{effect}'";
-        PutOn(EffectThing.MeshOf(effect), name =>
+        _places = FretsIn(notes);
+        try
         {
-            var (color, kind) = NoteShapes.MeaningOf(name);
+            _open = new OpenNotes(notes);
+            _places.AddRange(_open.Renderers.SelectMany(open => PlacesIn(open.Renderer, open.Kind)).ToList()); // all or none
+        }
+        catch (Exception error)
+        {
+            _open?.TakeOff();
+            _open = null;
+            Plugin.Logger.LogWarning($"Open notes are the game's own in this song, because ours do not fit. {error}");
+        }
+
+        PutOn(meaning => EffectThing.MeshOf(effect, meaning.Kind, meaning.IsOpen), meaning =>
+        {
             var material = EffectThing.MaterialOf(effect);
-            material.SetFloat("_Color", color);
-            material.SetFloat("_Kind", kind);
+            material.SetFloat("_Color", meaning.Color);
+            material.SetFloat("_Kind", meaning.Kind);
+            material.SetFloat("_Open", meaning.IsOpen ? 1 : 0);
             return material;
         });
     }
 
-    private DressedNotes(NoteRenderer notes)
+    /// <summary>All notes on the five frets. Throws if they are not as we know them.</summary>
+    private static List<Place> FretsIn(NoteRenderer notes)
     {
-        _places = PlacesIn(notes).ToList(); // look at all of them first
-        var shapes = _places.Select(place => place.Shape).Distinct().Count();
+        var places = PlacesIn(notes).ToList(); // look at all of them first
+        var shapes = places.Select(place => place.Means).Distinct().Count();
         if (shapes != NoteShapes.Count) throw new InvalidOperationException($"The highway has {shapes} of the {NoteShapes.Count} shapes of notes.");
-        var usual = _places[0].Usual;
-        if (_places.Any(place => place.Usual.Pointer != usual.Pointer)) throw new InvalidOperationException("The notes do not share one material.");
+        var usual = places[0].Usual;
+        if (places.Any(place => place.Usual.Pointer != usual.Pointer)) throw new InvalidOperationException("The notes do not share one material.");
+        return places;
     }
 
-    private void PutOn(Mesh? shape, Func<string, Material> make)
+    private void PutOn(Func<Meaning, Mesh?> shapeOf, Func<Meaning, Material> make)
     {
-        _shape = shape;
         try
         {
-            foreach (var name in _places.Select(place => place.Shape).Distinct()) _ours[name] = make(name);
-            foreach (var place in _places) place.Put(_ours[place.Shape], shape ?? place.UsualShape);
+            foreach (var means in _places.Select(place => place.Means).Distinct())
+            {
+                _ours[means] = make(means);
+                if (!_shapes.ContainsKey((means.Kind, means.IsOpen)) && shapeOf(means) is { } shape) _shapes[(means.Kind, means.IsOpen)] = shape;
+            }
+
+            foreach (var place in _places) place.Put(_ours[place.Means], _shapes.GetValueOrDefault((place.Means.Kind, place.Means.IsOpen)) ?? place.UsualShape);
         }
         catch
         {
@@ -85,17 +106,17 @@ internal sealed class DressedNotes
     public static bool AreReady(NoteRenderer notes) => notes._initialized;
 
     /// <summary>How it is now, for the log.</summary>
-    public string Read() => _ours.Count == 0 ? "the game's own notes" : $"{_places.Count(place => place.Has(_ours[place.Shape]))} of {_places.Count} kinds of notes with {_look}";
+    public string Read() => _ours.Count == 0 ? "the game's own notes" : $"{_places.Count(place => place.Has(_ours[place.Means]))} of {_places.Count} kinds of notes with {_look}{(_open is null ? "" : ", also the open ones")}";
 
     /// <summary>Everything as the game has it.</summary>
     public void TakeOff()
     {
-        if (_ours.Count == 0 && _shape is null) return;
-        foreach (var place in _places) place.Put(place.Usual, place.UsualShape);
+        if (_ours.Count > 0) foreach (var place in _places) place.Put(place.Usual, place.UsualShape);
+        _open?.TakeOff();
         foreach (var material in _ours.Values.Distinct()) Object.Destroy(material);
-        if (_shape is not null) Object.Destroy(_shape);
+        foreach (var shape in _shapes.Values) Object.Destroy(shape);
         _ours.Clear();
-        _shape = null;
+        _shapes.Clear();
     }
 
     private static IEnumerable<Place> PlacesIn(NoteRenderer notes)
@@ -107,7 +128,8 @@ internal sealed class DressedNotes
         }
     }
 
-    private static IEnumerable<Place> PlacesIn(ColorableModelRenderer model)
+    /// <param name="openKind">How it is played if it is an open note, which has the same shape for all kinds. Without this they are left out.</param>
+    private static IEnumerable<Place> PlacesIn(ColorableModelRenderer model, int? openKind = null)
     {
         var list = Marshal.ReadIntPtr(model.Pointer, PlaceOf(IL2CPP.il2cpp_object_get_class(model.Pointer), "_models"));
         if (list == IntPtr.Zero) yield break;
@@ -122,7 +144,15 @@ internal sealed class DressedNotes
             var source = new ModelInfo(from);
             if (source.Mesh is not { } shape || source.Material is not { } usual) continue;
             if (Marshal.ReadIntPtr(part, mesh) != shape.Pointer || Marshal.ReadIntPtr(part, material) != usual.Pointer) throw new InvalidOperationException("The way the game draws notes has changed.");
-            if (NoteShapes.IsOurs(shape.name, shape.vertexCount)) yield return new Place(model, list, IntPtr.Add(part, material), IntPtr.Add(part, mesh), shape.name, usual, shape);
+            if (openKind is { } open)
+            {
+                if (NoteShapes.OpenColorOf(shape.name) is { } openColor) yield return new Place(model, list, IntPtr.Add(part, material), IntPtr.Add(part, mesh), new Meaning(openColor, open, IsOpen: true), usual, shape);
+                continue;
+            }
+
+            if (!NoteShapes.IsOurs(shape.name, shape.vertexCount)) continue;
+            var (color, how) = NoteShapes.MeaningOf(shape.name);
+            yield return new Place(model, list, IntPtr.Add(part, material), IntPtr.Add(part, mesh), new Meaning(color, how, IsOpen: false), usual, shape);
         }
     }
 
@@ -132,9 +162,14 @@ internal sealed class DressedNotes
         return found != IntPtr.Zero ? (int)IL2CPP.il2cpp_field_get_offset(found) : throw new InvalidOperationException($"The game's notes have no '{field}'.");
     }
 
+    /// <summary>What a note tells the player.</summary>
+    /// <param name="Color">The number of its colour, as the effects know it.</param>
+    /// <param name="Kind">0 to strum, 1 without a strum, 2 to tap.</param>
+    private readonly record struct Meaning(int Color, int Kind, bool IsOpen);
+
     /// <summary>Where the material and the shape of one kind of note are.</summary>
     /// <param name="Owner">Keeps the list in memory for as long as we may write to it.</param>
-    private sealed record Place(ColorableModelRenderer Owner, IntPtr List, IntPtr At, IntPtr ShapeAt, string Shape, Material Usual, Mesh UsualShape)
+    private sealed record Place(ColorableModelRenderer Owner, IntPtr List, IntPtr At, IntPtr ShapeAt, Meaning Means, Material Usual, Mesh UsualShape)
     {
         public bool Has(Material material) => Marshal.ReadIntPtr(At) == material.Pointer;
 

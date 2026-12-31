@@ -16,7 +16,7 @@
     <EmbeddedResource Include="..\..\src\StageHero\Backdrops\Paintings\**\*.jpg;..\..\src\StageHero\Backdrops\Paintings\**\*.png" LogicalName="StageHero.Paintings.%(Filename)%(Extension)" />
     <Compile Include="..\..\src\StageHero\Look\AttackShapes.cs;..\..\src\StageHero\Look\PicturePixels.cs;..\..\src\StageHero\Look\SignalWave.cs" LinkBase="Look" />
     <Compile Include="..\..\src\StageHero\Careers\*.cs" LinkBase="Careers" />
-    <Compile Include="..\..\src\StageHero\Looks\*.cs" Exclude="..\..\src\StageHero\Looks\DressedLane.cs;..\..\src\StageHero\Looks\LanePicture.cs;..\..\src\StageHero\Looks\LanesOnStage.cs;..\..\src\StageHero\Looks\LaneLight.cs;..\..\src\StageHero\Looks\DressedNotes.cs;..\..\src\StageHero\Looks\EffectThing.cs;..\..\src\StageHero\Looks\FarThing.cs;..\..\src\StageHero\Looks\StageShow.cs;..\..\src\StageHero\Looks\HitWatch.cs" LinkBase="Looks" />
+    <Compile Include="..\..\src\StageHero\Looks\*.cs" Exclude="..\..\src\StageHero\Looks\DressedLane.cs;..\..\src\StageHero\Looks\LanePicture.cs;..\..\src\StageHero\Looks\LanesOnStage.cs;..\..\src\StageHero\Looks\LaneLight.cs;..\..\src\StageHero\Looks\DressedNotes.cs;..\..\src\StageHero\Looks\OpenNotes.cs;..\..\src\StageHero\Looks\EffectThing.cs;..\..\src\StageHero\Looks\FarThing.cs;..\..\src\StageHero\Looks\StageShow.cs;..\..\src\StageHero\Looks\HitWatch.cs" LinkBase="Looks" />
     <Compile Include="..\..\src\StageHero\Updates\*.cs" Exclude="..\..\src\StageHero\Updates\UpdateView.cs;..\..\src\StageHero\Updates\UpdatePanel.cs" LinkBase="Updates" />
     <Compile Include="..\..\src\StageHero\Options\Option.cs;..\..\src\StageHero\Options\OptionsPage.cs" LinkBase="Options" />
     <Compile Include="..\..\src\StageHero\SaveFile.cs" />

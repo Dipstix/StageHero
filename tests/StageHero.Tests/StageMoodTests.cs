@@ -148,7 +148,13 @@ public class EffectShapeTests
     [MemberData(nameof(Effects))]
     public void A_shape_is_whole(string effect)
     {
-        var shape = EffectShape.For(effect);
+        IsWhole(EffectShape.For(effect));
+        if (!effect.StartsWith("Notes/")) return;
+        for (var kind = 0; kind < 3; kind++) foreach (var isOpen in new[] { false, true }) IsWhole(EffectShape.For(effect, kind, isOpen));
+    }
+
+    private static void IsWhole(EffectShape shape)
+    {
         var points = shape.Places.Length / 3;
         Assert.InRange(points, 4, 65535); // more would need another kind of list on the graphics card
         Assert.Equal((points * 3, points * 3, points * 4), (shape.Places.Length, shape.Normals.Length, shape.Extras.Length));
@@ -171,6 +177,67 @@ public class EffectShapeTests
         Assert.InRange(solid.Max(i => Math.Abs(shape.Places[i * 3 + 2])), 0.34, longest);
         Assert.InRange(solid.Max(i => shape.Places[i * 3 + 1]), 0.09, highest + 1e-6);
         Assert.Equal(4, shape.Extras.Where((_, i) => i % 4 == 0).Distinct().Count());
+    }
+
+    /// <summary>From far away the player sees the outline of a note before anything else.</summary>
+    [Theory]
+    [InlineData("Notes/Storm")]
+    [InlineData("Notes/Vinyl")]
+    [InlineData("Notes/Picks")]
+    public void Each_kind_of_note_has_an_outline_of_its_own(string effect)
+    {
+        foreach (var isOpen in new[] { false, true })
+        {
+            var (strum, hopo, tap) = (Outline(0), Outline(1), Outline(2));
+            Assert.True(hopo.Wide < 0.86 * strum.Wide, $"Without a strum it is {hopo.Wide:0.00} wide, and {strum.Wide:0.00} to strum.");
+            Assert.True(hopo.High > 1.25 * strum.High, $"Without a strum it is {hopo.High:0.00} high, and {strum.High:0.00} to strum.");
+            Assert.True(tap.Thick < 0.6 * strum.Thick, $"To tap it is {tap.Thick:0.00} thick, and {strum.Thick:0.00} to strum.");
+            Assert.InRange(tap.Wide, 0.9 * strum.Wide, 1.1 * strum.Wide);
+
+            (float Wide, float High, float Thick) Outline(int kind)
+            {
+                var shape = EffectShape.For(effect, kind, isOpen);
+                var solid = Enumerable.Range(0, shape.Places.Length / 3).Where(i => shape.Extras[i * 4] < 3).ToList();
+                return (solid.Max(i => shape.Places[i * 3]), solid.Max(i => shape.Places[i * 3 + 1]), solid.Max(i => shape.Extras[i * 4 + 3]) - solid.Min(i => shape.Extras[i * 4 + 3]));
+            }
+        }
+    }
+
+    [Fact]
+    public void A_pick_points_to_the_player_and_away_from_the_player_to_tap()
+    {
+        Assert.InRange(Tip(0), -0.6f, -0.4f);
+        Assert.InRange(Tip(2), 0.4f, 0.6f);
+
+        static float Tip(int kind)
+        {
+            var shape = EffectShape.For("Notes/Picks", kind);
+            return Enumerable.Range(0, shape.Places.Length / 3).Where(i => shape.Extras[i * 4] < 3).Select(i => shape.Places[i * 3 + 2]).MaxBy(MathF.Abs);
+        }
+    }
+
+    [Theory]
+    [InlineData("Notes/Storm")]
+    [InlineData("Notes/Vinyl")]
+    [InlineData("Notes/Picks")]
+    public void An_open_note_is_a_bar_that_stays_on_the_lane(string effect)
+    {
+        for (var kind = 0; kind < 3; kind++)
+        {
+            var shape = EffectShape.For(effect, kind, isOpen: true);
+            var solid = Enumerable.Range(0, shape.Places.Length / 3).Where(i => shape.Extras[i * 4] < 3).ToList();
+            var (left, right) = (solid.Min(i => shape.Places[i * 3]), solid.Max(i => shape.Places[i * 3]));
+            Assert.Equal(-left, right, 3); // both ends are the same
+            Assert.InRange(right, 1.3, 2);
+            Assert.InRange(solid.Max(i => Math.Abs(shape.Places[i * 3 + 2])), 0.12, 0.25);
+        }
+    }
+
+    [Fact]
+    public void Open_notes_have_colours_of_their_own_and_that_of_Stage_Power()
+    {
+        Assert.Equal(new int?[] { 6, 7, StageMood.PowerColor, null, null }, new[] { "Kick_Default", "Kick_SP", "Kick_Octane", "Kick_Missed", "Green_Default" }.Select(NoteShapes.OpenColorOf));
+        Assert.All(NoteShapes.Names, name => Assert.InRange(NoteShapes.MeaningOf(name).Color, 0, StageMood.PowerColor)); // so no other note has them
     }
 
     [Fact]

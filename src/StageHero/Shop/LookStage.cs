@@ -61,6 +61,7 @@ internal sealed class LookStage
     private readonly MeshFilter[] _shapes = new MeshFilter[ShopSong.Notes];
     private readonly Transform[] _places = new Transform[ShopSong.Notes];
     private readonly Material?[] _colors = new Material?[(StageMood.PowerColor + 1) * 3];
+    private readonly Mesh?[] _kinds = new Mesh?[3]; // each kind of note has a shape of its own
     private RenderTexture? _picture;
     private GameObject? _root;
     private Material? _highway;
@@ -222,8 +223,7 @@ internal sealed class LookStage
         foreach (var look in new[] { lane, notes, WorkingEffectsOf(scene.Power) }) _show.Add(look.Where(effect => !effect.StartsWith("Notes/")), _root!.transform, _root.layer, uint.MaxValue);
         _highway!.SetFloat("_Plain", lane.Count == 0 ? 1 : 0);
         var note = notes.FirstOrDefault(effect => effect.StartsWith("Notes/")) ?? "Shop/Note";
-        var shape = Keep(EffectThing.MeshOf(note), _dressing);
-        foreach (var filter in _shapes) filter.sharedMesh = shape;
+        for (var kind = 0; kind < _kinds.Length; kind++) _kinds[kind] = Keep(EffectThing.MeshOf(note, kind), _dressing);
         for (var i = 0; i < _colors.Length; i++)
         {
             var material = _colors[i] = Keep(EffectThing.MaterialOf(note), _dressing);
@@ -232,8 +232,8 @@ internal sealed class LookStage
             material.SetFloat("_Kind", i % 3);
         }
 
-        var kind = LookCatalogue.All.First(look => look.Id == scene.Selected).Kind;
-        var shot = kind switch
+        var selected = LookCatalogue.All.First(look => look.Id == scene.Selected).Kind;
+        var shot = selected switch
         {
             LookKind.Lane => !_isForStills ? ForLane : BestOf.TryGetValue(scene.Selected, out var best) ? ForLane with { Tilt = best.Tilt, Angle = best.Angle } : ForLane,
             LookKind.Power => _isForStills ? StillOfPower : ForPower,
@@ -242,7 +242,7 @@ internal sealed class LookStage
         _camera!.transform.localPosition = shot.Eye;
         _camera.transform.localRotation = Quaternion.Euler(shot.Tilt, 0f, 0f);
         _camera.fieldOfView = shot.Angle;
-        _song.Begin(kind, isForPower);
+        _song.Begin(selected, isForPower);
         _shown = scene;
     }
 
@@ -264,6 +264,7 @@ internal sealed class LookStage
             if (_notes[i].enabled != isSeen) _notes[i].enabled = isSeen;
             if (!isSeen) continue;
             _places[i].localPosition = new Vector3(fret - 2, NotesAbove, (float)away);
+            _shapes[i].sharedMesh = _kinds[kind];
             _notes[i].sharedMaterial = _colors[(_song.IsPowerOn ? StageMood.PowerColor : fret) * 3 + kind];
         }
     }
