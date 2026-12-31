@@ -52,7 +52,6 @@ internal static unsafe class GameChart
             catch (Exception error) { Plugin.Logger.LogWarning($"The drummer and the bassist do not play along in this song. {error}"); }
         }
 
-
         chart._endTime = GameMemory.Time(song.End);
         chart._noteEndTime = GameMemory.Time(song.LastNote);
         return chart;

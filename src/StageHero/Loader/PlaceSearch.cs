@@ -75,18 +75,21 @@ public static class PlaceSearch
     /// half of all that is in it has songs, so it is never a folder with other things, which would take long to look through at each start.
     /// </summary>
     /// <param name="foldersIn">What is in a folder.</param>
-    public static IReadOnlyList<string> PlacesOf(IReadOnlyList<string> songs, Func<string, IReadOnlyList<string>>? foldersIn = null)
+    /// <param name="leave">Ends it with an error, for a player who does not want to know any more.</param>
+    public static IReadOnlyList<string> PlacesOf(IReadOnlyList<string> songs, Func<string, IReadOnlyList<string>>? foldersIn = null, CancellationToken leave = default)
     {
         foldersIn ??= FoldersIn;
         var depths = songs.Select(Path.GetDirectoryName).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(folder => folder, _ => 1, StringComparer.OrdinalIgnoreCase); // how deep their songs are
+        var sizes = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         while (true)
         {
-            var above = depths.Keys.Where(folder => !depths.Keys.Any(other => IsIn(folder, other))).GroupBy(folder => Path.GetDirectoryName(folder) ?? "", StringComparer.OrdinalIgnoreCase)
-                .Where(group => group.Key != "" && Path.GetDirectoryName(group.Key) is not null && group.Count() > 1 && group.Max(folder => depths[folder]) < SongSearch.Depth && group.Count() * 2 >= foldersIn(group.Key).Count).ToList();
+            leave.ThrowIfCancellationRequested();
+            var above = depths.Keys.Where(folder => TopOf(folder) is null).GroupBy(folder => Path.GetDirectoryName(folder) ?? "", StringComparer.OrdinalIgnoreCase)
+                .Where(group => group.Key != "" && Path.GetDirectoryName(group.Key) is not null && group.Count() > 1 && group.Max(folder => depths[folder]) < SongSearch.Depth && group.Count() * 2 >= SizeOf(group.Key)).ToList();
             foreach (var group in above) depths[group.Key] = group.Max(folder => depths[folder]) + 1;
-            foreach (var folder in depths.Keys.Where(folder => depths.Keys.Any(other => IsIn(folder, other))).ToList())
+            foreach (var folder in depths.Keys.ToList())
             {
-                var top = depths.Keys.Where(other => IsIn(folder, other)).MinBy(other => other.Length)!;
+                if (TopOf(folder) is not { } top) continue;
                 var deep = depths[folder] + folder[top.Length..].Count(letter => letter is '\\' or '/');
                 if (deep > SongSearch.Depth) continue; // it is too deep for the one above, so it stays by itself
                 depths[top] = Math.Max(depths[top], deep);
@@ -94,6 +97,20 @@ public static class PlaceSearch
             }
 
             if (above.Count == 0) return depths.Keys.OrderBy(folder => folder, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        // The highest place that this folder is in.
+        string? TopOf(string folder)
+        {
+            string? top = null;
+            for (var up = Path.GetDirectoryName(folder); up is not null; up = Path.GetDirectoryName(up)) if (depths.ContainsKey(up)) top = up;
+            return top;
+        }
+
+        int SizeOf(string folder)
+        {
+            leave.ThrowIfCancellationRequested();
+            return sizes.TryGetValue(folder, out var size) ? size : sizes[folder] = foldersIn(folder).Count;
         }
     }
 

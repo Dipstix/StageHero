@@ -22,11 +22,31 @@ public sealed class ImportTests : IDisposable
         var both = $@"{SongsNote.Folder} | ""{_pc}\Songs\"" ";
         var folders = SongPlaces.Read(both, Game);
         Assert.Equal(new[] { Path.Combine(Game, SongsNote.Folder), Path.Combine(_pc, "Songs") }, folders);
-        Assert.Equal($@"{SongsNote.Folder} | {_pc}\Songs", SongPlaces.Write(folders, Game));
+        Assert.Equal($"{SongsNote.Folder} | {_pc.Replace('\\', '/')}/Songs", SongPlaces.Write(folders, Game));
         Assert.Equal(folders, SongPlaces.Read(SongPlaces.Write(folders, Game), Game));
         Assert.Single(SongPlaces.Read(@"D:\Songs | d:\songs\", Game));
         Assert.All(new[] { "", " | ", "\"\"" }, nothing => Assert.Equal(new[] { SongPlaces.Ours(Game) }, SongPlaces.Read(nothing, Game)));
         Assert.Equal(new[] { @"D:\" }, SongPlaces.Read(@"D:\", Game));
+    }
+
+    /// <summary>BepInEx writes a text as it is, but takes \n, \r, \t, \b and more for other signs when it reads it again.</summary>
+    [Fact]
+    public void A_folder_is_the_same_after_the_settings_file_was_read_again()
+    {
+        var folders = new[] { SongPlaces.Ours(Game), @"D:\rock", @"C:\new songs\backup\0", @"\\nas\music" };
+        var written = SongPlaces.Write(folders, Game);
+        Assert.DoesNotContain('\\', written);
+        Assert.Equal(folders, SongPlaces.Read(written, Game));
+    }
+
+    [Fact]
+    public void Thousands_of_folders_are_put_together_quickly()
+    {
+        var songs = Enumerable.Range(0, 20_000).Select(i => $@"D:\Songs\Artist {i}\Song").ToList();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Equal(new[] { @"D:\Songs" }, PlaceSearch.PlacesOf(songs, _ => new string[20_000]));
+        Assert.InRange(clock.Elapsed.TotalSeconds, 0, 5);
+        Assert.Throws<OperationCanceledException>(() => PlaceSearch.PlacesOf(songs, _ => new string[20_000], new CancellationToken(canceled: true)));
     }
 
     [Fact]
@@ -93,7 +113,7 @@ public sealed class ImportTests : IDisposable
         Assert.False(page.NeedsRestart);
 
         Assert.True(page.Take());
-        Assert.Equal(new[] { Path.Combine(_pc, "Music") }, _saved); // the empty one that the mod had made is not needed any more
+        Assert.Equal(new[] { Path.Combine(_pc, "Music").Replace('\\', '/') }, _saved); // the empty one that the mod had made is not needed any more
         Assert.True(page.NeedsRestart);
         Assert.Equal(new[] { ImportKind.Place, ImportKind.Search, ImportKind.Copied }, page.Lines.Select(line => line.Kind));
         await Until(page, () => page.Careers is not null);
@@ -124,6 +144,41 @@ public sealed class ImportTests : IDisposable
     }
 
     [Fact]
+    public async Task Nothing_goes_on_when_the_player_leaves_and_the_count_starts_again_when_they_are_back()
+    {
+        var (started, ended) = (0, 0);
+        var page = new ImportPage(SongsNote.Folder, Game, new ImportTools(_saved.Add, (folders, leave) =>
+        {
+            if (Interlocked.Increment(ref started) == 3) return new(folders.Select(folder => new SongPlace(folder, 1, 1)).ToList(), Array.Empty<CareerCount>());
+            leave.WaitHandle.WaitOne(20000);
+            Interlocked.Increment(ref ended);
+            throw new OperationCanceledException(leave);
+        }, (_, stop, leave) =>
+        {
+            stop.WaitHandle.WaitOne(20000);
+            leave.WaitHandle.WaitOne(20000); // still reads what it has found
+            throw new OperationCanceledException(leave);
+        }, () => Path.GetDirectoryName(Song("Music", "One"))!, _opened.Add));
+        page.Enter();
+        await Until(page, () => started == 1);
+        page.Press(MenuButton.Up, MenuPhase.Press);
+        Assert.True(page.Take()); // another folder, so the first count is of no use any more
+        await Until(page, () => started == 2 && ended == 1);
+        while (page.Line.Kind != ImportKind.Search) page.Press(MenuButton.Down, MenuPhase.Press);
+        page.Take();
+        Assert.False(page.IsStopping);
+        page.Take();
+        Assert.True(page.IsStopping);
+        page.Leave();
+        await Until(page, () => ended == 2 && !page.IsSearching);
+        Assert.Null(page.Careers);
+        Assert.False(page.IsProblem);
+        page.Enter();
+        await Until(page, () => page.Careers is not null);
+        Assert.Equal(3, started);
+    }
+
+    [Fact]
     public async Task What_goes_wrong_on_the_way_is_said_and_the_page_carries_on()
     {
         _wait = _ => throw new IOException("The disk is gone.");
@@ -146,7 +201,7 @@ public sealed class ImportTests : IDisposable
         {
             _saved.Clear();
             Assert.True(Copy(text), text);
-            Assert.Equal(new[] { folder }, _saved);
+            Assert.Equal(new[] { folder.Replace('\\', '/') }, _saved);
         }
 
         _saved.Clear();
@@ -173,7 +228,7 @@ public sealed class ImportTests : IDisposable
         var page = NewPage();
         page.Press(MenuButton.Up, MenuPhase.Press);
         Assert.True(page.Take());
-        Assert.Equal($"{SongsNote.Folder} | {_copied}", _saved[^1]);
+        Assert.Equal($"{SongsNote.Folder} | {_copied.Replace('\\', '/')}", _saved[^1]);
         while (page.Line.Kind != ImportKind.Copied) page.Press(MenuButton.Down, MenuPhase.Press);
         Assert.False(page.Take());
         Assert.Contains("already", page.News);
@@ -181,8 +236,8 @@ public sealed class ImportTests : IDisposable
     }
 
     private ImportPage NewPage() => new(SongsNote.Folder, Game, new ImportTools(_saved.Add,
-        folders => new(folders.Select(folder => new SongPlace(folder, 1, 1)).ToList(), new[] { new CareerCount("Game", 1, 3) }),
-        (count, stop) =>
+        (folders, _) => new(folders.Select(folder => new SongPlace(folder, 1, 1)).ToList(), new[] { new CareerCount("Game", 1, 3) }),
+        (count, stop, _) =>
         {
             count(1);
             _wait?.Invoke(stop);

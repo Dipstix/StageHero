@@ -65,7 +65,7 @@ internal sealed class OptionList
 
         GuitarAtStart = Bind(config, Panel, "ShowAtStart", "Guitar test at the start", "Show it when the game starts",
             "Show the guitar test when the game starts.",
-            "The guitar test shows what your guitar sends to the game. You can always open it with Start on the pages of Stage Hero.");
+            "The guitar test shows what your guitar sends to the game. You can always open it with Start on the pages of Stage Hero.", usually: false);
         GuitarKey = BindKey(config, Panel, "ToggleKey", Key.F8, "Key for the guitar test", "Shows or hides it",
             "Keyboard key that shows or hides the guitar test. None means no key.");
         ListKey = BindKey(config, List, "OpenKey", Key.F9, "Key for Stage Hero", "Opens or closes it in the menus",
@@ -110,7 +110,7 @@ internal sealed class OptionList
     private void AddAttack(ConfigFile config, Attack attack, string about, bool changesNotes = false)
     {
         var name = Duel.NameOf(attack);
-        const string More = "Some bosses call it something else. If you leave a boss with none of their attacks, they send another one that is still on. Your own attacks stay as they are.";
+        const string More = "Some bosses call it something else. In The Last Signal, a boss with none of their attacks left sends another one that is still on. Your own attacks stay as they are.";
         var isOn = config.Bind(Battles, $"{attack}", true, $"Bosses may send you this attack ({name.ToLowerInvariant()}). {about}");
         _attacks.Add((attack, isOn));
         _all.Add(Option.Switch(Battles, $"Attack: {name.ToLowerInvariant()}", about.Split(". ")[0].TrimEnd('.'), $"{about}\n\n{More}", () => isOn.Value, value => isOn.Value = value) with
@@ -119,9 +119,9 @@ internal sealed class OptionList
         });
     }
 
-    private ConfigEntry<bool> Bind(ConfigFile config, string section, string key, string title, string about, string inFile, string more, bool needsRestart = false)
+    private ConfigEntry<bool> Bind(ConfigFile config, string section, string key, string title, string about, string inFile, string more, bool needsRestart = false, bool usually = true)
     {
-        var entry = config.Bind(section, key, key != "ShowAtStart", inFile);
+        var entry = config.Bind(section, key, usually, inFile);
         var option = Option.Switch(section, title, about, more, () => entry.Value, value => entry.Value = value);
         _all.Add(needsRestart ? option with { NeedsRestart = true } : option);
         return entry;

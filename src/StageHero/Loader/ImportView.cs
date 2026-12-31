@@ -19,7 +19,7 @@ internal sealed class ImportView
     /// <summary>Shows the page. Like the other pages it is only worked out again if it changed, or once a second.</summary>
     public void Show(ImportPage page, Notice notice, bool greenWorks, double now)
     {
-        var wanted = (page.Selected, page.Lines, page.Careers, page.News, page.IsSearching, notice.Read(), greenWorks, PageParts.Seen(now));
+        var wanted = (page.Selected, page.Lines, page.Careers, page.News, page.IsSearching, page.IsStopping, notice.Read(), greenWorks, PageParts.Seen(now));
         if (wanted.Equals(_drawn)) return;
         _drawn = wanted;
 
@@ -37,7 +37,7 @@ internal sealed class ImportView
         else if (page.NeedsRestart) PageParts.Message(_sheet, left, $"Your list has changed. {restart}", Notice.Look(Tone.Plain));
         else PageParts.Hint(_sheet, left, "Stage Hero comes with no songs. It plays the ones that you made from your own discs.");
 
-        var green = page.Line.Kind switch { ImportKind.Place => "Open folder", ImportKind.Found => "Add", ImportKind.Search => page.IsSearching ? "Stop" : "Search", _ => "Add" };
+        var green = page.Line.Kind switch { ImportKind.Place => "Open folder", ImportKind.Found => "Add", ImportKind.Search => page.IsStopping ? "Stopping" : page.IsSearching ? "Stop" : "Search", _ => "Add" };
         var buttons = new List<(string, bool, Icon[])> { ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), (green, greenWorks, new[] { Icon.Green }) };
         if (page.CanRemove) buttons.Add(("Take out", true, new[] { Icon.Yellow }));
         buttons.Add(("Back", true, new[] { Icon.Red }));
@@ -52,7 +52,7 @@ internal sealed class ImportView
         {
             { Kind: ImportKind.Place, Place: { } place } => (Short(place.Folder), page.Careers is null ? "Counting the songs..." : place.Songs is null or 0 ? "No songs in here yet" : Songs(place)),
             { Kind: ImportKind.Found, Place: { } place } => (Short(place.Folder), $"Found: {Songs(place)}"),
-            { Kind: ImportKind.Search } => page.IsSearching ? ("Looking for songs...", $"{page.SoFar} so far. You can stop with green.") : (page.HasSearched ? "Look again" : "Find my songs", "Looks through the drives of this PC for you"),
+            { Kind: ImportKind.Search } => page.IsStopping ? ("Stopping...", $"Reading the {page.SoFar} that were found") : page.IsSearching ? ("Looking for songs...", $"{page.SoFar} so far. You can stop with green.") : (page.HasSearched ? "Look again" : "Find my songs", "Looks through the drives of this PC for you"),
             _ => ("Add a folder that I copied", "In File Explorer, right-click the folder and choose Copy as path"),
         };
         if (line.Kind is ImportKind.Search or ImportKind.Copied) _sheet.Text(new Rect(row.x + 4f, row.y, 86f, row.height), line.Kind == ImportKind.Search ? "?" : "+", Typeface.Title, 60, Colors.Orange, TextAnchor.MiddleCenter);

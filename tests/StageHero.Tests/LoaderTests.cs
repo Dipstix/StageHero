@@ -431,6 +431,21 @@ public sealed class LoaderTests : IDisposable
 
     private sealed record Event(int Tick, byte[] Data);
 
+    /// <summary>What the drummer and the singer do in a midi file. A yellow note is a cymbal, unless it is marked as a tom.</summary>
+    [Fact]
+    public void The_drums_and_the_words_are_read_too()
+    {
+        var notes = SongMidi.Read(Midi(
+            Track("PART DRUMS", Key(0, 96, 10), Key(0, 97, 10), Key(Beat, 95, 10), Key(Beat, 98, 10), Key(2 * Beat, 98, 10), Key(2 * Beat, 110, 10), Key(3 * Beat, 100, 10), Key(4 * Beat, 84, 10)),
+            Track("PART VOCALS", Text(0, "Hel-"), Key(0, 60, Beat), Text(Beat, "+"), Key(Beat, 62, Beat), Text(2 * Beat, "[idle]"), Text(3 * Beat, "lo"), Key(3 * Beat, 64, 20), Key(3 * Beat, 105, 900))), new SongIni(""));
+        Assert.Equal(new[] { (0L, DrumHit.Kick | DrumHit.Snare), (Beat, DrumHit.Kick | DrumHit.HiHat), (2L * Beat, DrumHit.HighTom), (3L * Beat, DrumHit.Crash) }, notes.Drums);
+        Assert.Equal(new[] { (0L, (long)Beat), (3L * Beat, 3L * Beat + 20) }, notes.Words);
+
+        var without = SongMidi.Read(Midi(Track("PART GUITAR", Key(0, Expert, 10)), Track("EVENTS", Text(Beat, "lyric Hey"))), new SongIni(""));
+        Assert.Empty(without.Drums);
+        Assert.Equal((long)Beat, Assert.Single(without.Words).Start);
+    }
+
     private static SongChart Read(byte[] midi, SongIni ini) => new(SongMidi.Read(midi, ini), ini);
 
     private static SongChart Chart(string ini, params Event[] events) => Read(Midi(Track("PART GUITAR", events)), new SongIni(ini));

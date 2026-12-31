@@ -39,7 +39,7 @@ public sealed class Plugin : BasePlugin
 #if GUITAR_HERO
         var songsFolder = Config.Bind(
             "Guitar Hero", "SongsFolder", Loader.SongsNote.Folder,
-            "The folder with your own Guitar Hero songs, for example C:\\Music\\Guitar Hero. They can be up to four folders deep in it. A name without a drive is a folder next to StageTour.exe. Put a | between two folders. The game can find them for you: open Stage Hero, then Options and Your songs.");
+            "The folder with your own Guitar Hero songs, for example C:\\Music\\Guitar Hero. They can be up to four folders deep in it. A name without a drive is a folder next to StageTour.exe. Put a | between two folders, and then write / instead of \\ in all of them. The game can find them for you: open Stage Hero, then Options and Your songs.");
         var library = new SongLibrary { Loader = StartLoader(songsFolder.Value) };
 #else
         var library = new SongLibrary();

@@ -37,6 +37,7 @@ public sealed class OptionsPage
     public bool Change(int step)
     {
         if (Option.Step is not { } change) return false;
+        if (Option.Overruled?.Invoke() is not null) return true;
         change(step);
         Changes++;
         return true;

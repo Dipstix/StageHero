@@ -11,9 +11,11 @@ public static class SongPlaces
         return folders.Count > 0 ? folders : new[] { Ours(gameFolder) };
     }
 
+    /// <summary>With / between the folders of a path. When the settings file is read again, most of what comes after a \ is taken for a sign
+    /// such as a new line, so D:\rock would not be found any more.</summary>
     /// <param name="folders">If there are none, it is the one that is made for the player.</param>
     public static string Write(IReadOnlyList<string> folders, string gameFolder) =>
-        folders.Count == 0 ? SongsNote.Folder : string.Join($" {Between} ", folders.Select(folder => IsOurs(folder, gameFolder) ? SongsNote.Folder : folder));
+        folders.Count == 0 ? SongsNote.Folder : string.Join($" {Between} ", folders.Select(folder => IsOurs(folder, gameFolder) ? SongsNote.Folder : folder.Replace('\\', '/')));
 
     /// <summary>The folder that is made for the player, with a note in it.</summary>
     public static string Ours(string gameFolder) => Full(SongsNote.Folder, gameFolder);

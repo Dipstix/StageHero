@@ -232,7 +232,6 @@ internal sealed class DuelSide
             if (change.Attack == Attack.DoubleNotes) list._Count_k__BackingField = drawn.Follow(Notes, Notes.FirstFrom(change.From));
         }
 
-
         var flip = State.Suffers(Attack.LeftyFlip, time);
         if (flip != _isFlipped) Highway.SetLeftyFlip(flip != _isLefty);
         _isFlipped = flip;

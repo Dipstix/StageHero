@@ -45,6 +45,7 @@ public sealed class TiltSwitchTests
     [InlineData(0.35f, 0.7f)] // always held a little high, so it never comes below a fixed height
     [InlineData(0.1f, 0.45f)] // not up far enough for the game
     [InlineData(0.6f, 0.95f)]
+    [InlineData(0.75f, 1f)] // hardly any room left above it
     public void It_counts_from_where_the_guitar_usually_is(float usual, float raised)
     {
         Hold(false, usual, 5);
@@ -68,6 +69,32 @@ public sealed class TiltSwitchTests
         Hold(false, 0f, 2);
         for (var tilt = 0f; tilt < 0.5f; tilt += 0.01f) Assert.Equal(0, Hold(false, tilt, 0.1));
         Assert.Equal(1, Hold(false, 0.9f, 0.3));
+    }
+
+    [Theory]
+    [InlineData(0.1f, 0.45f, 0.3f)]
+    [InlineData(0.35f, 0.7f, 0.55f)]
+    public void A_guitar_that_stays_a_little_up_can_be_tilted_again(float usual, float raised, float after)
+    {
+        Hold(false, usual, 2);
+        Assert.Equal(1, Hold(false, raised, 0.3));
+        Assert.Equal(0, Hold(false, after, 5));
+        Assert.Equal(1, Hold(true, 0.95f, 0.3));
+    }
+
+    [Fact]
+    public void A_guitar_that_is_held_up_for_long_counts_once()
+    {
+        Hold(false, 0.1f, 1);
+        Assert.Equal(1, Hold(true, 0.9f, 1));
+        for (var i = 0; i < 50; i++) Assert.Equal(0, Hold(true, 0.9f + 0.07f * MathF.Sin(i), 0.2));
+    }
+
+    [Fact]
+    public void A_jump_of_the_sensor_does_not_count()
+    {
+        Hold(false, 0.3f, 1);
+        for (var i = 0; i < 20; i++) Assert.Equal(0, Hold(false, 0.8f, Frame / 2) + Hold(false, 0.3f, 0.3));
     }
 
     [Fact]

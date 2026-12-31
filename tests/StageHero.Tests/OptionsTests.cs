@@ -125,4 +125,17 @@ public class OptionsTests
         }
         finally { Directory.Delete(folder, recursive: true); }
     }
+
+    [Fact]
+    public void One_that_another_one_overrules_is_shown_as_off_and_stays_what_it_was()
+    {
+        var (isOn, isOverruled) = (true, true);
+        var page = new OptionsPage(new[] { Option.Switch("", "", "", "", () => isOn, value => isOn = value) with { Overruled = () => isOverruled ? "Because of that one" : null } });
+        page.Change(1);
+        Assert.Equal((true, "Off", true), (isOn, page.Option.Shown, page.Option.IsOff));
+        isOverruled = false;
+        Assert.Equal("On", page.Option.Shown);
+        page.Change(1);
+        Assert.False(isOn);
+    }
 }

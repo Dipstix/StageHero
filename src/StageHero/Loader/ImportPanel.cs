@@ -12,6 +12,7 @@ internal sealed class ImportPanel : IExtraPage
     private readonly ImportPage _page;
     private readonly Notice _notice;
     private readonly ImportView _view = new();
+    private bool _isShown;
     private bool _hasFailed;
 
     /// <param name="setting">What is in the settings file.</param>
@@ -43,11 +44,18 @@ internal sealed class ImportPanel : IExtraPage
 
     public bool Show(bool greenWorks, double now) => Try(() =>
     {
+        _isShown = true;
         _page.Update();
         _view.Show(_page, _notice, greenWorks, now);
     });
 
-    public void Hide() => _view.Hide();
+    /// <summary>The game can also close the pages by itself, such as for an online song, and then nobody says that the player leaves.</summary>
+    public void Hide()
+    {
+        _view.Hide();
+        if (_isShown) Leave();
+        _isShown = false;
+    }
 
     private static void OpenFolder(string folder)
     {

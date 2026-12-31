@@ -9,11 +9,18 @@ public static class SongSearch
     public const int Depth = 4;
 
     /// <param name="warn">Gets what the player should know about a folder that is left out.</param>
-    public static IReadOnlyList<AddedSong> In(string folder, Action<string> warn)
+    /// <param name="stop">Ends it with an error, for a player who does not want to know any more.</param>
+    public static IReadOnlyList<AddedSong> In(string folder, Action<string> warn, CancellationToken stop = default)
     {
         var below = new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = Depth, IgnoreInaccessible = true };
-        var folders = Directory.EnumerateFiles(folder, "song.ini", below).Select(ini => Path.GetDirectoryName(ini)!).ToList();
-        return folders.AsParallel().Select(path => Read(path, warn)).OfType<AddedSong>().ToList();
+        var folders = new List<string>();
+        foreach (var ini in Directory.EnumerateFiles(folder, "song.ini", below))
+        {
+            stop.ThrowIfCancellationRequested();
+            folders.Add(Path.GetDirectoryName(ini)!);
+        }
+
+        return folders.AsParallel().WithCancellation(stop).Select(path => Read(path, warn)).OfType<AddedSong>().ToList();
     }
 
     private static AddedSong? Read(string path, Action<string> warn)

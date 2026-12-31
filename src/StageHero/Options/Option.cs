@@ -13,9 +13,12 @@ public sealed record Option(string Section, string Title, string About, string M
     /// <summary>It can only be on or off.</summary>
     public bool IsSwitch { get; private init; }
 
-    public bool IsOff => IsSwitch && Value() == Off;
+    public bool IsOff => IsSwitch && Shown == Off;
 
-    /// <summary>Why it does nothing now, or null.</summary>
+    /// <summary>What it comes down to now.</summary>
+    public string Shown => Overruled?.Invoke() is null ? Value() : Off;
+
+    /// <summary>Why it is off now whatever it is set to, or null. Until that is over it cannot be changed.</summary>
     public Func<string?>? Overruled { get; init; }
 
     /// <summary>It only counts when the game starts.</summary>

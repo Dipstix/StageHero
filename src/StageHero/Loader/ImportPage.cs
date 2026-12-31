@@ -21,13 +21,14 @@ public enum ImportKind { Place, Found, Search, Copied }
 /// <param name="Place">For a place of the player, or one that was found.</param>
 public sealed record ImportLine(ImportKind Kind, SongPlace? Place = null);
 
-/// <summary>What the page needs from the PC. The two that look for songs run beside the game and take their time.</summary>
+/// <summary>What the page needs from the PC. The two that look for songs run beside the game and take their time. When the player leaves the page they
+/// have to end at once with an <see cref="OperationCanceledException"/>, because a song may come next.</summary>
 /// <param name="Save">Writes the setting.</param>
-/// <param name="Look">Counts the songs in these folders.</param>
-/// <param name="Search">Goes through all drives, says how many songs it has so far, and gives the folders that a career can use. If it is stopped it gives what it has.</param>
+/// <param name="Look">Counts the songs in these folders, until the player leaves.</param>
+/// <param name="Search">Goes through all drives, says how many songs it has so far, and gives the folders that a career can use. The first token stops the search, and then it gives what it has. The second is for a player who leaves.</param>
 /// <param name="Copied">The text that the player has copied.</param>
 /// <param name="Open">Shows a folder in the File Explorer.</param>
-public sealed record ImportTools(Action<string> Save, Func<IReadOnlyList<string>, SongsFound> Look, Func<Action<int>, CancellationToken, IReadOnlyList<SongPlace>> Search, Func<string> Copied, Action<string> Open);
+public sealed record ImportTools(Action<string> Save, Func<IReadOnlyList<string>, CancellationToken, SongsFound> Look, Func<Action<int>, CancellationToken, CancellationToken, IReadOnlyList<SongPlace>> Search, Func<string> Copied, Action<string> Open);
 
 /// <summary>
 /// The page where the player says where their own songs are, without typing: it looks for them on the PC, or takes a folder that
@@ -44,6 +45,8 @@ public sealed class ImportPage
     private Task<SongsFound>? _looking;
     private Task<IReadOnlyList<SongPlace>>? _searching;
     private CancellationTokenSource? _stop;
+    private CancellationTokenSource? _leaveSearch;
+    private CancellationTokenSource? _leaveCount;
     private SongsFound? _seen;
     private volatile int _soFar;
     private bool _hasSearched;
@@ -69,6 +72,9 @@ public sealed class ImportPage
 
     public bool IsSearching => _searching is not null;
 
+    /// <summary>The player has stopped the search, and it still reads what it has found.</summary>
+    public bool IsStopping => IsSearching && _stop is { IsCancellationRequested: true };
+
     /// <summary>How many songs the search has found so far.</summary>
     public int SoFar => _soFar;
 
@@ -89,11 +95,17 @@ public sealed class ImportPage
     public void Enter()
     {
         News = null;
-        if (_seen is null) Look();
+        if (_seen is null && _looking is null) Look();
     }
 
-    /// <summary>The player leaves it, so there is no need to look any further.</summary>
-    public void Leave() => _stop?.Cancel();
+    /// <summary>The player leaves it, so nothing goes on beside the game.</summary>
+    public void Leave()
+    {
+        _stop?.Cancel();
+        _leaveSearch?.Cancel();
+        _leaveCount?.Cancel();
+        if (_seen is null) _looking = null; // so that it starts again when the player comes back
+    }
 
     /// <summary>Call this every frame while the page is open.</summary>
     public void Update()
@@ -109,7 +121,8 @@ public sealed class ImportPage
         if (_searching is not { IsCompleted: true } searched) return;
         var wasStopped = _stop is { IsCancellationRequested: true };
         (_searching, _stop) = (null, null);
-        if (searched.IsCompletedSuccessfully)
+        if (searched.IsCanceled) Say("The search was stopped when you left this page.");
+        else if (searched.IsCompletedSuccessfully)
         {
             _hasSearched = true;
             _found = searched.Result;
@@ -204,16 +217,18 @@ public sealed class ImportPage
 
     private void Look()
     {
+        _leaveCount?.Cancel(); // the one before may still be busy
         var folders = _folders.ToList();
+        var leave = (_leaveCount = new CancellationTokenSource()).Token;
         _seen = null;
-        _looking = Task.Run(() => _tools.Look(folders)); // the one before may still be busy, and is forgotten
+        _looking = Task.Run(() => _tools.Look(folders, leave), leave);
     }
 
     private void Search()
     {
-        (_soFar, _stop) = (0, new CancellationTokenSource());
-        var stop = _stop.Token;
-        _searching = Task.Run(() => _tools.Search(count => _soFar = Math.Max(_soFar, count), stop));
+        (_soFar, _stop, _leaveSearch) = (0, new CancellationTokenSource(), new CancellationTokenSource());
+        var (stop, leave) = (_stop.Token, _leaveSearch.Token);
+        _searching = Task.Run(() => _tools.Search(count => _soFar = Math.Max(_soFar, count), stop, leave), leave);
         News = null;
     }
 
