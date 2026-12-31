@@ -8,7 +8,8 @@
 - **The band plays along** with your own songs: the drummer drums, the singer sings, and the bassist plays when there is bass
 - **Bosses feel your attacks more:** they miss more notes while one is on them. Double notes hit them almost at once
 - **Stage Power in battles works the first time:** a quick lift of the neck is enough, however you hold your guitar, and a press that comes a moment too early still counts
-- **The story, told better:** new words for all eight scenes, and an ending that is not quite the end
+- **Notes from the shop you can read at speed:** strums, hammer-ons and taps each have their own shape now, and open notes have the look of your set too
+- **The story, told better:** new words for all eight scenes, and an ending that is not quite the end. Two of its paintings were painted again
 
 ## 0.11.1
 
