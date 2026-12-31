@@ -196,7 +196,7 @@ public sealed class ShowdownTests
         Assert.Equal(new Shot(Attack.AmpOverload, true, _time), battle.LastShot);
         Wait(battle, 1, power: true);
         Assert.True(battle.Rival.Suffers(Attack.AmpOverload, _time));
-        Assert.InRange(MissesIn1000(battle), 250, 350);
+        Assert.InRange(MissesIn1000(battle), 300, 400);
 
         Next(battle);
         Assert.False(battle.IsRattled);
@@ -282,7 +282,8 @@ public sealed class ShowdownTests
             var strike = Assert.Single(battle.Rival.Strikes);
             seen.Add(strike.Attack);
             var lanes = 1 << strike.Lane;
-            Assert.InRange(Enumerable.Range(0, 1000).Count(_ => battle.BossMisses(_time, lanes)), strike.Attack == Attack.LeftyFlip ? 600 : 1000, strike.Attack == Attack.LeftyFlip ? 800 : 1000);
+            Assert.InRange(Enumerable.Range(0, 1000).Count(_ => battle.BossMisses(_time, lanes)), strike.Attack == Attack.LeftyFlip ? 700 : 1000, strike.Attack == Attack.LeftyFlip ? 900 : 1000);
+            if (strike.Attack == Attack.BrokenString) Assert.InRange(Enumerable.Range(0, 1000).Count(_ => battle.BossMisses(_time, 1 << (strike.Lane + 1) % 5)), 240, 360);
         }
 
         Assert.Equal(3, seen.Count);
@@ -799,11 +800,11 @@ public sealed class ShowdownTests
     [InlineData(Level.Expert, 0.1)]
     public void Bosses_who_keep_the_notes_are_about_as_hard_as_usual_on_every_difficulty(Level level, double slips)
     {
-        double WinsOf(StageStory story) => Enumerable.Range(0, 300).AsParallel().Count(seed => Wins(story, slips, seed, level)) / 3.0;
+        double WinsOf(StageStory story) => Enumerable.Range(0, 900).AsParallel().Count(seed => Wins(story, slips, seed, level)) / 9.0;
         var usual = Story.TheLastSignal.Select(WinsOf).ToList();
         var kept = Story.TheLastSignal.Select((story, index) => story.ContenderKeepingNotes is null ? usual[index] : WinsOf(story.KeepingNotes())).ToList(); // the others play as usual
         var words = $"{string.Join(" ", kept)}, and usually {string.Join(" ", usual)}";
-        Assert.True(kept.Zip(usual).All(pair => Math.Abs(pair.First - pair.Second) <= 8), words); // luck alone is good for about that much in 300 battles. With 4,000 it is at most 3, as docs/design.md says, so work that out again after a change
+        Assert.True(kept.Zip(usual).All(pair => Math.Abs(pair.First - pair.Second) <= 8), words); // luck alone is good for some of that in 900 battles. With 1,500 of each it is at most 4, as docs/design.md says, so work that out again after a change
         Assert.True(kept.Take(6).Min() > kept[6], words);
         if (level == Level.Hard) Assert.True(kept.Take(5).Min() > kept[5], words);
     }
@@ -811,7 +812,7 @@ public sealed class ShowdownTests
     [Fact]
     public void Bosses_who_keep_the_notes_have_other_tricks_and_attacks()
     {
-        var stages = Campaign.TheLastSignal.KeepingNotes().Stages;
+        var stages = new BossRules(KeepsNotes: true, new HashSet<Attack>()).For(Campaign.TheLastSignal).Stages;
         Assert.All(stages, story =>
         {
             Assert.NotEmpty(story.Contender!.Attacks!);

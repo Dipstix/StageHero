@@ -23,7 +23,7 @@ internal sealed class SceneView
     private const float LinesAtATime = 2f;
     private const float LinePitch = 62f;
     private const float LinePitchOverStrip = 54f;
-    private const float LineWidth = 1500f;
+    private const float LineWidth = 1520f;
     private const float LastLineTop = PageHeight - BottomBar - 34f - LinePitch;
     private const float LastLineTopOverStrip = StripTop - 22f - LinePitch;
     private const float NextWidth = 960f;
@@ -107,7 +107,8 @@ internal sealed class SceneView
         _sheet.Fill(new Rect(left, y + 13f, 6f, LinePitch - 24f), PageParts.Faded(Colors.Blue, run.Line(index, now) * bright));
 
         var line = run.Page.Scene.Lines[index];
-        var size = (int)FitTo(LineWidth, line, Typeface.Body, LineSize);
+        var size = LineSize;
+        foreach (var each in run.Page.Scene.Lines) size = Math.Min(size, (int)FitTo(LineWidth, each, Typeface.Body, LineSize)); // all of them have the same
         var (from, sentences) = (0, run.SentencesOf(index));
         for (var i = 0; i < sentences.Count; i++)
         {
@@ -144,7 +145,7 @@ internal sealed class SceneView
         _sheet.Text(new Rect(x + 150f, box.y + 8f, right - x - 150f, 60f), fans, Typeface.Title, 56, PageParts.Faded(Colors.Blue, strength));
         DrawRow("WHEELS", band.Wheels, 0);
         DrawRow("CASH", band.Cash, 1);
-        DrawRow("THE STATIC", band.Static, 2);
+        DrawRow("THE HUM", band.Static, 2);
         const float signalWidth = 220f;
         DrawSignal(signal, right - signalWidth, box.y + 38f, signalWidth, 40f, bars: 30, least: 3f, visible: strength); // how strong it is now
 

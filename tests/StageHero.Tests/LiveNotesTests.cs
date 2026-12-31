@@ -56,6 +56,64 @@ public sealed class LiveNotesTests : IDisposable
         return bytes;
     }
 
+    /// <summary>As the game draws them: the number of the note, the lane, the style and the state.</summary>
+    private DrawnNotes Drawn(int room, params (int Note, int Lane, int Style, int State)[] notes)
+    {
+        var bytes = new byte[room * DrawnNotes.Size];
+        for (var i = 0; i < notes.Length; i++)
+        {
+            BitConverter.GetBytes(1000L + notes[i].Note).CopyTo(bytes, i * 16);
+            BitConverter.GetBytes(notes[i].Note).CopyTo(bytes, i * 16 + 8);
+            new[] { (byte)notes[i].Lane, (byte)notes[i].Style, (byte)1, (byte)notes[i].State }.CopyTo(bytes, i * 16 + 12);
+        }
+
+        return new DrawnNotes(Take(bytes), notes.Length, room);
+    }
+
+    [Fact]
+    public void Notes_on_the_highway_get_the_frets_that_they_have_now()
+    {
+        var notes = Of(Note(1, 2 | 4), Note(2, 2 | 4), Note(3, 4 | 8 | 16), Note(4, 32 | 16), Note(5, 1));
+        var drawn = Drawn(12, (0, 1, 2, 0), (1, 1, 2, 1), (2, 2, 2, 0), (2, 3, 2, 0), (3, 5, 0, 0));
+
+        drawn = drawn with { Count = drawn.Follow(notes, from: 1) };
+        Assert.Equal(new[] { (0, 1, 2, 0), (1, 1, 2, 1), (2, 2, 0, 0), (2, 3, 0, 0), (2, 4, 0, 0), (3, 5, 0, 0), (3, 4, 0, 0) }, drawn.All.Select(note => (DrawnNotes.NumberOf(note), (int)Marshal.ReadByte(note, 12), (int)Marshal.ReadByte(note, 13), (int)DrawnNotes.StateOf(note))));
+        Assert.Equal(new long[] { 1000, 1001, 1002, 1002, 1002, 1003, 1003 }, drawn.All.Select(note => Marshal.ReadInt64(note)));
+        Assert.Equal(drawn.Count, drawn.Follow(notes, from: 1)); // nothing twice
+    }
+
+    [Fact]
+    public void Without_room_for_more_notes_the_drawn_ones_stay_as_they_are()
+    {
+        var drawn = Drawn(2, (0, 1, 0, 0), (1, 1, 0, 0));
+        Assert.Equal(2, drawn.Follow(Of(Note(1, 2 | 4), Note(2, 2 | 4)), 0));
+        Assert.Equal(new[] { 0, 1 }, drawn.All.Select(DrawnNotes.NumberOf));
+    }
+
+    [Fact]
+    public void Held_notes_on_the_highway_get_a_second_tail()
+    {
+        var notes = Of(Note(1, 2, 2), Note(2, 2, 2), Note(3, 4 | 8, 4, 8), Note(4, 32));
+        for (var i = 1; i < 4; i++) notes.Double(i, 5);
+
+        // Two starts, the number of the note, its own number, the lane, whether it is in a phrase, and the state.
+        var bytes = new byte[8 * DrawnTails.Size];
+        var tails = new (int Note, int Own, int Lane)[] { (0, 0, 1), (1, 1, 1), (2, 2, 2), (2, 3, 3) };
+        for (var i = 0; i < tails.Length; i++)
+        {
+            BitConverter.GetBytes(tails[i].Note).CopyTo(bytes, i * 32 + 16);
+            BitConverter.GetBytes(tails[i].Own).CopyTo(bytes, i * 32 + 20);
+            bytes[i * 32 + 24] = (byte)tails[i].Lane;
+            bytes[i * 32 + 25] = 1;
+        }
+
+        var place = Take(bytes);
+        var drawn = new DrawnTails(place, 4, 8);
+        Assert.Equal(5, drawn.Follow(notes, from: 1));
+        Assert.Equal(new[] { (0, 1, 1), (1, 1, 1), (1, 2, 1), (2, 2, 1), (3, 3, 1) }, Enumerable.Range(0, 5).Select(i => (Marshal.ReadInt32(place, i * 32 + 20), (int)Marshal.ReadByte(place, i * 32 + 24), (int)Marshal.ReadByte(place, i * 32 + 25))));
+        Assert.Equal(5, (drawn with { Count = 5 }).Follow(notes, from: 1));
+    }
+
     [Fact]
     public void It_reads_times_and_frets()
     {

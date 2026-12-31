@@ -11,7 +11,7 @@ internal sealed class PickNotes : NoteStyle
     // Made once, because a picture has millions of places that ask for them.
     private static readonly (double X, double Y)[][] OnCap = Scratches(5), OnDarkCap = Scratches(3);
 
-    private static readonly Paint Ivory = new(232, 226, 210);
+    private static readonly Paint Rubber = new(146, 142, 133);
 
     public override Paint Cap(NoteKind kind, double right, double away)
     {
@@ -21,8 +21,8 @@ internal sealed class PickNotes : NoteStyle
         var line = Line(Math.Abs(inside - 0.062), 0.02, 0.006);
         if (kind == NoteKind.Hopo) return Paint.Grey(255).Under(Paint.Grey(206), far < CapPart.Side ? line : 0);
         if (kind == NoteKind.Tap) return Paint.Grey(far < CapPart.Side ? 38 : 46).Under(Paint.Grey(70), pick).Under(Paint.Grey(128), line).Lighter(Deepest(OnDarkCap, right, away) * 30);
-        if (far >= CapPart.Side) return Paint.Grey(200);
-        return Paint.Grey(176).Under(Ivory, pick).Under(Paint.Grey(56), line * 0.85).Under(Paint.Grey(120), pick * 0.55 * Deepest(OnCap, right, away));
+        if (far >= CapPart.Side) return Paint.Grey(126);
+        return Paint.Grey(112).Under(Rubber, pick).Under(Paint.Grey(56), line * 0.85).Under(Paint.Grey(76), pick * 0.55 * Deepest(OnCap, right, away));
     }
 
     public override Paint Ring(NoteKind kind, double part, double turn) => kind == NoteKind.Tap ? Paint.Grey(255) : Paint.Grey(30).Lighter(26 * Scuffs(part, turn, 11));

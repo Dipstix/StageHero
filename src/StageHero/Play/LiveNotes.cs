@@ -150,6 +150,9 @@ public sealed class LiveNotes
 
     public double EndOf(int hold) => Marshal.ReadInt64(_held.Times, hold * sizeof(long)) / 1e6;
 
+    /// <summary>The lanes in which this is held. They count from 0, an open note, as bits.</summary>
+    public int LanesHeld(int hold) => hold >= 0 && hold < _held.Count ? HeldLanes(hold) : 0;
+
     private int HeldLanes(int hold) => Marshal.ReadByte(_held.Items, hold * HeldSize);
 
     private IntPtr NoteAt(int note) => IntPtr.Add(_notes.Items, note * NoteSize);

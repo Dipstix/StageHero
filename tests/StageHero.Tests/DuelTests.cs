@@ -223,15 +223,15 @@ public sealed class DuelTests
     }
 
     [Theory]
-    [InlineData(Attack.AmpOverload, 7.5, 0)]
-    [InlineData(Attack.LeftyFlip, 5, 0)]
-    [InlineData(Attack.DoubleNotes, 5, Lead)]
-    [InlineData(Attack.DifficultyUp, 5, Lead)]
-    public void These_are_over_after_a_while(Attack attack, double seconds, double lead)
+    [InlineData(Attack.AmpOverload, 7.5, Duel.BoltSeconds)]
+    [InlineData(Attack.LeftyFlip, 5, Duel.BoltSeconds)]
+    [InlineData(Attack.DoubleNotes, 5, 0.6)]
+    [InlineData(Attack.DifficultyUp, 6.4, 0.6)] // five of them with other notes
+    public void These_are_over_after_a_while(Attack attack, double seconds, double start)
     {
         var duel = After(attack, byPlayer: true);
         var strike = duel.Rival.Strikes.Single();
-        Assert.Equal((_time + Math.Max(lead, Duel.BoltSeconds), seconds, 0), (strike.Start, Math.Round(strike.End - strike.Start, 6), strike.Left));
+        Assert.Equal((Math.Round(start, 6), seconds, 0), (Math.Round(strike.Start - _time, 6), Math.Round(strike.End - strike.Start, 6), strike.Left));
         Assert.False(duel.Rival.Suffers(attack, strike.Start - 0.01));
         Wait(duel, strike.End - _time - 0.1);
         Assert.True(duel.Rival.Suffers(attack, _time));
@@ -240,19 +240,33 @@ public sealed class DuelTests
     }
 
     [Theory]
-    [InlineData(Attack.DoubleNotes)]
-    [InlineData(Attack.DifficultyUp)]
-    public void The_notes_change_once_for_each_time(Attack attack)
+    [InlineData(Attack.DoubleNotes, 0.6)] // the boss does not have to see them first
+    [InlineData(Attack.DifficultyUp, Lead)]
+    public void The_notes_change_once_for_each_time(Attack attack, double after)
     {
         var duel = After(attack, byPlayer: true);
         var strike = duel.Rival.Strikes.Single();
-        Assert.Equal(new NoteChange(attack, strike.Start, strike.End), duel.Rival.NoteChanges.Dequeue());
+        Assert.Equal(_time + after, strike.NotesFrom, 6);
+        Assert.Equal(new NoteChange(attack, strike.NotesFrom, strike.End), duel.Rival.NoteChanges.Dequeue());
 
         // Again while the first is still on: it goes on from there, and no note is changed twice.
+        Wait(duel, 0.3);
         Use(duel, attack, byPlayer: true);
         var longer = duel.Rival.Strikes.Single();
         Assert.Equal(strike.End + 5, longer.End, 6);
         Assert.Equal(new NoteChange(attack, strike.End, longer.End), duel.Rival.NoteChanges.Single());
+    }
+
+    [Theory]
+    [InlineData(Attack.DoubleNotes)]
+    [InlineData(Attack.DifficultyUp)]
+    public void The_player_never_gets_other_notes_that_can_be_seen_already(Attack attack)
+    {
+        var duel = After(attack, byPlayer: false);
+        var strike = duel.Player.Strikes.Single();
+        Assert.Equal((strike.Start, 5), (strike.NotesFrom, Math.Round(strike.End - strike.Start, 6)));
+        Assert.InRange(strike.Start - _time, Lead - Frame, Lead);
+        Assert.Equal(new NoteChange(attack, strike.Start, strike.End), duel.Player.NoteChanges.Single());
     }
 
     [Theory]
@@ -370,10 +384,10 @@ public sealed class DuelTests
     public void The_boss_never_misses_without_an_attack() => Assert.Equal(0, MissesIn1000(New(), 1));
 
     [Theory]
-    [InlineData(Attack.AmpOverload, 400)]
-    [InlineData(Attack.DoubleNotes, 400)]
-    [InlineData(Attack.DifficultyUp, 400)]
-    [InlineData(Attack.LeftyFlip, 400)]
+    [InlineData(Attack.AmpOverload, 480)]
+    [InlineData(Attack.DoubleNotes, 480)]
+    [InlineData(Attack.DifficultyUp, 480)]
+    [InlineData(Attack.LeftyFlip, 480)]
     [InlineData(Attack.WhammyBar, 1000)]
     public void Under_an_attack_the_boss_misses(Attack attack, int expected)
     {
@@ -390,7 +404,7 @@ public sealed class DuelTests
         var lane = duel.Rival.Strikes[0].Lane;
         Wait(duel, 0.2);
         Assert.Equal(1000, MissesIn1000(duel, 1 << lane));
-        Assert.InRange(MissesIn1000(duel, 1 << (lane + 1) % 5), 150, 250);
+        Assert.InRange(MissesIn1000(duel, 1 << (lane + 1) % 5), 190, 290);
 
         while (duel.Rival.Strikes[0].Left >= 3) Step(duel);
         Assert.Equal(1000, MissesIn1000(duel, 1 << lane));
@@ -402,8 +416,8 @@ public sealed class DuelTests
     {
         var duel = After(Attack.AmpOverload, byPlayer: true);
         Wait(duel, 0.2);
-        Assert.InRange(MissesIn1000(duel, 0b11), 640 - 50, 640 + 50);
-        Assert.InRange(MissesIn1000(duel, 0), 350, 450); // an open note
+        Assert.InRange(MissesIn1000(duel, 0b11), 730 - 50, 730 + 50);
+        Assert.InRange(MissesIn1000(duel, 0), 430, 530); // an open note
     }
 
     [Theory]
@@ -707,9 +721,12 @@ public sealed class DuelTests
         void WaitForTap() { for (var before = Left(); Left() == before;) Step(duel); }
 
         while (Broken() < 1) WinPhrase(duel, fires: true);
+        do WinPhrase(duel); while (duel.Player.Held[^1] != Attack.BrokenString);
+        Wait(duel, 0.3);
         WaitForTap();
         var tappedAt = _time;
-        while (Broken() < 2) WinPhrase(duel, fires: true);
+        Step(duel, fires: true);
+        Assert.Equal(2, Broken());
         Assert.InRange(_time - tappedAt + Duel.BoltSeconds, 0, 0.49); // the new string breaks before the next tap
         WaitForTap();
         Assert.InRange(_time - tappedAt, 0.499, 0.6);
@@ -754,6 +771,34 @@ public sealed class DuelTests
         Wait(duel, 2.6);
         Assert.Empty(duel.Player.Held);
         Assert.Single(duel.Rival.Strikes);
+    }
+
+    [Theory]
+    [InlineData(0.8, true)]
+    [InlineData(1.2, false)]
+    public void Asked_for_a_moment_too_early_it_is_sent_as_soon_as_it_is_there(double early, bool isSent)
+    {
+        var duel = New();
+        Step(duel, fires: true);
+        Wait(duel, early - Frame);
+        WinPhrase(duel);
+        Assert.Equal(isSent ? 1 : 0, duel.Rival.Strikes.Count);
+        Wait(duel, 2);
+        Assert.Equal(isSent ? 0 : 1, duel.Player.Held.Count);
+    }
+
+    [Fact]
+    public void One_wish_sends_one_attack()
+    {
+        var duel = New();
+        WinPhrase(duel);
+        WinPhrase(duel);
+        Step(duel, fires: true);
+        Step(duel, fires: true); // the guitar went up and the button down
+        Wait(duel, 2);
+        Assert.Single(duel.Player.Held);
+        Step(duel, fires: true);
+        Assert.Empty(duel.Player.Held);
     }
 
     [Fact]

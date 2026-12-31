@@ -17,6 +17,7 @@
 !/package/**/*.md
 !/package/**/manifest.json
 !/package/icon.png
+!/package/own-songs/icon.png
 !/src/**/*.cs
 !/src/**/*.csproj
 !/src/StageHero/Loader/LICENSE-song-loader.txt

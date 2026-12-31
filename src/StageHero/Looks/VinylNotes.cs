@@ -8,7 +8,7 @@ internal sealed class VinylNotes : NoteStyle
 {
     private const int Dots = 40;
 
-    private static readonly Paint Paper = new(224, 218, 204), Print = new(74, 70, 72), Black = new(24, 24, 27), Metal = new(196, 199, 204);
+    private static readonly Paint Paper = new(140, 136, 128), Print = new(74, 70, 72), Black = new(24, 24, 27), Metal = new(196, 199, 204);
 
     public override Paint Cap(NoteKind kind, double right, double away)
     {

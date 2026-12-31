@@ -288,7 +288,7 @@ internal sealed class SongPlayer
         gameplay._band.DisableSaves();
         _protected = gameplay._band.SaveAllowance == StatSaveAllowance.CompletelyDisabled && gameplay._trackerToken is null;
         _gameplay = gameplay;
-        if (_run.Choice!.Boss is { } boss) TryBoss(() => Battle = new BossBattle(gameplay, boss, _run.Choice.Level, () => PlayerPart(gameplay), isKnown: Intro.Card is not null || _losses.GetValueOrDefault((_run.Choice.Song.Id, _run.Choice.Level)) > 0));
+        if (_run.Choice!.Boss is { } boss) TryBoss(() => Battle = new BossBattle(gameplay, boss, _run.Choice.Level, () => PlayerPart(gameplay), () => BossPart(gameplay), isKnown: Intro.Card is not null || _losses.GetValueOrDefault((_run.Choice.Song.Id, _run.Choice.Level)) > 0));
         var level = _run.Choice.Level;
         if (_run.Choice is { Boss: { Contender: not null } contender }) Guitars.Begin(guest => new ShowdownBattle(gameplay, guest, contender, level, () => Battle?.Turn, _losses.GetValueOrDefault((_run.Choice.Song.Id, level))));
         if (_run.Choice.Rival is { } rival) Guitars.Begin(guest => new DuelBattle(gameplay, guest, rival, level));
@@ -451,9 +451,13 @@ internal sealed class SongPlayer
     }
 
     /// <summary>What the player plays, and not the boss of a guitar battle.</summary>
-    private PlayerController? PlayerPart(GameplayManager gameplay)
+    private PlayerController? PlayerPart(GameplayManager gameplay) => Part(gameplay, ofBoss: false);
+
+    private PlayerController? BossPart(GameplayManager gameplay) => Part(gameplay, ofBoss: true);
+
+    private PlayerController? Part(GameplayManager gameplay, bool ofBoss)
     {
-        for (var i = 0; i < gameplay._controllers.Count; i++) if (!Guitars.IsBoss(gameplay._controllers[i].Player)) return gameplay._controllers[i];
+        for (var i = 0; i < gameplay._controllers.Count; i++) if (Guitars.IsBoss(gameplay._controllers[i].Player) == ofBoss) return gameplay._controllers[i];
         return null;
     }
 

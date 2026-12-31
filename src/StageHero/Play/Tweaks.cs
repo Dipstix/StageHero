@@ -15,15 +15,17 @@ internal sealed class Tweaks
 
     private readonly List<HeldFret> _frets = new();
 
+    private Func<bool> _steadyFrets = () => true; // asked for each new highway
+
     private Tweaks() { }
 
     /// <summary>Each tweak stands alone: one that no longer fits the game is left out, and the log says so.</summary>
-    public static Tweaks Apply(bool skipIntro, bool steadyFrets)
+    public static Tweaks Apply(bool skipIntro, Func<bool> steadyFrets)
     {
-        var tweaks = _active = new Tweaks();
+        var tweaks = _active = new Tweaks { _steadyFrets = steadyFrets };
         var harmony = new Harmony(Plugin.Id + ".tweaks");
         if (skipIntro) Try("The intro videos cannot be skipped", () => harmony.Hook(typeof(Tweaks), typeof(IntroContainer), "Start", prefix: nameof(SkipIntro)));
-        if (steadyFrets) Try("Held frets cannot be kept steady", () => harmony.Hook(typeof(Tweaks), typeof(Fret), "Awake", postfix: nameof(AddFret)));
+        Try("Held frets cannot be kept steady", () => harmony.Hook(typeof(Tweaks), typeof(Fret), "Awake", postfix: nameof(AddFret)));
         return tweaks;
     }
 
@@ -56,7 +58,7 @@ internal sealed class Tweaks
 
     private static void AddFret(Fret __instance) => Try("A fret cannot be kept steady", () =>
     {
-        if (__instance.transform.Find("Inner") is { } button) _active!._frets.Add(new HeldFret(__instance, button));
+        if (_active!._steadyFrets() && __instance.transform.Find("Inner") is { } button) _active._frets.Add(new HeldFret(__instance, button));
     });
 
     /// <summary>

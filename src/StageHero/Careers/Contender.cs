@@ -16,7 +16,7 @@ public sealed record Contender(ByLevel Slips, IReadOnlyList<BossAttack>? Attacks
 
     public Contender(double slips, Attack attack, string name, double beginner = 1) : this(slips, new BossAttack[] { new(attack, name) }, beginner: beginner) { }
 
-    private static readonly ByLevel Rattled = new(0.3, 0.25, 0.2, 0.15);
+    private static readonly ByLevel Rattled = new(0.36, 0.3, 0.25, 0.2);
 
     /// <summary>What they call one of their attacks.</summary>
     public string NameOf(Attack attack) => Attacks?.FirstOrDefault(each => each.Attack == attack)?.Name ?? Duel.NameOf(attack);

@@ -35,7 +35,7 @@ internal sealed class Backdrop
     private const double PlainWait = 1.2; // the game's picture would only flash up while the first painting loads
 
     private readonly Sheet _plain = new("background", Order - 1);
-    private readonly bool _moves;
+    private readonly Func<bool> _moves;
     private readonly Dictionary<string, bool> _known = new(); // whether there is one, and it works
     private readonly List<Layer> _layers = new(); // the last is on top
     private GameObject? _root;
@@ -48,7 +48,7 @@ internal sealed class Backdrop
     private bool _isBroken;
 
     /// <param name="moves">False for pictures that stand still.</param>
-    public Backdrop(bool moves) => _moves = moves;
+    public Backdrop(Func<bool> moves) => _moves = moves;
 
     /// <summary>The same painting if it can be shown, or else null.</summary>
     public Painting? Known(Painting painting) => !_isBroken && Has(painting) ? painting : null;
@@ -85,7 +85,7 @@ internal sealed class Backdrop
 
     private void ShowLayers(in Staging staging, double now)
     {
-        for (var i = _layers.Count - 1; i >= 0; i--) _layers[i].Show(i == _layers.Count - 1 && _layers[i].Painting == _wanted ? staging : null, _moves, now);
+        for (var i = _layers.Count - 1; i >= 0; i--) _layers[i].Show(i == _layers.Count - 1 && _layers[i].Painting == _wanted ? staging : null, _moves(), now);
         while (_layers.Count > 1 && _layers[^1].IsFull(now))
         {
             _layers[0].Release();

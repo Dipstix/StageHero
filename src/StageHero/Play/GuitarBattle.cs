@@ -116,6 +116,7 @@ internal abstract class GuitarBattle
     public void Update()
     {
         if (PlaysAlone && _player is { } alone && alone.Controller != null) CountAlone(alone);
+        if (Gameplay.Paused) _player?.ForgetTilt();
         if (HasStopped || Gameplay.Paused || Time < BossIntro.UsualStart || !FindSides() || Sides is not var (player, rival)) return;
 
         var time = Time;

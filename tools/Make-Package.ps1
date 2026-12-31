@@ -46,7 +46,7 @@ function New-ManualZip([string[]]$Files, [string]$Path) {
 
 # With everything at the top of the zip, and the texts of that package.
 function New-SiteZip([string[]]$Files, [string]$Texts, [string]$Path) {
-    $all = $Files + ('manifest.json', 'README.md' | ForEach-Object { Join-Path $root "$Texts\$_" }) + ('CHANGELOG.md', 'icon.png' | ForEach-Object { Join-Path $root "package\$_" }) + (Join-Path $root 'LICENSE')
+    $all = $Files + ('manifest.json', 'README.md', 'icon.png' | ForEach-Object { Join-Path $root "$Texts\$_" }) + (Join-Path $root 'package\CHANGELOG.md') + (Join-Path $root 'LICENSE')
     Compress-Archive -LiteralPath $all -DestinationPath $Path -Force
 }
 

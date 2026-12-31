@@ -104,6 +104,14 @@ public sealed class SongPicker
         }
     }
 
+    /// <summary>The careers in the book are new ones. The place in the list stays the same.</summary>
+    public void Refresh()
+    {
+        var venue = _venue;
+        Use(Career.Level);
+        _venue = venue;
+    }
+
     /// <summary>The list was closed for a while, so a button may have been let go since.</summary>
     public void ForgetHeldButtons() => _orangeIsDown = false;
 

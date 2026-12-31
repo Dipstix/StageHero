@@ -36,8 +36,8 @@ public static class SongsNote
         text.AppendLine($"1. Copy the song folders in here. They can also be in other folders, up to {SongSearch.Depth} deep.");
         text.AppendLine("2. Start Stage Tour and open Stage Hero. Every career that has all its songs is there.");
         text.AppendLine();
-        text.AppendLine("Your songs are only read, never changed. To keep them somewhere else, set SongsFolder in");
-        text.AppendLine("BepInEx\\config\\com.stagehero.mod.cfg to that folder. Then this one is not needed.");
+        text.AppendLine("Your songs are only read, never changed. Are they somewhere else already? Then leave them there:");
+        text.AppendLine("in the game, open Stage Hero, choose Options and then Your songs. It can find them for you.");
         text.AppendLine();
         text.AppendLine();
         text.AppendLine("WHAT STAGE HERO FOUND THE LAST TIME THE GAME STARTED");

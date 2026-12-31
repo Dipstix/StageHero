@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyName>StageHero</AssemblyName>
     <RootNamespace>StageHero</RootNamespace>
-    <Version>0.11.1</Version>
+    <Version>0.12.0</Version>
     <!-- Who made it: in the properties of the file, in the log and at the bottom of the mod's pages. -->
     <Authors>dipstix</Authors>
     <Product>Stage Hero</Product>
@@ -81,6 +81,7 @@
     <Reference Include="UnityEngine.AnimationModule" HintPath="$(BepInExDir)\interop\UnityEngine.AnimationModule.dll" Private="false" />
     <Reference Include="UnityEngine.AssetBundleModule" HintPath="$(BepInExDir)\interop\UnityEngine.AssetBundleModule.dll" Private="false" />
     <Reference Include="UnityEngine.CoreModule" HintPath="$(BepInExDir)\interop\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.IMGUIModule" HintPath="$(BepInExDir)\interop\UnityEngine.IMGUIModule.dll" Private="false" />
     <Reference Include="UnityEngine.ParticleSystemModule" HintPath="$(BepInExDir)\interop\UnityEngine.ParticleSystemModule.dll" Private="false" />
     <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(BepInExDir)\interop\UnityEngine.TextRenderingModule.dll" Private="false" />
     <Reference Include="UnityEngine.UI" HintPath="$(BepInExDir)\interop\UnityEngine.UI.dll" Private="false" />

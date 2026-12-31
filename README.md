@@ -42,15 +42,15 @@ The game's own Tour mode deals you a new run every time. **Stage Hero gives you 
 3. **Get a note from the boss.** They have heard you. They are not happy.
 4. **Beat them on stage**, in front of one crowd that has to choose between you.
 5. **Take their guitar home**, and play as the boss from now on, if you like.
-6. **See what happens next.** The story goes on, the next venue opens, and the static in your amp gets louder.
+6. **See what happens next.** The story goes on, the next venue opens, and the hum in your amp gets louder.
 
 All of it runs from the main menu, with your guitar from start to finish. Careers leave your scores, XP, achievements and the leaderboards alone.
 
 ## From a garage to the whole planet
 
-*Your garage. Tuesday. One guitar. One amp, found in the trash. No fans. The amp hums when it's off. It hums when it's unplugged. That's probably fine.*
+*Your garage. Tuesday. There's no money for an amp, so you take one home from the trash. It hums even when it's unplugged, as if someone is on the other end.*
 
-![Four painted scenes of the story: a guitarist practices in a garage in the rain, Noise-Complaint Keith measures the noise at your door, a crane lifts a tour bus with a chimney, and a bus full of singers drives past a billboard with your face on it](docs/images/story.jpg)
+![Four painted scenes of the story: a guitarist practices in a garage in the rain, Noise-Complaint Keith measures the noise at your door, a crane lifts a tour bus with a chimney, and a bus full of singers drives past a billboard with your band on it](docs/images/story.jpg)
 
 That is how **The Last Signal** begins. After every boss the story goes on in a painted scene with a moving camera, its own sounds, and a taste of the song that comes next: a van that only turns left, a sandwich named after you, a choir that joins the tour. Seven venues later the whole planet is listening, and maybe not only this planet. The last page shows your own tour in numbers.
 
@@ -87,9 +87,9 @@ Stars, requests and boss wins fill your tip jar, and the [shop](docs/playing.md#
 - **Three Stage Powers**: amps that rise and howl, a radio tower that answers, and fire that burns blue
 - **Boss guitars** that no real shop would sell you: a shovel, a skateboard, a golden harp. Seven in The Last Signal, and three more in Guitar Hero III
 
-![Event horizon in a real song, with vinyl notes and Stage Power on: the lane bends around a black hole, and blue fire burns along its edges](docs/images/looks.jpg)
+![The deep in a real song, with Stage Power on: a huge eye opens under the notes, lightning breaks out of them, and a radio tower glows at the end of the lane, in front of the band](docs/images/looks.jpg)
 
-*The same highway in a song, with vinyl notes and Blue static fire.*
+*The deep in a song, with Bottled lightning and The Signal.*
 
 It is all play money. Nothing costs real money, and nothing makes a song easier.
 
@@ -100,6 +100,10 @@ It is all play money. Nothing costs real money, and nothing makes a song easier.
 | ![The character page: Kid Kickflip, a boss who is beaten, plays a skateboard guitar in the window. The bosses after them in the list are still locked](docs/images/character.jpg) | ![The setlists page: a random song, a random set, or a new setlist of your own](docs/images/setlists.jpg) |
 
 **Pick a character** for each career, from everyone you have unlocked in Stage Tour, and see them live while you choose. Beat a boss, and you can [play as them](docs/playing.md#pick-your-character) too.
+
+**Play it your way.** The [options](docs/playing.md#options) have a switch for every attack that a boss can send, and for the story, the moving pictures, the pulsing lights and more.
+
+![The options: tabs for songs, bosses, story, looks, guitar and game, and a list of switches in front of the painting of the backstage room. The attack broken string is off, and all others are on](docs/images/options.jpg)
 
 **Just want to play?** [Setlists](docs/playing.md#play-setlists) give you a random song, a random set, or your own list in a row, and there your scores count as always.
 
@@ -120,6 +124,7 @@ Remember working your way up? Do you have the songs of **Guitar Hero I, II or II
 - **Guitar battles**: the three bosses of Guitar Hero III play their half of the song against you. Win attacks, send them with a tilt, and empty their rock meter before the time runs out
 - **Six attacks**: amp overload, difficulty up, double notes, lefty flip, broken string and whammy bar
 - **New characters**: meet Jon Protello, Count Chopula and Hal Fyre, with a stage set for each of them
+- **A band that plays along**: the drummer, the singer and the bassist follow your own songs
 - **One game is enough**: each career opens as soon as all its songs are there
 
 ![The three bosses of the Guitar Hero III career on stage: Jon Protello, a robot made of an amplifier and a television, Count Chopula, a vampire with a guitar like a coffin, and Hal Fyre, a burning skeleton with horns](docs/images/gh-bosses.jpg)
@@ -132,7 +137,7 @@ Remember working your way up? Do you have the songs of **Guitar Hero I, II or II
 
 1. **Download the zip that ends with `-own-songs.zip`**, and install it [like the normal one](#install). It has everything in it, so you need only one of the two.
 2. **Start the game once and close it.** There is now a folder `Guitar Hero Songs` next to `StageTour.exe`.
-3. **Copy your song folders into it.** A folder for each game, with others inside it, is fine.
+3. **Copy your song folders into it.** A folder for each game, with others inside it, is fine. Or leave your songs where they are: in the game, open **Stage Hero**, **Options**, **Your songs**, and let it find them.
 4. **Start the game and open Stage Hero.** Choose a career, and play.
 
 Is a song missing? The note in that folder lists what it could not find. The [Guitar Hero guide](docs/guitar-hero.md) has the details, and says how to make the songs from your own discs.
@@ -205,14 +210,14 @@ You and the boss play the same song, side by side, for one crowd. The bar at the
 | Stage | Boss | Their trick |
 |---|---|---|
 | 1. Turn It Down! | Noise-Complaint Keith | Cuts the lights, so you see the notes late |
-| 2. Dropping In | Kid Kickflip | No strumming: all taps, and yours come in fast |
+| 2. Dropping In | Kid Kickflip | No strumming: all taps, and they come in fast |
 | 3. Last Orders | Last Call Lorraine | When her bell rings, send an attack, or lose half of your attacks and half of your Stage Power |
 | 4. Heavy Lifting | The Foreman | Strum every note. In overtime, every mistake costs double, also the boss's |
 | 5. Preaching to the Choir | The Choirmaster | Your notes come in twos and threes |
 | 6. Selling Out | Goldie Platinum | A paid crowd that boos until your streak wins it over |
 | 7. The Last Signal | The Headliner | Find out |
 
-Do you want every note as it was written? Set `ChangeYourNotes` to `false`, and they do something else instead: [here is how](docs/playing.md#keep-your-notes).
+Do you want every note as it was written? Turn off **Bosses may change your notes** in the options, and they do something else instead: [here is how](docs/playing.md#keep-your-notes).
 
 More in the [full guide](docs/playing.md).
 
@@ -259,19 +264,19 @@ No. Careers have their own progress in `%APPDATA%\StageHero`, and change nothing
 
 For one thing: once a day, after the game has started, it asks GitHub whether there is a newer Stage Hero, and says so on its first page. It sends nothing about you, your PC, your version or your songs. GitHub sees your IP address, as with any visit. Stage Hero never downloads or updates anything by itself.
 
-To switch it off, press **orange** when there is a new version and choose **Never tell me again**, or set `Check` to `false` under `[Updates]` in `BepInEx\config\com.stagehero.mod.cfg`. Then it asks nothing at all.
+To switch it off, press **orange** when there is a new version and choose **Never tell me again**, or turn off **Look for a newer version** in the options. Then it asks nothing at all.
 </details>
 
 <details>
 <summary><b>Can I use it with other mods?</b></summary>
 
-It should work next to most of them. If another mod uses F8 or F9 too, change the key in `BepInEx\config\com.stagehero.mod.cfg`. Songs added by other mods do not join The Last Signal.
+It should work next to most of them. If another mod uses F8 or F9 too, choose another key in the options. Songs added by other mods do not join The Last Signal.
 </details>
 
 <details>
 <summary><b>Where are my intro videos? And why do the frets look different?</b></summary>
 
-Stage Hero comes with two tweaks: it skips the intro videos, and a fret you hold stays lit. To turn one off, set `SkipIntroVideos` or `SteadyFrets` to `false` in `BepInEx\config\com.stagehero.mod.cfg`.
+Stage Hero comes with two tweaks: it skips the intro videos, and a fret you hold stays lit. You can turn each of them off in the options.
 </details>
 
 <details>

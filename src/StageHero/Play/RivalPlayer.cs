@@ -1,6 +1,7 @@
 using RebirthClient.Common;
 using RebirthClient.Common.Menu.PlayerPanels;
 using RebirthClient.Common.Players;
+using RebirthCommon.Engine;
 using RebirthCommon.Info;
 using UnityEngine.InputSystem;
 using InputManager = RebirthClient.Common.Input.InputManager;
@@ -13,6 +14,10 @@ namespace StageHero.Play;
 /// </summary>
 internal sealed class RivalPlayer
 {
+    /// <summary>Everything that changes which notes there are and how they are played.</summary>
+    private const NoteModifier ShapeOfNotes = NoteModifier.MirrorNotes | NoteModifier.ToTheLeft | NoteModifier.ToTheRight | NoteModifier.NoteShuffle | NoteModifier.AllStrums
+        | NoteModifier.AllHopos | NoteModifier.AllTaps | NoteModifier.HoposToTaps | NoteModifier.TapsToHopos | NoteModifier.DoubleNotes;
+
     private readonly LocalPlayer _player;
     private PlayerPanelContainer? _bar;
     private PlayerPanel? _seat;
@@ -26,7 +31,7 @@ internal sealed class RivalPlayer
     public int Place { get; }
 
     /// <summary>Lets the boss in. Do this before the game sets up its players.</summary>
-    /// <param name="playsLead">On the same part as the player, or else on the other guitar part of the song.</param>
+    /// <param name="playsLead">On the same part as the player and with the same notes, or else on the other guitar part of the song.</param>
     public static RivalPlayer Join(string name, bool playsLead, Profile opponent)
     {
         var profile = Profile.CreateGuestProfile();
@@ -34,6 +39,7 @@ internal sealed class RivalPlayer
         profile.Instrument = playsLead ? Instrument.FiveFretGuitar : Instrument.FiveFretRhythm;
         profile._difficulty = opponent._difficulty;
         profile.TrackSpeed = opponent.TrackSpeed;
+        if (playsLead) profile._modifiers = opponent._modifiers & ShapeOfNotes;
         profile.IsBot = true;
 
         var players = GlobalVariables.Players;

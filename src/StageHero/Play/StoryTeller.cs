@@ -11,7 +11,6 @@ public sealed class StoryTeller
     private const double SecondTapSeconds = 0.5;
 
     private readonly GreenGuard _guard;
-    private readonly bool _tellsByItself;
     private Telling? _now;
     private double _redUntil = double.NegativeInfinity;
 
@@ -20,8 +19,11 @@ public sealed class StoryTeller
     public StoryTeller(GreenGuard guard, bool tellsByItself)
     {
         _guard = guard;
-        _tellsByItself = tellsByItself;
+        TellsByItself = tellsByItself;
     }
+
+    /// <summary>New scenes come when it is time for them.</summary>
+    public bool TellsByItself { get; set; }
 
     private sealed record Telling(SceneRun Run, Action? Seen, Action? Afterwards, bool IsBeforeSong);
 
@@ -37,7 +39,7 @@ public sealed class StoryTeller
     public void Tell(ScenePage? scene, double now, Action seen, Action afterwards, bool isBeforeSong = false)
     {
         if (_now is not null) return; // the page was only away for a moment
-        if (scene is null || !_tellsByItself) afterwards();
+        if (scene is null || !TellsByItself) afterwards();
         else Start(new Telling(new SceneRun(new[] { scene }, now), seen, afterwards, isBeforeSong), now);
     }
 

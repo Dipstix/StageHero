@@ -41,6 +41,62 @@ public sealed class TiltSwitchTests
         }
     }
 
+    [Theory]
+    [InlineData(0.35f, 0.7f)] // always held a little high, so it never comes below a fixed height
+    [InlineData(0.1f, 0.45f)] // not up far enough for the game
+    [InlineData(0.6f, 0.95f)]
+    [InlineData(0.75f, 1f)] // hardly any room left above it
+    public void It_counts_from_where_the_guitar_usually_is(float usual, float raised)
+    {
+        Hold(false, usual, 5);
+        for (var i = 0; i < 5; i++)
+        {
+            Assert.Equal(1, Hold(false, raised, 0.3));
+            Assert.Equal(0, Hold(false, usual, 0.3));
+        }
+    }
+
+    [Fact]
+    public void Moving_about_while_playing_does_not_count()
+    {
+        Hold(false, 0.3f, 2);
+        for (var i = 0; i < 50; i++) Assert.Equal(0, Hold(false, 0.35f + 0.14f * MathF.Sin(i), 0.2));
+    }
+
+    [Fact]
+    public void Another_way_to_sit_becomes_the_usual_one()
+    {
+        Hold(false, 0f, 2);
+        for (var tilt = 0f; tilt < 0.5f; tilt += 0.01f) Assert.Equal(0, Hold(false, tilt, 0.1));
+        Assert.Equal(1, Hold(false, 0.9f, 0.3));
+    }
+
+    [Theory]
+    [InlineData(0.1f, 0.45f, 0.3f)]
+    [InlineData(0.35f, 0.7f, 0.55f)]
+    public void A_guitar_that_stays_a_little_up_can_be_tilted_again(float usual, float raised, float after)
+    {
+        Hold(false, usual, 2);
+        Assert.Equal(1, Hold(false, raised, 0.3));
+        Assert.Equal(0, Hold(false, after, 5));
+        Assert.Equal(1, Hold(true, 0.95f, 0.3));
+    }
+
+    [Fact]
+    public void A_guitar_that_is_held_up_for_long_counts_once()
+    {
+        Hold(false, 0.1f, 1);
+        Assert.Equal(1, Hold(true, 0.9f, 1));
+        for (var i = 0; i < 50; i++) Assert.Equal(0, Hold(true, 0.9f + 0.07f * MathF.Sin(i), 0.2));
+    }
+
+    [Fact]
+    public void A_jump_of_the_sensor_does_not_count()
+    {
+        Hold(false, 0.3f, 1);
+        for (var i = 0; i < 20; i++) Assert.Equal(0, Hold(false, 0.8f, Frame / 2) + Hold(false, 0.3f, 0.3));
+    }
+
     [Fact]
     public void A_guitar_that_shakes_counts_once()
     {
@@ -55,5 +111,28 @@ public sealed class TiltSwitchTests
         Assert.Equal(1, Hold(true, null, 1));
         Assert.Equal(0, Hold(false, null, 1));
         Assert.Equal(1, Hold(true, null, 1));
+    }
+
+    [Fact]
+    public void A_guitar_that_is_raised_while_the_game_hangs_counts_too()
+    {
+        var tilt = new TiltSwitch();
+        for (var i = 0; i < 60; i++) Assert.False(tilt.IsRaised(false, 0.3f, i / 60.0));
+        tilt.IsRaised(false, 0.66f, 3);
+        Assert.True(tilt.IsRaised(false, 0.66f, 3.05));
+    }
+
+    [Theory]
+    [InlineData(0.3f, 0.65f, false)]
+    [InlineData(0.1f, 0.45f, false)]
+    [InlineData(0.3f, 0.8f, true)]
+    public void Another_way_to_sit_after_a_pause_is_not_a_tilt_but_the_next_one_is(float before, float after, bool isUp)
+    {
+        var tilt = new TiltSwitch();
+        for (var i = 0; i < 60; i++) Assert.False(tilt.IsRaised(false, before, i / 60.0));
+        tilt.Forget();
+        for (var i = 0; i < 60; i++) Assert.False(tilt.IsRaised(isUp, after, 5 + i / 60.0));
+        for (var i = 0; i < 30; i++) Assert.False(tilt.IsRaised(false, 0.2f, 6 + i / 60.0));
+        Assert.Contains(true, Enumerable.Range(0, 10).Select(i => tilt.IsRaised(false, 0.6f, 6.5 + i / 60.0)).ToList());
     }
 }

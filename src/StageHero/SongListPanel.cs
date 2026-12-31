@@ -5,6 +5,7 @@ using RebirthClient.Common.Menu.Pages;
 using StageHero.Backdrops;
 using StageHero.Careers;
 using StageHero.Characters;
+using StageHero.Options;
 using StageHero.Play;
 using StageHero.Setlists;
 using StageHero.Shop;
@@ -19,7 +20,7 @@ namespace StageHero;
 /// Opens and closes the mod's pages, and passes them the menu buttons while they are open. On the first one, with
 /// <see cref="CampaignMenu"/> and <see cref="CampaignMenuView"/>, the player chooses a campaign or the setlists. On the page of
 /// a campaign <see cref="SongPicker"/> decides what each button does, and <see cref="SongListView"/> draws it. The setlists
-/// are in <see cref="SetlistPages"/>, who plays in a campaign in <see cref="CharacterPicker"/>, the shop in <see cref="ShopKeeper"/>, and news about versions in <see cref="UpdatePanel"/>.
+/// are in <see cref="SetlistPages"/>, who plays in a campaign in <see cref="CharacterPicker"/>, the shop in <see cref="ShopKeeper"/>, news about versions in <see cref="UpdatePanel"/>, and the settings in <see cref="OptionsPanel"/>.
 /// </summary>
 internal sealed class SongListPanel
 {
@@ -30,7 +31,7 @@ internal sealed class SongListPanel
     private readonly GuitarPanel _guitarTest;
     private readonly Notice _notice;
     private readonly string _saves;
-    private readonly bool _keepsNotes;
+    private readonly Func<BossRules> _rules;
     private readonly ListState _state = new();
     private readonly MenuGate _gate = new();
     private readonly GreenGuard _green = new();
@@ -57,7 +58,7 @@ internal sealed class SongListPanel
     private readonly SetlistEditorView _editorView = new();
     private readonly Backdrop _backdrop;
     private readonly PageMotion _motion = new();
-    private readonly bool _moves;
+    private readonly Func<bool> _moves;
 
     private readonly List<CareerBook> _allCareers = new();
     private readonly List<SongPicker> _pickers = new();
@@ -77,12 +78,12 @@ internal sealed class SongListPanel
     private (Career Career, long Second, float Part) _progress;
 
     /// <param name="saves">The folder for the player's progress.</param>
-    /// <param name="keepsNotes">The bosses may not change what the player has to play.</param>
+    /// <param name="rules">What the bosses may do to the player now.</param>
     /// <param name="showsScenes">The story is told between the stages.</param>
     /// <param name="pulses">False for looks with a light that does not pulse.</param>
     /// <param name="simpleLooks">Whether the looks do less work for the graphics card, or null to find out.</param>
     /// <param name="moves">False for pictures behind the pages that stand still.</param>
-    public SongListPanel(SongLibrary library, SongPlayer player, Hotkey key, GuitarPanel guitarTest, Notice notice, string saves, bool keepsNotes, bool showsScenes, bool pulses, bool? simpleLooks, bool moves)
+    public SongListPanel(SongLibrary library, SongPlayer player, Hotkey key, GuitarPanel guitarTest, Notice notice, string saves, Func<BossRules> rules, bool showsScenes, bool pulses, bool? simpleLooks, Func<bool> moves)
     {
         _backdrop = new Backdrop(moves);
         _moves = moves;
@@ -92,7 +93,7 @@ internal sealed class SongListPanel
         _guitarTest = guitarTest;
         _notice = notice;
         _saves = saves;
-        _keepsNotes = keepsNotes;
+        _rules = rules;
         _story = new StoryPanel(_green, showsScenes);
         _moments = new MomentPages(_green, pulses);
         _characters = new CharacterPicker(ReadCloset, CharacterReader.NameOf, saves, notice, Plugin.Logger.LogInfo, Plugin.Logger.LogError);
@@ -120,6 +121,12 @@ internal sealed class SongListPanel
 
     /// <summary>What tells the player about a newer version of the mod.</summary>
     public UpdatePanel? Updates { get; set; }
+
+    /// <summary>The page with the settings.</summary>
+    public OptionsPanel? Options { get; set; }
+
+    /// <summary>The page with the folders of the player's own songs, or null if this version has no careers for them.</summary>
+    public IExtraPage? YourSongs { get; set; }
 
     /// <summary>What plays the sounds of the pages after a big moment.</summary>
     public Action<Audio.MomentEffect>? PlayMoment
@@ -213,6 +220,10 @@ internal sealed class SongListPanel
         else _menuView.Hide();
         if (!_state.IsOpen || _page != ModPage.Updates) Updates?.Hide();
         else if (Updates?.Show(greenWorks, now) != true) GoTo(ModPage.Start, now);
+        if (!_state.IsOpen || _page != ModPage.Options) Options?.Hide();
+        else if (Options?.Show(greenWorks, now) != true) GoTo(ModPage.Start, now);
+        if (!_state.IsOpen || _page != ModPage.YourSongs) YourSongs?.Hide();
+        else if (YourSongs?.Show(greenWorks, now) != true) GoTo(ModPage.Options, now);
         _preview.Update(_state.IsOpen && _page == ModPage.Characters ? _characters.Page : null, now);
         if (_state.IsOpen && _page == ModPage.Characters)
         {
@@ -248,7 +259,7 @@ internal sealed class SongListPanel
         var page = _state.IsOpen && !IsCovered ? Page : (ModPage?)null;
         var painting = page is { } open ? _backdrop.Known(Gallery.For(open, Careers.Campaign.Key)) : null;
         var mayRest = page is not (ModPage.Characters or ModPage.Shop) && _notice.Text == "" && !_note.IsOn && !_guitarTest.Visible; // those two have something else to look at
-        _motion.Update(page, _moves ? painting : null, _backdrop.IsSeen(painting, now), mayRest, now);
+        _motion.Update(page, _moves() ? painting : null, _backdrop.IsSeen(painting, now), mayRest, now);
         PageParts.Motion = (_motion.Strength, _motion.Away);
         PageParts.Painting = painting;
     }
@@ -303,6 +314,9 @@ internal sealed class SongListPanel
         _characterView.Hide();
         _shopView.Hide();
         Updates?.Hide();
+        Options?.Hide();
+        YourSongs?.Hide();
+        YourSongs?.Leave();
         _lookPicture.Release();
         _lookStage.Release();
         _guitarStage.Release();
@@ -340,7 +354,7 @@ internal sealed class SongListPanel
             }
 
             _shop.Open(_allCareers);
-            _menu = new CampaignMenu(_allCareers.Count);
+            _menu = new CampaignMenu(_allCareers.Count) { HasOwnSongs = YourSongs is not null };
             _player.SongEnded = (choice, end) => // the campaign cannot change during a song
             {
                 var moment = _shop.SongEnded(SongVerdict.For(Careers, choice.Song, choice.Level, end), Careers);
@@ -363,6 +377,7 @@ internal sealed class SongListPanel
 
         _setlists?.ForgetHeldButtons();
         _characters.ForgetHeldButtons();
+        Options?.ForgetHeldButtons();
         _venuesAreOff = SongPlayer.VenuesAreOff;
         _state.Open();
         if (_page == ModPage.Campaign) ShowCampaign();
@@ -374,10 +389,19 @@ internal sealed class SongListPanel
 
     private void Add(Campaign campaign, IReadOnlyList<Songs.Song> songs)
     {
-        if (_keepsNotes) campaign = campaign.KeepingNotes();
         var careers = new CareerBook(campaign, songs, campaign.FileIn(_saves), Plugin.Logger.LogError);
+        careers.Use(_rules());
         _pickers.Add(new SongPicker(careers, SongPlayer.Venues(), SongPlayer.PlayersLevel()));
         _allCareers.Add(careers);
+    }
+
+    /// <summary>The player has changed what the bosses may do, or whether they want to see the story.</summary>
+    public void OptionsChanged(bool rules, bool showsScenes)
+    {
+        _story.TellsByItself = showsScenes;
+        if (!rules) return;
+        foreach (var careers in _allCareers) careers.Use(_rules());
+        foreach (var picker in _pickers) picker.Refresh();
     }
 
     private void ShowCampaign()
@@ -417,6 +441,7 @@ internal sealed class SongListPanel
         _story.Close();
         _moments.Forget();
         _characters.Close();
+        YourSongs?.Leave();
         _shop.Leave();
         _state.Close();
         _notice.Clear(); // it would go on over the game's own pages
@@ -503,7 +528,8 @@ internal sealed class SongListPanel
             case MenuStep.BackToStart:
                 Sounds?.PlayBackSound();
                 if (_shop.Refuse()) break;
-                var back = _characters.Close();
+                var back = _page == ModPage.YourSongs ? ModPage.Options : _characters.Close();
+                YourSongs?.Leave();
                 _shop.Leave();
                 _notice.Clear(); // it was about the page that was open
                 _note.Clear();
@@ -549,6 +575,28 @@ internal sealed class SongListPanel
                 break;
             case MenuStep.MoveInUpdates:
                 if (Updates?.Press(button, phase) == true) Sounds?.PlayNavigateSound();
+                break;
+            case MenuStep.TakeInOptions:
+                if (!_green.Allows(Time.unscaledTimeAsDouble)) break;
+                if (Options is { OpensPage: true } && YourSongs is not null)
+                {
+                    Sounds?.PlaySubmitSound();
+                    YourSongs.Enter();
+                    GoTo(ModPage.YourSongs, Time.unscaledTimeAsDouble);
+                }
+                else if (Options?.Take() == true) Sounds?.PlaySubmitSound();
+                else Sounds?.PlayErrorSound();
+                break;
+            case MenuStep.MoveInOptions:
+                if (Options?.Press(button, phase) == true) Sounds?.PlayNavigateSound();
+                break;
+            case MenuStep.TakeInYourSongs:
+                if (!_green.Allows(Time.unscaledTimeAsDouble)) break;
+                if (YourSongs?.Take() == true) Sounds?.PlaySubmitSound();
+                else Sounds?.PlayErrorSound();
+                break;
+            case MenuStep.MoveInYourSongs:
+                if (YourSongs?.Press(button, phase) == true) Sounds?.PlayNavigateSound();
                 break;
             case MenuStep.PlaySet:
                 PlaySet(Time.unscaledTimeAsDouble);
@@ -640,6 +688,7 @@ internal sealed class SongListPanel
         foreach (var picker in _pickers) picker.ForgetHeldButtons();
         _setlists?.ForgetHeldButtons();
         _characters.ForgetHeldButtons();
+        Options?.ForgetHeldButtons();
     }
 
     private void Choose(MenuButton button, MenuPhase phase, double now)
@@ -653,6 +702,12 @@ internal sealed class SongListPanel
             {
                 ShowSetlists();
                 _green.Raise(now); // a second tap must not start a song
+                return;
+            }
+
+            if (_menu.IsOnOptions)
+            {
+                GoTo(ModPage.Options, now); // which goes back by itself if it does not work
                 return;
             }
 
@@ -706,6 +761,7 @@ internal sealed class SongListPanel
     {
         if (page == ModPage.Campaign) ShowCampaign();
         else _page = page;
+        if (page == ModPage.Options) Options?.ForgetHeldButtons(); // it does not hear about those that are let go on another page
         _green.Raise(now); // a second tap must not pick someone or start a song
     }
 

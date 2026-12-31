@@ -44,10 +44,10 @@ public static class Story
             Lines = BossVoices.Keith,
         },
         new("Dropping In", "Kid Kickflip", "Lands every trick, and tells you about it.", "Try to keep up, old-timer!",
-            new(Trick.FastTaps, "Speed Run", "No strumming: all taps, and yours come in fast."), "Kickflip wipes out!", "Still lands every trick. Asks if you saw it.", Figure: "kickflip", Contender: new(0.17, Attack.LeftyFlip, "Kickflip: frets flipped"))
+            new(Trick.FastTaps, "Speed Run", "No strumming: all taps, and they come in fast."), "Kickflip wipes out!", "Still lands every trick. Asks if you saw it.", Figure: "kickflip", Contender: new(0.17, Attack.LeftyFlip, "Kickflip: frets flipped"))
         {
             Lines = BossVoices.Kickflip,
-            GimmickKeepingNotes = new(Trick.FastNotes, "Speed Run", "Your notes come in fast."),
+            GimmickKeepingNotes = new(Trick.FastNotes, "Speed Run", "The notes come in fast."),
             ContenderKeepingNotes = new(new ByLevel(0.276, 0.196, 0.109, 0.081), new BossAttack[] { new(Attack.BrokenString, "Loose wheel") }),
         },
         new("Last Orders", "Last Call Lorraine", "Rings the bell the moment you plug in.", "Drink up. You're done here!",

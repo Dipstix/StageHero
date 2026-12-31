@@ -8,7 +8,7 @@ Stage Tour has the songs. Stage Hero turns them into **a whole career**: a paint
 
 ## From a garage to the whole planet
 
-*Your garage. Tuesday. One guitar. One amp, found in the trash. No fans. It hums when it's unplugged. That's probably fine.*
+*Your garage. Tuesday. There's no money for an amp, so you take one home from the trash. It hums even when it's unplugged, as if someone is on the other end.*
 
 ![Four painted scenes of the story](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/story.jpg)
 
@@ -24,7 +24,7 @@ Stage Tour has the songs. Stage Hero turns them into **a whole career**: a paint
 
 Same song, same crowd, two highways. Nail Stage Power phrases to load attacks, then **tilt to fire**. Break their strings, kill their frets, and watch them drop to their knees.
 
-They hit back. Keith cuts the lights. Lorraine calls last orders on your attacks. Goldie paid the crowd to boo you. Lose, and they will tell you what they thought of it.
+They hit back. Keith cuts the lights. Lorraine calls last orders on your attacks. Goldie paid the crowd to boo you. Lose, and they will tell you what they thought of it. Cannot stand one of their attacks? Every one has its own switch in the **options**.
 
 ![Six of the seven bosses on stage](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/bosses.jpg)
 
@@ -51,7 +51,7 @@ Pick who plays for you, and see them live while you choose. Beat a boss, and you
 
 ## Got your own Guitar Hero songs?
 
-Grab **Stage Hero Own Songs** instead. It is this mod **plus the full careers of Guitar Hero I, II and III**, guitar battles included. You bring the songs, it brings the rest.
+Grab **Stage Hero Own Songs** instead. It is this mod **plus the full careers of Guitar Hero I, II and III**, guitar battles included. You bring the songs, it finds them on your PC, and the whole band plays along.
 
 ![Jon Protello, Count Chopula and Hal Fyre](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-bosses.jpg)
 
@@ -66,11 +66,11 @@ A black window opens with the game. **Leave it open.** The first start can take 
 ## Good to know
 
 - **This is a beta** for one player on lead guitar, tested with a five-fret guitar on one Windows PC. Slower PCs and AMD graphics cards are not tested yet, so please tell me how it runs on yours.
-- **Flashing lights** in some boss battles. Those cannot be turned off, but the looks from the shop can: set `PulsingLane` to `false` in the settings, and they no longer pulse with the song. [More about this](https://github.com/Dipstix/StageHero/blob/main/docs/playing.md#flashing-lights).
+- **Flashing lights** in some boss battles. Those cannot be turned off, but the looks from the shop can: turn off **Pulsing lights** in the options, and they no longer pulse with the song. [More about this](https://github.com/Dipstix/StageHero/blob/main/docs/playing.md#flashing-lights).
 - **Not in the menu?** Press **F9**. **F8** tests your guitar.
-- **Hate it when bosses mess with your notes?** Turn that off with `ChangeYourNotes` in the settings.
-- **Two bonus tweaks:** no intro videos, and frets that stay lit while you hold them. Both can be turned off in the settings.
-- **Tells you about new versions.** Once a day it asks GitHub for the newest version number. It sends nothing about you, but GitHub sees your IP address, as with any visit. Turn it off with `Check` under `[Updates]` in the settings.
+- **Hate it when bosses mess with your notes?** Turn that off in the options, or switch off single attacks.
+- **Two bonus tweaks:** no intro videos, and frets that stay lit while you hold them. Both can be turned off in the options.
+- **Tells you about new versions.** Once a day it asks GitHub for the newest version number. It sends nothing about you, but GitHub sees your IP address, as with any visit. You can turn that off in the options.
 - **Stuck on loading?** Restart the game. Its sound sometimes fails to start, also without mods.
 - **Found a bug?** [Tell me on GitHub](https://github.com/Dipstix/StageHero/issues) and add `BepInEx\LogOutput.log` from your mod manager's profile folder. Read it first: it can have your Windows user name in it.
 - **Need a hand, or beat a boss?** Come and tell us on [Discord](https://discord.gg/nHmNpwCXbk).

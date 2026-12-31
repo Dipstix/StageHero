@@ -76,11 +76,18 @@ These steps follow the manual of Onyx. We have not tried them with a disc oursel
    The folder of a song can be up to four folders deep.
 4. Start the game and open **Stage Hero**. Your careers are on its first page.
 
-**Are your songs somewhere else already?** You do not have to copy them. Open `BepInEx\config\com.stagehero.mod.cfg` with Notepad, or the mod's settings in your mod manager, and set `SongsFolder` to that folder, for example `SongsFolder = D:\Songs\Guitar Hero`.
+**Are your songs somewhere else already?** Leave them there, and let the game find them:
+
+1. Open **Stage Hero**, strum to **Options**, and choose **Your songs**.
+2. Choose **Find my songs**. It looks through the drives of your PC and lists every folder with songs for the careers. That can take a few minutes on a big or slow drive. Green stops it, and keeps what it has found.
+3. Press **green** on a folder to add it. On the right you see how many songs of each career you have now.
+4. Start the game again. Careers that are complete are on the first page.
+
+You can also copy a folder in File Explorer (right-click it, **Copy as path**), and choose **Add a folder that I copied**. You can have several folders. **Yellow** takes one out of the list, and never deletes anything.
 
 ## A career is not there?
 
-Open `READ ME - your songs.txt` in `Guitar Hero Songs`. Each time the game starts, Stage Hero writes in it what it found, and which songs are missing or cannot be read. If you use a folder of your own, look for the same in `BepInEx\LogOutput.log`.
+Open `READ ME - your songs.txt` in `Guitar Hero Songs`. Each time the game starts, Stage Hero writes in it what it found, and which songs are missing or cannot be read. If you use only folders of your own, look for the same in `BepInEx\LogOutput.log`. How many songs of each career are there is also on the page **Your songs** in the options.
 
 - **The songs are missing, but you do have them.** Stage Hero knows a song by its title and artist in `song.ini`, or by the `unlock_id` that some copies have. It should not matter which tool made them, but the title and artist have to be the original ones. For the bosses of Guitar Hero III the title is enough.
 - **A song cannot be read, or has no guitar part for every difficulty.** Then its chart is damaged or not a whole one. Add a copy with Easy, Medium, Hard and Expert. The other one can stay. For a boss, the copy also needs the boss's part, which is the rhythm guitar, and Stage Power phrases for you.
@@ -113,6 +120,7 @@ The first two games left out their last tier or the encores on Easy. Here you ca
 
 ## Good to know
 
+- **The band plays along.** Your song files say when there is singing, drums and bass, so the singer sings, and the drummer and the bassist play when their part does. Without a drum part in the files the drummer keeps the beat. It is close, not exact, and only for venues that are on.
 - Your songs are only read. Nothing is copied or changed.
 - Your progress is in `%APPDATA%\StageHero`, in a file for each career, such as `guitar-hero-3.json`. It belongs to the place of a song in the career, so you can move or rename your folders. To start again, close the game and delete that file and the one with `.bak` after its name.
 - Stay on a song in a list to hear part of it. If its folder has a file called `preview`, such as `preview.mp3`, you hear that. Otherwise the song plays from the `preview_start_time` in `song.ini`, or from a third of the way in.

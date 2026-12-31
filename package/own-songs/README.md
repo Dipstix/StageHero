@@ -8,6 +8,8 @@ Remember working your way up through **Guitar Hero I, II and III**? Now do it in
 
 - **The original careers**, tier by tier, encores and all, each with a painted page of its own
 - **The guitar battles are back.** Lefty flip, broken string, whammy bar: the lot
+- **The band plays along.** The drummer, the singer and the bassist follow your songs
+- **It finds your songs for you**, right from the game
 - **No risk to your saves.** Careers leave your scores, XP, achievements and leaderboards as they are
 
 ## Three bosses, three guitar battles
@@ -35,21 +37,21 @@ No extra songs needed for this part: **The Last Signal**, a career with 95 songs
 > **No songs included.** You need every song of at least one career, as Clone Hero folders with a `notes.mid` or `notes.chart`. The [guide](https://github.com/Dipstix/StageHero/blob/main/docs/guitar-hero.md) shows how to make them from your own discs.
 
 1. Install this **instead of** the normal Stage Hero. You keep your progress.
-2. Press **Start modded** once, then close the game.
-3. Drop your songs in the new `Guitar Hero Songs` folder, next to `StageTour.exe`.
-4. Start again and pick **Stage Hero** in the main menu. Rock.
+2. Press **Start modded**, and pick **Stage Hero** in the main menu.
+3. Go to **Options**, then **Your songs**, then **Find my songs**. Press green on the folder it finds. Your songs stay where they are.
+4. Restart the game. Rock.
 
-Career missing? `READ ME - your songs.txt` in that folder tells you which songs it still needs.
+The page shows how much of each career you have. Or drop your songs in the folder `Guitar Hero Songs`, next to `StageTour.exe`: `READ ME - your songs.txt` in there tells you which ones are still missing.
 
 A black window opens with the game. **Leave it open.** The first start can take a few minutes.
 
 ## Good to know
 
 - **This is a beta** for one player on lead guitar, tested with a five-fret guitar on one Windows PC. Slower PCs and AMD graphics cards are not tested yet, so please tell me how it runs on yours.
-- **Flashing lights** in some boss battles. Those cannot be turned off, but the looks from the shop can: set `PulsingLane` to `false` in the settings, and they no longer pulse with the song. [More about this](https://github.com/Dipstix/StageHero/blob/main/docs/playing.md#flashing-lights).
+- **Flashing lights** in some boss battles. Those cannot be turned off, but the looks from the shop can: turn off **Pulsing lights** in the options, and they no longer pulse with the song. [More about this](https://github.com/Dipstix/StageHero/blob/main/docs/playing.md#flashing-lights).
 - **Not in the menu?** Press **F9**. **F8** tests your guitar.
-- **Hate it when bosses mess with your notes?** Turn that off with `ChangeYourNotes` in the settings.
-- **Tells you about new versions.** Once a day it asks GitHub for the newest version number. It sends nothing about you, but GitHub sees your IP address, as with any visit. Turn it off with `Check` under `[Updates]` in the settings.
+- **Hate it when bosses mess with your notes?** Turn that off in the options, or switch off single attacks.
+- **Tells you about new versions.** Once a day it asks GitHub for the newest version number. It sends nothing about you, but GitHub sees your IP address, as with any visit. You can turn that off in the options.
 - **Stuck on loading?** Restart the game. Its sound sometimes fails to start, also without mods.
 - **Found a bug?** [Tell me on GitHub](https://github.com/Dipstix/StageHero/issues) and add `BepInEx\LogOutput.log` from your mod manager's profile folder, but never songs. Read it first: it can have your Windows user name in it.
 - **Need a hand, or beat a boss?** Come and tell us on [Discord](https://discord.gg/nHmNpwCXbk).

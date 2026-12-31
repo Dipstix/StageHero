@@ -17,7 +17,8 @@ using TimedWords = Il2CppSystem.ValueTuple<Microseconds, Il2CppStringArray>;
 /// <summary>Turns a <see cref="SongChart"/> into the game's own kind.</summary>
 internal static unsafe class GameChart
 {
-    public static Chart Build(SongChart song)
+    /// <param name="withBand">Also what the drummer, the singer and the bassist do. Nobody sees them while the game only rates the notes.</param>
+    public static Chart Build(SongChart song, bool withBand = true)
     {
         var chart = new Chart(song.Resolution);
         WriteTempo(chart.SyncTrack ?? (chart._SyncTrack_k__BackingField = new SyncTrack(song.Resolution)), song);
@@ -45,6 +46,11 @@ internal static unsafe class GameChart
         if (song.Second is { } secondPart) WriteGuitar(second, secondPart, song.SecondIsBass ? SongStem.Bass : SongStem.Rhythm);
         WriteSections(chart, song.Sections);
         WriteStaging(venue, new Staging(song));
+        if (withBand)
+        {
+            try { WriteBand(chart, new Band(song)); }
+            catch (Exception error) { Plugin.Logger.LogWarning($"The drummer and the bassist do not play along in this song. {error}"); }
+        }
 
         chart._endTime = GameMemory.Time(song.End);
         chart._noteEndTime = GameMemory.Time(song.LastNote);
@@ -122,6 +128,15 @@ internal static unsafe class GameChart
 
         static List<(Microseconds, Microseconds)> Ranges(IEnumerable<(long Start, long End)> ranges) =>
             ranges.Select(range => (GameMemory.Time(range.Start), GameMemory.Time(range.End))).ToList();
+    }
+
+    /// <summary>What the drummer and the bassist do. The singer's mouth is not in the chart, see <see cref="LoaderHooks"/>.</summary>
+    private static void WriteBand(Chart chart, Band band)
+    {
+        var drums = chart.FourLaneDrums;
+        GameMemory.AddPairs(drums.BodyAnimations, band.Drums.Select(drum => (GameMemory.Time(drum.Time), new DrummerBodyAnimation { Type = (DrummerBodyAnimationType)(int)drum.Move, Speed = drum.Speed })).ToList());
+        GameMemory.AddPairs(drums.Expert, band.Kicks.Select(kick => (new ChartTime { Ticks = kick.Tick, Microseconds = GameMemory.Time(kick.Time) }, new DrumNote { Lanes = DrumLaneMask.Kick })).ToList());
+        if (band.Bass.Count > 0) WriteGuitar(chart.FiveFretRhythm, new GuitarPart(Enumerable.Repeat(band.Bass, SongNotes.LevelCount).ToList(), Array.Empty<(long, long)>(), Array.Empty<(long, long)>()), SongStem.Bass);
     }
 
     private static void WriteStaging(VenueTrack venue, Staging staging)

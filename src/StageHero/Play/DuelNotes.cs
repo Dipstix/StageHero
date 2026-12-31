@@ -44,7 +44,7 @@ internal sealed class DuelNotes
 
     public NoteRenderer Renderer => _highway.Renderer;
 
-    /// <summary>Changes the coming notes. Those that can be seen already have to stay as they are.</summary>
+    /// <summary>Changes the coming notes. Those of another difficulty may not be seen yet.</summary>
     public void Change(NoteChange change)
     {
         if (change.Attack == Attack.DoubleNotes || _harder is not { } harder) // a song without a harder part has more frets instead

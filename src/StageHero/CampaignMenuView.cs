@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace StageHero;
 
-/// <summary>Draws the first page: a card for each campaign, with its stages and how far the player is, and the setlists and the shop below them.</summary>
+/// <summary>Draws the first page: a card for each campaign, with its stages and how far the player is, and the setlists, the shop and the options below them.</summary>
 internal sealed class CampaignMenuView
 {
     private const float Top = 144f;
@@ -37,13 +37,22 @@ internal sealed class CampaignMenuView
         PageParts.Heading(_sheet, left, "Stage Hero", "Choose a career, play a setlist, or spend your tips", Colors.Text, isComplete: false);
         var width = (PageParts.ContentWidth + Gap) / pickers.Count - Gap;
         for (var i = 0; i < pickers.Count; i++) DrawCard(pickers[i].Career, new Rect(left + i * (width + Gap), Top, width, CardBottom - Top), i == menu.Selected);
-        const float half = (PageParts.ContentWidth - Gap) / 2f;
-        var strip = new Rect(left, PageParts.Bottom - StripHeight, half, StripHeight);
+        const float third = (PageParts.ContentWidth - 2f * Gap) / 3f;
+        var strip = new Rect(left, PageParts.Bottom - StripHeight, third, StripHeight);
         DrawStrip(strip, menu.IsOnSetlists, "Setlists", "Random songs, or a list of your own");
         _sheet.Icon(strip.x + 30f, strip.y + 26f, 48f, Icon.Music, Colors.Orange);
-        strip.x += half + Gap;
+        strip.x += third + Gap;
         DrawStrip(strip, menu.IsOnShop, "Shop", tipJar ?? "Closed now");
         _sheet.Text(new Rect(strip.x + 24f, strip.y + 4f, 60f, strip.height), "$", Typeface.Title, 64, Colors.Orange, TextAnchor.MiddleCenter);
+        strip.x += third + Gap;
+        DrawStrip(strip, menu.IsOnOptions, "Options", menu.HasOwnSongs ? "Import songs, boss attacks and more" : "Boss attacks, story, looks and more");
+        for (var i = 0; i < 3; i++) // three sliders
+        {
+            var y = strip.y + 32f + i * 18f;
+            _sheet.Fill(new Rect(strip.x + 32f, y, 44f, 4f), PageParts.Faded(Colors.Orange, 0.6f));
+            _sheet.Fill(new Rect(strip.x + 40f + 22f * ((i + 1) % 2), y - 5f, 8f, 14f), Colors.Orange);
+        }
+
         if (notice.Text != "") PageParts.Message(_sheet, left, notice.Text, Notice.Look(notice.Tone));
         else
         {
@@ -80,8 +89,8 @@ internal sealed class CampaignMenuView
             _sheet.Box(strip, new Color(0f, 0f, 0f, 0f), Color.white);
         }
 
-        _sheet.Text(new Rect(strip.x + 104f, strip.y + 4f, 256f, strip.height), title.ToUpperInvariant(), Typeface.Title, 64, selected ? Color.white : Colors.Dim);
-        _sheet.Text(new Rect(strip.x + 330f, strip.y, strip.width - 366f, strip.height), about, Typeface.Body, 28, selected ? Colors.Text : Colors.Dim, TextAnchor.MiddleRight);
+        _sheet.Text(new Rect(strip.x + 104f, strip.y + 6f, strip.width - 120f, 56f), title.ToUpperInvariant(), Typeface.Title, 54, selected ? Color.white : Colors.Dim);
+        _sheet.Text(new Rect(strip.x + 104f, strip.y + 56f, strip.width - 120f, 34f), about, Typeface.Body, 24, selected ? Colors.Text : Colors.Dim);
     }
 
     private void DrawCard(Career career, Rect card, bool selected)

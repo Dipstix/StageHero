@@ -17,6 +17,7 @@ public static class Preview
     private static int Width = 1920, Height = 1080;
     private static float Speed = 15; // units a second
     private const float Beats = 2; // a second
+    private const int Open = 5;
     private static readonly float[] Song = { 0, 2, 1, 3, 4, 2, 0, 1, 3, 2, 4, 3, 1, 2, 0, 3 };
     private static readonly string[] Frets = { "Green", "Red", "Yellow", "Blue", "Orange" };
     private static readonly Color[] Colors = { new(0, .5f, .06f), new(.75f, .02f, .03f), new(.95f, .9f, 0), new(0, .45f, .85f), new(.85f, .25f, .01f) };
@@ -136,34 +137,33 @@ public static class Preview
             var atlas = Meshes is null ? null : Keep(new Texture2D(2, 2));
             if (atlas != null) atlas.LoadImage(File.ReadAllBytes(Path.Combine(Meshes, "tex563.png")));
             var kinds = new[] { "Default", "HOPO", "Default", "Tap" };
-            for (var i = Mathf.FloorToInt(time / 0.3f) + 1; ; i++)
+            // "put=2:HOPO:013;6:Tap:o" is a chord 2 ahead of the frets and an open note 6 ahead. Without it there is a song
+            if (asked.TryGetValue("put", out var placed))
             {
-                var z = (i * 0.3f - time) * Speed;
-                if (z > 24) break;
-                var fret = (int)FretAt(i);
-                var kind = asked.TryGetValue("kind", out var only) ? only : kinds[i % 4];
-                var name = on >= 0 ? kind == "Tap" ? "Octane_Tap_Default" : $"Octane_{kind}" : $"{Frets[fret]}_{kind}";
-                var shape = Read($"note-{name}");
-                Material look;
+                foreach (var row in placed.Split(';').Select(row => row.Split(':'))) foreach (var fret in row[2]) DrawNote(fret == 'o' ? Open : fret - '0', float.Parse(row[0], CultureInfo.InvariantCulture), row[1]);
+            }
+            else for (var i = Mathf.FloorToInt(time / 0.3f) + 1; (i * 0.3f - time) * Speed <= 24; i++) DrawNote((int)FretAt(i), (i * 0.3f - time) * Speed, asked.TryGetValue("kind", out var only) ? only : kinds[i % 4]);
+
+            void DrawNote(int fret, float z, string kind)
+            {
+                var (isOpen, number) = (fret == Open, kind == "Tap" ? 2 : kind == "HOPO" ? 1 : 0);
                 if (asked.TryGetValue("notes", out var notes))
                 {
-                    look = Keep(new Material(Need(notes == "Plain" ? "Shop/Note" : "Notes/" + notes)));
-                    look.SetFloat("_Color", on >= 0 ? 5 : fret);
-                    look.SetFloat("_Kind", kind == "Tap" ? 2 : kind == "HOPO" ? 1 : 0);
+                    var look = Keep(new Material(Need(notes == "Plain" ? "Shop/Note" : "Notes/" + notes)));
+                    look.SetFloat("_Color", on >= 0 ? 5 : !isOpen ? fret : asked.ContainsKey("phrase") ? 7 : 6);
+                    look.SetFloat("_Kind", number);
+                    look.SetFloat("_Open", isOpen ? 1 : 0);
                     look.EnableKeyword("ONE_BY_ONE");
-                }
-                else
-                {
-                    look = Plain(shape is null ? Colors[fret] : Color.white, 2000, 0.25f);
-                    if (atlas != null) look.mainTexture = atlas;
+                    // each with the light around it first, as in the game
+                    var ours = MeshOf(notes == "Plain" ? "Shop/Note" : "Notes/" + notes, number, isOpen);
+                    for (var pass = 0; pass < look.passCount; pass++) ourNotes.DrawMesh(ours, Matrix4x4.Translate(new Vector3(isOpen ? 0 : fret - 2, isOpen ? 0.042f : 0.1f, z)), look, 0, pass);
+                    return;
                 }
 
-                if (look.IsKeywordEnabled("ONE_BY_ONE")) // each with the light around it first, as in the game
-                {
-                    var ours = MeshOf("Notes/" + notes);
-                    for (var pass = 0; pass < look.passCount; pass++) ourNotes.DrawMesh(ours, Matrix4x4.Translate(new Vector3(fret - 2, 0.1f, z)), look, 0, pass);
-                }
-                else Put(shape ?? Box(new Vector3(-0.4f, 0, -0.36f), new Vector3(0.4f, 0.12f, 0.36f)), look, fret - 2, z, 0.05f);
+                var shape = Read("note-" + (isOpen ? on >= 0 ? "Kick_Octane" : asked.ContainsKey("phrase") ? "Kick_SP" : "Kick_Default" : on >= 0 ? kind == "Tap" ? "Octane_Tap_Default" : $"Octane_{kind}" : $"{Frets[fret]}_{kind}"));
+                var usual = Plain(shape is null ? Colors[isOpen ? 0 : fret] : Color.white, 2000, 0.25f);
+                if (atlas != null) usual.mainTexture = atlas;
+                Put(shape ?? Box(new Vector3(isOpen ? -2 : -0.4f, 0, -0.36f), new Vector3(isOpen ? 2 : 0.4f, 0.12f, 0.36f)), usual, isOpen ? 0 : fret - 2, z, 0.05f);
             }
         }
 
@@ -286,9 +286,9 @@ public static class Preview
         thing.AddComponent<MeshRenderer>().sharedMaterial = material;
     }
 
-    private static Mesh MeshOf(string effect)
+    private static Mesh MeshOf(string effect, int kind = 0, bool isOpen = false)
     {
-        var shape = StageHero.Looks.EffectShape.For(effect);
+        var shape = StageHero.Looks.EffectShape.For(effect, kind, isOpen);
         var (places, normals, extras) = (shape.Places, shape.Normals, shape.Extras);
         var points = Enumerable.Range(0, places.Length / 3).ToArray();
         return Keep(new Mesh

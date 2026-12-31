@@ -5,7 +5,7 @@ namespace StageHero.Looks;
 /// <summary>How a note is played. The player sees that by its cap, its ring and its body.</summary>
 public enum NoteKind
 {
-    /// <summary>With a strum: a grey cap in a black ring, on a body in the colour of the fret.</summary>
+    /// <summary>With a strum: a cap of a darker grey than the game has, so that it is not taken for a white one, in a black ring, on a body in the colour of the fret.</summary>
     Strum,
 
     /// <summary>Without a strum if the one before was hit: a white cap in a black ring, and a white line around the top of the body.</summary>
@@ -21,7 +21,8 @@ public enum NoteKind
 /// </summary>
 /// <remarks>
 /// The game has one picture for all of its notes, and each part of a note shows its own piece of that. Ours has the same parts in the same
-/// places, and nothing in the rest. Notes that were missed, open notes, held notes and the glow of Stage Power are the game's own.
+/// places, and nothing in the rest. Notes that were missed, held notes and the glow of Stage Power are the game's own, and so are open notes
+/// unless they are drawn with an effect (<see cref="EffectShape"/>).
 /// </remarks>
 public static class NoteArt
 {

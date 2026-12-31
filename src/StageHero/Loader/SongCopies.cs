@@ -33,12 +33,14 @@ public sealed record SongCopies(
     public CareerSongs ForNote(string name) => new(name, Version.SongCount, NotThere, Unreadable, Version.Longer?.SongCount ?? 0, ForLonger.Except(BadOf(ForLonger).Select(copy => copy.Title)).ToList(), BadOf(ForLonger));
 
     /// <summary>Reads one copy of each song, and another only if that one is bad. Nothing is read for a career that is not complete anyway.</summary>
-    public static SongCopies For(GhCareer career, IReadOnlyList<AddedSong> found)
+    /// <param name="stop">Then it ends with an <see cref="OperationCanceledException"/>.</param>
+    public static SongCopies For(GhCareer career, IReadOnlyList<AddedSong> found, CancellationToken stop = default)
     {
         var good = new Dictionary<Copy, (SongFolder, SongChart)>();
         var bad = new Dictionary<string, BadCopy>(); // by their paths
         while (true)
         {
+            stop.ThrowIfCancellationRequested();
             var left = found.Where(song => !bad.ContainsKey(song.Id)).ToList();
             var (version, tiers, missing) = career.In(left);
             IReadOnlyList<string> forLonger = Array.Empty<string>();
@@ -48,7 +50,7 @@ public sealed record SongCopies(
             var ids = tiers.Select(version.IdsOf).ToList();
             var copies = ids.SelectMany((tier, i) => tier.All.Zip(tiers[i].All, version.Tiers[i].Titles.All)
                 .Select(song => new Copy(song.First, song.Second, song.Third, song.First == tier.Boss ? career.Tiers[i].Rival?.Name : null))).ToList();
-            foreach (var (copy, song, error) in copies.Where(copy => !good.ContainsKey(copy)).AsParallel().AsOrdered().Select(Read).ToList())
+            foreach (var (copy, song, error) in copies.Where(copy => !good.ContainsKey(copy)).AsParallel().AsOrdered().WithCancellation(stop).Select(Read).ToList())
             {
                 if (song is { } read) good[copy] = read;
                 else bad[copy.Path] = new(copy.Title, copy.Path, error);

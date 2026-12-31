@@ -200,6 +200,14 @@ public sealed class SongCopiesTests : IDisposable
         else Assert.Equal("Its notes.mid cannot be read. This is not a MIDI file. Its notes.chart has no guitar part for every difficulty.", Assert.Single(copies.Unreadable).Error);
     }
 
+    [Fact]
+    public void It_stops_reading_when_nobody_wants_to_know_any_more()
+    {
+        AddAll(GhSetlists.Gh3);
+        var songs = SongSearch.In(_folder, warning => Assert.Fail(warning));
+        Assert.ThrowsAny<OperationCanceledException>(() => SongCopies.For(GhCareer.All[0], songs, new CancellationToken(canceled: true)));
+    }
+
     private static (string Title, string Artist)[] SongsOf(GhSetlist list) => list.Tiers.SelectMany(tier => tier.Encore is { } encore ? tier.Songs.Append(encore) : tier.Songs).ToArray();
 
     private SongCopies Choose(int career = 0) => SongCopies.For(GhCareer.All[career], SongSearch.In(_folder, warning => Assert.Fail(warning)));

@@ -46,7 +46,7 @@ internal sealed class ModParts
     /// <summary>The careers and everything that belongs to playing a song. Not there if the mod does not fit the game.</summary>
     /// <param name="storySounds">The scenes of the story have sounds of their own.</param>
     /// <param name="pulses">False for lights that do not beat.</param>
-    public void AddCareers(SongPlayer player, SongListPanel list, bool playPreviews, bool storySounds, bool pulses)
+    public void AddCareers(SongPlayer player, SongListPanel list, Func<bool> playPreviews, Func<bool> storySounds, bool pulses)
     {
         Player = player;
         List = list;
@@ -108,15 +108,12 @@ internal sealed class ModParts
         Add("sound of the big moments", now => moments.Update(player, now));
         var sound = new StageSound(moments);
         Add("sound", now => sound.Update(player, now));
-        if (playPreviews)
-        {
-            var previews = new SongPreviews();
-            Add("song previews", now => previews.Update(List?.SongToHear, List?.NeedsSilence ?? false, now), previews.Release);
-        }
+        var previews = new SongPreviews();
+        Add("song previews", now => previews.Update(playPreviews() ? List?.SongToHear : null, playPreviews() && List is { NeedsSilence: true }, now), previews.Release);
 
         var story = new StorySound();
         list.PlayReward = effect => story.Reward(effect); // also if the scenes are quiet
-        Add("sounds of the story", now => story.Update(storySounds ? List?.Scene : null, List?.SceneDirection, now), story.Release);
+        Add("sounds of the story", now => story.Update(storySounds() ? List?.Scene : null, List?.SceneDirection, now), story.Release);
 
         var results = new ResultsLabel();
         Add("name on the results screen", _ => results.Update(player.Active, player.Guitars.Battle));
