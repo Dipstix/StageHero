@@ -1,7 +1,7 @@
 namespace StageHero.Options;
 
 /// <summary>One line of the options page.</summary>
-/// <param name="Section">What it belongs to.</param>
+/// <param name="Section">The tab that it is on.</param>
 /// <param name="About">What it does, in one line.</param>
 /// <param name="More">The same with everything there is to know.</param>
 /// <param name="Value">What it is set to, in a word or two.</param>

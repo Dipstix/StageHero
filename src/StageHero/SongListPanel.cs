@@ -377,6 +377,7 @@ internal sealed class SongListPanel
 
         _setlists?.ForgetHeldButtons();
         _characters.ForgetHeldButtons();
+        Options?.ForgetHeldButtons();
         _venuesAreOff = SongPlayer.VenuesAreOff;
         _state.Open();
         if (_page == ModPage.Campaign) ShowCampaign();
@@ -687,6 +688,7 @@ internal sealed class SongListPanel
         foreach (var picker in _pickers) picker.ForgetHeldButtons();
         _setlists?.ForgetHeldButtons();
         _characters.ForgetHeldButtons();
+        Options?.ForgetHeldButtons();
     }
 
     private void Choose(MenuButton button, MenuPhase phase, double now)
@@ -759,6 +761,7 @@ internal sealed class SongListPanel
     {
         if (page == ModPage.Campaign) ShowCampaign();
         else _page = page;
+        if (page == ModPage.Options) Options?.ForgetHeldButtons(); // it does not hear about those that are let go on another page
         _green.Raise(now); // a second tap must not pick someone or start a song
     }
 

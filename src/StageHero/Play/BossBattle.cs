@@ -19,17 +19,21 @@ internal sealed class BossBattle
 
     private readonly GameplayManager _gameplay;
     private readonly Func<PlayerController?> _player;
+    private readonly Func<PlayerController?> _rival;
+    private readonly List<(Highway Highway, double Speed)> _sped = new();
     private readonly BossFight _fight;
     private (int Hit, int HitInPower, int Miss, int StrayStrum)? _crowd;
-    private double? _speed;
+    private bool _rivalIsSped;
     private double _crowdLoss;
     private double? _decidedAt;
 
     /// <param name="player">What the player plays, and not the boss.</param>
-    public BossBattle(GameplayManager gameplay, Boss boss, Level level, Func<PlayerController?> player, bool isKnown)
+    /// <param name="rival">What the boss plays, or null if they do not.</param>
+    public BossBattle(GameplayManager gameplay, Boss boss, Level level, Func<PlayerController?> player, Func<PlayerController?> rival, bool isKnown)
     {
         _gameplay = gameplay;
         _player = player;
+        _rival = rival;
         Boss = boss;
         _fight = new BossFight(boss, gameplay._chart.GetNoteEndTime().ToSeconds(), isKnown, level);
     }
@@ -75,11 +79,14 @@ internal sealed class BossBattle
         if (Highway == null)
         {
             Highway = player.TryCast<FiveFretController>()?.Highway;
-            if (Highway != null && Boss.Gimmick.Trick is Trick.FastTaps or Trick.FastNotes)
-            {
-                _speed = Highway._trackSpeedMultiplier;
-                Highway._trackSpeedMultiplier *= Math.Clamp(FastestNotes / Highway.EffectiveTrackSpeed, 1, FasterNotes);
-            }
+            SpeedUp(Highway);
+        }
+
+        // Both lanes look the same, so the boss's notes come in as fast.
+        if (!_rivalIsSped && _rival()?.TryCast<FiveFretController>()?.Highway is { } other && other != null)
+        {
+            _rivalIsSped = true;
+            SpeedUp(other);
         }
 
         var stats = engine.GetStats();
@@ -103,6 +110,13 @@ internal sealed class BossBattle
         }
     }
 
+    private void SpeedUp(Highway? highway)
+    {
+        if (highway == null || Boss.Gimmick.Trick is not (Trick.FastTaps or Trick.FastNotes)) return;
+        _sped.Add((highway, highway._trackSpeedMultiplier));
+        highway._trackSpeedMultiplier *= Math.Clamp(FastestNotes / highway.EffectiveTrackSpeed, 1, FasterNotes);
+    }
+
     /// <summary>What the trick does with the game's own crowd meter.</summary>
     private void MoveCrowd(HealthBar health, BossTurn turn)
     {
@@ -123,8 +137,8 @@ internal sealed class BossBattle
     public void Stop()
     {
         Turn = null;
-        if (_speed is { } speed && Highway != null) Highway._trackSpeedMultiplier = speed;
-        _speed = null;
+        foreach (var (highway, speed) in _sped) if (highway != null) highway._trackSpeedMultiplier = speed;
+        _sped.Clear();
         if (_crowd is not { } crowd || _gameplay == null || _player()?.EngineControl is not { } engine) return;
 
         var health = engine.GetConfig().HealthBar;

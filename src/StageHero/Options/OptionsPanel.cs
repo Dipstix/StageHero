@@ -30,6 +30,8 @@ internal sealed class OptionsPanel
 
     public void Hide() => _view.Hide();
 
+    public void ForgetHeldButtons() => _page.ForgetHeldButtons();
+
     private bool Change(Func<bool> change)
     {
         var (did, before) = (false, _page.Changes);

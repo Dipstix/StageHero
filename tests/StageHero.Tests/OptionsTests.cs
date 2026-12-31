@@ -42,6 +42,33 @@ public class OptionsTests
     }
 
     [Fact]
+    public void Orange_and_a_strum_go_to_the_first_option_of_the_next_tab()
+    {
+        var page = new OptionsPage(new[] { "A", "A", "B", "B", "B", "C" }.Select((tab, i) => new Option(tab, $"{i}", "", "", () => "", null)).ToList());
+        Assert.Equal(new[] { "A", "B", "C" }, page.Tabs);
+        Assert.Equal(new[] { "0", "1" }, page.OnTab.Select(option => option.Title));
+
+        page.Press(MenuButton.Down, MenuPhase.Press);
+        page.Press(MenuButton.Down, MenuPhase.Press); // past the last one of the tab
+        Assert.Equal(("B", 2), (page.Tab, page.Selected));
+
+        page.Press(MenuButton.Down, MenuPhase.Press);
+        Assert.False(page.Press(MenuButton.Orange, MenuPhase.Press));
+        var jumps = new[] { MenuButton.Down, MenuButton.Down, MenuButton.Up, MenuButton.Up }.Select(button =>
+        {
+            Assert.True(page.Press(button, MenuPhase.Press));
+            return page.Selected;
+        }).ToList();
+        Assert.Equal(new[] { 5, 0, 5, 2 }, jumps);
+
+        page.Press(MenuButton.Orange, MenuPhase.Release);
+        page.Press(MenuButton.Down, MenuPhase.Press);
+        Assert.Equal(3, page.Selected);
+        page.Press(MenuButton.Right, MenuPhase.Press);
+        Assert.Equal(5, page.Selected);
+    }
+
+    [Fact]
     public void The_player_hears_that_a_change_waits_for_a_restart_until_it_is_undone()
     {
         var page = NewPage();

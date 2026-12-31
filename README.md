@@ -103,7 +103,7 @@ It is all play money. Nothing costs real money, and nothing makes a song easier.
 
 **Play it your way.** The [options](docs/playing.md#options) have a switch for every attack that a boss can send, and for the story, the moving pictures, the pulsing lights and more.
 
-![The options: a list of switches in front of the painting of the backstage room. The attack broken string is off, and all others are on](docs/images/options.jpg)
+![The options: tabs for songs, bosses, story, looks, guitar and game, and a list of switches in front of the painting of the backstage room. The attack broken string is off, and all others are on](docs/images/options.jpg)
 
 **Just want to play?** [Setlists](docs/playing.md#play-setlists) give you a random song, a random set, or your own list in a row, and there your scores count as always.
 
@@ -210,7 +210,7 @@ You and the boss play the same song, side by side, for one crowd. The bar at the
 | Stage | Boss | Their trick |
 |---|---|---|
 | 1. Turn It Down! | Noise-Complaint Keith | Cuts the lights, so you see the notes late |
-| 2. Dropping In | Kid Kickflip | No strumming: all taps, and yours come in fast |
+| 2. Dropping In | Kid Kickflip | No strumming: all taps, and they come in fast |
 | 3. Last Orders | Last Call Lorraine | When her bell rings, send an attack, or lose half of your attacks and half of your Stage Power |
 | 4. Heavy Lifting | The Foreman | Strum every note. In overtime, every mistake costs double, also the boss's |
 | 5. Preaching to the Choir | The Choirmaster | Your notes come in twos and threes |

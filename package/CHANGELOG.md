@@ -2,7 +2,7 @@
 
 ## 0.12.0
 
-- **Options in the game:** every setting has a page now, on the first page of Stage Hero. No more editing files
+- **Options in the game:** every setting is on a page now, sorted on tabs, from the first page of Stage Hero. No more editing files
 - **A switch for each boss attack:** cannot stand flipped frets? Turn them off
 - **Bring in your own songs from the game** (Own Songs version): it finds their folders on your PC, and shows how much of each career you have
 - **The band plays along** with your own songs: the drummer drums, the singer sings, and the bassist plays when there is bass
@@ -10,6 +10,7 @@
 - **Stage Power in battles works the first time:** a quick lift of the neck is enough, however you hold your guitar, and a press that comes a moment too early still counts
 - **Notes from the shop you can read at speed:** strums, hammer-ons and taps each have their own shape now, and open notes have the look of your set too
 - **The story, told better:** new words for all eight scenes, and an ending that is not quite the end. Two of its paintings were painted again
+- **Fixed:** a boss who changes your notes now plays the same ones. Kid Kickflip has to tap too
 
 ## 0.11.1
 

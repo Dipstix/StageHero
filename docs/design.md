@@ -120,7 +120,7 @@ These are the tricks. Some of them, and some attacks, are different with the set
 | Trick | What happens |
 |---|---|
 | Short Circuit | Every 18 seconds the lights go out for 4, after a warning. Notes are then only visible for about the last 0.7 seconds |
-| Speed Run | Every note is a tap, and notes move 35% faster, up to a limit for players who already have them fast. The song itself does not speed up |
+| Speed Run | Every note is a tap, and notes move 35% faster on both lanes, up to a limit for players who already have them fast. The song itself does not speed up |
 | Last Call | When you have an attack or enough Stage Power, a bell rings, at most every 30 seconds. Use one within 6 seconds, or lose half of both. A single attack is lost too |
 | Overtime | Every note has to be strummed. Every 30 seconds a whistle starts 10 seconds of overtime, in which misses and stray strums count double for the crowd |
 | Full Choir | Notes get another one next to them, so single notes become pairs and pairs become threes. The game's own modifier picks which |

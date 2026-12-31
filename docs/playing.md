@@ -118,9 +118,10 @@ Open **Stage Hero**, strum to **Setlists** at the bottom of its first page, and 
 
 Open **Stage Hero**, strum to **Options** at the bottom of its first page, and press **green**. Every setting of the mod is there: what the bosses may do to you, the story, the looks, the keys and more.
 
+- They are on tabs: songs, bosses, story, looks, guitar and game. Strum past the last line for the next tab, or hold **orange** and strum to jump there.
 - **Green** changes the selected one. Where there are more than two choices, **yellow** goes back one.
 - Everything is saved at once. A few only count after a restart, and the page says so.
-- The version for your own songs also has **Your songs** at the top. It finds the folders with your Guitar Hero songs for you, see [here](guitar-hero.md#set-up).
+- The version for your own songs also has **Your songs** at the top of the first tab. It finds the folders with your Guitar Hero songs for you, see [here](guitar-hero.md#set-up).
 - The same settings are in `BepInEx\config\com.stagehero.mod.cfg` in the game folder. Mod managers show them too.
 
 ## Flashing lights
