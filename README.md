@@ -215,7 +215,7 @@ You and the boss play the same song, side by side, for one crowd. The bar at the
 | 6. Selling Out | Goldie Platinum | A paid crowd that boos until your streak wins it over |
 | 7. The Last Signal | The Headliner | Find out |
 
-Do you want every note as it was written? Set `ChangeYourNotes` to `false`, and they do something else instead: [here is how](docs/playing.md#keep-your-notes).
+Do you want every note as it was written? Turn off **Bosses may change your notes** in the options, and they do something else instead: [here is how](docs/playing.md#keep-your-notes).
 
 More in the [full guide](docs/playing.md).
 

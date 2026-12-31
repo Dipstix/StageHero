@@ -8,7 +8,7 @@ Stage Tour has the songs. Stage Hero turns them into **a whole career**: a paint
 
 ## From a garage to the whole planet
 
-*Your garage. Tuesday. One guitar. One amp, found in the trash. No fans. It hums when it's unplugged. That's probably fine.*
+*Your garage. Tuesday. There's no money for an amp, so you take one home from the trash. It hums even when it's unplugged, as if someone is on the other end.*
 
 ![Four painted scenes of the story](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/story.jpg)
 
@@ -24,7 +24,7 @@ Stage Tour has the songs. Stage Hero turns them into **a whole career**: a paint
 
 Same song, same crowd, two highways. Nail Stage Power phrases to load attacks, then **tilt to fire**. Break their strings, kill their frets, and watch them drop to their knees.
 
-They hit back. Keith cuts the lights. Lorraine calls last orders on your attacks. Goldie paid the crowd to boo you. Lose, and they will tell you what they thought of it.
+They hit back. Keith cuts the lights. Lorraine calls last orders on your attacks. Goldie paid the crowd to boo you. Lose, and they will tell you what they thought of it. Cannot stand one of their attacks? Every one has its own switch in the **options**.
 
 ![Six of the seven bosses on stage](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/bosses.jpg)
 
@@ -51,7 +51,7 @@ Pick who plays for you, and see them live while you choose. Beat a boss, and you
 
 ## Got your own Guitar Hero songs?
 
-Grab **Stage Hero Own Songs** instead. It is this mod **plus the full careers of Guitar Hero I, II and III**, guitar battles included. You bring the songs, it brings the rest.
+Grab **Stage Hero Own Songs** instead. It is this mod **plus the full careers of Guitar Hero I, II and III**, guitar battles included. You bring the songs, it finds them on your PC, and the whole band plays along.
 
 ![Jon Protello, Count Chopula and Hal Fyre](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-bosses.jpg)
 
