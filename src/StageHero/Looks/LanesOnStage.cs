@@ -58,9 +58,6 @@ internal sealed class LanesOnStage
     /// <summary>What the player wears. It is asked once, when a song starts.</summary>
     public Func<Worn>? Wears { get; set; }
 
-    /// <summary>Whether the player wants their frets to burn during a long streak. It is asked once, when a song starts.</summary>
-    public Func<bool>? Burns { get; set; }
-
     /// <summary>The player's performer, whose fingers burn too, or null without one. After a restart another one comes.</summary>
     public Transform? Performer { get; set; }
 
@@ -80,7 +77,7 @@ internal sealed class LanesOnStage
         Clear();
         var worn = Wears?.Invoke() ?? Worn.Nothing;
         _pulseBy = Enum.TryParse<PulseBy>(Environment.GetEnvironmentVariable(PulseByVariable), ignoreCase: true, out var by) ? by : PulseBy.Auto;
-        _plan = LanePlan.For(worn, boss, GlobalVariables.Social.IsInRoom, Burns?.Invoke() ?? true);
+        _plan = LanePlan.For(worn, boss, GlobalVariables.Social.IsInRoom);
         foreach (var id in _plan.Pictures.Where(NeedsPicture)) _pictures[id] = new LanePicture(id);
         if (_plan is { Player: { } lane, Power: not null } && _pictures.ContainsKey(lane.Id) && _pulseBy is PulseBy.Picture or PulseBy.Both) _pictures[lane.Id].PrepareBrighter();
 

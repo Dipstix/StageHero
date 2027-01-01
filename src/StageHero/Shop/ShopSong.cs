@@ -43,7 +43,7 @@ public sealed class ShopSong
 
     private static readonly Plan ForLane = new(2.5, 7.1, 11.5, 19, 3.5, Speed, Usual, 2.5), ForPower = new(1, 9, 13, 12, 3.5, Speed, Usual, 1);
     private static readonly Plan ForNotes = new(8, 11.5, 16, 15, 1.75, NearSpeed, Near, 8), ForGuitar = new(4, 9, 15, 14, 3.5, Speed, Usual, 4);
-    private static readonly Plan ForFire = new(99, 99, 0, 12.5, 3.5, Speed, Usual, 7.2, 18); // from the first colour to the last, and then somebody misses a note
+    private static readonly Plan ForFire = new(99, 99, 0, 12.5, 3.5, Speed, Usual, 8.4, 18); // from the first colour to the last, and then somebody misses a note
 
     private readonly ShopNote[] _notes = new ShopNote[Notes];
     private Plan _plan = ForLane;

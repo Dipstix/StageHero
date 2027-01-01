@@ -14,7 +14,7 @@ public static class ShopCatalogue
         new ShopKind(IdOf(LookKind.Lane), "Lanes", "Stage Tour's own lane"),
         new ShopKind(IdOf(LookKind.Notes), "Notes", "Stage Tour's own notes"),
         new ShopKind(IdOf(LookKind.Power), "Stage Power", "Stage Tour's own Stage Power"),
-        new ShopKind(IdOf(LookKind.Fire), "Fire", "Stage Hero's own fire", "Stage Hero's"),
+        new ShopKind(IdOf(LookKind.Fire), "Fire", "no fire", "None"),
         new ShopKind(Guitar, "Guitars", "your character's own guitar", "Their own"),
     };
 

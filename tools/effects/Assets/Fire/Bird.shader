@@ -31,7 +31,7 @@ Shader "StageHero/Fire/Bird"
             float s = Measure() * 0.34 * grown; float lag = w * 0.10 + row * 0.03;
             float3 root = (Was(1, 0, lag) + Was(3, 0, lag)) * 0.5 + UP * 0.02;
         #else
-            float s = 0.66 * grown; lift += 0.95; float3 root = mul(unity_ObjectToWorld, float4(b.finger - 2, 0.22, 0, 1)).xyz;
+            float s = 0.42 * grown; lift += 0.20; float3 root = mul(unity_ObjectToWorld, float4(b.finger - 2, 0.22, 0, 1)).xyz;
         #endif
             // the arm of the wing: up and out, and then a bit down to its end
             float2 arm = float2(0.06 + 0.52 * w, 0.10 + lift * (0.9 * w - 0.25 * w * w) + 0.16 * sin(w * PI));

@@ -198,10 +198,10 @@ public class NoteArtTests
     [Fact]
     public void The_player_wears_them_and_the_boss_does_not()
     {
-        var plan = LanePlan.For(new Worn(null, "notes.vinyl", null), "foreman", isOnline: false, burns: false);
+        var plan = LanePlan.For(new Worn(null, "notes.vinyl", null), "foreman", isOnline: false);
         Assert.Equal(("notes.vinyl", null, "lane.site"), (plan.Notes?.Id, plan.Player?.Id, plan.Boss?.Id));
         Assert.Equal(new[] { "lane.site", "notes.vinyl" }, plan.Pictures);
-        Assert.True(LanePlan.For(new Worn(null, "notes.vinyl", null), null, isOnline: true, burns: false).IsEmpty);
+        Assert.True(LanePlan.For(new Worn(null, "notes.vinyl", null), null, isOnline: true).IsEmpty);
     }
 
     [Fact]

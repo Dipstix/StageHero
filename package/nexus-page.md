@@ -108,7 +108,7 @@ Stars, requests and boss wins fill your tip jar. The shop empties it.
 [list]
 [*][b]8 living highways:[/b] a town that wakes up under your notes, a black hole that swallows them, something huge in the deep that likes the song
 [*][b]3 sets of notes and 3 Stage Powers:[/b] spinning vinyl, lightning in a bottle, amps that rise and howl
-[*][b]Fingers on fire:[/b] a long streak sets your character's hands and your frets alight, and the shop has 4 more fires
+[*][b]Fingers on fire:[/b] buy one of 5 fires, and a long streak sets your character's hands and your frets alight
 [*][b]7 boss guitars.[/b] Beat a boss, and their guitar is yours: a shovel, a skateboard, a golden harp
 [*][b]No real money, no easier songs.[/b] Just style
 [/list]

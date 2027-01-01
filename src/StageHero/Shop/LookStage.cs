@@ -52,7 +52,7 @@ internal sealed class LookStage
     };
 
     /// <summary>The same for a fire: each in the colour that no other has.</summary>
-    private static readonly Dictionary<string, double> BestOfFires = new() { ["fire.arcade"] = 5.5, ["fire.ice"] = 3.2, ["fire.ghost"] = 3.2, ["fire.bird"] = 5.5 };
+    private static readonly Dictionary<string, double> BestOfFires = new() { ["fire.own"] = 3.2, ["fire.arcade"] = 5.5, ["fire.ice"] = 3.2, ["fire.ghost"] = 3.2, ["fire.bird"] = 5.5 };
 
     private static readonly ShopNote[] NotesOfStill = { new(1, 0, 9), new(2, 1, 9), new(3, 0, 9) };
 

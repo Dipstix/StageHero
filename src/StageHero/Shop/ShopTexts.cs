@@ -11,11 +11,8 @@ public static class ShopTexts
     /// <summary>The character page has a guitar for each career too. This one goes first.</summary>
     public const string HowGuitarsWork = "In career songs, this guitar takes the place of the one from the character page. A boss brings their own.";
 
-    /// <summary>The player would buy something that they never see.</summary>
-    public const string FireIsOff = "The fire is off now. Turn \"Fire on a streak\" on in Options, on the tab Looks.";
-
     /// <summary>When there is something to see of a fire.</summary>
-    public const string HowFireWorks = "25 notes in a row set your character's fingers and your frets on fire in career songs. The colour changes at 60 and at 120.";
+    public const string HowFireWorks = "With a fire, 25 notes in a row set your character's fingers and your frets on fire in career songs. The colour changes at 60 and at 120.";
 
     public const string Closed = "The shop does not work now. See BepInEx\\LogOutput.log.";
 
@@ -56,10 +53,10 @@ public static class ShopTexts
     }
 
     /// <summary>The line below the page.</summary>
-    public static string Hint(ShopPage page, bool venuesAreOff, bool fireIsOff = false)
+    public static string Hint(ShopPage page, bool venuesAreOff)
     {
         if (page.IsAsking) return $"Buy {page.Item.Name} for {Tips.Money(page.Item.Price)}? Press green again, or red for no.";
-        if (page.Kind.Id == ShopCatalogue.IdOf(Looks.LookKind.Fire)) return fireIsOff ? FireIsOff : HowFireWorks;
+        if (page.Kind.Id == ShopCatalogue.IdOf(Looks.LookKind.Fire)) return HowFireWorks;
         if (page.Kind.Id != ShopCatalogue.Guitar) return OnlyCareers;
         return venuesAreOff ? CharacterTexts.VenuesAreOff : HowGuitarsWork;
     }

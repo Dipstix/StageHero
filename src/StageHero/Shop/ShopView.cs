@@ -31,7 +31,7 @@ internal sealed class ShopView
     /// <param name="sale">What the player has just bought.</param>
     /// <param name="corner">A second picture, which goes small into a corner of the large one, or null.</param>
     /// <param name="stills">The small pictures for the list.</param>
-    public void Show(ShopPage page, int money, SaleMoment sale, LookWindowState window, Texture? picture, Texture? corner, LookStills stills, bool venuesAreOff, bool fireIsOff, Notice notice, bool greenWorks, double now)
+    public void Show(ShopPage page, int money, SaleMoment sale, LookWindowState window, Texture? picture, Texture? corner, LookStills stills, bool venuesAreOff, Notice notice, bool greenWorks, double now)
     {
         var state = page.StateOf(page.Item);
         var jar = (Number: sale.Jar(money, now), Size: sale.JarSize(now), IsCounting: sale.IsCounting(now));
@@ -57,9 +57,9 @@ internal sealed class ShopView
         if (stamp.Strength > 0) DrawStamp(new Vector2(side.x + Edge + LookStage.Width - 190f, side.y + Edge + 90f), stamp);
         DrawWorn(page, new Rect(side.x, side.yMax + 8f, side.width, wornHeight));
 
-        if (page.IsAsking) PageParts.Message(_sheet, left, ShopTexts.Hint(page, venuesAreOff, fireIsOff), (new Color(0.16f, 0.09f, 0.015f, 0.97f), Colors.Orange, Icon.Green));
+        if (page.IsAsking) PageParts.Message(_sheet, left, ShopTexts.Hint(page, venuesAreOff), (new Color(0.16f, 0.09f, 0.015f, 0.97f), Colors.Orange, Icon.Green));
         else if (notice.Text != "") PageParts.Message(_sheet, left, notice.Text, Notice.Look(notice.Tone));
-        else PageParts.Hint(_sheet, left, ShopTexts.Hint(page, venuesAreOff, fireIsOff));
+        else PageParts.Hint(_sheet, left, ShopTexts.Hint(page, venuesAreOff));
 
         PageParts.Buttons(_sheet, left,
             ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), (ShopTexts.Green(page), greenWorks && state is not (ItemState.Locked or ItemState.TooDear), new[] { Icon.Green }),

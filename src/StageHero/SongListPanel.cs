@@ -124,9 +124,6 @@ internal sealed class SongListPanel
 
     public bool IsOpen => _state.IsOpen;
 
-    /// <summary>The player has turned off the fire on a streak, so a fire from the shop would not be seen.</summary>
-    public Func<bool> FireIsOff { get; set; } = () => false;
-
     /// <summary>The small messages about new achievements, or null while there are none yet.</summary>
     public AchievementToasts? Toasts => _achievements?.Toasts;
 
@@ -261,7 +258,7 @@ internal sealed class SongListPanel
         if (_handStage.Picture is { } hand) (corner, window) = (window, hand);
         _lookWindow.Update(isReal ? null : scene, now);
         if (!_state.IsOpen || _page != ModPage.Shop) _shopView.Hide();
-        else if (!_shop.Show((page, money) => _shopView.Show(page, money, _sale, !isReal ? _lookWindow.State : window != null ? LookWindowState.Shown : LookWindowState.Loading, isReal ? window : _lookPicture.Picture, corner, _lookStills, _venuesAreOff, FireIsOff(), _notice, greenWorks, now)))
+        else if (!_shop.Show((page, money) => _shopView.Show(page, money, _sale, !isReal ? _lookWindow.State : window != null ? LookWindowState.Shown : LookWindowState.Loading, isReal ? window : _lookPicture.Picture, corner, _lookStills, _venuesAreOff, _notice, greenWorks, now)))
         {
             _shopView.Hide();
             GoTo(ModPage.Start, now);

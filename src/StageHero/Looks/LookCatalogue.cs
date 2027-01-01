@@ -19,14 +19,12 @@ public static class LookCatalogue
         new("notes.vinyl", LookKind.Notes, "Vinyl", "They spin, and every hit jumps on the meter.", Price: 750) { IsReady = true, Sold = "Hold them by the edges, please.", Effects = new[] { "Notes/Vinyl", "Hits/Vinyl" } },
         new("notes.picks", LookKind.Notes, "Worn picks", "Old pearl, worn at the edges. Every hit plucks a string.", Price: 500) { IsReady = true, Sold = "So that is where they all went.", Effects = new[] { "Notes/Picks", "Hits/Picks" } },
         new("notes.storm", LookKind.Notes, "Bottled lightning", "Hit one, and the bottle breaks.", Price: 1700) { IsReady = true, Sold = "Do not shake.", Effects = new[] { "Notes/Storm", "Hits/Storm" } },
+        new("fire.own", LookKind.Fire, "Hot streak", "Your hands burn orange, then red, and then blue.", Price: 250) { IsReady = true, Sold = "The extinguisher is not included.", Effects = new[] { "Fire/Own" } },
         new("fire.arcade", LookKind.Fire, "Coin-op", "Your hands turn into pixels, and coins fly out of them.", Price: 450) { IsReady = true, Sold = "Player one is ready.", Effects = new[] { "Fire/Pixel" } },
         new("fire.ice", LookKind.Fire, "Cold hands", "Frost covers your hands, and needles of ice grow out.", Price: 1000) { IsReady = true, Sold = "You may want gloves for the way home.", Effects = new[] { "Fire/Ice" } },
         new("fire.ghost", LookKind.Fire, "Ghost light", "Your hands turn to mist, and small skulls rise from it.", Price: 1500) { IsReady = true, Sold = "They were here before you.", Effects = new[] { "Fire/Ghost" } },
         new("fire.bird", LookKind.Fire, "Firebird", "Your hand grows burning wings. Each hit makes them beat.", Price: 2300) { IsReady = true, Sold = "Miss a note. It will be back.", Effects = new[] { "Fire/Bird" } },
     };
-
-    /// <summary>The fire that everybody has. It is free, so it is not in the shop.</summary>
-    public static readonly Look OwnFire = new("fire.own", LookKind.Fire, "Stage Hero's own fire", "Orange, then red, then blue.") { Effects = new[] { "Fire/Own" } };
 
     /// <summary>What the player can see, buy or win.</summary>
     public static IEnumerable<Look> Ready => All.Where(look => look.IsReady);

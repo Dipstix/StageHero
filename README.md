@@ -85,7 +85,7 @@ Stars, requests and boss wins fill your tip jar, and the [shop](docs/playing.md#
 - **Eight highways.** Main street wakes up under your notes. In the Dive bar every hit lights a bottle. On the Dead channel nobody is watching, and something watches you. The tower of the Building site grows with your streak
 - **Three sets of notes**: worn picks, spinning vinyl, and lightning in a bottle
 - **Three Stage Powers**: amps that rise and howl, a radio tower that answers, and fire that burns blue
-- **Four fires** for your fingers, for when you hit note after note: pixels that pay out coins, frost with needles of ice, mist full of small skulls, and the burning wings of a phoenix. The plain one, orange, red and then blue, is free
+- **Five fires** for your fingers, for when you hit note after note: flames that turn from orange to red to blue, pixels that pay out coins, frost with needles of ice, mist full of small skulls, and the burning wings of a phoenix
 - **Boss guitars** that no real shop would sell you: a shovel, a skateboard, a golden harp. Seven in The Last Signal, and three more in Guitar Hero III
 
 ![The deep in a real song, with Stage Power on: a huge eye opens under the notes, lightning breaks out of them, and a radio tower glows at the end of the lane, in front of the band](docs/images/looks.jpg)

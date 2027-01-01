@@ -18,9 +18,9 @@ Shader "StageHero/Fire/Pixel"
     OnPiece Place(Piece i)
     {
         bool isSpark = i.extra.x == SPARK;
-        Born b = BeginPiece(i, isSpark ? 0.6 : 0.25, isSpark ? 1.0 : 0.62); if (!b.is || !isSpark && b.id % 4 == 3) return Nothing();
+        Born b = BeginPiece(i, isSpark ? 0.6 : 0.25, isSpark ? lerp(0.62, 1.0, step(1, HIGH)) : 0.62); if (!b.is || !isSpark && b.id % 4 == 3) return Nothing();
         float age = floor(b.age * 15 + b.dice.w) / 15; // as many pictures a second as an old machine has
-        float3 at = Rises(b, age, isSpark ? 0.36 : 0.20, 0.10), look = normalize(_WorldSpaceCameraPos - at);
+        float3 at = Rises(b, age, isSpark ? lerp(0.26, 0.36, step(1, HIGH)) : 0.20, 0.10), look = normalize(_WorldSpaceCameraPos - at);
         float3 up = normalize(UP - look * dot(UP, look)), right = cross(up, look);
         float cell = Cell(), cells = isSpark ? (IsCoin(b.dice) ? 5 : 1) : b.over < 0.25 ? 2 : b.dice.w < 0.35 ? 2 : 1;
         float2 raster = float2(dot(at - _WorldSpaceCameraPos, right), dot(at - _WorldSpaceCameraPos, up));
@@ -29,13 +29,13 @@ Shader "StageHero/Fire/Pixel"
         o.q = b.corner; return o;
     }
 
-    float3 Palette(float n)
+    // The pixels change their colour one by one, not all at once.
+    float3 Palette(float n, float turn)
     {
         float3 first = n < 1 ? float3(0.50, 0.03, 0.00) : n < 2 ? float3(1.05, 0.20, 0.00) : n < 3 ? float3(1.15, 0.60, 0.02) : float3(1.5, 1.25, 0.50);
         float3 second = n < 1 ? float3(0.25, 0.00, 0.45) : n < 2 ? float3(0.85, 0.01, 0.60) : n < 3 ? float3(1.15, 0.15, 0.50) : float3(1.5, 0.95, 1.10);
         float3 third = n < 1 ? float3(0.00, 0.08, 0.55) : n < 2 ? float3(0.00, 0.40, 1.10) : n < 3 ? float3(0.05, 1.05, 0.90) : float3(1.0, 1.5, 1.20);
-        float at = floor(_Heat + 0.001);
-        return at < 2 ? first : at < 3 ? second : third;
+        return turn < Third() ? third : turn < Second() ? second : first;
     }
 
     bool IsSoft(OnPiece i) { return false; }
@@ -53,7 +53,7 @@ Shader "StageHero/Fire/Pixel"
 
         float n = i.life.w == SPARK ? 3 : 3.6 - 3.6 * over + (i.dice.z - 0.5) * 1.1;
         float2 edge = abs(i.q);
-        return float4(Palette(n) * (max(edge.x, edge.y) > 0.82 ? 0.72 : 1), 0.85) * step(over, 0.93);
+        return float4(Palette(n, frac(i.dice.y * 5.3 + i.dice.x)) * (max(edge.x, edge.y) > 0.82 ? 0.72 : 1), 0.85) * step(over, 0.93);
     }
     ENDHLSL
 

@@ -5,7 +5,7 @@ namespace StageHero.Looks;
 /// <param name="Boss">The lane of the boss, if they have one of their own.</param>
 /// <param name="Power">What the player's lane does while Stage Power is on.</param>
 /// <param name="Notes">The notes of the player. A boss always has the game's own.</param>
-/// <param name="Fire">What burns at the player's frets during a long streak. Null is no fire.</param>
+/// <param name="Fire">What burns on the hands of the player's character and at their frets during a long streak. Null is no fire.</param>
 public sealed record LanePlan(Look? Player, Look? Boss, Look? Power, Look? Notes, Look? Fire)
 {
     public static readonly LanePlan Nothing = new(null, null, null, null, null);
@@ -21,11 +21,10 @@ public sealed record LanePlan(Look? Player, Look? Boss, Look? Power, Look? Notes
 
     /// <param name="boss">Who is on stage against the player, by the name of their files, or null for nobody. Bosses play on the lane that they are the owner of.</param>
     /// <param name="isOnline">The player is in an online room, where everything stays as the game has it.</param>
-    /// <param name="burns">The player wants a fire. Without one from the shop it is the one that everybody has.</param>
-    public static LanePlan For(Worn worn, string? boss, bool isOnline, bool burns) => isOnline ? Nothing : new(
+    public static LanePlan For(Worn worn, string? boss, bool isOnline) => isOnline ? Nothing : new(
         LookCatalogue.Find(worn.Lane, LookKind.Lane),
         boss is null ? null : LookCatalogue.Ready.FirstOrDefault(look => look.Kind == LookKind.Lane && look.TrophyOf == boss),
         LookCatalogue.Find(worn.Power, LookKind.Power),
         LookCatalogue.Find(worn.Notes, LookKind.Notes),
-        burns ? LookCatalogue.Find(worn.Fire, LookKind.Fire) ?? LookCatalogue.OwnFire : null);
+        LookCatalogue.Find(worn.Fire, LookKind.Fire));
 }

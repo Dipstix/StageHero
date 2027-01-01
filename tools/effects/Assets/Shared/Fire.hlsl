@@ -34,15 +34,17 @@ float _SaysWhere;    // 1 for a fire that only tells the camera where it is
       return lerp(Slot(n, end, i + 1), Slot(n, end, i + 2), k - i);
   }
 
+  #define HIGH 1
   #define FLARES 0.35 // how much larger a fire gets because of a hit
 
   // It is larger from far away, or nobody would see it.
   float Measure() { return pow(clamp(distance(_WorldSpaceCameraPos, Slot(2, 1, 0)) / 3, 1, 4), 0.6); }
 #else
   #define UP UNITY_MATRIX_V[1].xyz
-  #define FLARES 0.6
+  #define FLARES 0.2
+  #define HIGH 0.42 // a fire at the frets stays low, or it would be in the way of the notes that come
   float4 FingerOf(int n) { return _Fingers[n]; }
-  float Measure() { return 4.7; }
+  float Measure() { return 3.5; }
 #endif
 
 // The kinds of pieces.
@@ -98,7 +100,7 @@ Born BeginPiece(Piece i, float shortest, float longest)
 float3 Rises(Born b, float age, float quick, float wild)
 {
     float s = b.size;
-    float3 p = b.from + b.out_ * age * 0.035 * s + UP * (quick * age + 0.55 * age * age) * s * lerp(0.7, 1.2, b.dice.z);
+    float3 p = b.from + b.out_ * age * 0.035 * s + UP * (quick * age + 0.55 * age * age) * HIGH * s * lerp(0.7, 1.2, b.dice.z);
     float high = (quick * age + 0.55 * age * age);
     float3 sway = RIGHT * (sin(high * 21 + b.dice.w * 6 - _Clock * 7) + 0.6 * sin(high * 47 + b.dice.y * 6 - _Clock * 11)) + cross(RIGHT, UP) * sin(high * 25 + b.dice.x * 9 - _Clock * 8);
     return p + sway * wild * smoothstep(0, 0.16, high) * high * s;

@@ -13,6 +13,8 @@ public sealed class StreakFire
     public const int Highest = 240;
 
     private const int Frets = 5;
+    private const double Comes = 1.6, Turns = 2; // in seconds: how long it takes to come, and to go from one colour to the next. Slow, or it would draw the eye away from the notes
+    private const double Shows = 1.2, Near = 0.12; // in seconds: how long the fret shows a new colour that brought it, and how far apart the game may tell of the note and of the streak
     private const double Rest = 0.55; // in seconds, between two flares of the hands
     private const double Grown = 0.4; // how much of the way to the next colour the heat goes within one, so that the colours stay apart
 
@@ -20,8 +22,10 @@ public sealed class StreakFire
 
     private readonly bool _isCalm;
     private readonly bool[] _isHeld = new bool[Frets];
+    private readonly double[] _sinceHit = Enumerable.Repeat(double.MaxValue, Frets).ToArray();
+    private readonly double[] _shows = new double[Frets]; // from 1 to 0 at the frets whose note brought a new colour. Only those light up for it
+    private double _waits; // in seconds, for the note that brought the colour
     private double _lit; // from 0 to 1. After a miss the fire goes out in the colour that it had
-    private double _kindled; // from 1 to 0 after a new colour, when all fingers burn for a moment
     private double _rested = Rest; // in seconds, since the hands flared up
     private int _colors;
 
@@ -57,30 +61,42 @@ public sealed class StreakFire
     public void Update(int streak, int lanes, double passed)
     {
         var color = ColorOf(streak);
-        if (color < _colors) _colors = 0; // it was a miss
+        for (var fret = 0; fret < Frets; fret++) (_sinceHit[fret], _shows[fret]) = (_sinceHit[fret] + passed, Math.Max(0, _shows[fret] - passed / Shows));
+        _waits = Math.Max(0, _waits - passed);
+        if (color < _colors) // it was a miss
+        {
+            (_colors, _waits) = (0, 0);
+            Array.Clear(_shows, 0, Frets);
+        }
+
         if (color == 0 || _colors == 0 && _lit > 0 && Heat > HeatOf(streak) + 0.01) _lit = Math.Max(0, _lit - passed / 0.35);
         else
         {
-            if (color > _colors && !_isCalm) (_kindled, _rested) = (1, 0);
+            if (color > _colors && !_isCalm)
+            {
+                for (var fret = 0; fret < Frets; fret++) if (_sinceHit[fret] <= Near) _shows[fret] = 1;
+                if (_shows.All(shows => shows < 1)) _waits = Near;
+            }
+
             _colors = color;
-            _lit = Math.Min(1, _lit + passed / 0.25);
-            Heat = Math.Min(HeatOf(streak), Math.Max(1, Heat + passed / 0.5));
+            _lit = Math.Min(1, _lit + passed / Comes);
+            Heat = Math.Min(HeatOf(streak), Math.Max(1, Heat + passed / Turns));
         }
 
         if (_lit <= 0) Heat = 0;
         _rested += passed;
-        _kindled = Math.Max(0, _kindled - passed / 0.7);
-        Flare = Math.Max(_kindled, Flare * Math.Exp(-passed * 6));
+        Flare *= Math.Exp(-passed * 6);
         for (var fret = 0; fret < Frets; fret++)
         {
             var (isHeld, at) = ((lanes & 2 << fret) != 0, fret * 4);
             if (isHeld && !_isHeld[fret] && Fingers[at] < 0.05f) Fingers[at + 2] = (Fingers[at + 2] + 1) % 16;
             _isHeld[fret] = isHeld;
-            var burns = isHeld ? 1 : Math.Min(1, _kindled * 1.6);
+            var burns = isHeld ? 1 : 0;
             var now = (double)Fingers[at];
-            now += (burns - now) * (1 - Math.Exp(-passed * (burns > now ? 28 : 3)));
-            Fingers[at] = (float)Math.Min(now < 0.011 ? 0 : now, _lit);
-            Fingers[at + 1] = (float)Math.Max(_kindled, Fingers[at + 1] * Math.Exp(-passed * 6));
+            now += (burns - now) * (1 - Math.Exp(-passed * (burns > now ? 16 : 4)));
+            var shows = Math.Min(1, 2 * _shows[fret]);
+            Fingers[at] = (float)Math.Max(Math.Min(now < 0.011 ? 0 : now, _lit), shows);
+            Fingers[at + 1] = (float)Math.Max(Fingers[at + 1] * Math.Exp(-passed * 6), shows);
         }
     }
 
@@ -88,16 +104,21 @@ public sealed class StreakFire
     /// <param name="fret">0 is green.</param>
     public void Hit(int fret)
     {
+        _sinceHit[fret] = 0;
+        if (_waits > 0) _shows[fret] = 1;
         if (!_isCalm) Fingers[fret * 4 + 1] = 1;
         if (!_isCalm && _rested >= Rest) (Flare, _rested) = (1, 0);
-        if (_lit > 0) Fingers[fret * 4] = (float)_lit;
+        if (_lit > 0) Fingers[fret * 4] = Math.Max(Fingers[fret * 4], (float)_lit);
     }
 
     /// <summary>For the next song.</summary>
     public void Reset()
     {
-        (Heat, Flare, _lit, _kindled, _rested, _colors) = (0, 0, 0, 0, Rest, 0);
+        (Heat, Flare, _lit, _rested, _colors) = (0, 0, 0, Rest, 0);
         Array.Clear(Fingers, 0, Fingers.Length);
         Array.Clear(_isHeld, 0, _isHeld.Length);
+        Array.Clear(_shows, 0, Frets);
+        Array.Fill(_sinceHit, double.MaxValue);
+        _waits = 0;
     }
 }

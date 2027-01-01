@@ -54,9 +54,6 @@ internal sealed class OptionList
         MovingPictures = Bind(Shine, config, Looks, "MovingPictures", "Moving pictures", "The paintings behind the pages move slowly",
             "The pictures behind the pages and in the story move slowly, and the lists step back for them now and then. Set this to false for pictures that stand still and lists that stay.",
             "The paintings behind the pages and in the story move slowly, and the lists step back for them now and then. Off keeps all of it still.");
-        StreakFire = Bind(Shine, config, Looks, "StreakFire", "Fire on a streak", "Many notes in a row set your fingers on fire",
-            "In career songs your character's fingers and the frets that you hold burn during a long streak: orange after 25 notes in a row, red after 60 and blue after 120. The shop has other fires. Set this to false for no fire at all.",
-            "In career songs your character's fingers and the frets that you hold burn during a long streak: orange after 25 notes in a row, red after 60 and blue after 120. The shop has other fires. Off means no fire at all, from the next song.");
         PulsingLane = Bind(Shine, config, Looks, "PulsingLane", "Pulsing lights", "Looks from the shop beat with the song",
             "Some looks from the shop pulse with the song, and have lightning and waves of light when Stage Power starts, but never more than two flashes a second. The fire of a streak flares up at the frets when you hit a note. Set this to false to keep all of that calm and slow. Then the clock and the crowd at the end of a boss battle do not beat either.",
             "Some looks from the shop pulse with the song, and have lightning when Stage Power starts, but never more than two flashes a second. The fire of a streak flares up at your hits. Off keeps all of that calm, and also the clock and the crowd at the end of a boss battle.", needsRestart: true);
@@ -101,8 +98,6 @@ internal sealed class OptionList
     public ConfigEntry<bool> PlayPreviews { get; }
 
     public ConfigEntry<bool> MovingPictures { get; }
-
-    public ConfigEntry<bool> StreakFire { get; }
 
     public ConfigEntry<bool> PulsingLane { get; }
 

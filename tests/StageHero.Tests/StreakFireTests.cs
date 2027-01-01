@@ -21,7 +21,7 @@ public class StreakFireTests
     [InlineData(2000, 3)]
     public void It_is_orange_then_red_and_then_blue(int streak, int color)
     {
-        Run(3, streak);
+        Run(6, streak);
         Assert.Equal((color, color), (StreakFire.ColorOf(streak), (int)_fire.Heat));
         Assert.InRange(_fire.Heat - color, 0, 0.41); // never half-way between two colours
     }
@@ -44,7 +44,7 @@ public class StreakFireTests
     [Fact]
     public void After_a_miss_it_goes_out_at_once_in_the_colour_that_it_had()
     {
-        Run(3, 130, Green);
+        Run(6, 130, Green);
         var (hot, seconds) = (_fire.Heat, 0.0);
         for (; _fire.Fingers[0] > 0; seconds += Frame)
         {
@@ -93,15 +93,50 @@ public class StreakFireTests
     }
 
     [Fact]
-    public void All_fingers_burn_for_a_moment_with_each_new_colour()
+    public void It_comes_slowly_and_a_new_colour_lights_no_other_fret()
     {
-        Run(2, 24);
-        foreach (var streak in new[] { 25, 60, 120 })
+        Run(2, 24, Green);
+        Run(0.3, 25, Green);
+        Assert.InRange(Burning()[0], 0.05f, 0.3f);
+        foreach (var (streak, color) in new[] { (25, 1), (60, 2), (120, 3) })
         {
-            Run(0.3, streak);
-            Assert.All(Burning(), burning => Assert.InRange(burning, 0.5f, 1f));
-            Run(3, streak);
-            Assert.All(Burning(), burning => Assert.Equal(0, burning));
+            var last = _fire.Heat;
+            for (var time = 0.0; time < 3; time += Frame)
+            {
+                _fire.Update(streak, Green, Frame);
+                Assert.InRange(_fire.Heat - last, 0, Frame / 2 + 1e-9);
+                Assert.Equal(0, _fire.Flare);
+                Assert.All(Burning().Skip(1), burning => Assert.Equal(0, burning));
+                last = _fire.Heat;
+            }
+
+            Assert.Equal(color, (int)last);
+        }
+    }
+
+    [Theory]
+    [InlineData(25, true)]
+    [InlineData(60, true)]
+    [InlineData(120, false)]
+    public void Only_the_frets_that_brought_a_new_colour_show_it(int streak, bool isHitFirst)
+    {
+        Run(4, streak - 1);
+        if (isHitFirst) Hit();
+        _fire.Update(streak, 0, Frame);
+        if (!isHitFirst) Hit(); // the game may tell of it a little later
+        Run(0.05, streak);
+        Assert.Equal(new[] { 0f, 1f, 0f, 1f, 0f }, Burning());
+        Run(0.3, streak);
+        _fire.Hit(4); // the next note is a usual one
+        Run(0.9, streak);
+        Assert.InRange(Burning()[4], 0, 0.1f);
+        Run(1, streak);
+        Assert.All(Burning(), burning => Assert.InRange(burning, 0, 0.02f));
+
+        void Hit()
+        {
+            _fire.Hit(1);
+            _fire.Hit(3);
         }
     }
 
@@ -136,11 +171,11 @@ public class StreakFireTests
     [Fact]
     public void A_streak_that_falls_to_a_lower_colour_goes_out_and_begins_again_in_that_one()
     {
-        Run(3, 130, Green);
+        Run(6, 130, Green);
         Run(0.2, 30, Green);
         Assert.InRange(_fire.Heat, 3, 3.5); // it goes out in the colour that it had
         Assert.InRange(_fire.Strength, 0.1, 0.9);
-        Run(1, 30, Green);
+        Run(2.5, 30, Green);
         Assert.InRange(_fire.Heat, 1, 1.5);
         Assert.Equal(1, _fire.Strength);
     }

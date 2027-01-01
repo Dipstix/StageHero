@@ -27,7 +27,7 @@ Shader "StageHero/Fire/Ghost"
     #endif
         float3 at = Rises(b, age, 0.16, 0.13), to = Rises(b, age + 0.03, 0.16, 0.13);
         float grows = smoothstep(0, 0.2, b.over), wide = (IsHaze(b.dice) ? 0.040 : lerp(0.009, 0.017, b.dice.w)) * b.size * grows;
-        return Card(b, at, to, wide, wide * (IsHaze(b.dice) ? 1.5 : lerp(3.0, 5.0, b.dice.z)));
+        return Card(b, at, to, wide, wide * (IsHaze(b.dice) ? 1.5 : lerp(3.0, 5.0, b.dice.z) * (0.35 + 0.65 * HIGH)));
     }
 
     float3 Ramp(float h)

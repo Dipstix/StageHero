@@ -68,37 +68,36 @@ public class LanePlanTests
     [Fact]
     public void The_player_has_what_they_wear_and_the_Foreman_brings_concrete()
     {
-        var plan = LanePlan.For(new Worn("lane.garage", null, "power.signal"), "foreman", isOnline: false, burns: true);
+        var plan = LanePlan.For(new Worn("lane.garage", null, "power.signal"), "foreman", isOnline: false);
         Assert.Equal(("lane.garage", "lane.site", "power.signal"), (plan.Player?.Id, plan.Boss?.Id, plan.Power?.Id));
         Assert.Equal(new[] { "lane.garage", "lane.site" }, plan.Pictures);
     }
 
     [Fact]
-    public void Nothing_is_changed_for_someone_who_wears_nothing_and_wants_no_fire() => Assert.True(LanePlan.For(Worn.Nothing, null, isOnline: false, burns: false).IsEmpty);
+    public void Nothing_is_changed_for_someone_who_wears_nothing() => Assert.True(LanePlan.For(Worn.Nothing, null, isOnline: false).IsEmpty);
 
     [Fact]
-    public void Everybody_has_the_free_fire_until_they_wear_another_one()
+    public void Nothing_burns_until_the_player_wears_a_fire_from_the_shop()
     {
-        var free = LanePlan.For(Worn.Nothing, null, isOnline: false, burns: true);
-        Assert.Equal(LanePlan.Nothing with { Fire = LookCatalogue.OwnFire }, free);
-        Assert.Equal(new[] { "Fire/Own" }, free.Effects);
-        Assert.Empty(free.Pictures);
-        Assert.Equal("fire.ice", LanePlan.For(new Worn(null, null, null, "fire.ice"), null, isOnline: false, burns: true).Fire?.Id);
-        Assert.Same(LookCatalogue.OwnFire, LanePlan.For(new Worn(null, null, null, "fire.from.the.future"), null, isOnline: false, burns: true).Fire);
-        Assert.Null(LanePlan.For(new Worn(null, null, null, "fire.ice"), null, isOnline: false, burns: false).Fire);
-        Assert.DoesNotContain(LookCatalogue.OwnFire, LookCatalogue.All); // nobody has to buy it
+        Assert.Null(LanePlan.For(new Worn("lane.garage", null, null), null, isOnline: false).Fire);
+        Assert.Null(LanePlan.For(new Worn(null, null, null, "fire.from.the.future"), null, isOnline: false).Fire);
+        var plan = LanePlan.For(new Worn(null, null, null, "fire.own"), null, isOnline: false);
+        Assert.Equal(new[] { "Fire/Own" }, plan.Effects);
+        Assert.Empty(plan.Pictures);
+        Assert.Equal("fire.own", LookCatalogue.Ready.Where(look => look.Kind == LookKind.Fire).MinBy(look => look.Price)?.Id); // the plain one is the first to buy
+        Assert.All(LookCatalogue.Ready.Where(look => look.Kind == LookKind.Fire), look => Assert.True(look.Price > 0));
     }
 
     [Fact]
-    public void Nothing_is_changed_online() => Assert.True(LanePlan.For(new Worn("lane.garage", null, "power.signal"), "foreman", isOnline: true, burns: true).IsEmpty);
+    public void Nothing_is_changed_online() => Assert.True(LanePlan.For(new Worn("lane.garage", null, "power.signal"), "foreman", isOnline: true).IsEmpty);
 
     [Theory]
     [InlineData("keith")]
     [InlineData("headliner")]
     [InlineData("somebody new")]
-    public void Other_bosses_play_on_the_games_own_lane(string boss) => Assert.Null(LanePlan.For(Worn.Nothing, boss, isOnline: false, burns: true).Boss);
+    public void Other_bosses_play_on_the_games_own_lane(string boss) => Assert.Null(LanePlan.For(Worn.Nothing, boss, isOnline: false).Boss);
 
     [Fact]
     public void One_picture_is_enough_for_two_who_wear_the_same() =>
-        Assert.Single(LanePlan.For(new Worn("lane.site", null, null), "foreman", isOnline: false, burns: true).Pictures);
+        Assert.Single(LanePlan.For(new Worn("lane.site", null, null), "foreman", isOnline: false).Pictures);
 }
