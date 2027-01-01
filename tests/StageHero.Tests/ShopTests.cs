@@ -204,14 +204,14 @@ public sealed class ShopBookTests : IDisposable
         {
             foreach (var stage in Enumerable.Range(1, stages))
             {
-                Assert.InRange(Tips.ForBoss(stage, stages), 100, 400);
-                Assert.All(Enumerable.Range(0, 6), wish => Assert.InRange(Tips.ForRequest(stage, stages, wish), Tips.PerRequest, 110));
+                Assert.InRange(Tips.ForBoss(stage, stages), 100, 250);
+                Assert.All(Enumerable.Range(0, 6), wish => Assert.InRange(Tips.ForRequest(stage, stages, wish), Tips.PerRequest, 70));
                 foreach (var kind in Enum.GetValues<SlotKind>())
                 foreach (var id in Enumerable.Range(0, 200).Select(i => $"song {i}"))
                 foreach (var stars in Enumerable.Range(1, 5))
                 {
                     var added = Tips.ForSong(new(id, stars, stage, kind), stages) - Tips.ForSong(new(id, stars - 1, stage, kind), stages);
-                    Assert.InRange(added, 10, 60); // for each single star
+                    Assert.InRange(added, 10, 35); // for each single star
                 }
             }
         }
@@ -220,17 +220,17 @@ public sealed class ShopBookTests : IDisposable
     [Fact]
     public void Later_stages_harder_stars_and_the_songs_themselves_make_a_difference()
     {
-        Assert.True(Tips.ForSong(Song("a", 3, 7), 7) >= 1.9 * Tips.ForSong(Song("a", 3, 1), 7));
-        Assert.True(Tips.ForSong(Song("a", 5, 1), 7) >= 1.9 * Tips.ForSong(Song("a", 3, 1), 7));
+        Assert.True(Tips.ForSong(Song("a", 3, 7), 7) >= 1.4 * Tips.ForSong(Song("a", 3, 1), 7));
+        Assert.True(Tips.ForSong(Song("a", 5, 1), 7) >= 1.8 * Tips.ForSong(Song("a", 3, 1), 7));
         Assert.True(Tips.ForSong(new("a", 3, 4, SlotKind.Secret), 7) > Tips.ForSong(Song("a", 3, 4), 7));
         Assert.True(Enumerable.Range(0, 95).Select(i => Tips.ForSong(Song($"song {i}", 3, 1), 7)).Distinct().Count() >= 5);
-        Assert.Equal(new[] { 100, 120, 160, 210, 260, 330, 400 }, Enumerable.Range(1, 7).Select(stage => Tips.ForBoss(stage, 7)));
+        Assert.Equal(new[] { 100, 110, 130, 150, 180, 210, 250 }, Enumerable.Range(1, 7).Select(stage => Tips.ForBoss(stage, 7)));
     }
 
     /// <summary>These numbers must stay the same, also in another version of .NET, or the same career would be worth something else.</summary>
     [Theory]
-    [InlineData("a", 5, 1, 70)]
-    [InlineData("Artist|Title", 3, 4, 50)]
+    [InlineData("a", 5, 1, 67)]
+    [InlineData("Artist|Title", 3, 4, 41)]
     public void A_song_always_pays_the_same(string id, int stars, int stage, int expected) => Assert.Equal(expected, Tips.ForSong(Song(id, stars, stage), 7));
 
     [Fact]
@@ -274,11 +274,11 @@ public sealed class CareerWorthTests : IDisposable
         Play(book, Level.Hard, Song(book, Level.Hard, 0), 2); // worse than before
         Assert.Equal(33, WorthOf(book));
         Play(book, Level.Hard, Song(book, Level.Hard, 0), 5);
-        Assert.Equal(65, WorthOf(book));
+        Assert.Equal(62, WorthOf(book));
         Play(book, Level.Easy, Song(book, Level.Easy, 0), 4);
-        Assert.Equal((112, 112), (WorthOf(book), WorthOf(Open())));
+        Assert.Equal((108, 108), (WorthOf(book), WorthOf(Open())));
         book.SongEnded(Song(book, Level.Hard, 1), Level.Hard, End(5) with { Failed = true });
-        Assert.Equal(112, WorthOf(book));
+        Assert.Equal(108, WorthOf(book));
     }
 
     [Fact]
@@ -301,9 +301,9 @@ public sealed class CareerWorthTests : IDisposable
 
     /// <summary>The prices in the shop follow from these.</summary>
     [Theory]
-    [InlineData(3, 6331)]
-    [InlineData(4, 8393)]
-    [InlineData(5, 10918)]
+    [InlineData(3, 5061)]
+    [InlineData(4, 6635)]
+    [InlineData(5, 8472)]
     public void The_Last_Signal_pays_this_much_on_one_difficulty(int stars, int expected)
     {
         var book = Open();

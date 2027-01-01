@@ -259,7 +259,7 @@ Before a career starts for the first time, the player picks who is on stage in i
 
 Career songs earn money, and the player spends it on looks in a shop that all careers share. The money in the story is something else: that belongs to the band in it, so the pages always say "tip jar".
 
-- A song pays for each new star, on each difficulty: $1,000 for each of the first three, $1,300 for the fourth and $1,600 for the fifth. The places get bigger, so that goes up from stage to stage, to twice as much in the last one. No two crowds are alike: some songs bring up to a fifth more, always the same ones. An encore pays half as much again, and a secret song a quarter. A boss pays $10,000 in the first stage and up to $40,000 in the last, once for all difficulties. All of it is in `Tips`.
+- A song pays for each new star, on each difficulty: $1,000 for each of the first three, $1,200 for the fourth and $1,400 for the fifth. The places get bigger, so that goes up from stage to stage, to half as much again in the last one. No two crowds are alike: some songs bring up to a fifth more, always the same ones. An encore pays a quarter more, and a secret song a tenth. A boss pays $10,000 in the first stage and up to $25,000 in the last, once for all difficulties. All of it is in `Tips`.
 - Money is counted in hundreds of dollars, also in `shop.json`. So a file from before the large amounts is still right: what cost $250 then was 250 of them. No song and no boss pays less than it did, so everybody who played before has more than they had. What is in the jar is never saved. It is what the careers are worth, minus what was paid for what the player owns. So progress from before the update counts, nothing can be paid twice, and two files cannot disagree.
 - If an update pays more, the player gets the rest by itself, once. `BossPay` in `shop.json` has a number for the pay when each career was last counted, and only serves to say that on the first page, once. A career that is counted for the first time gives no such gift, because all of it is new.
 - `shop.json` also has the most that each career was ever worth. Without that, the money of a career would go when its file is deleted or damaged, when its songs are gone, or in the build without the Guitar Hero careers. A career that is begun again pays when it goes beyond that.
@@ -282,7 +282,7 @@ Career songs earn money, and the player spends it on looks in a shop that all ca
 
 ### Requests
 
-The money above comes from new stars, so it runs out. A request always pays: the crowd asks for a song that the player has passed on this difficulty, and pays for it: $3,000 and $500 for each star they ask for, and up to twice as much in the last stage.
+The money above comes from new stars, so it runs out. A request always pays: the crowd asks for a song that the player has passed on this difficulty, and pays for it: $3,000 and $300 for each star they ask for, and up to half as much again in the last stage. It should not pay much more than a new song does, or nobody would need those.
 
 - Each career has one request on each difficulty, once three of its normal songs are passed. It is never a boss, an encore or a secret song, and never the song that was just played. Songs in setlists have nothing to do with it.
 - Two times out of three the crowd wants as many stars as the player's best, and else one more. If the best is five, it is five again or just any pass. A pass with fewer stars makes the wish one star smaller. Otherwise a player who always gets three stars would be stuck with the first wish for four. Nothing else changes a request, and there is no button for another one.
@@ -296,9 +296,9 @@ What one time through The Last Signal pays, with 95 songs and 7 bosses, on one d
 
 | 3 stars | 4 stars | 5 stars |
 | --- | --- | --- |
-| $633,100 | $839,300 | $1,091,800 |
+| $506,100 | $663,500 | $847,200 |
 
-The cheapest thing costs $25,000, which is about eight songs with three stars: a first evening. Then there is something new to buy every few evenings: four more things for $45,000 to $110,000. Dead channel, The Signal and Bottled lightning cost $150,000 each, because those are what players want most, and Blue static fire and The deep are a little dearer. **Event horizon** for $540,000 is dear on purpose. It takes most of what The Last Signal pays once with three stars on one difficulty. Everything together costs $1,765,000, almost three times as much. Other difficulties, careers and stars pay for the rest, or requests.
+The cheapest thing costs $25,000, which is about eight songs with three stars: a first evening. Then there is something new to buy every few evenings: four more things for $50,000 to $125,000. Dead channel, The Signal and Bottled lightning cost $170,000 each, because those are what players want most, and Blue static fire and The deep are a little dearer. **Event horizon** for $540,000 is dear on purpose. It takes a little more than what The Last Signal pays once with three stars on one difficulty. Everything together costs $1,940,000, almost four times as much. Other difficulties, careers and stars pay for the rest, or requests.
 
 ## Achievements
 

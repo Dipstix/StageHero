@@ -125,7 +125,7 @@ public sealed class RequestTests : IDisposable
     {
         var book = Open(new SavedRequests(4, "s1", 4, new[] { 0 }));
         Assert.Equal("Someone at the bar wants this one again. Four stars.", Now(book)!.Wish);
-        Assert.Equal("The crowd pays $5,000 if you pass this song with four stars. Fall short, and they settle for three stars.", RequestWords.Goal(Now(book)!));
+        Assert.Equal("The crowd pays $4,200 if you pass this song with four stars. Fall short, and they settle for three stars.", RequestWords.Goal(Now(book)!));
 
         Assert.False(book.SongEnded(Song("s1"), Level.Hard, End(3))!.IsRequest);
         Assert.Equal("Passed! The crowd had asked for four stars. Now they settle for three stars.", book.TakeNews()!.Text);
@@ -133,7 +133,7 @@ public sealed class RequestTests : IDisposable
 
         Play(book, "s1", 0);
         Play(book, "s1", 0);
-        Assert.Equal("The crowd pays $3,500 if you pass this song with one star. Fall short, and any pass will do.", RequestWords.Goal(Now(book)!));
+        Assert.Equal("The crowd pays $3,300 if you pass this song with one star. Fall short, and any pass will do.", RequestWords.Goal(Now(book)!));
         Play(book, "s1", 0);
         Assert.Equal("The crowd pays $3,000 if you play this song to its end.", RequestWords.Goal(Now(book)!));
         Assert.True(book.SongEnded(Song("s1"), Level.Hard, End(0))!.IsRequest);
@@ -149,7 +149,7 @@ public sealed class RequestTests : IDisposable
         Assert.Equal((SongVerdict.Request, true, MomentSize.Song), (moment.Title, moment.IsRequest, moment.Size));
         var next = Now(book)!;
         var news = book.TakeNews()!;
-        Assert.Equal(new CareerNews($"You played the request, and the crowd paid $4,500! The next one is in stage 1: {next.Slot.Song.Title}"), news);
+        Assert.Equal(new CareerNews($"You played the request, and the crowd paid $3,900! The next one is in stage 1: {next.Slot.Song.Title}"), news);
 
         Assert.False(SongVerdict.For(book, Song("s1"), Level.Hard, End(3))!.IsRequest); // from the stage once more
         Assert.Equal((SongVerdict.AllStars, SongVerdict.Better, SongVerdict.Request), (SongVerdict.Words(5, 5, true), SongVerdict.Words(4, 3, true), SongVerdict.Words(1, 1, true)));
@@ -240,15 +240,15 @@ public sealed class RequestTests : IDisposable
 
         Assert.Null(End(shop, book, "s1", 3)!.Extra);
         var moment = End(shop, book, "s1", 4)!; // three would have been enough by now
-        Assert.Equal(("+$6,000 in the tip jar  |  Request played!", 15 + 45), (moment.Extra, moment.Tips));
+        Assert.Equal(("+$5,300 in the tip jar  |  Request played!", 11 + 42), (moment.Extra, moment.Tips));
         Assert.Null(End(shop, book, "s1", 4)!.Extra);
-        Assert.Equal(189, shop.Money);
+        Assert.Equal(182, shop.Money);
 
         for (var i = 0; i < 2; i++)
         {
             (book, shop) = (Open(), Shop());
             shop.Open(new[] { book });
-            Assert.Equal(189, shop.Money);
+            Assert.Equal(182, shop.Money);
         }
 
         var next = Now(book)!;
@@ -333,7 +333,7 @@ public sealed class RequestTests : IDisposable
         book.SongEnded(boss, Level.Hard, End(3)); // while the shop did not work
         shop = Shop(messages);
         shop.Open(new[] { book });
-        Assert.Equal((142 + 120 + Tips.ForSong(new(boss.Id, 3, 2, SlotKind.Boss), 7), ""), (shop.Money, messages.Text)); // that is no gift
+        Assert.Equal((142 + 110 + Tips.ForSong(new(boss.Id, 3, 2, SlotKind.Boss), 7), ""), (shop.Money, messages.Text)); // that is no gift
     }
 
     [Fact]

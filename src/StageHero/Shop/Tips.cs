@@ -14,7 +14,7 @@ public static class Tips
     /// <summary>The number for the pay of this version, for the player's file. It was what a boss paid until there was more to it: 50, and then 100.</summary>
     public const int Rates = 101;
 
-    /// <summary>For the first win against the first boss, on any difficulty. The last one pays four times as much.</summary>
+    /// <summary>For the first win against the first boss, on any difficulty. The last one pays two and a half times as much.</summary>
     public const int PerBoss = 100;
 
     /// <summary>For a request in the first stage that any pass will do for.</summary>
@@ -24,25 +24,25 @@ public static class Tips
     private const int MostStars = 5;
 
     /// <summary>For each star in the first stage. The last two are the hard ones.</summary>
-    private static readonly int[] PerStar = { 10, 10, 10, 13, 16 };
+    private static readonly int[] PerStar = { 10, 10, 10, 12, 14 };
 
     // What every star, and every boss before and after the first change, paid in older versions.
     private const int PerStarBefore = 10, PerBossAtFirst = 50, PerBossBefore = 100;
 
-    /// <summary>What a song has paid with this many stars. The places get bigger, so the last stage pays twice as much as the first. And no two crowds are alike: some songs bring up to a fifth more.</summary>
+    /// <summary>What a song has paid with this many stars. The places get bigger, so the last stage pays half as much again as the first. And no two crowds are alike: some songs bring up to a fifth more.</summary>
     /// <param name="stages">How many the career has.</param>
     public static int ForSong(PaidSong song, int stages)
     {
-        var good = song.Kind switch { SlotKind.Encore => 1.5, SlotKind.Secret => 1.25, _ => 1 };
-        var crowd = (1 + PartOf(song.Stage, stages)) * (1 + LuckOf(song.Id) / 100.0) * good;
+        var good = song.Kind switch { SlotKind.Encore => 1.25, SlotKind.Secret => 1.1, _ => 1 };
+        var crowd = PlaceOf(song.Stage, stages) * (1 + LuckOf(song.Id) / 100.0) * good;
         return (int)Math.Round(PerStar.Take(Math.Clamp(song.Stars, 0, MostStars)).Sum() * crowd);
     }
 
     /// <param name="stage">The one of the boss, from 1.</param>
-    public static int ForBoss(int stage, int stages) => (int)Math.Round(PerBoss * (1 + 3 * Math.Pow(PartOf(stage, stages), 1.5)) / 10) * 10;
+    public static int ForBoss(int stage, int stages) => (int)Math.Round(PerBoss * (1 + 1.5 * Math.Pow(PartOf(stage, stages), 1.5)) / 10) * 10;
 
     /// <param name="stars">How many they ask for, or 0 for any pass.</param>
-    public static int ForRequest(int stage, int stages, int stars) => (int)Math.Round((PerRequest + 5 * stars) * (1 + PartOf(stage, stages)));
+    public static int ForRequest(int stage, int stages, int stars) => (int)Math.Round((PerRequest + 3 * stars) * PlaceOf(stage, stages));
 
     /// <summary>What it was all worth in an older version.</summary>
     /// <param name="rates">The number that the player's file has for it, or 0 if it has none.</param>
@@ -52,6 +52,9 @@ public static class Tips
     /// <summary>Such as "$12,500".</summary>
     /// <param name="hundreds">In hundreds of dollars, like all money here.</param>
     public static string Money(int hundreds) => string.Format(CultureInfo.InvariantCulture, "${0:N0}", (long)hundreds * HundredDollars);
+
+    /// <summary>How much more a bigger place pays: from 1 for the first stage to 1.5 for the last.</summary>
+    private static double PlaceOf(int stage, int stages) => 1 + PartOf(stage, stages) / 2;
 
     /// <summary>From 0 for the first stage to 1 for the last.</summary>
     private static double PartOf(int stage, int stages) => stages < 2 ? 0 : Math.Clamp((stage - 1.0) / (stages - 1), 0, 1);
