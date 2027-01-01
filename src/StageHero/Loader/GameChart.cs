@@ -67,15 +67,8 @@ internal static unsafe class GameChart
         })).ToList());
 
         var signatures = new List<(long Tick, TimeSig Signature)>();
-        foreach (var (tick, count, unitPower) in song.Signatures)
+        foreach (var ((tick, count, unitPower), position) in song.Signatures.Zip(song.BarTicks))
         {
-            long position = 0;
-            if (signatures.Count > 0)
-            {
-                var (lastTick, last) = signatures[^1];
-                position = last.PositionInMeasureTicks + last.QuarterTickOffsetToMeasureTicks(tick - lastTick, song.Resolution);
-            }
-
             signatures.Add((tick, new TimeSig
             {
                 Numerator = (byte)count, DenominatorExponent = (byte)unitPower, MidiClocksPerClick = 24, Num32ndsPerMidiQuarter = 8, PositionInMeasureTicks = position,

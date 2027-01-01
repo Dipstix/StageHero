@@ -237,6 +237,26 @@ public sealed class LoaderTests : IDisposable
         Assert.InRange(chart.Beats.Count, 8, 20);
     }
 
+    /// <summary>The game measures Stage Power in bars. This count once doubled with every signature, until the game left the song.</summary>
+    [Fact]
+    public void Every_bar_counts_the_same_however_often_the_signature_changes()
+    {
+        var changes = Enumerable.Range(0, 60).SelectMany(pair => new[] { Signature(pair * 7 * Beat, 4, 2), Signature((pair * 7 + 4) * Beat, 3, 2) });
+        var chart = Read(Midi(Track("", changes.ToArray()), Track("PART GUITAR", Key(7 * 60 * Beat, Expert, 10))), new SongIni(""));
+
+        Assert.Equal(Enumerable.Range(0, 120).Select(bar => bar * 4L * Beat), chart.BarTicks);
+    }
+
+    [Theory]
+    [InlineData(6, 3, 3)] // 6/8 is as long as three quarters
+    [InlineData(7, 2, 7)]
+    [InlineData(1, 3, 1)] // half a quarter, so two bars in this one
+    public void A_bar_of_any_length_is_one_bar(int beats, int unitPower, int quarters)
+    {
+        var chart = Read(Midi(Track("", Signature(0, beats, unitPower), Signature(quarters * Beat, 4, 2)), Track("PART GUITAR", Key(20 * Beat, Expert, 10))), new SongIni(""));
+        Assert.Equal(new[] { 0L, (beats == 1 ? 2 : 1) * 4 * Beat }, chart.BarTicks);
+    }
+
     [Fact]
     public void Both_kinds_of_file_give_the_same_song()
     {
