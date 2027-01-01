@@ -111,7 +111,6 @@ public sealed class GhAchievementTests : IDisposable
         for (var i = 0; i < 6; i++) keeper.SongFailed(SongPlayed.Of(book, one, Level.Easy, default, 0.2));
         for (var i = 0; i < 9; i++) keeper.SongFailed(SongPlayed.Of(book, two, i % 2 == 0 ? Level.Easy : Level.Hard, default, 0.2));
         keeper.SongEnded(book.SongEnded(one, Level.Easy, End(3)), Array.Empty<Feat>(), SongPlayed.Of(book, one, Level.Easy, new(123_456, 20, 700, 9, 0, 1, false)));
-        Assert.Null(keeper.TakeNews());
 
         (book, keeper) = Open(2);
         keeper.Enter();
@@ -119,7 +118,8 @@ public sealed class GhAchievementTests : IDisposable
         Assert.Equal("700 of 250,000", Count("notes"));
         Assert.Equal("123,456 of 100,000,000", Count("points"));
         keeper.SongFailed(SongPlayed.Of(book, two, Level.Easy, default, 0.2));
-        Assert.Equal("Achievement: Blowin' It! Fail the same song of Guitar Hero III ten times.", keeper.TakeNews());
+        Assert.True(keeper.Toasts.Update(0.05, mayCome: true));
+        Assert.Equal(("Blowin' It", "Fail the same song of Guitar Hero III ten times."), (keeper.Toasts.Now!.Name, keeper.Toasts.Now.About));
         Assert.Empty(_errors);
 
         string Count(string id) => keeper.Page!.Lines.Single(line => line.Achievement.Id == $"gh3.{id}").Count;

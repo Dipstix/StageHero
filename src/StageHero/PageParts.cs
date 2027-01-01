@@ -78,6 +78,21 @@ internal static class PageParts
 
     public static Color Faded(Color color, float strength) => new(color.r, color.g, color.b, color.a * strength);
 
+    /// <summary>They fly off a star that has just landed.</summary>
+    /// <param name="part">How much of their time is over, from 0 to 1.</param>
+    /// <param name="turn">So that two stars next to each other do not look the same.</param>
+    public static void Sparks(Sheet sheet, Vector2 center, float size, float part, int turn)
+    {
+        if (part is < 0f or >= 1f) return;
+        for (var i = 0; i < 8; i++)
+        {
+            var angle = (i + 0.35f * turn) * Mathf.PI / 4f;
+            var way = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            var far = size * (0.5f + 0.55f * (1f - (1f - part) * (1f - part)));
+            sheet.SoftLine(center + way * (far - size * 0.22f * (1f - part)), center + way * far, 7f, Faded(Colors.Yellow, 0.9f * (1f - part)));
+        }
+    }
+
     /// <summary>The first row to draw. The selected one stays in the middle where that is possible.</summary>
     public static int FirstRow(int selected, int count, int rows) => Math.Clamp(selected - rows / 2, 0, Math.Max(0, count - rows));
 

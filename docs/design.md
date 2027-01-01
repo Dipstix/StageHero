@@ -309,7 +309,7 @@ Stage Hero has achievements of its own, on a page of their own. They have nothin
 - In the old games each difficulty was for itself. Here a harder career is worth the easier ones too.
 - Most are worked out from the saved careers and the shop (`PlayerRecord`). So what was played before this update counts, and the page can say how far the player is. Others can only be seen when they happen, such as a song without a miss (`Feat`), or 500 notes in a row in a song of one game (`Achievement.When`). Three are about more than one song and nothing else remembers them, so `Counters` counts notes, points and failed songs from this version on.
 - An achievement that the player has once is theirs for good, also if a career is begun again. `achievements.json` in the saves folder has which ones and what was counted, with a backup next to it.
-- News about them waits until everything else has been said. After an update that finds many at once, one line sums them up.
+- A new one has a small message at the top of the screen (`AchievementToasts`, `ToastView`), over the stage, the results or a page. It waits for the stars and the tips, and never comes during the notes, on a loading screen or over a scene of the story. They come one after another for three to five seconds each, and the third sums up the rest if there are more than three. It takes no button. What a failed song brought waits for the menu, because on stage there is a bigger problem. The first time that there are achievements at all, one line on the page says how many the player has from before.
 - If something about them fails, their page is off until the game is restarted. The careers never depend on them.
 
 ## Cheats

@@ -35,7 +35,7 @@ public sealed class AchievementTests : IDisposable
     {
         var keeper = Open();
         Assert.Equal("0 of 28", keeper.Summary);
-        Assert.Null(keeper.TakeNews());
+        Assert.Null(keeper.TakeWelcome());
         Assert.True(keeper.Enter());
         Assert.All(keeper.Page!.Lines, line => Assert.Equal((false, 0), (line.IsDone, line.Progress)));
     }
@@ -59,46 +59,62 @@ public sealed class AchievementTests : IDisposable
     public void What_was_done_before_counts_and_is_said_once()
     {
         foreach (var slot in Slots.Take(16).ToList()) Pass(slot, 3);
-        Assert.Equal("New: achievements! What you have done so far gives you 2 of 28.", Open().TakeNews()); // the first song, and 15
-        Assert.Null(Open().TakeNews());
+        Assert.Equal("New: achievements! What you have done so far gives you 2 of 28.", Open().TakeWelcome()); // the first song, and 15
+        Assert.Null(Open().TakeWelcome());
+        Assert.True(Open().Toasts.IsEmpty);
         Assert.Equal("2 of 28", Open().Summary);
     }
 
     [Fact]
-    public void The_stage_says_what_a_song_brought()
+    public void Each_new_one_is_said_once_after_the_song()
     {
         var keeper = Open();
-        Assert.Equal("+$3,300 in the tip jar  |  Achievement: Soundcheck", keeper.SongEnded(Pass(Slots[0], 3) with { Extra = "+$3,300 in the tip jar" }, Array.Empty<Feat>())!.Extra);
-        Assert.Null(keeper.TakeNews()); // they know
-        Assert.Null(keeper.SongEnded(Pass(Slots[1], 3), Array.Empty<Feat>())!.Extra);
-        Assert.Equal("Achievements: Autograph, please, Not one out of place", keeper.SongEnded(Pass(Slots[2], 5), new[] { Feat.NoMiss })!.Extra);
-        Assert.Equal("Achievement: Are you a robot?", keeper.SongEnded(Pass(Slots[3], 3), new[] { Feat.NoMiss, Feat.NoMissOnExpert })!.Extra);
+        keeper.SongEnded(Pass(Slots[0], 3), Array.Empty<Feat>());
+        Assert.Equal(new[] { "Soundcheck" }, Said(keeper));
+        keeper.SongEnded(Pass(Slots[1], 3), Array.Empty<Feat>());
+        Assert.Empty(Said(keeper));
+        keeper.SongEnded(Pass(Slots[2], 5), new[] { Feat.NoMiss });
+        Assert.Equal(new[] { "Autograph, please", "Not one out of place" }, Said(keeper));
+        keeper.SongEnded(Pass(Slots[3], 3), new[] { Feat.NoMiss, Feat.NoMissOnExpert });
+        Assert.Equal(new[] { "Are you a robot?" }, Said(keeper));
+        keeper.SongEnded(Pass(Boss, 5), new[] { Feat.FirstTry });
+        Assert.Equal(3, Said(keeper).Count);
+    }
 
-        var boss = keeper.SongEnded(Pass(Boss, 5) with { Extra = "+$25,600 in the tip jar  |  New trophies: Building site, The shovel" }, new[] { Feat.FirstTry })!;
-        Assert.Equal("+$25,600 in the tip jar  |  New trophies: Building site, The shovel  |  3 new achievements", boss.Extra);
+    /// <summary>The stars and the tips are counted first.</summary>
+    [Fact]
+    public void It_waits_until_the_stage_has_said_the_rest()
+    {
+        var keeper = Open();
+        var moment = Pass(Slots[0], 3) with { Stars = 3, Tips = 33 };
+        keeper.SongEnded(moment, Array.Empty<Feat>());
+        var waited = 0.0;
+        while (!keeper.Toasts.Update(0.05, mayCome: true)) waited += 0.05;
+        Assert.InRange(waited, EndSteps.AllThereAt(moment) - 0.1, EndSteps.AllThereAt(moment) + 0.1);
+        Assert.Equal(new Toast("Achievement unlocked", "Soundcheck", "Pass a career song."), keeper.Toasts.Now);
     }
 
     [Fact]
     public void A_song_that_was_not_passed_brings_nothing()
     {
         var keeper = Open();
-        Assert.Null(keeper.SongEnded(null, new[] { Feat.NoMiss }));
-        var failed = new EndMoment(false, "Lost", "Try again");
-        Assert.Same(failed, keeper.SongEnded(failed, new[] { Feat.NoMiss }));
+        keeper.SongEnded(null, new[] { Feat.NoMiss });
+        keeper.SongEnded(new EndMoment(false, "Lost", "Try again"), new[] { Feat.NoMiss });
+        Assert.True(keeper.Toasts.IsEmpty);
         Assert.Equal("0 of 28", keeper.Summary);
     }
 
     [Fact]
-    public void Things_away_from_the_songs_are_said_in_the_menu()
+    public void Things_away_from_the_songs_are_said_too()
     {
         var keeper = Open();
         _shop = new ShopRecord(300, 1);
         keeper.Happened();
-        Assert.Equal("Achievement: Retail therapy! Buy something in the shop.", keeper.TakeNews());
-        Assert.Null(keeper.TakeNews());
+        Assert.Equal(new[] { "Retail therapy" }, Said(keeper));
         _shop = new ShopRecord(10_000, ShopCatalogue.ForSale);
         keeper.Happened(Feat.Setlist);
-        Assert.Equal("3 new achievements: Your own show, Mostly coins and more", keeper.TakeNews());
+        Assert.Equal(3, Said(keeper).Count);
+        Assert.Null(keeper.TakeWelcome());
     }
 
     [Fact]
@@ -121,7 +137,7 @@ public sealed class AchievementTests : IDisposable
         Pass(Slots[0], 3);
         var keeper = Open();
         Assert.Equal("1 of 28", keeper.Summary);
-        Assert.Equal("Achievement: Soundcheck! Pass a career song.", keeper.TakeNews()); // there was a file, so this is news
+        Assert.Equal(new[] { "Soundcheck" }, Said(keeper)); // there was a file, so this is news
         Assert.Contains("from.the.future", File.ReadAllText(FilePath));
     }
 
@@ -149,8 +165,8 @@ public sealed class AchievementTests : IDisposable
         Assert.Single(_errors);
         Assert.Null(keeper.Summary);
         Assert.False(keeper.Enter());
-        var moment = Pass(Slots[0], 3);
-        Assert.Same(moment, keeper.SongEnded(moment, Array.Empty<Feat>()));
+        keeper.SongEnded(Pass(Slots[0], 3), Array.Empty<Feat>());
+        Assert.True(keeper.Toasts.IsEmpty);
         Assert.Single(_errors);
     }
 
@@ -261,6 +277,14 @@ public sealed class AchievementTests : IDisposable
         var keeper = new AchievementKeeper(_folder, AchievementList.ForAll, () => new[] { _career }, () => _shop, _errors.Add);
         keeper.Open();
         return keeper;
+    }
+
+    /// <summary>The names of the new ones that are shown, until there is nothing more to say.</summary>
+    private static IReadOnlyList<string> Said(AchievementKeeper keeper)
+    {
+        var names = new List<string>();
+        for (var i = 0; i < 10_000 && !keeper.Toasts.IsEmpty; i++) if (keeper.Toasts.Update(0.05, mayCome: true)) names.Add(keeper.Toasts.Now!.Name);
+        return names;
     }
 
     private void Write(string contents)

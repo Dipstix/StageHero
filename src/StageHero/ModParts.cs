@@ -1,3 +1,4 @@
+using StageHero.Achievements;
 using StageHero.Audio;
 using StageHero.Careers;
 using StageHero.Play;
@@ -106,6 +107,8 @@ internal sealed class ModParts
         var moments = new MomentSound();
         list.PlayMoment = effect => moments.Play(effect);
         Add("sound of the big moments", now => moments.Update(player, now));
+        var toast = new ToastView();
+        Add("messages about new achievements", now => toast.Update(List?.Toasts, List, player, now, () => moments.Play(MomentEffect.Row)), toast.Hide);
         var sound = new StageSound(moments);
         Add("sound", now => sound.Update(player, now));
         var previews = new SongPreviews();

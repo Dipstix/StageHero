@@ -106,7 +106,7 @@ internal sealed class FinaleView
             var closer = 1f + 1.3f * Math.Max(0f, 1f - fell);
             if (full >= 0f) closer += 0.22f * Math.Max(0f, 1f - full / 0.35f); // and all of them jump once
             Star(center, size * closer, full >= 0f ? Icon.StarFull : Icon.Star, Math.Min(1f, fell));
-            Sparks(center, size, (age - (float)EndSteps.StarAt(moment.Size, i) - landing) / 0.32f, i);
+            PageParts.Sparks(_sheet, center, size, (age - (float)EndSteps.StarAt(moment.Size, i) - landing) / 0.32f, i);
         }
 
         void Star(Vector2 center, float wide, Icon icon, float strength)
@@ -118,18 +118,6 @@ internal sealed class FinaleView
                 var (dark, light) = icon switch { Icon.StarFull => (DarkGold, LightGold), Icon.Star => (DarkBlue, LightBlue), _ => (PageParts.Faded(Colors.Faint, 0.35f), PageParts.Faded(Colors.Faint, 0.25f)) };
                 _sheet.Star(new Rect(center.x - wide / 2f, center.y - wide / 2f, wide, wide), PageParts.Faded(dark, strength), PageParts.Faded(light, strength));
             }
-        }
-    }
-
-    private void Sparks(Vector2 center, float size, float part, int turn)
-    {
-        if (part is < 0f or >= 1f) return;
-        for (var i = 0; i < 8; i++)
-        {
-            var angle = (i + 0.35f * turn) * Mathf.PI / 4f;
-            var way = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-            var far = size * (0.5f + 0.55f * (1f - (1f - part) * (1f - part)));
-            _sheet.SoftLine(center + way * (far - size * 0.22f * (1f - part)), center + way * far, 7f, PageParts.Faded(Colors.Yellow, 0.9f * (1f - part)));
         }
     }
 

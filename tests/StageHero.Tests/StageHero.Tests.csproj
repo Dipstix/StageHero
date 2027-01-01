@@ -19,7 +19,7 @@
     <Compile Include="..\..\src\StageHero\Looks\*.cs" Exclude="..\..\src\StageHero\Looks\DressedLane.cs;..\..\src\StageHero\Looks\LanePicture.cs;..\..\src\StageHero\Looks\LanesOnStage.cs;..\..\src\StageHero\Looks\LaneLight.cs;..\..\src\StageHero\Looks\DressedNotes.cs;..\..\src\StageHero\Looks\OpenNotes.cs;..\..\src\StageHero\Looks\EffectThing.cs;..\..\src\StageHero\Looks\FarThing.cs;..\..\src\StageHero\Looks\StageShow.cs;..\..\src\StageHero\Looks\HitWatch.cs" LinkBase="Looks" />
     <Compile Include="..\..\src\StageHero\Updates\*.cs" Exclude="..\..\src\StageHero\Updates\UpdateView.cs;..\..\src\StageHero\Updates\UpdatePanel.cs" LinkBase="Updates" />
     <Compile Include="..\..\src\StageHero\Options\Option.cs;..\..\src\StageHero\Options\OptionsPage.cs" LinkBase="Options" />
-    <Compile Include="..\..\src\StageHero\Achievements\*.cs" Exclude="..\..\src\StageHero\Achievements\AchievementView.cs" LinkBase="Achievements" />
+    <Compile Include="..\..\src\StageHero\Achievements\*.cs" Exclude="..\..\src\StageHero\Achievements\AchievementView.cs;..\..\src\StageHero\Achievements\ToastView.cs" LinkBase="Achievements" />
     <Compile Include="..\..\src\StageHero\SaveFile.cs" />
     <Compile Include="..\..\src\StageHero\Shop\*.cs" Exclude="..\..\src\StageHero\Shop\ShopView.cs;..\..\src\StageHero\Shop\LookPicture.cs;..\..\src\StageHero\Shop\LookStage.cs;..\..\src\StageHero\Shop\LookStills.cs;..\..\src\StageHero\Shop\GuitarStage.cs;..\..\src\StageHero\Shop\ShopGuitars.cs" LinkBase="Shop" />
     <Compile Include="..\..\src\StageHero\Setlists\*.cs" Exclude="..\..\src\StageHero\Setlists\SetPlayer.cs;..\..\src\StageHero\Setlists\SetlistView.cs;..\..\src\StageHero\Setlists\SetlistEditorView.cs" LinkBase="Setlists" />

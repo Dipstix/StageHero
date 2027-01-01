@@ -123,6 +123,9 @@ internal sealed class SongListPanel
 
     public bool IsOpen => _state.IsOpen;
 
+    /// <summary>The small messages about new achievements, or null while there are none yet.</summary>
+    public AchievementToasts? Toasts => _achievements?.Toasts;
+
     /// <summary>What tells the player about a newer version of the mod.</summary>
     public UpdatePanel? Updates { get; set; }
 
@@ -165,7 +168,7 @@ internal sealed class SongListPanel
     private bool IsInSongs => _state.IsOpen && _page == ModPage.Campaign;
 
     /// <summary>Something else lies on the page of the career, and has the buttons.</summary>
-    private bool IsCovered => IsInSongs && (_story.IsOn || _moments.IsOn);
+    public bool IsCovered => IsInSongs && (_story.IsOn || _moments.IsOn);
 
     private bool SongIsOn => _player.Active || _sets.Active;
 
@@ -192,7 +195,6 @@ internal sealed class SongListPanel
         if (setChange == SetChange.Over && _sets.WasWholeShow)
         {
             _achievements?.Happened(Feat.Setlist);
-            TellAchievements();
         }
 
         ForgetSolvedProblem();
@@ -270,10 +272,10 @@ internal sealed class SongListPanel
         else _achievementView.Hide();
     }
 
-    /// <summary>What the player has just reached. Other news goes first.</summary>
-    private void TellAchievements()
+    /// <summary>That there are achievements now. Other news goes first. New ones have small messages of their own.</summary>
+    private void WelcomeAchievements()
     {
-        if (_achievements?.TakeNews() is { } text) _notice.ShowLater(text, Tone.Good, 12);
+        if (_achievements?.TakeWelcome() is { } text) _notice.ShowLater(text, Tone.Good, 12);
     }
 
     /// <summary>Lets the painting be seen when a page opens, and when nobody plays.</summary>
@@ -387,7 +389,8 @@ internal sealed class SongListPanel
                 var feats = Feats.Of(Careers, choice.Song, choice.Level, end);
                 var moment = _shop.SongEnded(SongVerdict.For(Careers, choice.Song, choice.Level, end), Careers);
                 if (moment is { EndsCareer: true }) _ended = (Careers, choice.Level);
-                return _achievements?.SongEnded(moment, feats, SongPlayed.Of(Careers, choice.Song, choice.Level, end?.Numbers ?? default)) ?? moment;
+                _achievements?.SongEnded(moment, feats, SongPlayed.Of(Careers, choice.Song, choice.Level, end?.Numbers ?? default));
+                return moment;
             };
             _player.SongFailedAt = (choice, part) => _achievements?.SongFailed(SongPlayed.Of(Careers, choice.Song, choice.Level, default, part));
             _player.BattleLost = choice => Careers.BattleLost(choice.Song, choice.Level);
@@ -399,7 +402,7 @@ internal sealed class SongListPanel
 
         if (!goOn)
         {
-            TellAchievements();
+            WelcomeAchievements();
             _page = ModPage.Start;
             _story.Forget();
             _moments.Forget();
@@ -504,7 +507,7 @@ internal sealed class SongListPanel
         {
             // Other news goes first. This one waits until there is none.
             if (_notice.Text == "" && _shop.TakeWithinReach() is { } text) _notice.Show(text, Tone.Good, 8);
-            TellAchievements();
+            WelcomeAchievements();
             TellCheats();
             return;
         }
@@ -512,7 +515,7 @@ internal sealed class SongListPanel
         _notice.Show(news.NewBoss is { } boss && CanPlayAsBoss && _characters.Works ? CharacterTexts.WithNewBoss(news.Text, boss) : news.Text, news.Tone, 20);
         if (news.Next is { } slot) Picker.Select(slot);
         if (news.Note is { } note) _note.Put(note);
-        TellAchievements();
+        WelcomeAchievements();
         TellCheats();
     }
 
@@ -765,7 +768,7 @@ internal sealed class SongListPanel
             {
                 if (_achievements?.Enter() == true) GoTo(ModPage.Achievements, now);
                 else _notice.Show("The achievements do not work now. See BepInEx\\LogOutput.log.", Tone.Problem);
-                _achievements?.TakeNews(); // the page has it
+                _achievements?.TakeWelcome(); // the page has it
                 return;
             }
 
@@ -819,8 +822,7 @@ internal sealed class SongListPanel
         if (_isBought)
         {
             _sale.Begin(item!.Id, money, now);
-            _achievements?.Happened();
-            TellAchievements();
+            _achievements?.Happened(after: SaleMoment.Counts);
         }
         else if (step != ShopStep.Asked) _sale.End();
         if (step != ShopStep.Nothing) _green.Raise(now); // a second tap must not buy anything, or take off what was just put on
