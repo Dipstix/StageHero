@@ -14,7 +14,8 @@ public static class ShopCatalogue
         new ShopKind(IdOf(LookKind.Lane), "Lanes", "Stage Tour's own lane"),
         new ShopKind(IdOf(LookKind.Notes), "Notes", "Stage Tour's own notes"),
         new ShopKind(IdOf(LookKind.Power), "Stage Power", "Stage Tour's own Stage Power"),
-        new ShopKind(Guitar, "Guitars", "your character's own guitar", "Your character's"),
+        new ShopKind(IdOf(LookKind.Fire), "Fire", "Stage Hero's own fire", "Stage Hero's"),
+        new ShopKind(Guitar, "Guitars", "your character's own guitar", "Their own"),
     };
 
     /// <summary>All of them are trophies, in the order in which the player meets the bosses. The last three are only in the build for the player's own songs.</summary>
@@ -48,5 +49,5 @@ public static class ShopCatalogue
     private static ShopItem GuitarOf(string boss, string name, string about) => new($"{Guitar}.{boss}", Guitar, name, about, 0, boss);
 
     /// <summary>What the player's file calls a kind.</summary>
-    public static string IdOf(LookKind kind) => kind switch { LookKind.Lane => "lane", LookKind.Notes => "notes", _ => "power" };
+    public static string IdOf(LookKind kind) => kind switch { LookKind.Lane => "lane", LookKind.Notes => "notes", LookKind.Fire => "fire", _ => "power" };
 }

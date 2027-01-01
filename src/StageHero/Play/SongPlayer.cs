@@ -220,12 +220,16 @@ internal sealed class SongPlayer
             TryShow(() => UpdateStage(_gameplay, now));
             Lanes?.Update(_gameplay, Guitars.IsBoss);
         }
-        else if (GameScenes.InResults) TryShow(() =>
+        else if (GameScenes.InResults)
         {
-            _shownFor += now - _lastFrame;
-            _lastFrame = now;
-            Stage?.UpdateInResults(_shownFor);
-        });
+            Lanes?.LeaveStage(); // the band is still there, and its hands would burn on as they were at the last note
+            TryShow(() =>
+            {
+                _shownFor += now - _lastFrame;
+                _lastFrame = now;
+                Stage?.UpdateInResults(_shownFor);
+            });
+        }
 
         var change = _run.Update(GameScenes.InMenu, GlobalVariables.LoadingManager.IsLoading, now);
         if (change != RunChange.None)

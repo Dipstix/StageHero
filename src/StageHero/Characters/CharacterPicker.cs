@@ -76,6 +76,9 @@ public sealed class CharacterPicker
     /// <summary>Who plays in the songs of this campaign, or null for the same people as always.</summary>
     public Cast? CastFor(Campaign campaign) => Works && _book![campaign] is { } pick && (pick.Boss is null || _closet!.FindBoss(pick.Boss) is not null) ? new Cast(campaign.Name, pick) : null;
 
+    /// <summary>The same, for a picture of them.</summary>
+    public Pick LookFor(Campaign campaign) => CastFor(campaign)?.Pick ?? new Pick(null, null, null);
+
     /// <summary>The player chose this campaign. If they have never picked anyone for it, they are asked first.</summary>
     /// <returns>The page to go to.</returns>
     public ModPage Enter(Campaign campaign)

@@ -29,14 +29,15 @@ internal sealed class ShopView
 
     /// <summary>Shows the page. Like the campaign page it is only worked out again if it changed, or once a second. The picture moves by itself.</summary>
     /// <param name="sale">What the player has just bought.</param>
+    /// <param name="corner">A second picture, which goes small into a corner of the large one, or null.</param>
     /// <param name="stills">The small pictures for the list.</param>
-    public void Show(ShopPage page, int money, SaleMoment sale, LookWindowState window, Texture? picture, LookStills stills, bool venuesAreOff, Notice notice, bool greenWorks, double now)
+    public void Show(ShopPage page, int money, SaleMoment sale, LookWindowState window, Texture? picture, Texture? corner, LookStills stills, bool venuesAreOff, bool fireIsOff, Notice notice, bool greenWorks, double now)
     {
         var state = page.StateOf(page.Item);
         var jar = (Number: sale.Jar(money, now), Size: sale.JarSize(now), IsCounting: sale.IsCounting(now));
         var stamp = sale.Has(page.Item.Id, now) ? (Size: sale.Size(now), Strength: sale.Strength(now)) : default;
         var risen = sale.Risen(now);
-        var wanted = (page.Item, state, page.IsAsking, (money, jar, stamp, risen), window, notice.Read(), (greenWorks, stills.Count), PageParts.Seen(now));
+        var wanted = (page.Item, state, page.IsAsking, (money, jar, stamp, risen), (window, corner != null), notice.Read(), (greenWorks, stills.Count), PageParts.Seen(now));
         if (wanted.Equals(_drawn)) return;
         _drawn = wanted;
 
@@ -52,13 +53,13 @@ internal sealed class ShopView
 
         const float wornHeight = 78f;
         var side = new Rect(left + PageParts.ContentWidth - SideWidth, PageParts.ListTop, SideWidth, PageParts.Bottom - PageParts.ListTop - wornHeight - 8f);
-        DrawItem(page, state, money, window == LookWindowState.Shown ? picture : null, window == LookWindowState.Loading, side);
+        DrawItem(page, state, money, window == LookWindowState.Shown ? picture : null, corner, window == LookWindowState.Loading, side);
         if (stamp.Strength > 0) DrawStamp(new Vector2(side.x + Edge + LookStage.Width - 190f, side.y + Edge + 90f), stamp);
         DrawWorn(page, new Rect(side.x, side.yMax + 8f, side.width, wornHeight));
 
-        if (page.IsAsking) PageParts.Message(_sheet, left, ShopTexts.Hint(page, venuesAreOff), (new Color(0.16f, 0.09f, 0.015f, 0.97f), Colors.Orange, Icon.Green));
+        if (page.IsAsking) PageParts.Message(_sheet, left, ShopTexts.Hint(page, venuesAreOff, fireIsOff), (new Color(0.16f, 0.09f, 0.015f, 0.97f), Colors.Orange, Icon.Green));
         else if (notice.Text != "") PageParts.Message(_sheet, left, notice.Text, Notice.Look(notice.Tone));
-        else PageParts.Hint(_sheet, left, ShopTexts.Hint(page, venuesAreOff));
+        else PageParts.Hint(_sheet, left, ShopTexts.Hint(page, venuesAreOff, fireIsOff));
 
         PageParts.Buttons(_sheet, left,
             ("Navigate", true, new[] { Icon.StrumUp, Icon.StrumDown }), (ShopTexts.Green(page), greenWorks && state is not (ItemState.Locked or ItemState.TooDear), new[] { Icon.Green }),
@@ -142,7 +143,7 @@ internal sealed class ShopView
         Vector2 At(float right, float down) => middle + new Vector2(right * width * cos + down * height * sin, down * height * cos - right * width * sin);
     }
 
-    private void DrawItem(ShopPage page, ItemState state, int money, Texture? picture, bool isLoading, Rect box)
+    private void DrawItem(ShopPage page, ItemState state, int money, Texture? picture, Texture? corner, bool isLoading, Rect box)
     {
         var label = state switch { ItemState.Worn => "On stage now", ItemState.Owned => "Yours", ItemState.Locked => "Locked", ItemState.TooDear => "Not enough in the tip jar yet", _ => "For sale" };
         _sheet.Box(box, Colors.Panel, Colors.Line);
@@ -151,6 +152,12 @@ internal sealed class ShopView
         {
             var height = window.width * picture.height / picture.width; // a painted picture is not as high
             _sheet.Picture(new Rect(window.x, window.center.y - height / 2f, window.width, height), picture, Color.white);
+            if (corner != null)
+            {
+                var small = new Rect(window.xMax - 0.30f * window.width - 14f, window.yMax - 0.30f * window.height - 14f, 0.30f * window.width, 0.30f * window.height);
+                _sheet.Picture(small, corner, Color.white);
+                _sheet.Box(small, Color.clear, Colors.Line);
+            }
         }
         else
         {
@@ -173,12 +180,14 @@ internal sealed class ShopView
     private void DrawWorn(ShopPage page, Rect box)
     {
         _sheet.Box(box, Colors.Panel, Colors.Line);
-        var pitch = (box.width - 36f) / page.Kinds.Count;
+        var wide = page.Kinds.Select(kind => Math.Max(kind.Name.Length + 3, (page.WornOf(kind)?.Name ?? kind.Without).Length + 2)).ToList(); // a long name gets more of the row than a short one
+        var (x, letter) = (box.x + 24f, (box.width - 36f) / wide.Sum());
         for (var i = 0; i < page.Kinds.Count; i++)
         {
             var kind = page.Kinds[i];
             var worn = page.WornOf(kind);
-            var cell = new Rect(box.x + 24f + i * pitch, box.y + 8f, pitch - 12f, box.height - 16f);
+            var cell = new Rect(x, box.y + 8f, wide[i] * letter - 12f, box.height - 16f);
+            x += wide[i] * letter;
             _sheet.Text(new Rect(cell.x, cell.y, cell.width, 28f), $"{kind.Name} now".ToUpperInvariant(), Typeface.Title, 24, Colors.Dim);
             _sheet.Text(new Rect(cell.x, cell.y + 28f, cell.width, 32f), worn?.Name ?? kind.Without, Typeface.Body, 23, worn is null ? Colors.Text : Color.white);
         }

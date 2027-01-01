@@ -91,6 +91,7 @@ The crowd leaves money for a good show. You spend it in the **Shop**, at the bot
 - After the first win over a boss, and the scene that comes then, a page shows you what they left: the guitar in the light, the lane if there is one, and what went into the jar. **Green** shows the rest of it at once, and then puts the guitar on. **Red** leaves, and everything waits in the shop. Did you beat several bosses before there was a shop? Then there is one page about all of them.
 - Everything in the shop is made for Stage Hero and only changes how things look. It never makes a song easier, and has nothing to do with what Stage Tour itself sells or keeps locked.
 - In all three sets of notes you can see how each one is played: a wide note full of its colour is **strummed**, a small one with a glowing white top is a **hammer-on or pull-off**, and a dark plate with a coloured line and a cross is a **tap**. Open notes work the same way. Missed notes and the tails of held notes stay the game's own.
+- **Fire** is free: hit 25 notes in a row in a career song, and the fingers of your character and the frets you hold burn orange. They turn red at 60, and at 120 both hands burn blue. A miss puts the fire out. The shop sells four other fires, which change in the same way. You only see the hands with venues on. Do you want no fire at all? Turn off **Fire on a streak** in the [options](#options).
 - Setlists and quickplay pay nothing, and there everything looks as always.
 - What you have is in `%APPDATA%\StageHero\shop.json`, with a backup next to it. If you delete a career, your money and your things stay, and playing it again pays once you get further than you were.
 - To start the shop over, close the game and delete both `shop.json` and `shop.json.bak`. Then you own nothing but your trophies, and all that your careers are worth now is back in the jar.
@@ -154,7 +155,7 @@ Stage Hero has lights that flash, blink or go out. Some of that can be turned of
 
 | Turn this off | What changes |
 |---|---|
-| **Pulsing lights** (counts after a restart) | Lanes, notes and Stage Power from the shop no longer pulse with the song, and have no lightning or waves of light when Stage Power starts. What still moves in them is slower, and notes that you hit still light up. With the setting on, the looks are made to flash at most twice a second |
+| **Pulsing lights** (counts after a restart) | Lanes, notes and Stage Power from the shop no longer pulse with the song, and have no lightning or waves of light when Stage Power starts. The fire of a streak burns on, but does not flare up when you hit a note. What still moves in them is slower, and notes that you hit still light up. With the setting on, the looks are made to flash at most twice a second. Only the small flames at a fret flare up with every note you hit, as Stage Tour's own do |
 | **Moving pictures** | The pictures behind the pages and in the story stand still |
 | **Attack: amp overload** | Bosses never make your notes flicker |
 

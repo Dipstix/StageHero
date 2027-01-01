@@ -76,6 +76,8 @@ internal static class GameHooks
         catch (Exception error) { Plugin.Logger.LogError($"Our lanes do not notice the notes that you hit, because that does not fit this version of the game. {error}"); }
         try { HookGuitar(player); }
         catch (Exception error) { Plugin.Logger.LogError($"You cannot play the guitar of a boss, because that does not fit this version of the game. {error}"); }
+        try { HookHands(player); }
+        catch (Exception error) { Plugin.Logger.LogWarning($"The hands on stage do not burn during a long streak, because that does not fit this version of the game. {error}"); }
     }
 
     /// <summary>On its own, so that a part of the game that it needs is only looked for in here.</summary>
@@ -101,6 +103,10 @@ internal static class GameHooks
     /// <inheritdoc cref="HookFigures"/>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void HookGuitar(SongPlayer player) => Characters.GuitarOnStage.Apply(player);
+
+    /// <inheritdoc cref="HookFigures"/>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void HookHands(SongPlayer player) => Characters.HandsOnStage.Apply(player);
 
     private static void HookBattles(SongPlayer player)
     {

@@ -4,6 +4,7 @@
 
 - **Achievements:** 28 of Stage Hero's own. The Own Songs version has 56 more for the Guitar Hero careers, most of them the ones you may remember from Guitar Hero II and III. What you have played already counts where that is possible. A new one pops up on screen when you unlock it. They are only in the mod, not on Steam
 - **Old-school cheats** in Options: Hyperspeed, Precision Mode, Performance Mode, Air Guitar and Easy Expert, and a switch for Stage Tour's own No Fail
+- **Fingers on fire:** hit 25 notes in a row in a career song, and your character's fingers and your frets start to burn: orange first, red from 60 and blue from 120, with both hands. The shop sells four other fires: an old arcade, ice, ghosts and a firebird. You can turn the fire off in Options
 - **Bigger money:** songs pay thousands now, and not the same every time. The fourth and fifth star, later stages, encores and secret songs pay more, and the last boss leaves you $25,000. What you had grew with it, and nothing that you own is lost
 - **Encores are optional:** beat the boss and the next stage is open. The encore is there if you want it
 - **Reconnecting:** a guitar that drops out plays on as soon as it is back, without pressing Start, and never becomes a second player

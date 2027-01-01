@@ -22,7 +22,7 @@ public sealed class StageMood
 
     /// <param name="pulses">False for effects that do not pulse or flash, and move slowly.</param>
     /// <param name="isSimple">Whether the effects do less work, or null to find out while the song plays.</param>
-    public StageMood(bool pulses, bool? isSimple = null) => (_clock, _isCalm, _decides, IsSimple) = (new PowerClock(pulses), !pulses, isSimple is null, isSimple ?? false);
+    public StageMood(bool pulses, bool? isSimple = null) => (_clock, Fire, _isCalm, _decides, IsSimple) = (new PowerClock(pulses), new StreakFire(!pulses), !pulses, isSimple is null, isSimple ?? false);
 
     public bool IsCalm => _isCalm;
 
@@ -40,6 +40,9 @@ public sealed class StageMood
 
     /// <summary>From 0 to 1 for a long streak. It takes a moment to follow.</summary>
     public double Streak { get; private set; }
+
+    /// <summary>What burns at the frets.</summary>
+    public StreakFire Fire { get; }
 
     /// <summary>From 0 to 1 while Stage Power is on.</summary>
     public double Power => _clock.Now.Strength;
@@ -64,7 +67,8 @@ public sealed class StageMood
     /// <param name="scroll">How far the notes have come.</param>
     /// <param name="passed">In seconds, since last time.</param>
     /// <param name="isLoading">The song has not started, so it says nothing about the computer if this takes long.</param>
-    public void Update(bool isPowerOn, double beat, double beatsASecond, int streak, double scroll, double passed, bool isLoading = false)
+    /// <param name="held">The frets that are held, as the game counts them.</param>
+    public void Update(bool isPowerOn, double beat, double beatsASecond, int streak, double scroll, double passed, bool isLoading = false, int held = 0)
     {
         passed = Math.Clamp(passed, 0, 0.1); // also when the song jumps back after a pause, or the computer was busy with something else once
         if (isLoading) _slowFor = 0;
@@ -78,6 +82,7 @@ public sealed class StageMood
         var goal = Math.Clamp((double)streak / LongStreak, 0, 1);
         Streak += (goal - Streak) * (1 - Math.Exp(-passed * (goal < Streak ? 4 : 1.5)));
         for (var i = 1; i < Hits.Length; i += 4) Hits[i] += (float)passed;
+        Fire.Update(streak, held, passed);
     }
 
     /// <summary>The frets of a note, from 0 for green. The game's first bit is an open note, which has no fret, and green is the second.</summary>
@@ -91,12 +96,14 @@ public sealed class StageMood
         HitScrolls[_next] = (float)Scroll;
         _next = (_next + 1) % EffectShape.Hits;
         (Hits[at], Hits[at + 1], Hits[at + 2], Hits[at + 3]) = (fret - 2, 0, Power > 0 ? PowerColor : fret, 1);
+        Fire.Hit(fret);
     }
 
     /// <summary>For the next song.</summary>
     public void Reset()
     {
         _clock.Reset();
+        Fire.Reset();
         (Clock, Scroll, Pulse, Streak, _slowFor, _next) = (0, 0, 0, 0, 0, 0);
         Array.Clear(Hits, 0, Hits.Length);
         Array.Clear(HitScrolls, 0, HitScrolls.Length);

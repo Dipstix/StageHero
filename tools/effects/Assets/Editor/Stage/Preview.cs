@@ -93,6 +93,15 @@ public static class Preview
         Shader.SetGlobalVectorArray("_StageHeroHits", hits);
         Shader.SetGlobalVectorArray("_StageHeroHitScrolls", hits.Select(hit => new Vector4((time - hit.y) * Speed, 0, 0, 0)).ToArray());
 
+        // the last fret is held, and "held=013" is a chord that is. See StreakFire
+        Set("Heat", Number("heat", 0));
+        Shader.SetGlobalVectorArray("_StageHeroFingers", Enumerable.Range(0, 5).Select(fret =>
+        {
+            var last = hits.Where(hit => hit.w > 0 && hit.x == fret - 2).Select(hit => hit.y).DefaultIfEmpty(9).Min();
+            var held = asked.TryGetValue("held", out var chord) ? chord.Contains((char)('0' + fret)) : last < 0.3f;
+            return new Vector4(held ? 1 : Mathf.Min(1, Mathf.Exp(-(last - 0.3f) * 9)), Mathf.Exp(-last * 7), 0, 0);
+        }).ToArray());
+
         if (asked.TryGetValue("guitar", out var boss))
         {
             PutGuitar(boss, camera, Number("turn", 0), Number("zoom", 1), Number("x", 0), asked.ContainsKey("grid"));
@@ -167,15 +176,18 @@ public static class Preview
             }
         }
 
-        foreach (var kind in new[] { "lane", "power", "hits" })
+        using var fire = new CommandBuffer(); // its pass is for the game's own kind of camera, and this one is older
+        camera.AddCommandBuffer(CameraEvent.BeforeForwardAlpha, fire);
+        foreach (var kind in new[] { "lane", "power", "hits", "fire" })
         {
             if (!asked.TryGetValue(kind, out var name)) continue;
-            var parts = kind == "lane" ? new[] { "Lanes/" + name } : ShaderNames(kind == "power" ? "Power/" + name : "Hits/" + name);
+            var parts = kind == "lane" ? new[] { "Lanes/" + name } : ShaderNames((kind switch { "power" => "Power/", "fire" => "Fire/", _ => "Hits/" }) + name);
             foreach (var part in parts)
             {
                 var look = Keep(new Material(Need(part)));
                 var shape = MeshOf(part);
-                Put(shape, look);
+                if (kind == "fire") fire.DrawMesh(shape, Matrix4x4.identity, look, 0, 0);
+                else Put(shape, look);
                 if (asked.ContainsKey("cost")) Debug.Log($"EFFECT {Path.GetFileName(file)}: {part} takes {CostOf(camera, look, shape):0.000} ms on {SystemInfo.graphicsDeviceName}");
             }
         }

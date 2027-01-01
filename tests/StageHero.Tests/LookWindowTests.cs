@@ -137,8 +137,9 @@ public class LookWindowTests
     [InlineData(LookKind.Lane, "new", "notes", "power")]
     [InlineData(LookKind.Notes, "lane", "new", "power")]
     [InlineData(LookKind.Power, "lane", "notes", "new")]
-    public void The_selected_look_is_shown_with_what_the_player_wears(LookKind kind, string lane, string notes, string? power) =>
-        Assert.Equal(new LookScene("new", lane, notes, power), LookScene.For(new Looks.Look("new", kind, "New", ""), new Worn("lane", "notes", "power")));
+    [InlineData(LookKind.Fire, "lane", "notes", "power", "new")]
+    public void The_selected_look_is_shown_with_what_the_player_wears(LookKind kind, string lane, string notes, string? power, string fire = "fire") =>
+        Assert.Equal(new LookScene("new", lane, notes, power, fire), LookScene.For(new Looks.Look("new", kind, "New", ""), new Worn("lane", "notes", "power", "fire")));
 
     [Fact]
     public void It_moves_at_an_even_pace_and_makes_each_floor_once()

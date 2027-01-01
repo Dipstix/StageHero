@@ -29,7 +29,9 @@ public sealed class ShopSong
     private const double BeatsASecond = 2, Quick = 1.25;
 
     /// <summary>What happens when, in seconds of the song: Stage Power begins and ends, somebody misses a note, and all of it begins again.</summary>
-    private sealed record Plan(double On, double Off, double Miss, double End, double NotesASecond, double Speed, (int Fret, int Kind)[] Chart);
+    /// <param name="Best">When it is at its best, for a player who has just bought it.</param>
+    /// <param name="Grows">How many notes longer the streak gets in a second after the miss. That is quicker than in a real song.</param>
+    private sealed record Plan(double On, double Off, double Miss, double End, double NotesASecond, double Speed, (int Fret, int Kind)[] Chart, double Best, double Grows = StageMood.LongStreak / 6.0);
 
     private static readonly (int Fret, int Kind)[] Usual =
     {
@@ -39,8 +41,9 @@ public sealed class ShopSong
     // From near only some are seen at once, so these are of as many colours and kinds as can be.
     private static readonly (int Fret, int Kind)[] Near = { (2, 0), (4, 1), (0, 0), (3, 2), (1, 0), (2, 1), (4, 0), (0, 2), (3, 0), (1, 1) };
 
-    private static readonly Plan ForLane = new(2.5, 7.1, 11.5, 19, 3.5, Speed, Usual), ForPower = new(1, 9, 13, 12, 3.5, Speed, Usual);
-    private static readonly Plan ForNotes = new(8, 11.5, 16, 15, 1.75, NearSpeed, Near), ForGuitar = new(4, 9, 15, 14, 3.5, Speed, Usual);
+    private static readonly Plan ForLane = new(2.5, 7.1, 11.5, 19, 3.5, Speed, Usual, 2.5), ForPower = new(1, 9, 13, 12, 3.5, Speed, Usual, 1);
+    private static readonly Plan ForNotes = new(8, 11.5, 16, 15, 1.75, NearSpeed, Near, 8), ForGuitar = new(4, 9, 15, 14, 3.5, Speed, Usual, 4);
+    private static readonly Plan ForFire = new(99, 99, 0, 12.5, 3.5, Speed, Usual, 7.2, 18); // from the first colour to the last, and then somebody misses a note
 
     private readonly ShopNote[] _notes = new ShopNote[Notes];
     private Plan _plan = ForLane;
@@ -65,11 +68,11 @@ public sealed class ShopSong
     public void Begin(LookKind? kind, bool isForPower = false)
     {
         Mood.Reset();
-        _plan = kind switch { LookKind.Lane => ForLane, LookKind.Power => ForPower, LookKind.Notes => ForNotes, _ => ForGuitar };
+        _plan = kind switch { LookKind.Lane => ForLane, LookKind.Power => ForPower, LookKind.Notes => ForNotes, LookKind.Fire => ForFire, _ => ForGuitar };
         (_seconds, _hit) = (0, 0);
         Step(0);
         if (kind == LookKind.Lane) Skip(_plan.On + 0.5); // what comes with Stage Power is on its way already
-        else if (isForPower) Skip(_plan.On);
+        else if (isForPower) Skip(_plan.Best);
     }
 
     /// <summary>Goes on to a time of the song at once, for a still picture.</summary>
@@ -97,8 +100,8 @@ public sealed class ShopSong
         _seconds += passed;
         var inRound = _seconds % _plan.End;
         IsPowerOn = inRound >= _plan.On && inRound < _plan.Off;
-        var streak = inRound > _plan.Miss ? (int)((inRound - _plan.Miss) * StageMood.LongStreak / 6) : StageMood.LongStreak; // it grows quicker than in a real song
-        Mood.Update(IsPowerOn, _seconds * BeatsASecond, BeatsASecond, streak, _seconds * _plan.Speed, passed);
+        var streak = inRound > _plan.Miss ? (int)((inRound - _plan.Miss) * _plan.Grows) : StageMood.LongStreak;
+        Mood.Update(IsPowerOn, _seconds * BeatsASecond, BeatsASecond, streak, _seconds * _plan.Speed, passed, held: Held());
 
         for (; _hit <= _seconds * _plan.NotesASecond - 1; _hit++) if (At(_hit).Fret is >= 0 and var fret) Mood.Hit(fret);
         for (var i = 0; i < Notes; i++)
@@ -106,6 +109,13 @@ public sealed class ShopSong
             var (fret, kind) = At(_hit + i);
             _notes[i] = new ShopNote(fret, kind, ((_hit + i + 1) / _plan.NotesASecond - _seconds) * _plan.Speed);
         }
+    }
+
+    /// <summary>The finger is on the next note a moment before it comes, and until then on the last one.</summary>
+    private int Held()
+    {
+        var next = (int)Math.Ceiling((_seconds + 0.11) * _plan.NotesASecond - 1);
+        return next > 0 && At(next - 1).Fret is >= 0 and var fret ? 2 << fret : 0;
     }
 
     private (int Fret, int Kind) At(int place) => _plan.Chart[place % _plan.Chart.Length];

@@ -100,6 +100,7 @@ public class ShopSongTests
     [InlineData(LookKind.Lane)]
     [InlineData(LookKind.Power)]
     [InlineData(LookKind.Notes)]
+    [InlineData(LookKind.Fire)]
     [InlineData(null)]
     public void A_still_can_be_taken_at_any_time_of_the_song(LookKind? kind)
     {
@@ -107,8 +108,29 @@ public class ShopSongTests
         song.Begin(kind);
         song.Skip(4.6);
         Assert.InRange(song.Mood.Clock, 4.59, 4.61);
-        Assert.InRange(song.Mood.Streak, 0.95, 1);
+        Assert.InRange(song.Mood.Streak, kind == LookKind.Fire ? 0.7 : 0.95, 1);
         Assert.Contains(Enumerable.Range(0, EffectShape.Hits), hit => song.Mood.Hits[hit * 4 + 3] > 0);
+    }
+
+    [Fact]
+    public void A_fire_goes_through_its_colours_while_its_fingers_hold_the_notes()
+    {
+        var song = Begin(LookKind.Fire);
+        var (colors, last) = (new List<int>(), 0);
+        for (var seconds = 0.0; seconds < 12.4; seconds += Frame)
+        {
+            song.Move(Frame);
+            Assert.False(song.IsPowerOn);
+            if ((int)song.Mood.Fire.Heat is var color && color != last) colors.Add(last = color);
+            if (song.Mood.Fire.Heat > 1.1 && song.Coming[0] is { Fret: >= 0 } next && next.Away < 0.3) Assert.InRange(song.Mood.Fire.Fingers[next.Fret * 4], 0.3, 1);
+        }
+
+        Assert.Equal(new[] { 1, 2, 3 }, colors);
+        for (var frame = 0; frame < 60; frame++) song.Move(Frame);
+        Assert.Equal(0, song.Mood.Fire.Heat); // somebody missed a note
+
+        song.Begin(LookKind.Fire, isForPower: true); // just bought
+        Assert.InRange(song.Mood.Fire.Heat, 2.9, 3.5);
     }
 
     private static ShopSong Begin(LookKind kind = LookKind.Lane)
