@@ -120,7 +120,7 @@ public sealed record GhSetlist(string Name, string Code, string Game, IReadOnlyL
     /// <summary>The place of a song or an encore of this career, not of a boss.</summary>
     private bool IsTierPlace(string place)
     {
-        var match = Regex.Match(place, $@"^{Code}_([1-9])(?:\.([1-9])|enc)$", RegexOptions.IgnoreCase);
+        var match = Regex.Match(place, $@"^{Code}_([1-9])(?:\.([1-9][0-9]?)|enc)$", RegexOptions.IgnoreCase);
         if (!match.Success || int.Parse(match.Groups[1].Value) is var number && number > Tiers.Count) return false;
         var tier = Tiers[number - 1];
         return match.Groups[2].Success ? int.Parse(match.Groups[2].Value) <= tier.Songs.Length : tier.Encore is not null;

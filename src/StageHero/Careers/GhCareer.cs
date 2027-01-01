@@ -4,14 +4,17 @@ using StageHero.Songs; // in here because the game has a namespace called Song, 
 
 /// <summary>A career that a player with their own songs can have.</summary>
 /// <param name="Versions">The song lists it can have, the longest first. The first one that is complete counts.</param>
-public sealed record GhCareer(string FileName, IReadOnlyList<GhSetlist> Versions, string About, IReadOnlyList<StageStory> Tiers, Func<Level, int> SongsBeforeEnd)
+/// <param name="Tiers">Those of the longest one. A shorter one can end before the last.</param>
+/// <param name="SongsBeforeEnd">As in <see cref="Campaign"/>.</param>
+public sealed record GhCareer(string FileName, IReadOnlyList<GhSetlist> Versions, string About, IReadOnlyList<StageStory> Tiers, Func<Level, int, int> SongsBeforeEnd)
 {
     /// <summary>In the order in which the player sees them.</summary>
     public static readonly IReadOnlyList<GhCareer> All = new GhCareer[]
     {
         new("guitar-hero-1.json", new[] { GhSetlists.Gh1 }, "Six tiers, where it all began.", Gh1Story.Tiers, Gh1Story.SongsToGoOn),
         new("guitar-hero-2.json", new[] { GhSetlists.Gh2, GhSetlists.Gh2OnPlayStation }, "Eight tiers, each with an encore.", Gh2Story.Tiers, Gh1Story.SongsToGoOn),
-        new("guitar-hero-3.json", new[] { GhSetlists.Gh3 }, "Eight tiers, encores and battles.", Gh3Story.Tiers, level => level <= Level.Medium ? 3 : 4),
+        new("guitar-hero-3.json", new[] { GhSetlists.Gh3 }, "Eight tiers, encores and battles.", Gh3Story.Tiers, (level, _) => level <= Level.Medium ? 3 : 4),
+        GhCareerFile.Load("guitar-hero-metallica"),
     };
 
     public string Name => Versions[0].Name;
@@ -25,5 +28,5 @@ public sealed record GhCareer(string FileName, IReadOnlyList<GhSetlist> Versions
     }
 
     /// <summary>The career with the player's own copies of its songs.</summary>
-    public Campaign With(IReadOnlyList<StageSongs> songs) => new(Name, FileName, About, "Tier", "You rock!", "Song failed", Tiers, SongsBeforeEnd, songs);
+    public Campaign With(IReadOnlyList<StageSongs> songs) => new(Name, FileName, About, "Tier", "You rock!", "Song failed", Tiers.Take(songs.Count).ToList(), SongsBeforeEnd, songs);
 }

@@ -36,8 +36,10 @@ internal sealed class CampaignMenuView
         PageParts.Begin(_sheet);
         var left = (_sheet.Width - PageParts.ContentWidth) / 2f;
         PageParts.Heading(_sheet, left, "Stage Hero", "Choose a career, play a setlist, or spend your tips", Colors.Text, isComplete: false);
-        var width = (PageParts.ContentWidth + Gap) / pickers.Count - Gap;
-        for (var i = 0; i < pickers.Count; i++) DrawCard(pickers[i].Career, new Rect(left + i * (width + Gap), Top, width, CardBottom - Top), i == menu.Selected);
+        var shown = Math.Min(pickers.Count, CampaignMenu.MostCards);
+        var width = (PageParts.ContentWidth + Gap) / shown - Gap;
+        for (var i = 0; i < shown; i++) DrawCard(pickers[menu.First + i].Career, new Rect(left + i * (width + Gap), Top, width, CardBottom - Top), menu.First + i == menu.Selected);
+        if (shown < pickers.Count) DrawMore(menu, left, shown, pickers.Count);
         const float gap = 20f, quarter = (PageParts.ContentWidth - 3f * gap) / 4f;
         var strip = new Rect(left, PageParts.Bottom - StripHeight, quarter, StripHeight);
         DrawStrip(strip, menu.IsOnSetlists, "Setlists", "Random, or a list of yours");
@@ -71,6 +73,29 @@ internal sealed class CampaignMenuView
         _sheet.End();
     }
 
+    /// <summary>That there are more careers than cards: a short line for each, and an arrow on the side where the others are.</summary>
+    private void DrawMore(CampaignMenu menu, float left, int shown, int count)
+    {
+        const float line = 44f, gap = 10f;
+        var x = _sheet.Width / 2f - (count * (line + gap) - gap) / 2f;
+        for (var i = 0; i < count; i++, x += line + gap)
+        {
+            var color = i == menu.Selected ? Colors.Orange : i >= menu.First && i < menu.First + shown ? Color.white : Colors.Faint;
+            _sheet.Fill(new Rect(x, CardBottom + 8f, line, 4f), color);
+        }
+
+        if (left < 50f) return; // no room next to the cards
+        if (menu.First > 0) Arrow(left - 30f, -1f);
+        if (menu.First + shown < count) Arrow(left + PageParts.ContentWidth + 30f, 1f);
+
+        void Arrow(float at, float way)
+        {
+            var tip = new Vector2(at + way * 9f, (Top + CardBottom) / 2f);
+            _sheet.Line(tip, tip + new Vector2(-way * 18f, -26f), 6f, Colors.Orange);
+            _sheet.Line(tip, tip + new Vector2(-way * 18f, 26f), 6f, Colors.Orange);
+        }
+    }
+
     /// <summary>A box on the line below the content, with the button that opens the page about it.</summary>
     /// <returns>How wide it is.</returns>
     private float DrawUpdate(float right, string text)
@@ -100,7 +125,8 @@ internal sealed class CampaignMenuView
 
     private void DrawCard(Career career, Rect card, bool selected)
     {
-        const float rowPitch = 46f, firstRow = 170f;
+        const float firstRow = 170f;
+        var rowPitch = Math.Min(46f, (card.height - firstRow - 104f) / career.Stages.Count);
         var isNarrow = card.width < 600f; // with more than two careers
         var margin = isNarrow ? 22f : 36f;
         var small = isNarrow ? 0.72f : 1f;
@@ -112,7 +138,9 @@ internal sealed class CampaignMenuView
         }
 
         var inner = card.width - 2f * margin;
-        _sheet.Text(new Rect(card.x + margin, card.y + 18f, inner, 84f), career.Campaign.Name.ToUpperInvariant(), Typeface.Title, (int)(78 * small), selected ? Color.white : Colors.Dim);
+        var name = career.Campaign.Name.ToUpperInvariant();
+        var fits = Math.Min(1f, inner / _sheet.Measure(name, Typeface.Title, (int)(78 * small)).x);
+        _sheet.Text(new Rect(card.x + margin, card.y + 18f, inner, 84f), name, Typeface.Title, (int)(78 * small * fits), selected ? Color.white : Colors.Dim);
         _sheet.Text(new Rect(card.x + margin, card.y + 98f, inner, isNarrow ? 72f : 44f), career.Campaign.About, Typeface.Body, isNarrow ? 23 : 26, selected ? Colors.Text : Colors.Dim, isNarrow ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft, wrap: isNarrow);
 
         var (titleSize, numberWidth) = isNarrow ? (30, 32f) : (38, 52f);

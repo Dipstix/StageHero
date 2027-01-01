@@ -1,0 +1,65 @@
+{
+  "name": "Guitar Hero: Metallica",
+  "about": "Loud from the first bell to the last encore.",
+  "code": "ghm",
+  "game": "ghm",
+  "partToGoOn": 0.75,
+  "tiers": [
+    {
+      "title": "The Forum", "about": "You only came to watch. Somebody hands you a guitar.", "venue": 6,
+      "songs": ["For Whom the Bell Tolls | Metallica"],
+      "encore": "The Unforgiven | Metallica"
+    },
+    {
+      "title": "Tushino Air Field", "about": "A stage on a runway. Please play louder than the planes.", "venue": 2,
+      "songs": ["Mother of Mercy | Samhain", "Turn the Page | Bob Seger", "No Excuses | Alice in Chains", "Tuesday's Gone | Lynyrd Skynyrd"],
+      "encore": "Albatross | Corrosion of Conformity"
+    },
+    {
+      "title": "Metallica at Tushino", "about": "The same runway, and a much bigger crowd.", "venue": 7,
+      "songs": ["Nothing Else Matters | Metallica", "King Nothing | Metallica", "Enter Sandman | Metallica", "Orion | Metallica"],
+      "encore": "No Leaf Clover | Metallica"
+    },
+    {
+      "title": "Hammersmith Apollo", "about": "Red seats and gold paint. Nobody is going to sit down.", "venue": 5,
+      "songs": [
+        "The Boys Are Back in Town | Thin Lizzy", "Stacked Actors | Foo Fighters", "The Black River | The Sword", "War Inside My Head | Suicidal Tendencies", "Toxicity | System of a Down",
+        "Sad but True | Metallica", "The Memory Remains | Metallica", "Fuel | Metallica", "Wherever I May Roam | Metallica"
+      ],
+      "encore": "Welcome Home (Sanitarium) | Metallica"
+    },
+    {
+      "title": "Damaged Justice Tour", "about": "Another night, another town. The bus smells of leather.", "venue": 4,
+      "songs": [
+        "Demon Cleaner | Kyuss", "Stone Cold Crazy | Queen", "Mommy's Little Monster | Social Distortion", "Armed and Ready | Michael Schenker", "Hell Bent for Leather | Judas Priest",
+        "Frantic | Metallica", "Fade to Black | Metallica", "All Nightmare Long | Metallica", "Mercyful Fate | Metallica"
+      ],
+      "encore": "Whiplash | Metallica"
+    },
+    {
+      "title": "The Meadowlands", "about": "An arena so big that the back row hears you tomorrow.", "venue": 6,
+      "songs": [
+        "Blood and Thunder | Mastodon", "Beautiful Mourning | Machine Head", "Ace of Spades | Motörhead",
+        "Hit the Lights | Metallica", "Seek and Destroy | Metallica", "Creeping Death | Metallica", "Master of Puppets | Metallica"
+      ],
+      "encore": "Battery | Metallica"
+    },
+    {
+      "title": "Donington Park", "about": "A race track full of mud and people. Mostly mud.", "venue": 7,
+      "songs": [
+        "Am I Evil? | Diamond Head", "Evil | Mercyful Fate", "War Ensemble | Slayer",
+        "One | Metallica", "The Shortest Straw | Metallica", "Dyer's Eve | Metallica", "Disposable Heroes | Metallica"
+      ],
+      "encore": "Fight Fire with Fire | Metallica"
+    },
+    {
+      "title": "The Ice Cave", "about": "One song, no exits, and something moves under the ice.", "venue": 3,
+      "songs": ["The Thing That Should Not Be | Metallica"]
+    },
+    {
+      "title": "The Stone Nightclub", "about": "A small room for three last songs. Mind the low ceiling.", "venue": 3, "isBonus": true,
+      "songs": ["Broken, Beat & Scarred | Metallica", "Cyanide | Metallica"],
+      "encore": "My Apocalypse | Metallica"
+    }
+  ]
+}

@@ -183,7 +183,7 @@ public sealed class Career
     public bool IsHidden(Slot slot) => slot.Kind is SlotKind.Encore or SlotKind.Secret && WhyLocked(slot) is not null;
 
     /// <summary>How many songs open the boss, of which the player has still to pass <see cref="SongsToGo"/>.</summary>
-    public int SongsNeeded(Stage stage) => Math.Min(Campaign.SongsBeforeBoss(Level), _layout[stage.Number - 1].Songs.Count);
+    public int SongsNeeded(Stage stage) => _layout[stage.Number - 1].Songs.Count is var songs ? Math.Min(Campaign.SongsBeforeBoss(Level, songs), songs) : 0;
 
     /// <summary>How many more songs the player has to pass before the boss opens.</summary>
     public int SongsToGo(Stage stage)

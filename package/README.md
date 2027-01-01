@@ -52,7 +52,7 @@ Pick who plays for you, and see them live while you choose. Beat a boss, and you
 
 ## Got your own Guitar Hero songs?
 
-Grab **Stage Hero Own Songs** instead. It is this mod **plus the full careers of Guitar Hero I, II and III**, guitar battles included. You bring the songs, it finds them on your PC, and the whole band plays along.
+Grab **Stage Hero Own Songs** instead. It is this mod **plus the full careers of Guitar Hero I, II, III and Metallica**, guitar battles included. You bring the songs, it finds them on your PC, and the whole band plays along.
 
 ![Jon Protello, Count Chopula and Hal Fyre](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-bosses.jpg)
 

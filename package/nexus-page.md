@@ -34,7 +34,7 @@ The one most people want. Drag its BepInEx folder into your Stage Tour folder. N
 **Optional file**: `Stage-Hero-0.13.0-own-songs.zip`. Upload it under Optional files, with the name `Stage Hero - Own Songs` and this description:
 
 ```
-The main file plus the careers of Guitar Hero I, II and III, for songs you already own. No songs included. Use it instead of the main file: install it the same way, and your progress is kept.
+The main file plus the careers of Guitar Hero I, II, III and Metallica, for songs you already own. No songs included. Use it instead of the main file: install it the same way, and your progress is kept.
 ```
 
 **Images**, in this order. They are in `docs/images`:
@@ -117,7 +117,7 @@ Stars, requests and boss wins fill your tip jar. The shop empties it.
 Pick who plays for you, and see them live while you choose. Beat a boss, and you can play as them too. Just want to play? [b]Setlists[/b] give you a random song, a random set, or your own list in a row.
 
 [size=5][b]Got your own Guitar Hero songs?[/b][/size]
-Grab the optional file [b]Stage Hero - Own Songs[/b] instead. It is this mod [b]plus the full careers of Guitar Hero I, II and III[/b], tier by tier, encores and all. And yes, [b]the guitar battles are back[/b].
+Grab the optional file [b]Stage Hero - Own Songs[/b] instead. It is this mod [b]plus the full careers of Guitar Hero I, II, III and Metallica[/b], tier by tier, encores and all. And yes, [b]the guitar battles are back[/b].
 
 [center][img]https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-bosses.jpg[/img][/center]
 

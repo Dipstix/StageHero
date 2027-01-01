@@ -16,7 +16,8 @@ public static class Gh1Story
     };
 
     /// <summary>On the harder levels all five songs, as in the original. It says that the lower ones take three or four.</summary>
-    public static int SongsToGoOn(Level level) => level switch { Level.Easy => 3, Level.Medium => 4, _ => 5 };
+    /// <param name="songs">How many the tier has. The second game can have only four, and then that is all of them.</param>
+    public static int SongsToGoOn(Level level, int songs) => level switch { Level.Easy => 3, Level.Medium => 4, _ => 5 };
 
     private static StageStory Tier(string title, string about, int venue) => new(title, null, about, null, null, "", Venue: venue);
 }

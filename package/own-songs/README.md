@@ -2,7 +2,7 @@
 
 ### Four careers. Ten bosses. Bring your own songs.
 
-Remember working your way up through **Guitar Hero I, II and III**? Now do it in Stage Tour, with the songs you already own.
+Remember working your way up through **Guitar Hero I, II and III**, or **Guitar Hero: Metallica**? Now do it in Stage Tour, with the songs you already own.
 
 ![Choose your career](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-careers.jpg)
 

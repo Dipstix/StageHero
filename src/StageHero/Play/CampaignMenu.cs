@@ -12,6 +12,12 @@ public sealed class CampaignMenu
 
     public int Selected { get; private set; }
 
+    /// <summary>How many cards are next to each other. With more careers the others come into view when the player goes there.</summary>
+    public const int MostCards = 4;
+
+    /// <summary>The first career that is in view.</summary>
+    public int First { get; private set; }
+
     /// <summary>The number of the selected campaign, or null on something else.</summary>
     public int? Campaign => Selected < _campaigns ? Selected : null;
 
@@ -30,5 +36,6 @@ public sealed class CampaignMenu
         var step = button switch { MenuButton.Up or MenuButton.Left => -1, MenuButton.Down or MenuButton.Right => 1, _ => 0 };
         var count = _campaigns + 4;
         Selected = (Selected + step + count) % count;
+        if (Campaign is { } campaign) First = Math.Clamp(First, Math.Max(0, campaign - MostCards + 1), campaign);
     }
 }

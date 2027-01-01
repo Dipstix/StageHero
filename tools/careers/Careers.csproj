@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>careers</AssemblyName>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <!-- The code of the mod itself, so that this finds the same songs as the game will. -->
+  <Import Project="..\..\tests\Sources.props" />
+</Project>

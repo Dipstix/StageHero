@@ -26,7 +26,7 @@ They all use the same career system with different song lists, stories and theme
 
 ## The Guitar Hero careers
 
-The solo careers of the first three Guitar Hero games, played with the player's own copies of the songs. They are in a separate build. The core mod has no list of their songs and cannot add any, and it never runs the code of the guitar battles. Stage Hero adds the songs to the game itself. They are only read, never copied, and nothing of them is in this repo.
+The solo careers of the first three Guitar Hero games and of Guitar Hero: Metallica, played with the player's own copies of the songs. They are in a separate build. The core mod has no list of their songs and cannot add any, and it never runs the code of the guitar battles. Stage Hero adds the songs to the game itself. They are only read, never copied, and nothing of them is in this repo.
 
 - A career appears when all its songs are there. If some are missing it stays off, none of them are added, and the log says which. The first page of Stage Hero has a card for each campaign.
 - The order is the original's own, and the same on every difficulty. A song is known by the `unlock_id` in its `song.ini`, or else by its title and artist. Of a song that was sold again for a later game, the copy of the career's own game comes first.
@@ -37,10 +37,13 @@ The solo careers of the first three Guitar Hero games, played with the player's 
 - We know that those games ask for 3 to 5 songs, but not exactly how many on which difficulty, so these numbers are ours *(proposed)*.
 - **Guitar Hero III** has 8 tiers of 4 songs, 7 encores and 3 bosses. The three bosses usually have no `unlock_id`, so they are found by their titles. It takes the career's own versions, in which the player and the boss each have half of the song. The longer versions that were sold as extras usually have no part for the boss, so nobody could win a battle with them. A copy without Stage Power phrases is not used for a battle either, because then the player gets no attacks.
 - 3 of a tier's 4 songs on Easy and Medium, and all 4 on Hard and Expert, open the encore, or the boss if there is one. A beaten boss opens the next tier. Without a boss, those songs do. The encore opens at the same moment and is extra: it pays more, but nobody has to play it to go on. Tier 8 ends with its boss. An encore stays a surprise until it opens.
+- **Guitar Hero: Metallica** has the 9 stages of the original, with 1 to 10 songs in each. The ninth is the bonus stage of some versions. Without its three songs the career ends after the eighth. About three quarters of a stage opens the next one, on every difficulty. The last song of each stage is its encore, except in the Ice Cave, which has one song. It has no bosses, characters or paintings of its own.
+- That career is only a file, `Careers/GuitarHero/guitar-hero-metallica.json`, and needs no code. Another game can be added in the same way. `tools/careers` checks a folder with songs against it.
 - The three bosses are guitar battles, see below.
 - Stage Tour has seven venues, so some tiers share one *(proposed)*.
 - Progress is in `guitar-hero-1.json`, `guitar-hero-2.json` and `guitar-hero-3.json`, next to the other career's `career.json`. It is kept by the place of a song in the career, so folders can be moved and renamed.
 - The songs are added while the game reads its own. Their notes are given to the game in its own form, and their sound goes straight to its sound system. The parts that do this follow the [Custom Song Loader](https://github.com/MarcDufresne/CSL-Custom-Song-Loader) by MarcDufresne, under its MIT licence, which is in `src/StageHero/Loader`. We compared the notes of 316 songs with what that mod makes of them, and found no difference.
+- The game measures Stage Power in bars, and needs to know how many there are before each change of the time signature (`SongChart.BarTicks`). Its own `QuarterTickOffsetToMeasureTicks` already gives the sum from the start, so nothing may be added to it. Until 0.12.0 we did that, and the count doubled with every change.
 - If another mod adds the same song, by its title, artist and length, ours goes to the songs that the game knows but does not list. This is decided when the game makes its lists, after every mod has added its songs.
 - An added song never sends a score and never writes to the game's saves, also if the player starts it from the game's own menus. If the mod cannot make sure of that, it leaves the song.
 

@@ -9,11 +9,13 @@
 - **Random in the shop:** with two or more of a kind, every career song can have another one of yours: lanes, notes, Stage Power, fire and guitars
 - **Darker lanes:** the new option Lane brightness makes the living lanes calmer, and leaves your notes bright
 - **Lists that stay:** turn off Lists step back in the options, and the lists never make way for the painting
+- **Guitar Hero: Metallica** in the Own Songs version: the whole career, for songs that you own. 49 songs in eight stages, and three more in a ninth if you have those of the bonus stage too. About three quarters of a stage opens the next one, and the last song of each is its encore. The first page shows four careers at a time now, and moves along when you strum on
 - **Bigger money:** songs pay thousands now, and not the same every time. The fourth and fifth star, later stages, encores and secret songs pay more, and the last boss leaves you $25,000. What you had grew with it, and nothing that you own is lost
 - **Encores are optional:** beat the boss and the next stage is open. The encore is there if you want it
 - **Reconnecting:** a guitar that drops out plays on as soon as it is back, without pressing Start, and never becomes a second player
 - **No more jumping band:** in a long shot, such as the introduction of a boss, the others in the band could suddenly be somewhere else when their animation started again. Now they flow into another one
 - **No Fail stays off until you want it:** a few stray strums and a press on the fail menu could switch it on for every song. In the first moment that press does nothing now, and Stage Hero tells you when No Fail is on
+- **Fixed, for your own songs:** Stage Power was wrong in songs that change their time signature more than once. In Possum Kingdom, which does that 55 times, the game gave up in the middle and went back to the menu
 - **Fixed:** the last page of a career came again after every song you replayed, green in the shop could buy after a held strum, the looks from the shop could turn simple after one slow moment, a beaten boss got up again during a pause, and a few smaller things
 
 ## 0.12.0

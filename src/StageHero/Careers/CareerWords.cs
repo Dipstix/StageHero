@@ -60,10 +60,12 @@ public static class CareerWords
                 : "A fuller rock meter at the end gives more stars.";
         }
 
-        if (career.HasNoEnd(stage)) return $"Pass {career.SongsNeeded(stage)} songs to {WhatOpens(career, stage)}.";
-        if (career.SongsToGo(stage) > 0) return $"Pass {career.SongsNeeded(stage)} songs {(stage.BossName is null ? "and the crowd calls you back" : "to get your shot at the boss")}.";
+        if (career.HasNoEnd(stage)) return $"Pass {Songs(career.SongsNeeded(stage))} to {WhatOpens(career, stage)}.";
+        if (career.SongsToGo(stage) > 0) return $"Pass {Songs(career.SongsNeeded(stage))} {(stage.BossName is null ? "and the crowd calls you back" : "to get your shot at the boss")}.";
         return career.NextBoss(stage) is null ? "The crowd is calling you back!" : "Stage Power phrases give attacks. Tilt to send them!";
     }
+
+    private static string Songs(int count) => count == 1 ? "1 song" : $"{count} songs";
 
     /// <summary>What the end of this stage leads to, with its encore if that is extra.</summary>
     private static string WhatOpens(Career career, Stage stage) => $"{career.WhatOpens(stage)}{(career.HasEncore(stage) && stage.Number < career.Stages.Count ? " and the encore" : "")}";
@@ -93,6 +95,7 @@ public static class CareerWords
         var goal = career.HasNoEnd(stage) ? WhatOpens(career, stage) : boss is null ? "open the encore" : $"face {boss}";
         if (career.SongsToGo(stage) < career.SongsNeeded(stage)) return $"Pass {career.ToGo(stage)} in this {word} to {goal}.";
         var songs = stage.Slots.Count(slot => slot.Kind == SlotKind.Song);
+        if (songs == 1) return $"Pass this song to {goal}.";
         return career.SongsNeeded(stage) == songs ? $"Pass all {songs} songs to {goal}." : $"Pass any {career.SongsNeeded(stage)} of these {songs} songs to {goal}.";
     }
 

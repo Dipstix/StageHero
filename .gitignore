@@ -23,6 +23,11 @@
 !/src/StageHero/Loader/LICENSE-song-loader.txt
 !/tests/**/*.cs
 !/tests/**/*.csproj
+!/tests/Sources.props
+!/src/StageHero/Careers/GuitarHero/*.json
+!/tools/careers/*.cs
+!/tools/careers/*.csproj
+!/tools/careers/README.md
 !/tools/**/*.ps1
 !/tools/**/*.psm1
 !/tools/characters/*.py

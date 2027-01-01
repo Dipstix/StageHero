@@ -38,6 +38,11 @@
     <EmbeddedResource Remove="Figures\Models\GuitarHero\**" Condition="'$(GuitarHero)' != 'true'" />
   </ItemGroup>
 
+  <!-- The careers that are only a file, see GhCareerFile. -->
+  <ItemGroup Condition="'$(GuitarHero)' == 'true'">
+    <EmbeddedResource Include="Careers\GuitarHero\*.json" LogicalName="StageHero.Careers.%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- Our own paintings for behind the pages and in the story, see tools/pictures. With -p:Paintings=C:\Folder\ the mod has those of another folder, to try them. -->
   <PropertyGroup>
     <Paintings Condition="'$(Paintings)' == ''">Backdrops\Paintings\</Paintings>

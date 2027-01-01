@@ -22,13 +22,13 @@ public sealed class CareerFile
 {
     private const int CurrentVersion = 1;
 
-    private readonly int _stages;
+    private readonly int? _stages;
     private readonly bool _everyStageEnds;
     private readonly SaveFile<Contents> _file;
 
-    /// <param name="stages">How many stages the career has. A file with another number of them is damaged.</param>
+    /// <param name="stages">How many stages the career has. A file with another number of them is damaged. Null if its songs are always the same: then the file only counts for what was passed, and a career that got longer or shorter keeps that.</param>
     /// <param name="everyStageEnds">Each stage with songs has a boss or an encore, so without one the file is damaged.</param>
-    public CareerFile(string path, int stages, bool everyStageEnds = true)
+    public CareerFile(string path, int? stages, bool everyStageEnds = true)
     {
         _stages = stages;
         _everyStageEnds = everyStageEnds;
@@ -45,7 +45,7 @@ public sealed class CareerFile
     public void Save(Dictionary<Level, SavedCareer> careers) => _file.Save(new Contents(CurrentVersion, careers));
 
     private bool IsComplete(SavedCareer? career) =>
-        career is { Stars: not null, Stages: not null } && career.Stages.Count == _stages && career.Stages.All(IsComplete);
+        career is { Stars: not null, Stages: not null } && (_stages is null || career.Stages.Count == _stages) && career.Stages.All(IsComplete);
 
     private bool IsComplete(StageSongs? stage) =>
         stage is { Songs: not null, Secrets: not null } && (!_everyStageEnds || stage.Last is not null || stage.Songs.Count == 0) && !stage.Songs.Concat(stage.Secrets).Contains(null!);
