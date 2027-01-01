@@ -106,6 +106,10 @@ public sealed class GhCareerFileTests : IDisposable
         Assert.Equal(isOne, list.Find(songs, out _)?.SelectMany(each => each.All).Contains("mine") ?? false);
     }
 
+    /// <summary>The box next to the list has one line for it.</summary>
+    [Fact]
+    public void What_is_said_about_a_tier_fits_in_its_line() => Assert.All(GhCareer.All.SelectMany(career => career.Tiers).Where(tier => tier.BossName is null), tier => Assert.InRange(tier.About.Length, 1, 51));
+
     [Fact]
     public void Another_game_needs_only_a_file()
     {
