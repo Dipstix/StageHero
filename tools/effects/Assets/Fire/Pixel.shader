@@ -13,7 +13,7 @@ Shader "StageHero/Fire/Pixel"
     float Cell() { return 0.034; }
     #endif
 
-    bool IsCoin(float4 dice) { return frac(dice.x * 9.1) < 0.22; }
+    bool IsCoin(float4 dice) { return frac(dice.x * 9.1) < 0.08; }
 
     OnPiece Place(Piece i)
     {

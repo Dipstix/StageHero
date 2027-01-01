@@ -35,7 +35,7 @@ Shader "StageHero/Fire/Bird"
         #endif
             // the arm of the wing: up and out, and then a bit down to its end
             float2 arm = float2(0.06 + 0.52 * w, 0.10 + lift * (0.9 * w - 0.25 * w * w) + 0.16 * sin(w * PI));
-            float angle = lerp(-1.35, 0.45 + lift * 0.55, pow(w, 1.15)) + (b.dice.w - 0.5) * 0.05 + 0.03 * sin(t * 7 + w * 5);
+            float angle = lerp(-1.35, 0.45 + lift * 0.55, pow(w, 1.6)) + (b.dice.w - 0.5) * 0.05 + 0.03 * sin(t * 7 + w * 5);
             float tall = lerp(0.22, 0.50, w) * (row == 0 ? 1 : row == 1 ? 0.30 : 0.58) * (0.92 + 0.16 * b.dice.y);
             float2 to = float2(cos(angle), sin(angle)), mid = arm + to * tall * 0.5;
             float3 at = root + (RIGHT * mid.x * side + UP * mid.y) * s, on = RIGHT * to.x * side + UP * to.y;

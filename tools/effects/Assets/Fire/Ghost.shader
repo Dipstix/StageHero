@@ -59,14 +59,14 @@ Shader "StageHero/Fire/Ghost"
             holes = min(holes, length((q - float2(0, -0.72)) / float2(0.20, open)) - 1);
             float dark = smoothstep(0.12, -0.10, holes), rim = exp(-abs(holes) * 5) * 0.35;
             float teeth = smoothstep(0.35, 0.15, abs(frac(q.x * 9) - 0.5)) * step(abs(y + 0.72), open * 0.9) * step(abs(q.x), 0.16) * 0.25;
-            float3 c = Ramp(saturate(h * 0.9 + rim)) * (1 - dark) + Ramp(0.8) * (teeth + exp(-dot(eye, eye) * 420) * 0.9);
-            return float4(c, 0.55 + 0.4 * dark) * smoothstep(0, 0.15, h) * comes * 0.72;
+            float3 c = Ramp(saturate(0.35 + h * 0.65 + rim)) * (1 - dark) + Ramp(0.8) * (teeth + exp(-dot(eye, eye) * 420) * 0.9);
+            return float4(c, 0.55 + 0.4 * dark) * smoothstep(0, 0.15, h) * comes * 0.92;
         }
 
         if (IsSoft(i))
         {
             float soft = saturate(1 - dot(i.q, i.q)) * (0.4 + 0.8 * Noise(float2(i.q.x * 2.5 + i.dice.y * 30, i.q.y * 2.5 - _Clock * 2)));
-            return float4(Ramp(soft * 0.6) * soft * soft * 0.22 * comes, 0);
+            return float4(Ramp(soft * 0.6) * soft * soft * 0.11 * comes, 0);
         }
 
         // a wisp of three threads that wind around each other
@@ -78,7 +78,7 @@ Shader "StageHero/Fire/Ghost"
         }
 
         float h = saturate(all) * fades * smoothstep(1, 0.8, abs(i.q.x));
-        return float4(Ramp(h * (0.85 - 0.45 * over)) * h * 0.50 * comes, h * 0.20 * comes);
+        return float4(Ramp(h * (0.85 - 0.45 * over)) * h * 0.36 * comes, h * 0.16 * comes);
     }
     ENDHLSL
 
