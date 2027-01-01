@@ -42,7 +42,7 @@ public sealed class Career
 
     private readonly List<StageSongs> _layout;
     private readonly Dictionary<string, int> _stars;
-    private readonly HashSet<string> _skipped;
+    private readonly HashSet<string> _skipped, _fullCombos;
     private readonly Dictionary<string, int> _met, _notes; // by the name of the boss's figure
     private int _told;
 
@@ -53,6 +53,7 @@ public sealed class Career
         Level = level;
         _stars = new Dictionary<string, int>(saved?.Stars ?? new());
         _skipped = new HashSet<string>(saved?.Skipped ?? Array.Empty<string>());
+        _fullCombos = new HashSet<string>(saved?.FullCombos ?? Array.Empty<string>());
         (_met, _notes) = (new(saved?.Met ?? new()), new(saved?.Notes ?? new()));
 
         var playable = SongOrder.EasiestFirst(songs, level);
@@ -102,6 +103,12 @@ public sealed class Career
 
     /// <summary>The most stars the player passed this song with, or null if they have not passed it.</summary>
     public int? Stars(Song song) => _stars.TryGetValue(song.Id, out var stars) ? stars : null;
+
+    /// <summary>The player has once passed this song with every note hit and no strum too many.</summary>
+    public bool IsFullCombo(Song song) => _fullCombos.Contains(song.Id);
+
+    /// <summary>They have done that now. It stays, however they play the song after this.</summary>
+    public void TakeFullCombo(Song song) => _fullCombos.Add(song.Id);
 
     /// <summary>The player went on without beating this boss, and has not beaten them since.</summary>
     public bool IsSkipped(Slot slot) => _skipped.Contains(slot.Song.Id);
@@ -310,7 +317,7 @@ public sealed class Career
     /// <summary>This song opens the next stage, or ends the career.</summary>
     private bool IsLast(Slot slot) => slot.Kind == SlotKind.Boss || slot.Kind == SlotKind.Encore && slot.Stage == Stages.Count && !Of(Stages[^1], SlotKind.Boss).Any();
 
-    public SavedCareer Save() => new(_layout, new Dictionary<string, int>(_stars), _skipped.Count == 0 ? null : _skipped.ToList(), Campaign.Scenes is null ? null : _told, Copy(_met), Copy(_notes), Requests.Save());
+    public SavedCareer Save() => new(_layout, new Dictionary<string, int>(_stars), _skipped.Count == 0 ? null : _skipped.ToList(), Campaign.Scenes is null ? null : _told, Copy(_met), Copy(_notes), Requests.Save(), _fullCombos.Count == 0 ? null : _fullCombos.ToList());
 
     private static Dictionary<string, int>? Copy(Dictionary<string, int> of) => of.Count == 0 ? null : new(of);
 

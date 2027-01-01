@@ -695,6 +695,26 @@ public sealed class CareerBookTests : IDisposable
     }
 
     [Fact]
+    public void A_full_combo_stays_with_the_song_on_that_difficulty()
+    {
+        var flawless = Passed with { Numbers = new(9000, 100, 100, 0, 0, 1, false) };
+        var book = Open();
+        Assert.DoesNotContain("FullCombos", Saved("s1")); // nothing about it until there is one
+        Assert.False(SongVerdict.For(book, Song("s0"), Level.Hard, flawless with { Failed = true })!.IsFullCombo);
+        Assert.False(book[Level.Hard].IsFullCombo(Song("s0")));
+        Assert.True(SongVerdict.For(book, Song("s0"), Level.Hard, flawless) is { IsFullCombo: true, Title: SongVerdict.EveryNote });
+        Assert.False(SongVerdict.For(book, Song("s0"), Level.Hard, Passed)!.IsFullCombo); // not this time
+        book = Open();
+        Assert.Equal((true, false, false), (book[Level.Hard].IsFullCombo(Song("s0")), book[Level.Hard].IsFullCombo(Song("s1")), book[Level.Expert].IsFullCombo(Song("s0"))));
+
+        string Saved(string id)
+        {
+            Play(book, Level.Hard, id, 3);
+            return System.IO.File.ReadAllText(File);
+        }
+    }
+
+    [Fact]
     public void The_stage_also_says_how_it_was_played()
     {
         var book = Open();

@@ -17,6 +17,8 @@ internal sealed class OptionList
 
     private static readonly Key[] Keys = { Key.None, Key.F1, Key.F2, Key.F3, Key.F4, Key.F5, Key.F6, Key.F7, Key.F8, Key.F9, Key.F10, Key.F11 };
 
+    private static readonly int[] Brightness = { 100, 80, 60, 40, 20 }; // in percent
+
     private readonly List<Option> _all = new();
     private readonly List<(Attack Attack, ConfigEntry<bool> IsOn)> _attacks = new();
     private ConfigEntry<int> _speed = null!;
@@ -52,8 +54,15 @@ internal sealed class OptionList
             "The scenes have sounds of their own. Off leaves only the music.");
 
         MovingPictures = Bind(Shine, config, Looks, "MovingPictures", "Moving pictures", "The paintings behind the pages move slowly",
-            "The pictures behind the pages and in the story move slowly, and the lists step back for them now and then. Set this to false for pictures that stand still and lists that stay.",
-            "The paintings behind the pages and in the story move slowly, and the lists step back for them now and then. Off keeps all of it still.");
+            "The pictures behind the pages and in the story move slowly. Set this to false for pictures that stand still.",
+            "The paintings behind the pages and in the story move slowly. Off keeps all of it still.");
+        ListsStepBack = Bind(Shine, config, Looks, "ListsStepBack", "Lists step back", "They make way for the painting when you wait",
+            "When a page opens, and when you do not touch the guitar for a while, the lists go away so that you can see the painting behind them. Set this to false for lists that are always there.",
+            "When a page opens, and when you do not touch the guitar for a while, the lists go away so that you can see the painting behind them. Any button brings them back. Off keeps the lists there all the time.");
+        LaneBrightness = config.Bind(Looks, "LaneBrightness", 100, new ConfigDescription("How bright the living lanes from the shop are in a song, in percent. Notes, hits and fire stay as they are.", new AcceptableValueList<int>(Brightness)));
+        _all.Add(Option.Choice(Shine, "Lane brightness", "Make the living lanes darker and calmer",
+            "For the living lanes from the shop. A darker one keeps your eyes on the notes, which stay as bright as they are, and so do hits and fire. The shop always shows the lanes at their brightest. It counts from the next song.",
+            Brightness, () => LaneBrightness.Value, value => LaneBrightness.Value = value, value => $"{value}%"));
         PulsingLane = Bind(Shine, config, Looks, "PulsingLane", "Pulsing lights", "Looks from the shop beat with the song",
             "Some looks from the shop pulse with the song, and have lightning and waves of light when Stage Power starts, but never more than two flashes a second. The fire of a streak flares up at the frets when you hit a note. Set this to false to keep all of that calm and slow. Then the clock and the crowd at the end of a boss battle do not beat either.",
             "Some looks from the shop pulse with the song, and have lightning when Stage Power starts, but never more than two flashes a second. The fire of a streak flares up at your hits. Off keeps all of that calm, and also the clock and the crowd at the end of a boss battle.", needsRestart: true);
@@ -98,6 +107,13 @@ internal sealed class OptionList
     public ConfigEntry<bool> PlayPreviews { get; }
 
     public ConfigEntry<bool> MovingPictures { get; }
+
+    public ConfigEntry<bool> ListsStepBack { get; }
+
+    public ConfigEntry<int> LaneBrightness { get; }
+
+    /// <summary>How much of the light of a lane goes, from 0 to 1. Half the light does not look half as bright, so this takes away more.</summary>
+    public float LaneDarkness => 1f - MathF.Pow(LaneBrightness.Value / 100f, 2.2f);
 
     public ConfigEntry<bool> PulsingLane { get; }
 

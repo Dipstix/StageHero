@@ -528,13 +528,13 @@ internal sealed class SongPlayer
         }
     }
 
-    /// <summary>Only an achievement asks for this, so a song counts also if it cannot be read.</summary>
+    /// <summary>Only achievements and the sign of a full combo ask for this, so a song counts also if it cannot be read.</summary>
     private SongNumbers ReadNumbers(GameplayManager gameplay)
     {
         try
         {
             if (PlayerPart(gameplay) is not { EngineControl: { } part } player || part.GetStats() is not { } stats) return default;
-            return new(stats.Score, stats.MaxStreak, stats.NotesHit, stats.NotesMissed, stats.Overstrums, stats.PowerActivations, player.Player.Profile.LeftyFlip);
+            return new(stats.Score, stats.MaxStreak, stats.NotesHit, stats.NotesMissed, stats.Overstrums, stats.PowerActivations, player.Player.Profile.LeftyFlip) { HasNotesLeft = part.NoteIndex < part.NoteCount };
         }
         catch (Exception error)
         {

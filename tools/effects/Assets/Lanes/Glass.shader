@@ -235,7 +235,7 @@ Shader "StageHero/Lanes/Glass" {
           c = lerp(c, float3(0.010, 0.008, 0.014), edge * 0.8);
           float strip = frac((i.place.z + _Scroll) * 0.8); // small panes along the edge
           c += Pane((int)floor((i.place.z + _Scroll) * 0.8)) * smoothstep(2.40, 2.43, abs(i.place.x)) * smoothstep(2.50, 2.47, abs(i.place.x)) * smoothstep(0, 0.08, strip) * smoothstep(1, 0.92, strip) * (0.18 + 0.2 * _Pulse * (0.4 + _Streak) + 0.4 * _Power);
-          return float4(c, 1);
+          return Lane(c);
       }
       ENDHLSL }
   }

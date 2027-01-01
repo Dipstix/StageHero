@@ -250,7 +250,7 @@ Shader "StageHero/Lanes/Deep" {
           color += float3(0.35, 0.8, 0.85) * shine + rings;
           float edge = smoothstep(2.28, 2.51, abs(o.x));
           color = lerp(color, float3(0.004, 0.02, 0.026), edge * 0.8) + Glow * smoothstep(2.4, 2.47, abs(o.x)) * smoothstep(2.51, 2.48, abs(o.x)) * (0.1 + 0.25 * _Pulse * (0.4 + _Streak) + 0.6 * wake);
-          return float4(color, 1);
+          return Lane(color);
       }
       ENDHLSL }
   }

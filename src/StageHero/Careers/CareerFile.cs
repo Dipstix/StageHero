@@ -9,11 +9,13 @@ namespace StageHero.Careers;
 /// <param name="Met">How often each boss has come on stage, by the name of their figure. Older files do not have this, and it is left out while there is none.</param>
 /// <param name="Notes">How many notes of each boss the player has got. The same goes for this.</param>
 /// <param name="Requests">What the crowd wants to hear again. And for this.</param>
+/// <param name="FullCombos">The songs that were played without a miss. And for this.</param>
 public sealed record SavedCareer(
     IReadOnlyList<StageSongs> Stages, Dictionary<string, int> Stars, IReadOnlyList<string>? Skipped = null, int? Told = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, int>? Met = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, int>? Notes = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SavedRequests? Requests = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SavedRequests? Requests = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? FullCombos = null);
 
 /// <summary>Keeps the player's progress in a campaign, in a <see cref="SaveFile{T}"/>.</summary>
 public sealed class CareerFile

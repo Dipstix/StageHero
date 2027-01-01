@@ -318,7 +318,7 @@ Shader "StageHero/Lanes/Bar" {
           float edge = smoothstep(2.32, 2.51, abs(o.x));
           float rail = smoothstep(2.38, 2.43, abs(o.x)) * smoothstep(2.50, 2.45, abs(o.x));
           c = lerp(c, float3(0.020, 0.008, 0.004), edge * 0.75) + rail * (o.x < 0 ? Pink : Teal) * (0.16 + 0.2 * _Pulse * (0.4 + _Streak) + 0.35 * _Power);
-          return float4(c, 1);
+          return Lane(c);
       }
       ENDHLSL }
   }

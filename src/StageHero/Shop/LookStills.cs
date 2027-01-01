@@ -45,7 +45,7 @@ internal sealed class LookStills
             return;
         }
 
-        if (page.Lines.FirstOrDefault(item => !_made.ContainsKey(item.Id)) is not { } next) return;
+        if (page.Lines.FirstOrDefault(item => !item.IsRandom && !_made.ContainsKey(item.Id)) is not { } next) return;
         if (_large == null) _large = New(Finer, 24);
         bool? isDone = next.Kind == ShopCatalogue.Guitar ? _guitars.Shoot(next.Boss!, _large)
             : LookCatalogue.All.FirstOrDefault(look => look.Id == next.Id) is { } look && _looks.Shoot(LookScene.For(look, Worn.Nothing), _large);

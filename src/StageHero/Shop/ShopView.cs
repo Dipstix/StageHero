@@ -98,6 +98,12 @@ internal sealed class ShopView
             if (state == ItemState.Worn) _sheet.Box(still, Color.clear, Colors.Blue);
         }
 
+        if (item.IsRandom)
+        {
+            _sheet.Box(still, Colors.Header, state == ItemState.Worn ? Colors.Blue : Colors.Line);
+            _sheet.Text(new Rect(still.x, still.y + 2f, still.width, still.height), "?", Typeface.Title, (int)(still.height * 0.8f), Color.white, TextAnchor.MiddleCenter);
+        }
+
         if (state == ItemState.Locked) _sheet.Icon(still.center.x - 18f, still.center.y - 18f, 36f, Icon.Lock, Colors.Text);
 
         // what it is to the player, at the right: a price, or an icon with a word

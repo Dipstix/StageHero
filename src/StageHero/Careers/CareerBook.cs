@@ -100,6 +100,7 @@ public sealed class CareerBook
         var answer = career.Requests.Answer(song, end!.Value.Stars); // counts also if nobody pays, so that it is paid later
         if (!CrowdPays) answer = RequestAnswer.None;
         var pass = career.Pass(song, end.Value.Stars);
+        if (end.Value.Numbers.IsFullCombo) career.TakeFullCombo(song);
         if (isFirstPass) pass = pass with { Note = TakeNote(career, song) };
         Ask(career, song);
         Save(level);

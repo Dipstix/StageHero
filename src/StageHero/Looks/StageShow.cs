@@ -8,7 +8,7 @@ namespace StageHero.Looks;
 internal sealed class StageShow
 {
     private static readonly int Scroll = Id("Scroll"), Clock = Id("Clock"), Pulse = Id("Pulse"), Pulses = Id("Pulses"), Streak = Id("Streak");
-    private static readonly int Power = Id("Power"), Since = Id("Since"), Calm = Id("Calm"), Simple = Id("Simple"), Hits = Id("Hits"), HitScrolls = Id("HitScrolls"), Hole = Id("Hole"), Heat = Id("Heat"), Fingers = Id("Fingers");
+    private static readonly int Power = Id("Power"), Since = Id("Since"), Calm = Id("Calm"), Simple = Id("Simple"), Hits = Id("Hits"), HitScrolls = Id("HitScrolls"), Hole = Id("Hole"), Heat = Id("Heat"), Fingers = Id("Fingers"), Dark = Id("Dark");
 
     private readonly StageMood _mood;
     private readonly List<EffectThing> _things = new();
@@ -20,6 +20,9 @@ internal sealed class StageShow
     private readonly List<Renderer> _hidden = new();
 
     public StageShow(StageMood mood) => _mood = mood;
+
+    /// <summary>How much darker the player wants the lanes, from 0 to 1. The shop shows them as they are.</summary>
+    public float Darkness { get; init; }
 
     /// <summary>How many effects there are now.</summary>
     public int Count => _things.Count + _far.Count;
@@ -91,6 +94,7 @@ internal sealed class StageShow
         Shader.SetGlobalFloat(Heat, (float)_mood.Fire.Heat);
         for (var i = 0; i < 5; i++) _fingers[i] = new Vector4(_mood.Fire.Fingers[i * 4], _mood.Fire.Fingers[i * 4 + 1], _mood.Fire.Fingers[i * 4 + 2], 0);
         Shader.SetGlobalVectorArray(Fingers, _fingers);
+        Shader.SetGlobalFloat(Dark, Darkness);
         Shader.SetGlobalFloat(Hole, _hasHole ? 1 : 0);
         for (var i = 0; i < _things.Count; i++) if (_things[i].IsForPower) _things[i].Show(_mood.Power > 0);
         for (var i = 0; i < _far.Count; i++) _far[i].Show(_mood.Power > 0);

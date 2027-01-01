@@ -30,6 +30,7 @@ Back to [Stage Hero](../README.md)
 - Every boss has a trick, such as cutting the lights. On the career page, the panel at the top right says what it is. The boss's introduction before the song says it too, and so does the pause menu. During the song, the highway glows when something happens, or only the meter that it is about: orange for trouble, blue for good news.
 - Four stages also have a secret song. It opens when you have passed all 12.
 - Stay on a song to hear part of it. Secret songs stay silent until they open. You can turn this off in the options.
+- Hit every note of a song without a strum too many, and **FULL COMBO** lands next to your stars and turns them gold. In the list the song keeps its gold stars and an **FC**, on that difficulty. Five stars with a miss are blue. A boss battle only has one if it went on to the last note. Full combos from before version 0.13 are not in the list, because Stage Hero did not keep them.
 - Locked songs are grey with a padlock. You can look at them, and the line below the list says what opens them. In the strip at the top, a tick marks a stage whose boss you have beaten.
 - Each difficulty is a career of its own, with its own order by the game's rating of the lead guitar part. The page starts on the difficulty set in the game, then keeps the one you choose until you close the game.
 
@@ -85,6 +86,8 @@ The crowd leaves money for a good show. You spend it in the **Shop**, at the bot
 - A request never asks for more than one star above your best. If you pass the song with fewer stars than they want, they ask for one star less the next time. It never changes the notes or the difficulty. There is no hurry: a request waits until you play it, and you can leave it alone. Every career has one on each difficulty, but never for a boss, an encore or a secret song.
 - All careers fill the same jar. What you had played before there was a tip jar counts too. All amounts got a hundred times larger once, and so did what you already had.
 - In the shop, **blue** goes to the next kind of thing, such as notes, and strumming goes through what there is. **Green** buys something: it asks first, and a second green pays. Then you have it on stage in career songs. Press **green** on what you have to put it on or take it off.
+- Do you have two or more of one kind? Then **Random** is at the top of that list. Put it on, and every career song has another one of yours, never the same twice in a row. It works for lanes, notes, Stage Power, fire and guitars, each on its own.
+- Is a lane too busy for you? **Lane brightness** in the [options](#options) makes all of them darker in songs, in steps down to 20%. Your notes stay as bright as they are.
 - The window on the right shows the selected look on a piece of highway, together with what you have on already. A guitar turns around in it.
 - A thing with a padlock is a **trophy**. Beat its boss on any difficulty, and it is yours for free. Bosses that you beat before count too.
 - **Guitars** are trophies: every boss leaves you theirs. The one you put on is played in career songs by whoever is on stage for you, in place of the guitar that you picked with the character. Take it off, and that one is back. If you play as a boss, you have the guitar of that boss. You only see any of them with venues on.
@@ -130,6 +133,7 @@ Open **Stage Hero**, strum to **Options** at the bottom of its first page, and p
 
 - They are on tabs: songs, bosses, story, looks, guitar, cheats and game. Strum past the last line for the next tab, or hold **orange** and strum to jump there.
 - **Green** changes the selected one. Where there are more than two choices, **yellow** goes back one.
+- The lists go away when you wait, so that you can see the painting? Turn off **Lists step back**, on the tab for looks, and they are always there.
 - Everything is saved at once. A few only count after a restart, and the page says so.
 - The version for your own songs also has **Your songs** at the top of the first tab. It finds the folders with your Guitar Hero songs for you, see [here](guitar-hero.md#set-up).
 - The same settings are in `BepInEx\config\com.stagehero.mod.cfg` in the game folder. Mod managers show them too.
@@ -156,7 +160,7 @@ Stage Hero has lights that flash, blink or go out. Some of that can be turned of
 | Turn this off | What changes |
 |---|---|
 | **Pulsing lights** (counts after a restart) | Lanes, notes and Stage Power from the shop no longer pulse with the song, and have no lightning or waves of light when Stage Power starts. The fire of a streak burns on, but does not flare up when you hit a note. What still moves in them is slower, and notes that you hit still light up. With the setting on, the looks are made to flash at most twice a second. Only the small flames at a fret flare up with every note you hit, as Stage Tour's own do |
-| **Moving pictures** | The pictures behind the pages and in the story stand still |
+| **Moving pictures** | The pictures behind the pages and in the story stand still, and the lists do not step back |
 | **Attack: amp overload** | Bosses never make your notes flicker |
 
 **The first two do not change the boss battles.** There, the stage can go dark, lightning goes from one highway to the other, and the edges of your highway beat red when you are close to losing. The lights of Stage Tour itself stay as they are too: its own settings are the place for those.

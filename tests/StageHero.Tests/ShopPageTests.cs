@@ -490,6 +490,67 @@ public sealed class ShopKeeperTests : IDisposable
         Assert.Equal(33, _shop.Money);
     }
 
+    [Fact]
+    public void Random_comes_with_the_second_thing_of_a_kind_and_brings_another_one_in_every_song()
+    {
+        _shop = Shop(new[] { new ShopItem("garage", "lane", "Garage", "", 1), new ShopItem("bar", "lane", "Bar", "", 1) });
+        Play(_career, 0, 5);
+        _shop.Open(new[] { _career });
+        _shop.Enter(new[] { _career });
+        var page = _shop.Page!;
+        Buy();
+        Assert.Equal(2, page.Lines.Count);
+        _shop.Press(MenuButton.Down, MenuPhase.Press);
+        Buy();
+        Assert.Equal((3, "bar", true), (page.Lines.Count, page.Item.Id, page.Lines[0].IsRandom)); // the selected one is still what was bought
+
+        _shop.Press(MenuButton.JumpStart, MenuPhase.Press);
+        Assert.Equal(ItemState.Owned, page.StateOf(page.Item));
+        Assert.Equal((ShopStep.PutOn, "Random"), (_shop.Take(), page.WornOf(page.Kind)!.Name));
+        Assert.Equal(new[] { "garage", "bar", "garage" }, new[] { 0, 5, 10 }.Select(seconds => _shop.SceneAt(seconds)!.Selected));
+
+        var played = Enumerable.Range(0, 8).Select(_ =>
+        {
+            _shop.SongStarts();
+            var lane = _shop.Looks.Lane;
+            Assert.Equal(lane, _shop.Looks.Lane); // also when the song starts again from the stage
+            return lane;
+        }).ToList();
+        Assert.Equal(new[] { "bar", "garage" }, played.Distinct().OrderBy(id => id));
+        Assert.All(played.Zip(played.Skip(1)), pair => Assert.NotEqual(pair.First, pair.Second));
+        Assert.Contains(Shop().Looks.Lane, new[] { "bar", "garage" }); // it is saved
+
+        Assert.Equal((ShopStep.TookOff, null), (_shop.Take(), _shop.Looks.Lane));
+
+        void Buy()
+        {
+            _shop.Take();
+            Assert.Equal(ShopStep.Bought, _shop.Take());
+        }
+    }
+
+    [Fact]
+    public void A_random_guitar_has_no_name_before_the_song()
+    {
+        var guitars = ShopCatalogue.Guitars.Take(1).ToList();
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, "shop.json"), $"{{ \"Version\": 1, \"Earned\": {{}}, \"Owned\": {{ \"{guitars[0].Id}\": 0 }}, \"Worn\": {{ \"{ShopCatalogue.Guitar}\": \"random.{ShopCatalogue.Guitar}\" }} }}");
+        _shop = Shop(guitars);
+        _shop.Open(new[] { _career });
+        Assert.Equal(("Random", "keith"), (_shop.GuitarName, _shop.Guitar!.Boss));
+    }
+
+    [Fact]
+    public void Random_goes_through_all_of_them_before_one_comes_again()
+    {
+        var picks = new RandomPicks(new System.Random(7).Next);
+        var yours = new[] { "a", "b", "c", "d" };
+        for (var round = 0; round < 20; round++) Assert.Equal(yours, Enumerable.Range(0, 4).Select(_ => picks.Next("lane", yours)!).OrderBy(id => id));
+        Assert.Equal(("z", "z", "z"), (picks.Next("notes", new[] { "z" }), picks.Next("notes", new[] { "z" }), picks.Now("notes")));
+        Assert.Null(picks.Next("notes", Array.Empty<string>()));
+        Assert.Null(picks.Now("notes"));
+    }
+
     private EndMoment? Play(CareerBook career, int place, int stars) => career.SongEnded(career[Level.Hard].Slots.ElementAt(place).Song, Level.Hard, End(stars));
 
     private static SongEnd End(int stars) => new(Failed: false, Practice: false, Bot: false, AsChosen: true, SpeedPercentage: 100, Stars: stars);

@@ -14,6 +14,7 @@
 #define _Since _StageHeroSince
 #define _Calm _StageHeroCalm
 #define _Simple _StageHeroSimple
+#define _Dark _StageHeroDark
 #define _Hits _StageHeroHits
 #define _HitScrolls _StageHeroHitScrolls
 float _Scroll;    // how far the notes have come
@@ -25,6 +26,7 @@ float _Power;     // from 0 to 1 while Stage Power is on
 float _Since;     // for how many seconds it has been on. Always more than a minute if the player wants it calm
 float _Calm;      // 1 if the player wants it calm
 float _Simple;    // 1 for a computer that needs less work
+float _Dark;      // from 0 to 1: how much darker the player wants the lanes
 float4 _Hits[8];  // the last notes that were hit: place across, seconds since then, number of the colour, and 1 if there was one
 float4 _HitScrolls[8]; // for each of them in x: what _Scroll was when it was hit
 
@@ -95,6 +97,9 @@ float3 UnderNotes(float3 c, float across)
     float light = max(max(c.r, max(c.g, c.b)) * 0.7, Light(c));
     return c * (most * (1 - exp(-light / most)) / max(light, 1e-4));
 }
+
+// The last step of every lane.
+float4 Lane(float3 c) { return float4(c * (1 - _Dark), 1); }
 
 struct Corner { float4 at : POSITION; };
 struct OnLane { float4 at : SV_POSITION; float3 place : TEXCOORD0; float3 eye : TEXCOORD1; };

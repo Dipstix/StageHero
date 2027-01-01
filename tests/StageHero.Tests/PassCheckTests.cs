@@ -82,6 +82,15 @@ public class PlayedSongTests
         Assert.False((Good with { Parts = new[] { Player, Player } }).ToEnd(() => throw new InvalidOperationException("There is not one player to ask about.")).AsChosen);
     }
 
+    [Theory]
+    [InlineData(100, 0, 0, false, true)]
+    [InlineData(99, 1, 0, false, false)]
+    [InlineData(100, 0, 1, false, false)]
+    [InlineData(40, 0, 0, true, false)] // a battle that was won early
+    [InlineData(0, 0, 0, false, false)] // it could not be read
+    public void A_full_combo_is_every_note_of_the_whole_song(int hit, int missed, int overstrums, bool hasNotesLeft, bool expected) =>
+        Assert.Equal(expected, new SongNumbers(9000, 100, hit, missed, overstrums, 0, false) { HasNotesLeft = hasNotesLeft }.IsFullCombo);
+
     [Fact]
     public void A_battle_has_its_own_stars_and_has_to_be_won()
     {

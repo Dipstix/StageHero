@@ -58,6 +58,9 @@ internal sealed class LanesOnStage
     /// <summary>What the player wears. It is asked once, when a song starts.</summary>
     public Func<Worn>? Wears { get; set; }
 
+    /// <summary>How much darker the lanes from the shop are, from 0 to 1. It is asked when a song starts.</summary>
+    public Func<float>? Darkness { get; set; }
+
     /// <summary>The player's performer, whose fingers burn too, or null without one. After a restart another one comes.</summary>
     public Transform? Performer { get; set; }
 
@@ -178,7 +181,7 @@ internal sealed class LanesOnStage
     {
         EndShow(); // of a highway that was there before
         if (!_plan.Effects.Any() && !_hasLivingGuitar) return;
-        var show = new StageShow(_mood);
+        var show = new StageShow(_mood) { Darkness = Math.Clamp(Darkness?.Invoke() ?? 0f, 0f, 1f) };
         foreach (var look in new[] { _plan.Player, _plan.Notes, _plan.Power, _plan.Fire }.OfType<Look>())
         {
             var effects = look.Effects.Where(effect => !effect.StartsWith("Notes/")).ToList(); // notes are drawn by the game

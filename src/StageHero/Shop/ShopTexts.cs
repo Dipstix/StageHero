@@ -24,6 +24,7 @@ public static class ShopTexts
     public static string Tag(ShopPage page, ShopItem item) => page.StateOf(item) switch
     {
         ItemState.Worn => "On stage",
+        ItemState.Owned when item.IsRandom => "",
         ItemState.Owned => item.Boss is null ? "Yours" : "Trophy",
         ItemState.Locked => $"Beat {page.BossOf(item)!.Name}",
         _ => Tips.Money(item.Price),
@@ -44,6 +45,8 @@ public static class ShopTexts
         var item = page.Item;
         return page.StateOf(item) switch
         {
+            ItemState.Worn when item.IsRandom => $"On in career songs, with another one of your {page.Yours.Count} each time. Take it off, and you have {page.Kind.Usual} again.",
+            ItemState.Owned when item.IsRandom => $"Each career song gets another one of the {page.Yours.Count} that you have here, and never the same one twice in a row.",
             ItemState.Worn => $"On stage in career songs. Take it off, and you have {page.Kind.Usual} again.",
             ItemState.Owned => $"{(item.Boss is null ? "It is yours" : page.BossOf(item) is { } boss ? $"Your trophy for beating {boss.Name}" : "This trophy is yours")}. Put it on for your career songs.",
             ItemState.Locked => $"Beat {page.BossOf(item)!.Name} in {page.BossOf(item)!.Career}, on any difficulty, and this trophy is yours.",
@@ -67,6 +70,7 @@ public static class ShopTexts
     public static string? After(ShopStep step, ShopItem item, ShopKind kind) => step switch
     {
         ShopStep.Bought => item.Sold ?? $"{item.Name} is yours.", // that it is on stage now is above its name
+        ShopStep.PutOn when item.IsRandom => "From now on, every career song has another one of yours.",
         ShopStep.PutOn => $"On stage from your next career song: {item.Name}.",
         ShopStep.TookOff => $"Back to {kind.Usual}.",
         _ => null,

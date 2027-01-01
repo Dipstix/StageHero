@@ -132,16 +132,18 @@ public sealed class ShopBook
     }
 
     /// <summary>The Id of what the player wears of this kind, or null for what the game itself has. It can be something that this version does not know.</summary>
-    public string? Worn(string kind) => IsOpen && _worn.TryGetValue(kind, out var id) && Owns(id) ? id : null;
+    public string? Worn(string kind) => IsOpen && _worn.TryGetValue(kind, out var id) && CanWear(kind, id) ? id : null;
 
-    /// <param name="id">Something that the player owns, or null to take off what they wear.</param>
+    /// <param name="id">Something that the player owns, Random, or null to take off what they wear.</param>
     public void Wear(string kind, string? id)
     {
-        if (!IsOpen || id is not null && !Owns(id) || Worn(kind) == id) return;
+        if (!IsOpen || id is not null && !CanWear(kind, id) || Worn(kind) == id) return;
         if (id is null) _worn.Remove(kind);
         else _worn[kind] = id;
         Save();
     }
+
+    private bool CanWear(string kind, string id) => Owns(id) || id == ShopItem.RandomOf(kind);
 
     private void Save()
     {

@@ -165,11 +165,12 @@ internal sealed class SongListView
         _sheet.Text(new Rect(row.x + 4f, row.y + 2f, 86f, row.height), label, Typeface.Title, label.Length > 4 ? 30 : 38,
             locked && !selected ? Colors.Faint : locked || slot.Kind == SlotKind.Song ? Colors.Dim : Colors.Orange, TextAnchor.MiddleCenter);
 
+        var isFullCombo = !locked && career.IsFullCombo(slot.Song);
         var main = locked && !selected ? Colors.Dim : Colors.Text;
         if (hidden) _sheet.Text(new Rect(row.x + 104f, row.y, 600f, row.height), "???", Typeface.Body, 30, main);
         else
         {
-            var room = isRequest ? 498f : 610f;
+            var room = (isRequest ? 498f : 610f) - (isFullCombo ? 62f : 0f);
             _sheet.Text(new Rect(row.x + 104f, row.y + 4f, room, 40f), slot.Song.Title, Typeface.Body, 30, main);
             _sheet.Text(new Rect(row.x + 104f, row.y + 39f, room, 34f), slot.Song.Artist, Typeface.Body, 25, !locked ? Colors.Blue : selected ? Colors.Text : Colors.Faint);
             _sheet.Text(new Rect(row.x + 900f, row.y, 78f, row.height), Rating(slot.Song, career.Level), Typeface.Body, 28, main, TextAnchor.MiddleRight);
@@ -182,19 +183,24 @@ internal sealed class SongListView
             _sheet.Text(new Rect(slip.x, slip.y + 1f, slip.width, slip.height), RequestWords.Tag, Typeface.Title, 30, OnSlip, TextAnchor.MiddleCenter);
         }
 
+        if (isFullCombo) PageParts.FullCombo(_sheet, new Rect(row.x + (isRequest ? 556f : 668f), row.y + 21f, 52f, 34f), "FC");
+
         if (locked) _sheet.Icon(row.x + 826f, row.y + 22f, 32f, Icon.Lock, Colors.Dim);
         else if (career.IsSkipped(slot)) _sheet.Text(new Rect(row.x + 736f, row.y, 168f, row.height), "Skipped", Typeface.Body, 26, Colors.Dim, TextAnchor.MiddleCenter);
-        else if (career.Stars(slot.Song) is { } stars) DrawStars(row.x + 736f, row.y + 22f, 32f, stars);
+        else if (career.Stars(slot.Song) is { } stars) DrawStars(row.x + 736f, row.y + 22f, 32f, stars, isFullCombo);
     }
 
     private static string Rating(Song song, Level level) => song.Rating(level)!.Value.ToString("0.0", CultureInfo.InvariantCulture);
 
     /// <summary>A song can be passed without any stars, and then has a tick.</summary>
-    private void DrawStars(float x, float y, float size, int stars)
+    private void DrawStars(float x, float y, float size, int stars, bool isFullCombo)
     {
         if (stars == 0) _sheet.Icon(x + 2f * (size + 2f), y, size, Icon.Tick);
-        else for (var i = 0; i < 5; i++) _sheet.Icon(x + i * (size + 2f), y, size, i >= stars ? Icon.StarMissing : stars >= 5 ? Icon.StarFull : Icon.Star);
+        else for (var i = 0; i < 5; i++) _sheet.Icon(x + i * (size + 2f), y, size, StarAt(i, stars, isFullCombo));
     }
+
+    /// <summary>Gold is only for a full combo. All five stars without one are blue.</summary>
+    private static Icon StarAt(int place, int stars, bool isFullCombo) => place >= stars ? Icon.StarMissing : isFullCombo ? Icon.StarFull : Icon.Star;
 
     private Rect SidePanel(float y, float height)
     {
@@ -274,10 +280,12 @@ internal sealed class SongListView
         else for (var i = 0; i < 5; i++)
         {
             var stars = career.Stars(slot.Song) ?? 0;
-            _sheet.Icon(box.x + 24f + i * 42f, box.y + line + 5f, 40f, i >= stars ? Icon.StarMissing : stars >= 5 ? Icon.StarFull : Icon.Star);
+            _sheet.Icon(box.x + 24f + i * 42f, box.y + line + 5f, 40f, StarAt(i, stars, career.IsFullCombo(slot.Song)));
         }
 
-        _sheet.Text(new Rect(box.x + 260f, box.y + line, 210f, 50f), $"Intensity {Rating(slot.Song, career.Level)}", Typeface.Body, 28, Colors.Text, TextAnchor.MiddleRight);
+        var isFullCombo = career.IsFullCombo(slot.Song);
+        if (isFullCombo) PageParts.FullCombo(_sheet, new Rect(box.x + 244f, box.y + line + 8f, 52f, 34f), "FC");
+        _sheet.Text(new Rect(box.x + (isFullCombo ? 304f : 260f), box.y + line, 210f, 50f), $"Intensity {Rating(slot.Song, career.Level)}", Typeface.Body, 28, Colors.Text, TextAnchor.MiddleRight);
         _sheet.Icon(box.x + 530f, box.y + line + 9f, 32f, Icon.Clock);
         _sheet.Text(new Rect(box.x + 566f, box.y + line, 98f, 50f), TimeSpan.FromSeconds(slot.Song.Seconds).ToString(@"m\:ss", CultureInfo.InvariantCulture), Typeface.Body, 28, Colors.Text, TextAnchor.MiddleRight);
     }

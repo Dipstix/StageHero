@@ -269,7 +269,7 @@ Shader "StageHero/Lanes/Gold" {
           float lamp = length(float2(frac(run) - 0.5, (x - 2.425) * 5.5)), lit = 0.35 + 0.65 * step(0.5, frac(floor(run) * 0.25 - floor(_Pulses * 2) * 0.25));
           float3 rail = Dark * 0.06 + Gold * 0.35 * smoothstep(0.018, 0.0, abs(x - 2.345)) + Pale * smoothstep(0.30, 0.12, lamp) * (0.12 + 0.25 * _Streak + 0.35 * _Power) * lerp(lit, 0.7, _Calm);
           c = lerp(c, rail, edge);
-          return float4(c, 1);
+          return Lane(c);
       }
       ENDHLSL }
   }

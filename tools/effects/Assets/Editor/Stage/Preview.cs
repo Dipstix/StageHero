@@ -82,6 +82,7 @@ public static class Preview
         Set("Since", calm ? 60 + on : Mathf.Max(on, 0));
         Set("Calm", calm ? 1 : 0);
         Set("Simple", Number("simple", 0));
+        Set("Dark", Number("dark", 0));
         Set("Hole", asked.TryGetValue("lane", out var worn) && worn == "Horizon" ? 1 : 0);
         if (asked.ContainsKey("stage")) camera.backgroundColor = new Color(0.16f, 0.06f, 0.14f, 0); // a stage with light on it
         var hits = new Vector4[8];

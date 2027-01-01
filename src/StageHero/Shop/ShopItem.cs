@@ -13,6 +13,15 @@ public sealed record ShopKind(string Id, string Name, string Usual, string Witho
 /// <param name="Price">In hundreds of dollars. A trophy has none.</param>
 /// <param name="Boss">The Id of the boss that it is a trophy of, or null if it is for sale.</param>
 /// <param name="Sold">What the shop says when the player buys it.</param>
-public sealed record ShopItem(string Id, string Kind, string Name, string About, int Price, string? Boss = null, string? Sold = null);
+public sealed record ShopItem(string Id, string Kind, string Name, string About, int Price, string? Boss = null, string? Sold = null)
+{
+    /// <summary>Not a thing, but the wish for another one of the player's own in every song.</summary>
+    public bool IsRandom => Id == RandomOf(Kind);
+
+    /// <summary>What the player's file calls that wish. A version of the mod from before there was one shows the usual look for it.</summary>
+    public static string RandomOf(string kind) => $"random.{kind}";
+
+    public static ShopItem Random(ShopKind kind) => new(RandomOf(kind.Id), kind.Id, "Random", "Another one of yours in every career song.", 0);
+}
 
 public enum ItemState { Locked, TooDear, ForSale, Owned, Worn }

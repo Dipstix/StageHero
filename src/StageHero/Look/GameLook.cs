@@ -23,6 +23,8 @@ internal static class Colors
     public static readonly Color Yellow = new(0.98f, 0.85f, 0.25f);
     public static readonly Color Green = new(0.35f, 0.85f, 0.42f);
 
+    public static readonly Color Gold = new(1f, 0.80f, 0.30f);
+
     public static readonly Color Panel = new(0.01f, 0.012f, 0.025f, 0.80f);
     public static readonly Color Row = new(0.015f, 0.018f, 0.032f, 0.72f);
     public static readonly Color Line = new(1f, 1f, 1f, 0.04f);

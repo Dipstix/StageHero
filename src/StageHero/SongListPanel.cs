@@ -113,7 +113,7 @@ internal sealed class SongListPanel
         _sale = new SaleMoment(pulses);
         if (player.Lanes is { } lanes) (lanes.Wears, lanes.HasLivingGuitar) = (() => _shop.Looks, boss => Figures.LivingGuitar.IsThere && (boss is not null || player.Cast?.Pick.Boss is not null || Characters.GuitarOnStage.IsWanted));
         player.WornGuitar = () => _shop.Guitar?.Boss;
-        _characters.GuitarFromShop = () => _shop.Guitar?.Name;
+        _characters.GuitarFromShop = () => _shop.GuitarName;
         GameHooks.MenuInput = OnMenuInput;
         GameHooks.SongFailed = () =>
         {
@@ -126,6 +126,9 @@ internal sealed class SongListPanel
 
     /// <summary>The small messages about new achievements, or null while there are none yet.</summary>
     public AchievementToasts? Toasts => _achievements?.Toasts;
+
+    /// <summary>Whether the lists make way for the painting now and then. If not, they are always there.</summary>
+    public Func<bool> ListsStepBack { get; set; } = () => true;
 
     /// <summary>What tells the player about a newer version of the mod.</summary>
     public UpdatePanel? Updates { get; set; }
@@ -241,7 +244,7 @@ internal sealed class SongListPanel
         _preview.Update(_state.IsOpen && _page == ModPage.Characters ? _characters.Page : null, now);
         if (_state.IsOpen && _page == ModPage.Characters)
         {
-            var next = _characters.Show(_venuesAreOff, (page, hint) => _characterView.Show(page, hint, _shop.Guitar?.Name, _preview.State, _previewStage, _notice, greenWorks, now));
+            var next = _characters.Show(_venuesAreOff, (page, hint) => _characterView.Show(page, hint, _shop.GuitarName, _preview.State, _previewStage, _notice, greenWorks, now));
             if (next != ModPage.Characters) GoTo(next, now);
         }
 
@@ -289,7 +292,7 @@ internal sealed class SongListPanel
         var page = _state.IsOpen && !IsCovered ? Page : (ModPage?)null;
         var painting = page is { } open ? _backdrop.Known(Gallery.For(open, Careers.Campaign.Key)) : null;
         var mayRest = page is not (ModPage.Characters or ModPage.Shop) && _notice.Text == "" && !_note.IsOn && !_guitarTest.Visible; // those two have something else to look at
-        _motion.Update(page, _moves() ? painting : null, _backdrop.IsSeen(painting, now), mayRest, now);
+        _motion.Update(page, _moves() && ListsStepBack() ? painting : null, _backdrop.IsSeen(painting, now), mayRest, now);
         PageParts.Motion = (_motion.Strength, _motion.Away);
         PageParts.Painting = painting;
     }

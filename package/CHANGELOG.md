@@ -5,6 +5,10 @@
 - **Achievements:** 28 of Stage Hero's own. The Own Songs version has 56 more for the Guitar Hero careers, most of them the ones you may remember from Guitar Hero II and III. What you have played already counts where that is possible. A new one pops up on screen when you unlock it. They are only in the mod, not on Steam
 - **Old-school cheats** in Options: Hyperspeed, Precision Mode, Performance Mode, Air Guitar and Easy Expert, and a switch for Stage Tour's own No Fail
 - **Fingers on fire:** the shop sells five fires. Wear one and hit 25 notes in a row in a career song, and your character's hand and the frets you hold start to burn. The colour changes at 60 and at 120, and then both hands burn. There is the classic one in orange, red and blue, an old arcade, ice, ghosts and a firebird
+- **Full combos:** hit every note of a career song, and a golden FULL COMBO lands next to your stars and turns them gold. The song keeps its gold stars and an FC in the list, on that difficulty. Gold is only for full combos now: five stars with a miss are blue. It counts from this version on, because Stage Hero did not keep it before
+- **Random in the shop:** with two or more of a kind, every career song can have another one of yours: lanes, notes, Stage Power, fire and guitars
+- **Darker lanes:** the new option Lane brightness makes the living lanes calmer, and leaves your notes bright
+- **Lists that stay:** turn off Lists step back in the options, and the lists never make way for the painting
 - **Bigger money:** songs pay thousands now, and not the same every time. The fourth and fifth star, later stages, encores and secret songs pay more, and the last boss leaves you $25,000. What you had grew with it, and nothing that you own is lost
 - **Encores are optional:** beat the boss and the next stage is open. The encore is there if you want it
 - **Reconnecting:** a guitar that drops out plays on as soon as it is back, without pressing Start, and never becomes a second player

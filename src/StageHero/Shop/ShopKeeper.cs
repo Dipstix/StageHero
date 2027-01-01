@@ -18,13 +18,18 @@ public sealed class ShopKeeper
     private readonly Action<string> _log;
     private readonly Action<string> _logError;
     private readonly ShopBook _book;
+    private readonly RandomPicks _picks;
+    private const double SecondsEach = 5; // in the window, for Random
+
     private bool _hasFailed;
     private readonly List<Trophy> _newTrophies = new(); // that the player has not been shown
     private int _newTips; // from the last song
 
     /// <param name="saves">The folder for what the player has.</param>
-    public ShopKeeper(IReadOnlyList<ShopKind> kinds, IReadOnlyList<ShopItem> items, string saves, INotice notice, Action<string> log, Action<string> logError)
+    /// <param name="picks">What comes for a kind that is on Random. Null for chance.</param>
+    public ShopKeeper(IReadOnlyList<ShopKind> kinds, IReadOnlyList<ShopItem> items, string saves, INotice notice, Action<string> log, Action<string> logError, RandomPicks? picks = null)
     {
+        _picks = picks ?? new RandomPicks();
         _kinds = kinds;
         _items = items;
         _notice = notice;
@@ -69,11 +74,19 @@ public sealed class ShopKeeper
         if (_book.SaveProblem is { } problem) _notice.Show(problem, Tone.Problem, 20);
     });
 
-    /// <summary>What the player wears of a kind, or null for what the game itself has.</summary>
-    private string? Worn(string kind) => _hasFailed ? null : _book.Worn(kind);
+    /// <summary>What the player wears of a kind, or null for what the game itself has. For Random it is the one of this song.</summary>
+    private string? Worn(string kind) => IsRandom(kind) ? _picks.Now(kind) ?? PickNext(kind) : _hasFailed ? null : _book.Worn(kind);
 
-    /// <summary>A song starts, so what the last one brought is not news any more.</summary>
-    public void SongStarts() => _newTips = 0;
+    private bool IsRandom(string kind) => !_hasFailed && _book.Worn(kind) == ShopItem.RandomOf(kind);
+
+    private string? PickNext(string kind) => _picks.Next(kind, _items.Where(item => item.Kind == kind && _book.Owns(item.Id)).Select(item => item.Id).ToList());
+
+    /// <summary>A song starts, so what the last one brought is not news any more, and what is on Random changes. It stays the same when the song is played again from the stage.</summary>
+    public void SongStarts()
+    {
+        _newTips = 0;
+        foreach (var kind in _kinds.Where(kind => IsRandom(kind.Id))) PickNext(kind.Id);
+    }
 
     /// <summary>Adds to the moment on stage what the song brought.</summary>
     /// <param name="career">The one that the song is in, which has counted it already.</param>
@@ -95,8 +108,19 @@ public sealed class ShopKeeper
     /// <summary>The guitar that the player has in career songs, or null for the one of their character. One that this version of the mod does not have counts as none.</summary>
     public ShopItem? Guitar => Worn(ShopCatalogue.Guitar) is { } id ? _items.FirstOrDefault(item => item.Id == id && item.Kind == ShopCatalogue.Guitar) : null;
 
+    /// <summary>What a page calls that guitar, or null without one.</summary>
+    public string? GuitarName => IsRandom(ShopCatalogue.Guitar) ? "Random" : Guitar?.Name;
+
     /// <summary>What the window in the shop shows, or null while the shop is closed.</summary>
-    public LookScene? Scene => Page is not { } page ? null : LookCatalogue.All.FirstOrDefault(look => look.Id == page.Item.Id) is { } look ? LookScene.For(look, Looks) : new LookScene(page.Item.Id, null, null, null);
+    public LookScene? Scene => SceneAt(Environment.TickCount64 / 1000.0);
+
+    /// <summary>The same at this time. For Random the player's own things take turns.</summary>
+    public LookScene? SceneAt(double seconds)
+    {
+        if (Page is not { } page) return null;
+        var id = page.Item.IsRandom && page.Yours is { Count: > 0 } yours ? yours[(int)(seconds / SecondsEach % yours.Count)].Id : page.Item.Id;
+        return LookCatalogue.All.FirstOrDefault(look => look.Id == id) is { } look ? LookScene.For(look, Looks) : new LookScene(id, null, null, null);
+    }
 
     /// <summary>The player goes into the shop.</summary>
     /// <returns>False if they cannot, and then they hear why.</returns>

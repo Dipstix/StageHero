@@ -32,6 +32,16 @@ internal static class PageParts
     /// <summary>What a page looks like also depends on this, so it is drawn again when any of it changes.</summary>
     public static (int, int, long, (float, float), Painting?) Seen(double now) => (Screen.width, Screen.height, (long)now, Motion, Painting);
 
+    /// <summary>The golden sign for a song without a miss.</summary>
+    public static void FullCombo(Sheet sheet, Rect sign, string words, float strength = 1f)
+    {
+        var size = sign.height * 0.86f;
+        size *= Math.Min(1f, sign.width * 0.88f / sheet.Measure(words, Typeface.Title, (int)size).x);
+        sheet.Fill(sign, Faded(Colors.Gold, strength));
+        sheet.Fill(new Rect(sign.x, sign.yMax - sign.height * 0.08f, sign.width, sign.height * 0.08f), Faded(new Color(0.80f, 0.45f, 0.07f), strength));
+        sheet.Text(new Rect(sign.x, sign.y + sign.height * 0.03f, sign.width, sign.height), words, Typeface.Title, (int)size, Faded(new Color(0.10f, 0.05f, 0.01f), strength), TextAnchor.MiddleCenter);
+    }
+
     /// <summary>Begins a page. All of them come and step back in the same way.</summary>
     public static void Begin(Sheet sheet) => sheet.Begin(Motion.Strength, Motion.Away * GlideWay);
 
