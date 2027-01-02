@@ -27,7 +27,7 @@ internal sealed class OptionList
     public OptionList(ConfigFile config)
     {
 #if GUITAR_HERO
-        _all.Add(new Option(Songs, "Your songs", "Bring in your own Guitar Hero songs",
+        _all.Add(new Option(Songs, "Your songs", "Bring in your own songs of the old games",
             "Stage Hero can look for your songs on this PC, or you add their folder yourself. It also shows how much of each career you have.\n\nThe songs are read where they are. Nothing is copied or changed.", () => "Open", null));
 #endif
         PlayPreviews = Bind(Songs, config, List, "PlayPreviews", "Song previews", "Hear a part of the selected song",

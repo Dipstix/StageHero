@@ -18,6 +18,7 @@ public sealed record GhCareer(string FileName, IReadOnlyList<GhSetlist> Versions
         GhCareerFile.Load("guitar-hero-metallica"),
         GhCareerFile.Load("guitar-hero-5"),
         GhCareerFile.Load("guitar-hero-warriors-of-rock"),
+        GhCareerFile.Load("rock-band-1"),
     };
 
     public string Name => Versions[0].Name;

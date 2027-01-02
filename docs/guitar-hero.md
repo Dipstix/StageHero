@@ -2,7 +2,7 @@
 
 Back to [Stage Hero](../README.md)
 
-Play the careers of **Guitar Hero**, **Guitar Hero II**, **Guitar Hero III**, **World Tour**, **Metallica**, **Guitar Hero 5** and **Warriors of Rock** in Stage Tour, with your own copies of the songs. **Stage Hero comes with no songs**, and cannot help you to download any.
+Play the careers of **Guitar Hero**, **Guitar Hero II**, **Guitar Hero III**, **World Tour**, **Metallica**, **Guitar Hero 5** and **Warriors of Rock**, and of the first **Rock Band**, in Stage Tour, with your own copies of the songs. **Stage Hero comes with no songs**, and cannot help you to download any.
 
 ## What you need
 
@@ -25,6 +25,7 @@ Play the careers of **Guitar Hero**, **Guitar Hero II**, **Guitar Hero III**, **
   | Guitar Hero: Metallica | 49, or 52 with the three of its bonus stage: Broken, Beat & Scarred, Cyanide and My Apocalypse |
   | Guitar Hero 5 | 85 |
   | Guitar Hero: Warriors of Rock | 93. The seven parts of 2112 are songs of their own |
+  | Rock Band | 45, or 58 with the bonus songs |
 
 - **The Own Songs version of Stage Hero.** That is the zip that ends with `-own-songs.zip` in the [downloads](https://github.com/Dipstix/StageHero/releases), the optional file on [Nexus Mods](https://www.nexusmods.com/stagetour/mods/33), or the package [Stage Hero Own Songs](https://thunderstore.io/c/stage-tour/p/Stix/Stage_Hero_Own_Songs/) on Thunderstore. It also has everything in the normal one. You need no other mod to add the songs.
 
@@ -32,7 +33,7 @@ Play the careers of **Guitar Hero**, **Guitar Hero II**, **Guitar Hero III**, **
 
 Then they work here too, and you can skip the discs and go straight to [Set up](#set-up). It does not matter which program made them, as long as:
 
-- they are the songs of one of these seven games, and **all songs of at least one career** are there. Other songs do no harm, but do not get a career. More copies of a song do no harm either: Stage Hero takes one that has every difficulty and, for a boss, the boss's part too;
+- they are the songs of one of these eight games, and **all songs of at least one career** are there. Other songs do no harm, but do not get a career. More copies of a song do no harm either: Stage Hero takes one that has every difficulty and, for a boss, the boss's part too;
 - each song is a folder with `song.ini`, `notes.mid` or `notes.chart`, and the sound. A `.sng` file, a zip or Opus sound cannot be read yet;
 - each song has notes for every difficulty. Many charts by fans only have Expert;
 - the titles and artists are the original ones.
@@ -110,10 +111,13 @@ The tiers and songs are in the order of the originals. To go on, pass this many 
 | Metallica, 8 or 9 tiers | about three quarters | the same | the same | the same |
 | Guitar Hero 5, 14 tiers | about three quarters | the same | the same | the same |
 | Warriors of Rock, 11 tiers | about three quarters | the same | the same | the same |
+| Rock Band, 9 or 10 tiers | about three quarters | the same | the same | the same |
 
 You never have to play an encore to go on. Only the very last one ends a career, if that has no boss at the end. It pays more, and the crowd would love it.
 
 The first two games left out their last tier or the encores on Easy. Here you can play everything on every difficulty.
+
+Rock Band has the order of its solo tour for guitar. Its shorter versions for singers do not count as songs of the career.
 
 The guitar duels of World Tour are normal songs here, in a tier of their own at the end. The characters of Warriors of Rock and their powers are not in it.
 

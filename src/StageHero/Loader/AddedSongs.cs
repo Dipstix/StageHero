@@ -142,11 +142,11 @@ internal sealed class AddedSongs
         missing.Select(title => (Title: title, Place: version.PlaceOf(title))).FirstOrDefault(song => song.Place is not null) is { Place: not null } song ? $"for example \"unlock_id = {song.Place}\" for '{song.Title}'" : "its original title";
 
     /// <summary>None of the careers can be played.</summary>
-    public void Fail(string problem, string details) => Warn($"The Guitar Hero careers are off. {problem}", details);
+    public void Fail(string problem, string details) => Warn($"The careers for your own songs are off. {problem}", details);
 
     private void Warn(string problem, string details)
     {
-        Problem = Problem is null ? problem : "Some of the Guitar Hero careers are off. See BepInEx\\LogOutput.log.";
+        Problem = Problem is null ? problem : "Some of the careers for your own songs are off. See BepInEx\\LogOutput.log.";
         Plugin.Logger.LogWarning($"{problem} {details}");
     }
 

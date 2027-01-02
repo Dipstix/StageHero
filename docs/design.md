@@ -26,7 +26,7 @@ They all use the same career system with different song lists, stories and theme
 
 ## The Guitar Hero careers
 
-The solo careers of seven Guitar Hero games, played with the player's own copies of the songs. They are in a separate build. The core mod has no list of their songs and cannot add any, and it never runs the code of the guitar battles. Stage Hero adds the songs to the game itself. They are only read, never copied, and nothing of them is in this repo.
+The solo careers of seven Guitar Hero games and the first Rock Band, played with the player's own copies of the songs. They are in a separate build. The core mod has no list of their songs and cannot add any, and it never runs the code of the guitar battles. Stage Hero adds the songs to the game itself. They are only read, never copied, and nothing of them is in this repo.
 
 - A career appears when all its songs are there. If some are missing it stays off, none of them are added, and the log says which. The first page of Stage Hero has a card for each campaign.
 - The order is the original's own, and the same on every difficulty. A song is known by the `unlock_id` in its `song.ini`, or else by its title and artist. Of a song that was sold again for a later game, the copy of the career's own game comes first.
@@ -40,7 +40,8 @@ The solo careers of seven Guitar Hero games, played with the player's own copies
 - **Guitar Hero: Metallica** has the 9 stages of the original, with 1 to 10 songs in each. The ninth is the bonus stage of some versions. Without its three songs the career ends after the eighth. About three quarters of a stage opens the next one, on every difficulty. The last song of each stage is its encore, except in the Ice Cave, which has one song. It has no bosses, characters or paintings of its own.
 - **Guitar Hero World Tour** has the 18 gigs of its guitar career, **Guitar Hero 5** its 14 venues, and **Guitar Hero: Warriors of Rock** the 11 chapters of its quest, all in the order of the originals. They work as the one of Metallica does, and the last song of each stage is the encore there too, also where the original had none. They have no bosses, characters or paintings of their own.
 - The two guitar duels of World Tour are normal songs in a bonus stage at the end, so that nobody misses the career because of them *(proposed)*.
-- These four careers are only files in `Careers/GuitarHero`, and need no code. Another game can be added in the same way. `tools/careers` checks a folder with songs against it.
+- **Rock Band** has the nine cities of its solo tour for guitar, and its 13 bonus songs as a bonus stage at the end *(proposed)*.
+- These five careers are only files in `Careers/GuitarHero`, and need no code. Another game can be added in the same way. `tools/careers` checks a folder with songs against it.
 - The three bosses are guitar battles, see below.
 - Stage Tour has seven venues, so some tiers share one *(proposed)*.
 - Progress is in a file for each career, such as `guitar-hero-1.json`, next to the other career's `career.json`. It is kept by the place of a song in the career, so folders can be moved and renamed.

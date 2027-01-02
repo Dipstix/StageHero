@@ -44,6 +44,25 @@ public sealed class GhCareerFileTests : IDisposable
         Assert.Equal(songs, Assert.Single(career.Versions).Tiers.Select(tier => tier.Titles.All.Count()));
     }
 
+    [Fact]
+    public void Rock_Band_has_its_nine_cities_and_the_bonus_songs_as_an_extra()
+    {
+        var career = Of("rock-band-1");
+        Assert.Equal(new[] { 5, 5, 5, 5, 5, 5, 5, 5, 5, 13 }, career.Versions[0].Tiers.Select(tier => tier.Titles.All.Count()));
+        Assert.Equal((9, "Dynamite Palace", "Green Grass and High Tides"), (career.Versions[1].Tiers.Count, career.Tiers[8].Title, career.Versions[1].Tiers[8].Titles.Encore));
+    }
+
+    /// <summary>Rock Band had some songs twice: whole, and short for singers.</summary>
+    [Fact]
+    public void A_version_for_singers_does_not_take_the_place_of_the_song()
+    {
+        var list = Of("rock-band-1").Versions[0];
+        var songs = All(list).Prepend(new("a singer's", "Won't Get Fooled Again (Vocal Version)", "", Artist: "The Who", Game: "rb1")).ToList();
+        Assert.DoesNotContain("a singer's", list.Find(songs, out _)!.SelectMany(tier => tier.All));
+        Assert.Null(list.Find(songs.Where(song => song.Title != "Won't Get Fooled Again"), out var missing));
+        Assert.Equal("Won't Get Fooled Again", Assert.Single(missing));
+    }
+
     /// <summary>A stage can have two digits too, and then a song of another stage must not take its place.</summary>
     [Theory]
     [InlineData("ghwt_17.6", "B.Y.O.B.", true)]
@@ -66,6 +85,8 @@ public sealed class GhCareerFileTests : IDisposable
     [InlineData("guitar-hero-5", "Saturday Night's Alright for Fighting", "Saturday Night's Alright (For Fighting)", "Elton John")]
     [InlineData("guitar-hero-5", "You and Me", "You & Me", "Attack! Attack!")]
     [InlineData("guitar-hero-5", "Demon(s)", "Demon", "Darkest Hour")]
+    [InlineData("rock-band-1", "Tom Sawyer", "Tom Sawyer", "Rush (WaveGroup)")]
+    [InlineData("rock-band-1", "Foreplay / Long Time", "Foreplay/Long Time", "Boston")]
     [InlineData("guitar-hero-warriors-of-rock", "Paranoid (Live)", "Paranoid", "Metallica ft. Ozzy Osbourne")]
     public void Their_songs_may_be_written_in_another_way(string key, string known, string title, string artist)
     {

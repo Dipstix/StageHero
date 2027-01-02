@@ -1,0 +1,63 @@
+{
+  "name": "Rock Band",
+  "about": "Nine cities, from Los Angeles to Moscow.",
+  "code": "rb1",
+  "game": "rb1",
+  "partToGoOn": 0.75,
+  "tiers": [
+    {
+      "title": "El Ocho", "about": "Los Angeles. Everyone here is in a band too.", "venue": 1,
+      "songs": ["Should I Stay or Should I Go | The Clash", "In Bloom | Nirvana", "Maps | Yeah Yeah Yeahs", "Mississippi Queen | Mountain"],
+      "encore": "Here It Goes Again | OK Go"
+    },
+    {
+      "title": "Jimmy Astres", "about": "Seattle. Flannel shirts, and rain at the door.", "venue": 3,
+      "songs": ["Blitzkrieg Bop | Ramones", "Wave of Mutilation | Pixies", "I Think I'm Paranoid | Garbage", "Orange Crush | R.E.M."],
+      "encore": "The Hand That Feeds | Nine Inch Nails"
+    },
+    {
+      "title": "The Quarter Hole", "about": "San Francisco. Pushing the van up was warm-up.", "venue": 3,
+      "songs": ["Sabotage | Beastie Boys", "Say It Ain't So | Weezer", "Learn to Fly | Foo Fighters", "Go with the Flow | Queens of the Stone Age"],
+      "encore": "Detroit Rock City | Kiss"
+    },
+    {
+      "title": "Ramp Arts", "about": "New York. They have seen better. Prove them wrong.", "venue": 1,
+      "songs": ["Creep | Radiohead", "When You Were Young | The Killers", "Celebrity Skin | Hole", "Electric Version | The New Pornographers"],
+      "encore": "Gimme Shelter | The Rolling Stones"
+    },
+    {
+      "title": "Palace Hotel Ballroom", "about": "Chicago. Mind the chandelier.", "venue": 4,
+      "songs": ["Suffragette City | David Bowie", "Black Hole Sun | Soundgarden", "Main Offender | The Hives", "Reptilia | The Strokes"],
+      "encore": "Epic | Faith No More"
+    },
+    {
+      "title": "Swedishphere Theatre", "about": "Stockholm. Even the coughs are in tune.", "venue": 4,
+      "songs": ["Are You Gonna Be My Girl | Jet", "Dani California | Red Hot Chili Peppers", "(Don't Fear) The Reaper | Blue Öyster Cult", "Paranoid | Black Sabbath"],
+      "encore": "Wanted Dead or Alive | Bon Jovi"
+    },
+    {
+      "title": "Das Krapfentheater", "about": "Berlin. Doors at midnight. It gets late.", "venue": 5,
+      "songs": ["Ballroom Blitz | Sweet", "Dead on Arrival | Fall Out Boy", "Vasoline | Stone Temple Pilots", "Next to You | The Police"],
+      "encore": "Won't Get Fooled Again | The Who"
+    },
+    {
+      "title": "Penfold Dome", "about": "London. Long songs, and a very long queue.", "venue": 4,
+      "songs": ["Tom Sawyer | Rush", "Foreplay / Long Time | Boston", "Cherub Rock | The Smashing Pumpkins", "Enter Sandman | Metallica"],
+      "encore": "Welcome Home | Coheed and Cambria"
+    },
+    {
+      "title": "Dynamite Palace", "about": "Moscow. Five songs, and no mercy in any of them.", "venue": 5,
+      "songs": ["Highway Star | Deep Purple", "Flirtin' with Disaster | Molly Hatchet", "Train Kept A-Rollin' | Aerosmith", "Run to the Hills | Iron Maiden"],
+      "encore": "Green Grass and High Tides | The Outlaws"
+    },
+    {
+      "title": "The Rockacabana", "about": "Rio de Janeiro. Bands that nobody knew yet.", "venue": 2, "isBonus": true,
+      "songs": [
+        "Time We Had | The Mother Hips", "Day Late, Dollar Short | The Acro-brats", "Seven | VAGIANT", "29 Fingers | The Konks", "I'm So Sick | Flyleaf",
+        "Blood Doll | Anarchy Club", "Nightmare | Crooked X", "I Get By | Honest Bob and the Factory-to-Dealer Incentives", "Outside | Tribe", "Brainpower | Freezepop",
+        "Can't Let Go | Death of the Cool", "Timmy & the Lords of the Underworld | Timmy & the Lords of the Underworld"
+      ],
+      "encore": "Pleasure (Pleasure) | Bang Camaro"
+    }
+  ]
+}

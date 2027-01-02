@@ -31,7 +31,7 @@ public sealed record GhTier((string Title, string Artist)[] Songs, (string Title
 }
 
 /// <summary>
-/// The solo career of a Guitar Hero game, which it finds in the songs that the player added. Copies made for Clone Hero can
+/// The solo career of a Guitar Hero or Rock Band game, which it finds in the songs that the player added. Copies made for Clone Hero can
 /// say where each song belongs: "gh3_2.4" is the fourth song of tier 2, and "gh3_2enc" its encore. A song that does not say
 /// it goes by its title and artist, and a boss always by the title. The bosses were also sold on their own, as longer
 /// versions without a rival, but only those of the career can be a battle.
@@ -48,6 +48,8 @@ public sealed record GhSetlist(string Name, string Code, string Game, IReadOnlyL
         ["saturdaynightsalrightforfightin"] = "saturdaynightsalright", ["zakkwyldeguitarbattle"] = "zakkwyldeguitarduel", ["tednugentguitarbattle"] = "tednugentguitarduel",
     };
 
+    private static readonly string[] OtherVersions = { "(Co-op)", "(Vocal Version)" };
+
     public int SongCount => Tiers.Sum(tier => tier.Songs.Length + (tier.Encore is null ? 0 : 1) + (tier.Boss is null ? 0 : 1));
 
     /// <summary>The player seems to have this game. Some songs of the first one were also sold with others, so a few do not count.</summary>
@@ -57,10 +59,10 @@ public sealed record GhSetlist(string Name, string Code, string Game, IReadOnlyL
     /// <param name="missing">The titles that are not there.</param>
     public IReadOnlyList<StageSongs>? Find(IEnumerable<AddedSong> songs, out IReadOnlyList<string> missing)
     {
-        // The versions for two players have the same place as the normal ones. Some songs were sold again for a later game, and
+        // The versions for two players have the same place as the normal ones, and those for singers the same title. Some songs were sold again for a later game, and
         // a notes.chart is often made by a fan, only for Expert. The songs come in no certain order, and of two copies that seem
         // as good it always has to be the same one.
-        var solo = songs.Where(song => !song.Title.EndsWith("(Co-op)", StringComparison.OrdinalIgnoreCase))
+        var solo = songs.Where(song => !OtherVersions.Any(version => song.Title.EndsWith(version, StringComparison.OrdinalIgnoreCase)))
             .OrderByDescending(song => Same(song.Game, Game)).ThenBy(song => song.IsText).ThenBy(song => song.Id, StringComparer.Ordinal).ToList();
         var byTitle = solo.Where(song => !IsTierPlace(song.Place)).ToLookup(song => Plain(song.Title));
         var notThere = new List<string>();
