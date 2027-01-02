@@ -23,6 +23,7 @@ public static class SongVerdict
         {
             Title = isPlain ? Words(stars, before, moment.IsRequest, end.Value.Numbers.IsFullCombo) ?? moment.Title : moment.Title,
             Stars = stars,
+            HasGoldStars = end.Value.Stars >= Career.GoldStars,
             IsFullCombo = end.Value.Numbers.IsFullCombo,
             IsBossWin = careers[level].Slots.First(slot => slot.Song.Id == song.Id).Kind == SlotKind.Boss,
         };

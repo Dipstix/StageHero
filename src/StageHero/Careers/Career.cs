@@ -41,6 +41,9 @@ public sealed class Career
     private const string EncoreCall = "The crowd wants an encore!";
 
     private readonly List<StageSongs> _layout;
+    /// <summary>The game counts a sixth star for a very high score, and shows five golden ones for it.</summary>
+    public const int GoldStars = 6;
+
     private readonly Dictionary<string, int> _stars;
     private readonly HashSet<string> _skipped, _fullCombos;
     private readonly Dictionary<string, int> _met, _notes; // by the name of the boss's figure
@@ -103,6 +106,9 @@ public sealed class Career
 
     /// <summary>The most stars the player passed this song with, or null if they have not passed it.</summary>
     public int? Stars(Song song) => _stars.TryGetValue(song.Id, out var stars) ? stars : null;
+
+    /// <summary>All five stars of this song are gold: for a very high score, as in the game's own lists, or for a full combo.</summary>
+    public bool IsGold(Song song) => Stars(song) >= GoldStars || IsFullCombo(song);
 
     /// <summary>The player has once passed this song with every note hit and no strum too many.</summary>
     public bool IsFullCombo(Song song) => _fullCombos.Contains(song.Id);

@@ -98,8 +98,8 @@ internal sealed class FinaleView
         var gap = size * 0.4f;
         var row = _sheet.Width / 2f - (moment.IsFullCombo ? (sign.x + gap) / 2f : 0f);
         var there = Math.Clamp((age - (float)EndSteps.StarAt(moment.Size, 0) + 0.25f) / 0.2f, 0f, 1f);
-        var isGold = moment.IsFullCombo && age >= (float)EndSteps.FullComboAt(moment) + landing; // from when the sign lands. Five stars without it stay blue
-        var full = isGold ? age - (float)EndSteps.FullComboAt(moment) - landing : stars >= most ? age - (float)EndSteps.StarAt(moment.Size, most - 1) - landing : -1f;
+        var isGold = EndSteps.GoldAt(moment) is { } at && age >= at;
+        var full = isGold ? age - (float)EndSteps.GoldAt(moment)!.Value : stars >= most ? age - (float)EndSteps.StarAt(moment.Size, most - 1) - landing : -1f;
         for (var i = 0; i < most; i++)
         {
             var center = new Vector2(row + (i - (most - 1) / 2f) * pitch, middle);

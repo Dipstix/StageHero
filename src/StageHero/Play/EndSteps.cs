@@ -23,6 +23,10 @@ public static class EndSteps
     /// <summary>When the sign of a full combo begins to fall, if there is one.</summary>
     public static double FullComboAt(EndMoment moment) => StarAt(moment.Size, Math.Max(0, (moment.Stars ?? 0) - 1)) + LandSeconds + 0.25;
 
+    /// <summary>When all stars turn to gold: as the fifth one lands if the score was high enough, or else as the sign of a full combo does. Null if they stay blue.</summary>
+    public static double? GoldAt(EndMoment moment) =>
+        moment.HasGoldStars ? StarAt(moment.Size, MostStars - 1) + LandSeconds : moment.IsFullCombo ? FullComboAt(moment) + LandSeconds : null;
+
     /// <summary>When the first of the tips falls into the jar.</summary>
     public static double TipsAt(EndMoment moment) =>
         moment.IsFullCombo ? FullComboAt(moment) + LandSeconds + Pause

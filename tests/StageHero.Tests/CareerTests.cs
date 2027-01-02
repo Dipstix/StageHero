@@ -694,6 +694,26 @@ public sealed class CareerBookTests : IDisposable
         Assert.Equal(Song("s9").Title, book.SongEnded(Song("s9"), Level.Hard, Passed)!.Detail); // the boss is already beaten
     }
 
+    /// <summary>The game has three kinds of five stars: blue, gold for its sixth star, and gold with a full combo.</summary>
+    [Theory]
+    [InlineData(4, false, false)]
+    [InlineData(5, false, false)]
+    [InlineData(6, false, true)]
+    [InlineData(5, true, true)]
+    [InlineData(6, true, true)]
+    public void Five_stars_are_gold_for_a_very_high_score_or_a_full_combo(int stars, bool isFullCombo, bool isGold)
+    {
+        var book = Open();
+        var end = Passed with { Stars = stars, Numbers = new(9000, 100, 100, isFullCombo ? 0 : 1, 0, 1, false) };
+        var moment = SongVerdict.For(book, Song("s0"), Level.Hard, end)!;
+        Assert.Equal((Math.Min(stars, 5), isFullCombo, isGold), (moment.Stars, moment.IsFullCombo, EndSteps.GoldAt(moment) is not null));
+        if (EndSteps.GoldAt(moment) is { } at) Assert.InRange(at, EndSteps.StarAt(moment.Size, 4), EndSteps.TipsAt(moment));
+
+        Play(book, Level.Hard, "s0", 3); // the best one counts
+        book = Open();
+        Assert.Equal((isGold, isFullCombo), (book[Level.Hard].IsGold(Song("s0")), book[Level.Hard].IsFullCombo(Song("s0"))));
+    }
+
     [Fact]
     public void A_full_combo_stays_with_the_song_on_that_difficulty()
     {
