@@ -10,7 +10,7 @@
   <Import Project="..\Sources.props" />
 
   <ItemGroup>
-    <Compile Include="..\..\src\StageHero\Loader\SoundMix.cs;..\..\src\StageHero\Loader\MixedRecording.cs" LinkBase="Loader" />
+    <Compile Include="..\..\src\StageHero\Loader\SoundMix.cs;..\..\src\StageHero\Loader\MixedRecording.cs;..\..\src\StageHero\Loader\OpenFiles.cs" LinkBase="Loader" />
   </ItemGroup>
 
   <ItemGroup>

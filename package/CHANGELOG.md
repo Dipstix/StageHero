@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0
+
+- **Three more careers** in the Own Songs version, for songs that you own: **Guitar Hero World Tour** with its 18 gigs, **Guitar Hero 5** with its 14 venues, and **Guitar Hero: Warriors of Rock** with its 11 chapters, 264 songs in all. About three quarters of a stage opens the next one, and the last song of each is its encore
+- **Fixed, for your own songs:** one empty sound file, such as the crowd in some copies of Ramblin' Man, kept the whole song from starting. Now the song plays without it
+
 ## 0.13.0
 
 - **Achievements:** 28 of Stage Hero's own. The Own Songs version has 56 more for the Guitar Hero careers, most of them the ones you may remember from Guitar Hero II and III. What you have played already counts where that is possible. A new one pops up on screen when you unlock it. They are only in the mod, not on Steam

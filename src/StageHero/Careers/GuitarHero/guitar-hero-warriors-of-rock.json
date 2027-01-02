@@ -1,0 +1,94 @@
+{
+  "name": "Guitar Hero: Warriors of Rock",
+  "about": "A quest for eight rockers and one old guitar.",
+  "code": "ghwor",
+  "game": "ghwor",
+  "partToGoOn": 0.75,
+  "tiers": [
+    {
+      "title": "Johnny Napalm", "about": "Punk. Three chords, and no time to lose.", "venue": 1,
+      "songs": [
+        "What Do I Get? | Buzzcocks", "We're Not Gonna Take It | Twisted Sister", "Cherry Bomb | The Runaways", "Self Esteem | The Offspring", "Motivation | Sum 41",
+        "Re-Ignition (Live) | Bad Brains", "Black Rain | Soundgarden"
+      ],
+      "encore": "Theme from Spiderman | Ramones"
+    },
+    {
+      "title": "Echo Tesla", "about": "Rock with a plug on it. Mind the sparks.", "venue": 3,
+      "songs": [
+        "Bleed It Out | Linkin Park", "Tick Tick Boom | The Hives", "Get Free | The Vines", "Machinehead | Bush", "I Know What I Am | Band of Skulls", "Again | Flyleaf",
+        "Lasso | Phoenix", "Slow Hands | Interpol", "Wish | Nine Inch Nails"
+      ],
+      "encore": "Uprising | Muse"
+    },
+    {
+      "title": "Judy Nails", "about": "Loud, quiet, loud. Bring a warm shirt.", "venue": 3,
+      "songs": [
+        "Bohemian Rhapsody | Queen", "Seven Nation Army | The White Stripes", "Fascination Street | The Cure", "Losing My Religion | R.E.M.", "Tones of Home | Blind Melon",
+        "No Way Back | Foo Fighters", "Graduate | Third Eye Blind", "Interstate Love Song | Stone Temple Pilots", "How You Remind Me | Nickelback"
+      ],
+      "encore": "Been Caught Stealing | Jane's Addiction"
+    },
+    {
+      "title": "Austin Tejas", "about": "Dust, boots, and a very long solo.", "venue": 4,
+      "songs": [
+        "Lunatic Fringe | Red Rider", "Fortunate Son | Creedence Clearwater Revival", "Listen to Her Heart | Tom Petty", "Stray Cat Blues | The Rolling Stones",
+        "Burnin' for You | Blue Öyster Cult", "Free Ride | Edgar Winter", "Cryin' | Aerosmith", "Money for Nothing | Dire Straits", "Rockin' in the Free World | Neil Young"
+      ],
+      "encore": "Children of the Grave | Black Sabbath"
+    },
+    {
+      "title": "2112", "about": "One story in seven parts. Find the guitar.", "venue": 7,
+      "songs": [
+        "2112 Pt. 1 - Overture | Rush", "2112 Pt. 2 - The Temples of Syrinx | Rush", "2112 Pt. 3 - Discovery | Rush", "2112 Pt. 4 - Presentation | Rush",
+        "2112 Pt. 5 - Oracle: The Dream | Rush", "2112 Pt. 6 - Soliloquy | Rush"
+      ],
+      "encore": "2112 Pt. 7 - Grand Finale | Rush"
+    },
+    {
+      "title": "Pandora", "about": "Big feelings, and even bigger choruses.", "venue": 5,
+      "songs": [
+        "Suffocated | Orianthi", "I'm Not Okay (I Promise) | My Chemical Romance", "There's No Secrets This Year | Silversun Pickups", "Dance, Dance | Fall Out Boy",
+        "It's Only Another Parsec... | RX Bandits", "The Feel Good Drag | Anberlin", "The Outsider | A Perfect Circle", "Savior | Rise Against"
+      ],
+      "encore": "Bodies | Drowning Pool"
+    },
+    {
+      "title": "Lars Ümlaüt", "about": "Heavy, from the cold north. Mind the horns.", "venue": 2,
+      "songs": [
+        "Waidmanns Heil | Rammstein", "I'm Broken | Pantera", "Dancing Through Sunday | AFI", "Hard to See | Five Finger Death Punch", "Bloodlines | Dethklok",
+        "Ravenous | Atreyu", "Psychosocial | Slipknot", "Ties That Bind | Alter Bridge", "Calling | Strung Out"
+      ],
+      "encore": "Paranoid (Live) | Metallica / Ozzy Osbourne"
+    },
+    {
+      "title": "Casey Lynch", "about": "Classic rock. Nobody here is in a hurry.", "venue": 4,
+      "songs": [
+        "Love Gun | Kiss", "No More Mr. Nice Guy | Alice Cooper", "Sharp Dressed Man (Live) | ZZ Top", "Scumbag Blues | Them Crooked Vultures",
+        "Feels Like the First Time | Foreigner", "Aqualung | Jethro Tull", "Move It On Over (Live) | George Thorogood", "Call Me the Breeze (Live) | Lynyrd Skynyrd"
+      ],
+      "encore": "Renegade | Styx"
+    },
+    {
+      "title": "Axel Steel", "about": "Big hair, and bigger amps.", "venue": 6,
+      "songs": [
+        "Pour Some Sugar on Me (Live) | Def Leppard", "Jet City Woman | Queensrÿche", "Ghost | Slash", "Unskinny Bop | Poison", "Modern Day Cowboy | Tesla",
+        "(You Can Still) Rock in America | Night Ranger", "Burn | Deep Purple", "Indians | Anthrax"
+      ],
+      "encore": "Bat Country | Avenged Sevenfold"
+    },
+    {
+      "title": "The Beast", "about": "Three songs, no mercy. Warm up first.", "venue": 7,
+      "songs": ["Holy Wars... The Punishment Due | Megadeth", "This Day We Fight! | Megadeth"],
+      "encore": "Sudden Death | Megadeth"
+    },
+    {
+      "title": "Demigod of Rock", "about": "The hardest eight. Your hands will complain.", "venue": 7,
+      "songs": [
+        "Setting Fire to Sleeping Giants | The Dillinger Escape Plan", "Speeding (Vault Version) | Steve Vai", "Black Widow of La Porte | John 5",
+        "Fury of the Storm | DragonForce", "Nemesis | Arch Enemy", "Deadfall | Snot", "If You Want Peace... Prepare for War | Children of Bodom"
+      ],
+      "encore": "Chemical Warfare | Slayer"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 Back to [Stage Hero](../README.md)
 
-Play the careers of **Guitar Hero**, **Guitar Hero II**, **Guitar Hero III** and **Guitar Hero: Metallica** in Stage Tour, with your own copies of the songs. **Stage Hero comes with no songs**, and cannot help you to download any.
+Play the careers of **Guitar Hero**, **Guitar Hero II**, **Guitar Hero III**, **World Tour**, **Metallica**, **Guitar Hero 5** and **Warriors of Rock** in Stage Tour, with your own copies of the songs. **Stage Hero comes with no songs**, and cannot help you to download any.
 
 ## What you need
 
@@ -21,7 +21,10 @@ Play the careers of **Guitar Hero**, **Guitar Hero II**, **Guitar Hero III** and
   | Guitar Hero | 30 |
   | Guitar Hero II | the 48 of the Xbox 360, or the 40 of the PlayStation 2, each in its own order |
   | Guitar Hero III | 42 |
+  | Guitar Hero World Tour | 84, or 86 with the guitar duels of Zakk Wylde and Ted Nugent |
   | Guitar Hero: Metallica | 49, or 52 with the three of its bonus stage: Broken, Beat & Scarred, Cyanide and My Apocalypse |
+  | Guitar Hero 5 | 85 |
+  | Guitar Hero: Warriors of Rock | 93. The seven parts of 2112 are songs of their own |
 
 - **The Own Songs version of Stage Hero.** That is the zip that ends with `-own-songs.zip` in the [downloads](https://github.com/Dipstix/StageHero/releases), the optional file on [Nexus Mods](https://www.nexusmods.com/stagetour/mods/33), or the package [Stage Hero Own Songs](https://thunderstore.io/c/stage-tour/p/Stix/Stage_Hero_Own_Songs/) on Thunderstore. It also has everything in the normal one. You need no other mod to add the songs.
 
@@ -29,7 +32,7 @@ Play the careers of **Guitar Hero**, **Guitar Hero II**, **Guitar Hero III** and
 
 Then they work here too, and you can skip the discs and go straight to [Set up](#set-up). It does not matter which program made them, as long as:
 
-- they are the songs of Guitar Hero I, II or III, or of Guitar Hero: Metallica, and **all songs of at least one career** are there. Other songs do no harm, but do not get a career. More copies of a song do no harm either: Stage Hero takes one that has every difficulty and, for a boss, the boss's part too;
+- they are the songs of one of these seven games, and **all songs of at least one career** are there. Other songs do no harm, but do not get a career. More copies of a song do no harm either: Stage Hero takes one that has every difficulty and, for a boss, the boss's part too;
 - each song is a folder with `song.ini`, `notes.mid` or `notes.chart`, and the sound. A `.sng` file, a zip or Opus sound cannot be read yet;
 - each song has notes for every difficulty. Many charts by fans only have Expert;
 - the titles and artists are the original ones.
@@ -103,11 +106,16 @@ The tiers and songs are in the order of the originals. To go on, pass this many 
 | Guitar Hero, 6 tiers | 3 | 4 | 5 | the next tier |
 | Guitar Hero II, 8 tiers | 3 | 4 | all | the next tier, and an encore as an extra |
 | Guitar Hero III, 8 tiers | 3 | 3 | 4 | the next tier, and an encore as an extra. In tiers 2 and 5 a boss comes first, and the last tier ends with one |
-| Guitar Hero: Metallica, 8 or 9 tiers | about three quarters | the same | the same | the next tier, and an encore as an extra |
+| World Tour, 18 or 19 tiers | about three quarters | the same | the same | the next tier, and an encore as an extra |
+| Metallica, 8 or 9 tiers | about three quarters | the same | the same | the same |
+| Guitar Hero 5, 14 tiers | about three quarters | the same | the same | the same |
+| Warriors of Rock, 11 tiers | about three quarters | the same | the same | the same |
 
 You never have to play an encore to go on. Only the very last one ends a career, if that has no boss at the end. It pays more, and the crowd would love it.
 
 The first two games left out their last tier or the encores on Easy. Here you can play everything on every difficulty.
+
+The guitar duels of World Tour are normal songs here, in a tier of their own at the end. The characters of Warriors of Rock and their powers are not in it.
 
 ### The bosses of Guitar Hero III
 
@@ -124,7 +132,7 @@ The first two games left out their last tier or the encores on Easy. Here you ca
 
 ## Achievements
 
-Each career brings its own: 5 for Guitar Hero, 27 for Guitar Hero II and 24 for Guitar Hero III. Guitar Hero: Metallica has none of its own yet. They are on the **Achievements** page of Stage Hero, below the others.
+Each career brings its own: 5 for Guitar Hero, 27 for Guitar Hero II and 24 for Guitar Hero III. The other careers have none of their own yet. They are on the **Achievements** page of Stage Hero, below the others.
 
 - **You may remember most of them.** Guitar Hero II and III had achievements on the Xbox 360, and those for one player are back with the same names and goals: the 100K Club, Guitarmaggedon, Gold Streaker, Who Needs the Power. A few have a new name, and those of the first game are new, because it had none.
 - Passed songs, stars, tiers and bosses from before count. Points, streaks and failed songs count from version 0.13.0 on.

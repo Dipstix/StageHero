@@ -486,7 +486,7 @@ public class CharacterTextsTests
         {
             var page = new CharacterPage(campaign, Closet with { People = Array.Empty<Person>(), Bosses = new[] { new StageBoss("keith", "Keith", "", campaign.Name, false) } }, null);
             Assert.InRange(LinesOf(CharacterTexts.Follows(page)), 1, 2);
-            if (campaign.Key == "guitar-hero-metallica") continue; // it has no bosses
+            if (GhCareer.All.Skip(3).Any(career => career.Name == campaign.Name)) continue; // those that are only a file have no bosses
             page.Press(MenuButton.Down, MenuPhase.Press);
             Assert.StartsWith("Beat them in", CharacterTexts.Follows(page));
             Assert.InRange(LinesOf(CharacterTexts.Follows(page)), 1, 2);

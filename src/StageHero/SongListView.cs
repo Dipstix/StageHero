@@ -92,6 +92,7 @@ internal sealed class SongListView
     {
         const float gap = 10f, height = 50f, y = 124f;
         var pitch = (ContentWidth + gap) / career.Stages.Count;
+        var isNarrow = pitch < 150f; // with more than eleven stages there is only room for their numbers
         foreach (var stage in career.Stages)
         {
             var box = new Rect(_left + (stage.Number - 1) * pitch, y, pitch - gap, height);
@@ -99,10 +100,11 @@ internal sealed class SongListView
             _sheet.Box(box, open ? Colors.Header : Colors.Row, stage.Number == selected ? Color.white : Colors.Line);
             if (stage == career.Current && !career.IsCleared(stage)) _sheet.Fill(new Rect(box.x + 8f, box.yMax - 7f, box.width - 16f, 4f), Colors.Orange);
 
-            var icon = !open ? Icon.Lock : career.IsCleared(stage) ? Icon.Tick : (Icon?)null;
-            if (icon is { } mark) _sheet.Icon(box.x + 22f, box.y + 12f, 26f, mark, open ? Color.white : Colors.Dim);
-            _sheet.Text(new Rect(box.x + (icon is null ? 0f : 24f), box.y + 2f, box.width, box.height), $"{career.Campaign.StageWord} {stage.Number}".ToUpperInvariant(), Typeface.Title, 32, open ? Color.white : Colors.Faint, TextAnchor.MiddleCenter);
-            if (stage.Number != request?.Slot.Stage) continue;
+            var isAsked = stage.Number == request?.Slot.Stage;
+            var icon = isNarrow && isAsked ? null : !open ? Icon.Lock : career.IsCleared(stage) ? Icon.Tick : (Icon?)null;
+            if (icon is { } mark) _sheet.Icon(box.x + (isNarrow ? 8f : 22f), box.y + 12f, 26f, mark, open ? Color.white : Colors.Dim);
+            _sheet.Text(new Rect(box.x + (icon is not null ? isNarrow ? 14f : 24f : isNarrow && isAsked ? -14f : 0f), box.y + 2f, box.width, box.height), isNarrow ? $"{stage.Number}" : $"{career.Campaign.StageWord} {stage.Number}".ToUpperInvariant(), Typeface.Title, 32, open ? Color.white : Colors.Faint, TextAnchor.MiddleCenter);
+            if (!isAsked) continue;
             _sheet.Fill(new Rect(box.xMax - 38f, box.y + 11f, 28f, 28f), Slip);
             _sheet.Icon(box.xMax - 35f, box.y + 14f, 22f, Icon.Music, OnSlip);
         }

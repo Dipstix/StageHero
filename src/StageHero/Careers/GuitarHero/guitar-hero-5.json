@@ -1,0 +1,93 @@
+{
+  "name": "Guitar Hero 5",
+  "about": "Fourteen places, and the last one is in space.",
+  "code": "gh5",
+  "game": "gh5",
+  "partToGoOn": 0.75,
+  "tiers": [
+    {
+      "title": "The 13th Rail", "about": "Under the street. A train drums along.", "venue": 1,
+      "songs": ["Song 2 | Blur", "They Say | Scars on Broadway", "Gamma Ray | Beck", "In My Place | Coldplay", "Feel Good Inc. | Gorillaz", "All Along the Watchtower | Bob Dylan"],
+      "encore": "Sympathy for the Devil | The Rolling Stones"
+    },
+    {
+      "title": "Club Boson", "about": "Small, dark, and much too warm. Perfect.", "venue": 3,
+      "songs": [
+        "Steady, As She Goes | The Raconteurs", "Blue Day | Darker My Love", "Gratitude | Beastie Boys", "Sowing Season (Yeah) | Brand New", "Only Happy When It Rains | Garbage",
+        "Blue Orchid | The White Stripes"
+      ],
+      "encore": "Hurts So Good | John Mellencamp"
+    },
+    {
+      "title": "Sideshow", "about": "Step right up. You are the strange act tonight.", "venue": 2,
+      "songs": [
+        "Play That Funky Music | Wild Cherry", "Fame | David Bowie", "Ex-Girlfriend | No Doubt", "Cigarettes, Wedding Bands | Band of Horses",
+        "Woman From Tokyo ('99 Remix) | Deep Purple", "Under Pressure | Queen"
+      ],
+      "encore": "Sex on Fire | Kings of Leon"
+    },
+    {
+      "title": "Angel's Crypt", "about": "The front row is made of stone. Move them.", "venue": 5,
+      "songs": [
+        "Kryptonite | 3 Doors Down", "Send a Little Love Token | The Duke Spirit", "Mirror People | Love and Rockets", "Comedown | Bush", "Never Miss a Beat | Kaiser Chiefs",
+        "Dancing with Myself | Billy Idol"
+      ],
+      "encore": "Shout It Out Loud | Kiss"
+    },
+    {
+      "title": "O'Connell's Corner", "about": "A pub. They sing along, in no certain key.", "venue": 1,
+      "songs": [
+        "You Give Love a Bad Name | Bon Jovi", "In the Meantime | Spacehog", "You and Me | Attack! Attack!", "L.A. | Elliott Smith", "Make It wit Chu | Queens of the Stone Age",
+        "Plug In Baby | Muse", "Superstition | Stevie Wonder"
+      ],
+      "encore": "Sultans of Swing | Dire Straits"
+    },
+    {
+      "title": "The Aqueduct", "about": "The echo is free. So is the damp.", "venue": 4,
+      "songs": ["Why Bother? | Weezer", "Jailbreak | Thin Lizzy", "The Rock Show | Blink-182", "Bleed American | Jimmy Eat World", "Hungry Like the Wolf | Duran Duran"],
+      "encore": "Looks That Kill | Mötley Crüe"
+    },
+    {
+      "title": "Guitarhenge", "about": "Old stones in a circle. They like it loud.", "venue": 7,
+      "songs": ["Lonely Is the Night | Billy Squier", "Wannabe in L.A. | Eagles of Death Metal", "Nearly Lost You | Screaming Trees", "Smells Like Teen Spirit | Nirvana", "Lithium (Live) | Nirvana"],
+      "encore": "All the Pretty Faces | The Killers"
+    },
+    {
+      "title": "Neon Oasis", "about": "A light show with a desert around it.", "venue": 6,
+      "songs": ["20th Century Boy | T. Rex", "What I Got | Sublime", "A-Punk | Vampire Weekend", "Seven | Sunny Day Real Estate", "Bring the Noise 20XX | Public Enemy"],
+      "encore": "Du Hast | Rammstein"
+    },
+    {
+      "title": "Electric Honky Tonk", "about": "Boots on the bar, and sparks from the amp.", "venue": 1,
+      "songs": ["Ring of Fire | Johnny Cash", "Disconnected | Face to Face", "Bullet with Butterfly Wings | The Smashing Pumpkins", "One Big Holiday | My Morning Jacket"],
+      "encore": "We're an American Band | Grand Funk Railroad"
+    },
+    {
+      "title": "Calavera Square", "about": "Even the skeletons came out to dance.", "venue": 2,
+      "songs": ["Incinerate | Sonic Youth", "Maiden, Mother & Crone | The Sword", "Wolf Like Me | TV on the Radio", "So Lonely | The Police", "No One to Depend On (Live) | Santana"],
+      "encore": "Runnin' Down a Dream | Tom Petty"
+    },
+    {
+      "title": "Cairo Bazaar", "about": "Play well, and the carpets fly.", "venue": 4,
+      "songs": ["Saturday Night's Alright for Fighting | Elton John", "Younk Funk | Derek Trucks", "Sneak Out | Rose Hill Drive", "Streamline Woman | Gov't Mule", "Back Round | Wolfmother"],
+      "encore": "Medicate | AFI"
+    },
+    {
+      "title": "The Golden Gate", "about": "A bridge full of people. It sways with you.", "venue": 6,
+      "songs": ["Six Days a Week | The Bronx", "American Girl | Tom Petty", "Judith | A Perfect Circle", "Deadbolt | Thrice", "Brianstorm | Arctic Monkeys"],
+      "encore": "2 Minutes to Midnight | Iron Maiden"
+    },
+    {
+      "title": "Fjord of Swords", "about": "Cold water, sharp rocks, and seven hard songs.", "venue": 7,
+      "songs": [
+        "Lust for Life (Live) | Iggy Pop", "Sweating Bullets | Megadeth", "Do You Feel Like We Do? (Live) | Peter Frampton", "Demon(s) | Darkest Hour",
+        "Scatterbrain (Live) | Jeff Beck", "Done with Everything, Die for Nothing | Children of Bodom"
+      ],
+      "encore": "The Spirit of Radio (Live) | Rush"
+    },
+    {
+      "title": "Hypersphere", "about": "One last song, a very long way from home.", "venue": 7,
+      "songs": ["21st Century Schizoid Man | King Crimson"]
+    }
+  ]
+}

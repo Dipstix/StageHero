@@ -1,0 +1,107 @@
+{
+  "name": "Guitar Hero World Tour",
+  "about": "Eighteen gigs, from a student party to the gods.",
+  "code": "ghwt",
+  "game": "ghwt",
+  "partToGoOn": 0.75,
+  "tiers": [
+    {
+      "title": "Phi Psi Kappa", "about": "A student party. The floor is sticky already.", "venue": 1,
+      "songs": ["Livin' on a Prayer | Bon Jovi", "About a Girl (Unplugged Live) | Nirvana"],
+      "encore": "Mountain Song | Jane's Addiction"
+    },
+    {
+      "title": "Wilted Orchid", "about": "A dark club in Sweden. Everyone wears black.", "venue": 3,
+      "songs": ["Beautiful Disaster | 311", "Obstacle 1 | Interpol"],
+      "encore": "The One I Love | R.E.M."
+    },
+    {
+      "title": "Bone Church", "about": "The walls are bones. The sound is great.", "venue": 3,
+      "songs": ["Some Might Say | Oasis", "Today | The Smashing Pumpkins"],
+      "encore": "What I've Done | Linkin Park"
+    },
+    {
+      "title": "Pang Tang Bay", "about": "A stage on the water. Do not step back.", "venue": 2,
+      "songs": ["Band on the Run | Wings", "You're Gonna Say Yeah! | HushPuppies", "Up Around the Bend | Creedence Clearwater Revival"],
+      "encore": "No Sleep Till Brooklyn | Beastie Boys"
+    },
+    {
+      "title": "Amoeba Records", "about": "Between the shelves. Please buy something.", "venue": 1,
+      "songs": ["The Joker | Steve Miller", "Freak on a Leash | Korn", "Misery Business | Paramore"],
+      "encore": "Hotel California | Eagles"
+    },
+    {
+      "title": "Tool", "about": "Three long songs. Count, and do not blink.", "venue": 5,
+      "songs": ["Parabola | Tool", "Schism | Tool"],
+      "encore": "Vicarious | Tool"
+    },
+    {
+      "title": "Swamp Shack", "about": "Mosquitoes get in for free.", "venue": 1,
+      "songs": ["Eye of the Tiger | Survivor", "Spiderwebs | No Doubt", "One Way or Another | Blondie", "Do It Again | Steely Dan"],
+      "encore": "Stillborn | Black Label Society"
+    },
+    {
+      "title": "Rock Brigade", "about": "A ship full of fans. Hold on to your amp.", "venue": 2,
+      "songs": ["The Middle | Jimmy Eat World", "Hey Man, Nice Shot | Filter", "Feel the Pain | Dinosaur Jr.", "Dammit | Blink-182"],
+      "encore": "Everlong | Foo Fighters"
+    },
+    {
+      "title": "Strutter's Farm", "about": "The cows have asked for more bass.", "venue": 4,
+      "songs": ["Heartbreaker | Pat Benatar", "American Woman | The Guess Who", "Ramblin' Man | Allman Brothers", "Go Your Own Way | Fleetwood Mac"],
+      "encore": "Stranglehold | Ted Nugent"
+    },
+    {
+      "title": "House of Blues", "about": "A good room, and it knows every trick.", "venue": 3,
+      "songs": ["L'Via L'Viaquez | The Mars Volta", "Kick Out the Jams | MC5", "Santeria | Sublime", "On the Road Again (Live) | Willie Nelson"],
+      "encore": "Love Me Two Times | The Doors"
+    },
+    {
+      "title": "Ted's Tiki Hut", "about": "Sand in the strings, and a drink with a hat.", "venue": 2,
+      "songs": ["Monsoon | Tokio Hotel", "Aggro | The Enemy", "Rooftops (A Liberation Broadcast) | Lostprophets", "Good God | Anouk"],
+      "encore": "One Armed Scissor | At the Drive-In"
+    },
+    {
+      "title": "Will Heilm's Keep", "about": "A castle in England. The ghosts want an encore.", "venue": 5,
+      "songs": ["The Kill | Seconds to Mars", "Shiver | Coldplay", "Rebel Yell | Billy Idol", "Demolition Man (Live) | Sting / The Police"],
+      "encore": "Beat It | Michael Jackson"
+    },
+    {
+      "title": "Recording Studio", "about": "The red light is on. Nobody cough.", "venue": 3,
+      "songs": ["Lazy Eye | Silversun Pickups", "Too Much, Too Young, Too Fast | Airbourne", "Float On | Modest Mouse", "Nuvole e Lenzuola | Negramaro"],
+      "encore": "Pretty Vacant | Sex Pistols"
+    },
+    {
+      "title": "AT&T Park", "about": "A ball park. Aim for the far seats.", "venue": 6,
+      "songs": ["Are You Gonna Go My Way | Lenny Kravitz", "Sweet Home Alabama (Live) | Lynyrd Skynyrd", "Assassin | Muse", "Escuela de Calor | Radio Futura", "The Wind Cries Mary | Jimi Hendrix"],
+      "encore": "Purple Haze (Live) | Jimi Hendrix"
+    },
+    {
+      "title": "Tesla's Coil", "about": "Real lightning. Keep your hands dry.", "venue": 7,
+      "songs": ["Toy Boy | Stuck in the Sound", "Hail to the Freaks | Beatsteaks", "Vinternoll2 | Kent", "Hollywood Nights | Bob Seger"],
+      "encore": "Soul Doubt | NOFX"
+    },
+    {
+      "title": "Ozzfest", "about": "A field of black shirts as far as you can see.", "venue": 7,
+      "songs": ["Love Removal Machine | The Cult", "Our Truth | Lacuna Coil", "Antisocial | Trust", "Prisoner of Society | The Living End", "Mr. Crowley | Ozzy Osbourne"],
+      "encore": "Crazy Train | Ozzy Osbourne"
+    },
+    {
+      "title": "Times Square", "about": "Every screen in the street shows your hands.", "venue": 6,
+      "songs": [
+        "Re-Education (Through Labor) | Rise Against", "La Bamba | Los Lobos", "Scream Aim Fire | Bullet for My Valentine", "Overkill | Motörhead",
+        "Trapped Under Ice | Metallica", "B.Y.O.B. | System of a Down"
+      ],
+      "encore": "Hot for Teacher | Van Halen"
+    },
+    {
+      "title": "Sunna's Chariot", "about": "A stage in the clouds. Do not look down.", "venue": 7,
+      "songs": ["Love Spreads | The Stone Roses", "Never Too Late | The Answer", "Weapon of Choice | Black Rebel Motorcycle Club", "Pull Me Under | Dream Theater"],
+      "encore": "Satch Boogie | Joe Satriani"
+    },
+    {
+      "title": "Guitar Duels", "about": "Two duels from the road, as songs of your own.", "venue": 4, "isBonus": true,
+      "songs": ["Zakk Wylde Guitar Duel | Zakk Wylde"],
+      "encore": "Ted Nugent Guitar Duel | Ted Nugent"
+    }
+  ]
+}
