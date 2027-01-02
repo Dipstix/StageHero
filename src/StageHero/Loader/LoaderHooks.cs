@@ -140,11 +140,13 @@ internal static class LoaderHooks
         return Load(__instance.song?.Id, "the sound", song => SongSound.Load(song.Title, FilesFor(song, without), speed, cancellation), ref __result);
     }
 
-    private static IReadOnlyDictionary<Recording, string> FilesFor(SongFolder song, Il2CppStructArray<SongStem>? without)
+    private static IReadOnlyDictionary<Recording, IReadOnlyList<string>> FilesFor(SongFolder song, Il2CppStructArray<SongStem>? without)
     {
-        if (song.Preview is { } preview && IsForPreview(without)) return new Dictionary<Recording, string> { [Recording.Backing] = preview };
+        var isPreview = IsForPreview(without);
+        if (song.Preview is { } preview && isPreview) return new Dictionary<Recording, IReadOnlyList<string>> { [Recording.Backing] = new[] { preview } };
         var unwanted = (without?.ToArray() ?? Array.Empty<SongStem>()).Select(stem => (Recording)(int)stem).ToHashSet();
-        return song.Recordings.Where(file => !unwanted.Contains(file.Key)).ToDictionary(file => file.Key, file => file.Value);
+        return song.Recordings.Where(files => !unwanted.Contains(files.Key)).ToDictionary(files => files.Key,
+            files => isPreview ? files.Value.Take(1).ToList() : files.Value); // a list that is strummed through cannot wait for a mix
     }
 
     /// <summary>The game does not say what it wants the sound for, but only its song lists leave out exactly this list of recordings.</summary>

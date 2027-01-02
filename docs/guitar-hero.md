@@ -133,6 +133,7 @@ Each career brings its own: 5 for Guitar Hero, 27 for Guitar Hero II and 24 for 
 
 ## Good to know
 
+- **Everybody is heard.** From World Tour on, the games have their drums in up to four files, such as `drums_1.ogg`. Stage Hero plays them together. That takes a moment while the song loads.
 - **The band plays along.** Your song files say when there is singing, drums and bass, so the singer sings, and the drummer and the bassist play when their part does. Without a drum part in the files the drummer keeps the beat. It is close, not exact, and only for venues that are on.
 - Your songs are only read. Nothing is copied or changed.
 - Your progress is in `%APPDATA%\StageHero`, in a file for each career, such as `guitar-hero-3.json`. It belongs to the place of a song in the career, so you can move or rename your folders. To start again, close the game and delete that file and the one with `.bak` after its name.

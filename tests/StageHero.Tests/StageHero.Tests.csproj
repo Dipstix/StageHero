@@ -1,12 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks> <!-- for recordings in memory -->
     <!-- Lets the tests run when only a newer .NET is installed. -->
     <RollForward>Major</RollForward>
   </PropertyGroup>
 
   <!-- Compiles the game-independent files directly, so these tests run without Stage Tour installed. -->
   <Import Project="..\Sources.props" />
+
+  <ItemGroup>
+    <Compile Include="..\..\src\StageHero\Loader\SoundMix.cs;..\..\src\StageHero\Loader\MixedRecording.cs" LinkBase="Loader" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />

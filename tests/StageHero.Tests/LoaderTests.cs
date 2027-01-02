@@ -331,6 +331,27 @@ public sealed class LoaderTests : IDisposable
         static string Everything(SongChart song) => JsonSerializer.Serialize(song, new JsonSerializerOptions { IncludeFields = true });
     }
 
+    /// <summary>The games from World Tour on have a file each for the kick, the snare, the toms and the cymbals.</summary>
+    [Theory]
+    [InlineData("drums_1.ogg drums_2.ogg drums_3.ogg drums_4.ogg", "drums_1.ogg drums_2.ogg drums_3.ogg drums_4.ogg")]
+    [InlineData("drums.ogg drums_1.ogg drums_2.ogg", "drums_1.ogg drums_2.ogg")]
+    [InlineData("drums.ogg drums_1.ogg", "drums.ogg")]
+    [InlineData("Drums_1.ogg drums_1.mp3", "drums_1.mp3")]
+    [InlineData("drums_2.ogg drums_1 (1).ogg", "drums_2.ogg")]
+    [InlineData("drums.ogg", "drums.ogg")]
+    public void Drums_can_be_in_more_than_one_file(string files, string expected)
+    {
+        Directory.CreateDirectory(_folder);
+        foreach (var file in files.Split(".ogg ").Select(file => file.Contains('.') ? file : file + ".ogg")) File.WriteAllText(Path.Combine(_folder, file), "");
+        File.WriteAllText(Path.Combine(_folder, "song.ini"), "name = A");
+        File.WriteAllBytes(Path.Combine(_folder, "notes.mid"), Midi(Track("PART GUITAR", Key(0, Expert, 10))));
+
+        var song = new SongFolder("id", _folder);
+
+        Assert.Equal(new[] { Recording.Drums }, song.Recordings.Keys);
+        Assert.Equal(expected.Split(' '), song.Recordings[Recording.Drums].Select(file => Path.GetFileName(file).ToLowerInvariant()));
+    }
+
     [Fact]
     public void A_song_folder_has_a_file_for_each_recording()
     {
