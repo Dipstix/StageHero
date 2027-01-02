@@ -57,19 +57,17 @@ public static class RequestWords
 
     /// <summary>What the player has to do and what they get, below the list.</summary>
     public static string Goal(Request request) => request.Stars == 0
-        ? $"The crowd pays {Pay} if you play this song to its end."
-        : $"The crowd pays {Pay} if you pass this song with {Stars(request.Stars)}. Fall short, and {SettlesFor(request.Stars - 1)}.";
+        ? $"The crowd pays {Tips.Money(request.Pay)} if you play this song to its end."
+        : $"The crowd pays {Tips.Money(request.Pay)} if you pass this song with {Stars(request.Stars)}. Fall short, and {SettlesFor(request.Stars - 1)}.";
 
     /// <summary>The news after a request was played.</summary>
     /// <param name="next">What they want now.</param>
-    public static string Thanks(Request? next, string stageWord) =>
-        $"You played the request, and the crowd paid {Pay}!{(next is null ? "" : $" The next one is in {stageWord} {next.Slot.Stage}: {next.Slot.Song.Title}")}";
+    public static string Thanks(int pay, Request? next, string stageWord) =>
+        $"You played the request, and the crowd paid {Tips.Money(pay)}!{(next is null ? "" : $" The next one is in {stageWord} {next.Slot.Stage}: {next.Slot.Song.Title}")}";
 
     /// <summary>The news after the song was passed with too few stars.</summary>
     /// <param name="wish">How many they had asked for.</param>
     public static string Missed(int wish) => $"Passed! The crowd had asked for {Stars(wish)}. Now {SettlesFor(wish - 1)}.";
-
-    private static string Pay => Tips.Money(Tips.PerRequest);
 
     private static string SettlesFor(int stars) => stars == 0 ? "any pass will do" : $"they settle for {Stars(stars)}";
 

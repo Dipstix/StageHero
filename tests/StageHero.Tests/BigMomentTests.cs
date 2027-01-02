@@ -97,6 +97,18 @@ public sealed class BigMomentTests
         Assert.Equal((0, 50, 100), (EndSteps.TipsNow(moment, EndSteps.TipsAt(moment)), EndSteps.TipsNow(moment, EndSteps.TipsAt(moment) + 0.4), EndSteps.TipsNow(moment, 20)));
     }
 
+    [Theory]
+    [MemberData(nameof(Ends))]
+    public void The_sign_of_a_full_combo_lands_between_the_stars_and_the_tips(MomentSize size, int stars)
+    {
+        var moment = new EndMoment(true, "Title", "Detail", size) { Stars = stars, Tips = 100, Extra = "+$100", IsFullCombo = true };
+        Assert.InRange(EndSteps.AllThereAt(moment), 0.5, moment.Seconds - Finale.FadeSeconds - 0.4);
+        var heard = new List<EndCue>();
+        for (var i = 1; i < 1000; i++) heard.AddRange(EndSteps.Between(moment, (i - 1) / 100.0, i / 100.0));
+        Assert.Equal(Enumerable.Repeat(EndCueKind.Star, stars).Append(EndCueKind.FullCombo).Append(EndCueKind.Tips), heard.Select(cue => cue.Kind));
+        Assert.Equal(SongVerdict.EveryNote, SongVerdict.Words(stars, 5, isFullCombo: true));
+    }
+
     [Fact]
     public void Each_star_is_heard_once_and_then_the_tips()
     {

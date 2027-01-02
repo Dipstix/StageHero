@@ -32,11 +32,11 @@ internal sealed class LookStage
     // A lane is seen from where the player sees a highway, but nearer to what matters on it. Stage Power also builds things at the far end,
     // higher than the lane. Notes are small, so the camera goes to them.
     private static readonly Shot ForLane = new(new Vector3(0f, 5.075f, -11.58f), 17.9f, 23.2f), ForPower = new(new Vector3(0f, 5.075f, -11.58f), 12.0f, 34f);
-    private static readonly Shot ForNotes = new(new Vector3(0f, 2.8f, -4.2f), 21f, 41f);
-    private static readonly Shot StillOfPower = new(new Vector3(0f, 5.075f, -11.58f), 11.0f, 30f), StillOfNotes = new(new Vector3(0f, 2.3f, 6.1f), 36f, 25f);
+    private static readonly Shot ForNotes = new(new Vector3(0f, 2.8f, -4.2f), 21f, 41f), ForFire = new(new Vector3(0f, 3.6f, -7.4f), 18f, 42f);
+    private static readonly Shot StillOfPower = new(new Vector3(0f, 5.075f, -11.58f), 11.0f, 30f), StillOfNotes = new(new Vector3(0f, 2.3f, 6.1f), 36f, 25f), StillOfFire = new(new Vector3(0f, 3.6f, -7.4f), 23f, 20f);
 
     /// <summary>In seconds of the song: when a look is at its best, for the still.</summary>
-    private const double BestOfLane = 4.6, BestOfPower = 3.7, BestOfNotes = 1;
+    private const double BestOfLane = 4.6, BestOfPower = 3.7, BestOfNotes = 1, BestOfFire = 9.1;
 
     /// <summary>What a lane is wanted for, close enough to be seen in a small picture: when that is, how far down it is, and how much of the picture it takes.</summary>
     private static readonly Dictionary<string, (double At, float Tilt, float Angle)> BestOf = new()
@@ -50,6 +50,9 @@ internal sealed class LookStage
         ["lane.glass"] = (BestOfLane, 16f, 9.7f), // the rose
         ["lane.gold"] = (BestOfLane, 16f, 10.5f), // the record
     };
+
+    /// <summary>The same for a fire: each in the colour that no other has.</summary>
+    private static readonly Dictionary<string, double> BestOfFires = new() { ["fire.own"] = 3.2, ["fire.arcade"] = 5.5, ["fire.ice"] = 3.2, ["fire.ghost"] = 3.2, ["fire.bird"] = 5.5 };
 
     private static readonly ShopNote[] NotesOfStill = { new(1, 0, 9), new(2, 1, 9), new(3, 0, 9) };
 
@@ -75,6 +78,12 @@ internal sealed class LookStage
     /// <param name="isForStills">It only takes a picture when it is asked to.</param>
     public LookStage(bool pulses, bool? isSimple, bool isForStills = false) => (_song, _isForStills) = (new ShopSong(pulses, isSimple), isForStills);
 
+    /// <summary>How the song in it goes.</summary>
+    public StageMood Mood => _song.Mood;
+
+    /// <summary>How much darker the lane is than in the shop, from 0 to 1. For the options.</summary>
+    public float Darkness { get; set; }
+
     /// <summary>What the camera sees, or null while there is nothing to see.</summary>
     public Texture? Picture => _shown is null ? null : _picture;
 
@@ -95,7 +104,8 @@ internal sealed class LookStage
             if (_root == null) Build(_picture ??= NewPicture());
             if (scene != _shown || isBought) Dress(scene, isBought);
             _song.Move(passed);
-            _show!.Show();
+            _show!.Darkness = Darkness;
+            _show.Show();
             Place(_song.Coming);
             return true;
         }
@@ -118,7 +128,7 @@ internal sealed class LookStage
         {
             if (_root == null) Build(to);
             Dress(scene);
-            _song.Skip(LookCatalogue.All.First(look => look.Id == scene.Selected).Kind switch { LookKind.Lane => BestOf.TryGetValue(scene.Selected, out var best) ? best.At : BestOfLane, LookKind.Power => BestOfPower, _ => BestOfNotes });
+            _song.Skip(LookCatalogue.All.First(look => look.Id == scene.Selected).Kind switch { LookKind.Lane => BestOf.TryGetValue(scene.Selected, out var best) ? best.At : BestOfLane, LookKind.Power => BestOfPower, LookKind.Fire => BestOfFires.GetValueOrDefault(scene.Selected, BestOfFire), _ => BestOfNotes });
             _show!.Show();
             Place(scene.Notes is null ? default : NotesOfStill); // without plain notes, which would only be in the way
             _camera!.Render();
@@ -220,7 +230,7 @@ internal sealed class LookStage
         _show = new StageShow(_song.Mood);
         var lane = WorkingEffectsOf(scene.Lane);
         var notes = WorkingEffectsOf(scene.Notes);
-        foreach (var look in new[] { lane, notes, WorkingEffectsOf(scene.Power) }) _show.Add(look.Where(effect => !effect.StartsWith("Notes/")), _root!.transform, _root.layer, uint.MaxValue);
+        foreach (var look in new[] { lane, notes, WorkingEffectsOf(scene.Power), WorkingEffectsOf(scene.Fire) }) _show.Add(look.Where(effect => !effect.StartsWith("Notes/")), _root!.transform, _root.layer, uint.MaxValue);
         _highway!.SetFloat("_Plain", lane.Count == 0 ? 1 : 0);
         var note = notes.FirstOrDefault(effect => effect.StartsWith("Notes/")) ?? "Shop/Note";
         for (var kind = 0; kind < _kinds.Length; kind++) _kinds[kind] = Keep(EffectThing.MeshOf(note, kind), _dressing);
@@ -237,6 +247,7 @@ internal sealed class LookStage
         {
             LookKind.Lane => !_isForStills ? ForLane : BestOf.TryGetValue(scene.Selected, out var best) ? ForLane with { Tilt = best.Tilt, Angle = best.Angle } : ForLane,
             LookKind.Power => _isForStills ? StillOfPower : ForPower,
+            LookKind.Fire => _isForStills ? StillOfFire : ForFire,
             _ => _isForStills ? StillOfNotes : ForNotes,
         };
         _camera!.transform.localPosition = shot.Eye;

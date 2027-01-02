@@ -2,7 +2,7 @@
   <PropertyGroup>
     <AssemblyName>StageHero</AssemblyName>
     <RootNamespace>StageHero</RootNamespace>
-    <Version>0.12.0</Version>
+    <Version>0.13.0</Version>
     <!-- Who made it: in the properties of the file, in the log and at the bottom of the mod's pages. -->
     <Authors>dipstix</Authors>
     <Product>Stage Hero</Product>
@@ -36,6 +36,11 @@
   <ItemGroup>
     <EmbeddedResource Include="Figures\Models\**\*.figure;Figures\Models\**\*.jpg;Figures\Models\**\*.png" LogicalName="StageHero.Figures.%(Filename)%(Extension)" />
     <EmbeddedResource Remove="Figures\Models\GuitarHero\**" Condition="'$(GuitarHero)' != 'true'" />
+  </ItemGroup>
+
+  <!-- The careers that are only a file, see GhCareerFile. -->
+  <ItemGroup Condition="'$(GuitarHero)' == 'true'">
+    <EmbeddedResource Include="Careers\GuitarHero\*.json" LogicalName="StageHero.Careers.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Our own paintings for behind the pages and in the story, see tools/pictures. With -p:Paintings=C:\Folder\ the mod has those of another folder, to try them. -->

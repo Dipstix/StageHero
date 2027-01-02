@@ -94,20 +94,26 @@ internal sealed class FinaleView
         const float landing = (float)EndSteps.LandSeconds;
         var size = moment.Size switch { MomentSize.Career => 104f, MomentSize.Boss => 92f, _ => 80f };
         var pitch = size * 1.2f;
+        var sign = moment.IsFullCombo ? new Vector2(size * 3.5f, size * 0.84f) : Vector2.zero; // it is next to them, and together they are in the middle
+        var gap = size * 0.4f;
+        var row = _sheet.Width / 2f - (moment.IsFullCombo ? (sign.x + gap) / 2f : 0f);
         var there = Math.Clamp((age - (float)EndSteps.StarAt(moment.Size, 0) + 0.25f) / 0.2f, 0f, 1f);
-        var full = stars >= most ? age - (float)EndSteps.StarAt(moment.Size, most - 1) - landing : -1f; // with all five they are of gold
+        var isGold = moment.IsFullCombo && age >= (float)EndSteps.FullComboAt(moment) + landing; // from when the sign lands. Five stars without it stay blue
+        var full = isGold ? age - (float)EndSteps.FullComboAt(moment) - landing : stars >= most ? age - (float)EndSteps.StarAt(moment.Size, most - 1) - landing : -1f;
         for (var i = 0; i < most; i++)
         {
-            var center = new Vector2(_sheet.Width / 2f + (i - (most - 1) / 2f) * pitch, middle);
+            var center = new Vector2(row + (i - (most - 1) / 2f) * pitch, middle);
             var fell = (age - (float)EndSteps.StarAt(moment.Size, i)) / landing;
             if (i >= stars || fell < 1f) Star(center, size, Icon.StarMissing, there);
             if (i >= stars || fell <= 0f) continue;
 
             var closer = 1f + 1.3f * Math.Max(0f, 1f - fell);
             if (full >= 0f) closer += 0.22f * Math.Max(0f, 1f - full / 0.35f); // and all of them jump once
-            Star(center, size * closer, full >= 0f ? Icon.StarFull : Icon.Star, Math.Min(1f, fell));
-            Sparks(center, size, (age - (float)EndSteps.StarAt(moment.Size, i) - landing) / 0.32f, i);
+            Star(center, size * closer, isGold ? Icon.StarFull : Icon.Star, Math.Min(1f, fell));
+            PageParts.Sparks(_sheet, center, size, (age - (float)EndSteps.StarAt(moment.Size, i) - landing) / 0.32f, i);
         }
+
+        if (moment.IsFullCombo) DrawFullCombo(new Vector2(row + most * pitch / 2f + gap + sign.x / 2f, middle), sign, age - (float)EndSteps.FullComboAt(moment));
 
         void Star(Vector2 center, float wide, Icon icon, float strength)
         {
@@ -121,16 +127,14 @@ internal sealed class FinaleView
         }
     }
 
-    private void Sparks(Vector2 center, float size, float part, int turn)
+    /// <summary>A golden sign that lands like a star.</summary>
+    private void DrawFullCombo(Vector2 center, Vector2 size, float age)
     {
-        if (part is < 0f or >= 1f) return;
-        for (var i = 0; i < 8; i++)
-        {
-            var angle = (i + 0.35f * turn) * Mathf.PI / 4f;
-            var way = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-            var far = size * (0.5f + 0.55f * (1f - (1f - part) * (1f - part)));
-            _sheet.SoftLine(center + way * (far - size * 0.22f * (1f - part)), center + way * far, 7f, PageParts.Faded(Colors.Yellow, 0.9f * (1f - part)));
-        }
+        var fell = age / (float)EndSteps.LandSeconds;
+        if (fell <= 0f) return;
+        var closer = 1f + 0.9f * Math.Max(0f, 1f - fell);
+        PageParts.FullCombo(_sheet, new Rect(center.x - size.x * closer / 2f, center.y - size.y * closer / 2f, size.x * closer, size.y * closer), "FULL COMBO", Math.Min(1f, fell));
+        for (var i = -1; i <= 1; i++) PageParts.Sparks(_sheet, center + new Vector2(i * size.x * 0.36f, 0f), size.y, (age - (float)EndSteps.LandSeconds) / 0.32f, i + 7);
     }
 
     /// <summary>What a boss leads to is a reward, so it gets big letters as well.</summary>

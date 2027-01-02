@@ -152,7 +152,7 @@ public sealed class SongCopiesTests : IDisposable
         var copies = Choose();
 
         Assert.Equal(Known.Length, copies.Songs.Count);
-        Assert.Equal((InFolder("game/0"), "stagehero_gh1_1.1"), (Path.GetDirectoryName(copies.Songs[0].Folder.Recordings[Recording.Backing]), copies.Tiers![0].Songs[0]));
+        Assert.Equal((InFolder("game/0"), "stagehero_gh1_1.1"), (Path.GetDirectoryName(copies.Songs[0].Folder.Recordings[Recording.Backing][0]), copies.Tiers![0].Songs[0]));
         Assert.Equal((InFolder("a fan chart"), "Its notes.chart has no guitar part for every difficulty."), (Assert.Single(copies.BadCopies).Path, copies.BadCopies[0].Error));
         Assert.Empty(copies.Unreadable);
         Assert.Empty(copies.Missing);

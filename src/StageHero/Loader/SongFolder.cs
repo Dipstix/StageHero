@@ -29,7 +29,7 @@ public sealed class SongFolder
         Recordings = files.Where(file => SoundFiles.Contains(Path.GetExtension(file).ToLowerInvariant()))
             .Select(file => (File: file, Recording: RecordingOf(Path.GetFileNameWithoutExtension(file))))
             .Where(file => file.Recording is not null)
-            .GroupBy(file => file.Recording!.Value).ToDictionary(group => group.Key, group => group.First().File);
+            .GroupBy(file => file.Recording!.Value).ToDictionary(group => group.Key, group => PartsOf(group.Select(file => file.File)));
         if (Recordings.Count == 0) throw new InvalidDataException("It has no sound files, such as song.ogg or guitar.ogg.");
         Preview = files.FirstOrDefault(file => SoundFiles.Contains(Path.GetExtension(file).ToLowerInvariant()) && Path.GetFileNameWithoutExtension(file).Equals("preview", StringComparison.OrdinalIgnoreCase));
         Cover = files.FirstOrDefault(file => Path.GetFileName(file).ToLowerInvariant() is "album.png" or "album.jpg" or "album.jpeg");
@@ -52,8 +52,8 @@ public sealed class SongFolder
 
     public byte[] NotesHash => SHA256.HashData(Notes);
 
-    /// <summary>One file for each.</summary>
-    public IReadOnlyDictionary<Recording, string> Recordings { get; }
+    /// <summary>The files for each. Most have one, but the drums of newer games are spread over up to four: they only sound right together.</summary>
+    public IReadOnlyDictionary<Recording, IReadOnlyList<string>> Recordings { get; }
 
     /// <summary>A short recording to hear in the song list, or null. Without one, a part of the song is played there.</summary>
     public string? Preview { get; }
@@ -75,7 +75,18 @@ public sealed class SongFolder
         catch (InvalidDataException error) { throw new InvalidDataException($"Its {Path.GetFileName(_notesFile)} cannot be read. {error.Message}", error); }
     }
 
-    private static Recording? RecordingOf(string name) => name.ToLowerInvariant() switch
+    /// <summary>If there is one file with everything and also its parts, the parts are used, or it would be heard twice.</summary>
+    private static IReadOnlyList<string> PartsOf(IEnumerable<string> files)
+    {
+        var all = files.GroupBy(file => Path.GetFileNameWithoutExtension(file).ToLowerInvariant()).Select(same => same.First()).ToList();
+        var parts = all.Where(file => NumberIn(Path.GetFileNameWithoutExtension(file)) > 0).ToList();
+        return parts.Count > 1 || parts.Count == all.Count ? parts : all.Except(parts).ToList();
+    }
+
+    /// <summary>Such as 2 for "drums_2", or 0 for a name without one.</summary>
+    private static int NumberIn(string name) => name.Length > 2 && name[^2] == '_' && name[^1] is >= '1' and <= '9' ? name[^1] - '0' : 0;
+
+    private static Recording? RecordingOf(string name) => (NumberIn(name) > 0 ? name[..^2] : name).ToLowerInvariant() switch
     {
         "song" or "backing" => Recording.Backing,
         "guitar" => Recording.Guitar,

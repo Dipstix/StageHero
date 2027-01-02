@@ -127,10 +127,10 @@ public sealed class BackdropTests
     }
 
     [Fact]
-    public void Each_campaign_has_its_own_picture_behind_its_songs_and_the_other_pages_share_one()
+    public void A_campaign_can_have_its_own_picture_behind_its_songs_and_the_others_share_one()
     {
         Assert.Equal("last-signal", Gallery.For(ModPage.Campaign, Campaign.TheLastSignal.Key).Name);
-        Assert.Equal(new[] { "guitar-hero-1", "guitar-hero-2", "guitar-hero-3" }, GhCareer.All.Select(career => Gallery.For(ModPage.Campaign, Path.GetFileNameWithoutExtension(career.FileName)).Name));
+        Assert.Equal(new[] { "guitar-hero-1", "guitar-hero-2", "guitar-hero-3", "backstage" }, GhCareer.All.Select(career => Gallery.For(ModPage.Campaign, Path.GetFileNameWithoutExtension(career.FileName)).Name));
         Assert.Equal("backstage", Gallery.For(ModPage.Campaign, "another-one").Name);
         foreach (var page in Enum.GetValues<ModPage>().Where(page => page != ModPage.Campaign)) Assert.Equal("backstage", Gallery.For(page, "career").Name);
     }

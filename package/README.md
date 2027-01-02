@@ -38,6 +38,7 @@ Stars, requests and boss wins fill your tip jar. The shop empties it.
 
 - **8 living highways**: a town that wakes up under your notes, a black hole that swallows them, something huge in the deep that likes the song
 - **3 sets of notes and 3 Stage Powers**: spinning vinyl, lightning in a bottle, amps that rise and howl
+- **Fingers on fire**: buy one of 5 fires, and a long streak sets your character's hands and your frets alight
 - **7 boss guitars.** Beat a boss, and their guitar is yours: a shovel, a skateboard, a golden harp
 - **No real money, no easier songs.** Just style
 
@@ -51,7 +52,7 @@ Pick who plays for you, and see them live while you choose. Beat a boss, and you
 
 ## Got your own Guitar Hero songs?
 
-Grab **Stage Hero Own Songs** instead. It is this mod **plus the full careers of Guitar Hero I, II and III**, guitar battles included. You bring the songs, it finds them on your PC, and the whole band plays along.
+Grab **Stage Hero Own Songs** instead. It is this mod **plus the full careers of Guitar Hero I, II, III and Metallica**, guitar battles included. You bring the songs, it finds them on your PC, and the whole band plays along.
 
 ![Jon Protello, Count Chopula and Hal Fyre](https://raw.githubusercontent.com/Dipstix/StageHero/main/docs/images/gh-bosses.jpg)
 

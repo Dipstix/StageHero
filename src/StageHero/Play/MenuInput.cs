@@ -58,10 +58,10 @@ public sealed class GreenGuard
 }
 
 /// <summary>What a button that belongs to the mod does.</summary>
-public enum MenuStep { Nothing, GuitarTest, Close, BackToStart, BackToSetlists, Choose, PlaySong, MoveInSongs, PlaySet, MoveInSetlists, ChangeSet, MoveInAllSongs, PickCharacter, MoveInCharacters, TakeInShop, MoveInShop, TakeInUpdates, MoveInUpdates, TakeInOptions, MoveInOptions, TakeInYourSongs, MoveInYourSongs }
+public enum MenuStep { Nothing, GuitarTest, Close, BackToStart, BackToSetlists, Choose, PlaySong, MoveInSongs, PlaySet, MoveInSetlists, ChangeSet, MoveInAllSongs, PickCharacter, MoveInCharacters, TakeInShop, MoveInShop, TakeInUpdates, MoveInUpdates, TakeInOptions, MoveInOptions, TakeInYourSongs, MoveInYourSongs, MoveInAchievements }
 
-/// <summary>The first page with the campaigns, the songs of one of them, the setlists, all songs to put in a setlist, everyone who can play in a campaign, the shop, a newer version of the mod, its settings, or the folders with the player's own songs.</summary>
-public enum ModPage { Start, Campaign, Setlists, AllSongs, Characters, Shop, Updates, Options, YourSongs }
+/// <summary>The first page with the campaigns, the songs of one of them, the setlists, all songs to put in a setlist, everyone who can play in a campaign, the shop, a newer version of the mod, its settings, the folders with the player's own songs, or the achievements.</summary>
+public enum ModPage { Start, Campaign, Setlists, AllSongs, Characters, Shop, Updates, Options, YourSongs, Achievements }
 
 /// <summary>What the mod has on the screen.</summary>
 /// <param name="GuitarTest">The guitar test is over everything else.</param>
@@ -87,6 +87,7 @@ public readonly record struct MenuPage(bool IsOpen, ModPage Page, bool GuitarTes
             ModPage.Updates => isGreen ? MenuStep.TakeInUpdates : MenuStep.MoveInUpdates,
             ModPage.Options => isGreen ? MenuStep.TakeInOptions : MenuStep.MoveInOptions,
             ModPage.YourSongs => isGreen ? MenuStep.TakeInYourSongs : MenuStep.MoveInYourSongs,
+            ModPage.Achievements => isGreen ? MenuStep.Nothing : MenuStep.MoveInAchievements,
             _ => isGreen ? MenuStep.ChangeSet : MenuStep.MoveInAllSongs,
         };
     }

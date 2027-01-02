@@ -11,4 +11,7 @@ public enum LookKind
 
     /// <summary>What happens while Stage Power is on.</summary>
     Power,
+
+    /// <summary>What burns at the frets during a long streak.</summary>
+    Fire,
 }

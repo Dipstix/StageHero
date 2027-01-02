@@ -218,7 +218,7 @@ Shader "StageHero/Lanes/Street" {
           color += fire * 0.24 / (0.60 + max(fire.r, 0.0)); // bright, but never as bright as a note, and it keeps its colour
           float edge = smoothstep(2.36, 2.51, abs(o.x));
           color = lerp(color, float3(0.020, 0.020, 0.022), edge * 0.85); // the curb
-          return float4(color, 1);
+          return Lane(color);
       }
       ENDHLSL }
   }

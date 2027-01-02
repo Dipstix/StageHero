@@ -103,7 +103,7 @@ public sealed class EffectShape
     public static int GuitarNumber(string boss) => Array.IndexOf(Guitars, boss);
 
     /// <param name="effect">The name of the effect, such as "Lanes/Deep".</param>
-    /// <param name="kind">Only for notes: 0 to strum, 1 without a strum, 2 to tap. Each has an outline of its own, because that is what can be told apart from far away.</param>
+    /// <param name="kind">For a fire: 0 for the frets, and 1 for the hands of a performer. For notes: 0 to strum, 1 without a strum, 2 to tap. Each has an outline of its own, because that is what can be told apart from far away.</param>
     /// <param name="isOpen">Only for notes: one without a fret, which is a bar across the lane.</param>
     public static EffectShape For(string effect, int kind = 0, bool isOpen = false)
     {
@@ -114,6 +114,7 @@ public sealed class EffectShape
         else if (effect.StartsWith("Notes/")) shape.AddNote(kind switch { 1 => Bulb, 2 => Plate, _ => Bottle }, Outline, lean: kind == 2 ? PlateLean : 0, openHalf: half);
         else if (effect == "Shop/Note") shape.AddNote(Plain, Outline);
         else if (effect.StartsWith("Hits/")) shape.AddHits();
+        else if (effect.StartsWith("Fire/")) shape.AddSwarm(kind > 0);
         else if (effect == "Shop/Highway") shape.AddFlat(-3.1f, 3.1f, From, To, 0.006f, 0);
         else if (effect == "Shop/Backdrop" || effect.EndsWith("/Tower") || effect.EndsWith("/Stacks")) shape.AddGates(1);
         else if (effect == "Guitars/Air") shape.AddAir();
@@ -197,6 +198,22 @@ public sealed class EffectShape
                 var at = _places.Count / 3;
                 for (var corner = 0; corner < 3; corner++) Add(corner - 1, i, 0, 0, 1, 0, 2, hit, corner, i);
                 AddCorners(at, at + 1, at + 2);
+            }
+        }
+    }
+
+    /// <summary>The small pieces that a fire is made of: flames and sparks, each a card with four corners. The extra is the kind, the finger, the number of the piece, and the corner.</summary>
+    /// <param name="isOnStage">For the ten fingers of a performer, and otherwise for the five frets.</param>
+    private void AddSwarm(bool isOnStage)
+    {
+        var (fingers, flames, sparks) = isOnStage ? (10, 72, 10) : (5, 120, 14);
+        for (var finger = 0; finger < fingers; finger++)
+        {
+            for (var i = 0; i < flames + sparks; i++)
+            {
+                var at = _places.Count / 3;
+                for (var corner = 0; corner < 4; corner++) Add(corner % 2, i, corner / 2, 0, 1, 0, i < flames ? 0 : 1, finger, i < flames ? i : i - flames, corner);
+                AddCorners(at, at + 2, at + 1, at + 1, at + 2, at + 3);
             }
         }
     }

@@ -52,7 +52,7 @@ public sealed class UpdateKeeper
     public UpdatePage? Page { get; private set; }
 
     /// <summary>The version to tell the player about, or null.</summary>
-    private ReleaseVersion? News => _isReady && !_isQuiet && _own is { } own && _book.Latest is { } latest && latest.IsNewerThan(own)
+    private ReleaseVersion? News => _isReady && !_isQuiet && _setting.IsOn() && _own is { } own && _book.Latest is { } latest && latest.IsNewerThan(own)
         && !(_book.Dismissed is { } dismissed && !latest.IsNewerThan(dismissed)) ? latest : null;
 
     /// <summary>Call this every frame.</summary>

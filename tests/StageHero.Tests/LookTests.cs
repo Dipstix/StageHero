@@ -53,9 +53,10 @@ public class LookTests
     [InlineData(LookKind.Lane)]
     [InlineData(LookKind.Notes)]
     [InlineData(LookKind.Power)]
+    [InlineData(LookKind.Fire)]
     public void The_player_can_change_one_thing_and_keep_the_rest(LookKind kind)
     {
-        var before = new Worn("a", "b", "c");
+        var before = new Worn("a", "b", "c", "d");
         var after = before.With(kind, "new");
         Assert.All(Enum.GetValues<LookKind>(), each => Assert.Equal(each == kind ? "new" : before[each], after[each]));
         Assert.Null(after.With(kind, null)[kind]);
@@ -74,6 +75,18 @@ public class LanePlanTests
 
     [Fact]
     public void Nothing_is_changed_for_someone_who_wears_nothing() => Assert.True(LanePlan.For(Worn.Nothing, null, isOnline: false).IsEmpty);
+
+    [Fact]
+    public void Nothing_burns_until_the_player_wears_a_fire_from_the_shop()
+    {
+        Assert.Null(LanePlan.For(new Worn("lane.garage", null, null), null, isOnline: false).Fire);
+        Assert.Null(LanePlan.For(new Worn(null, null, null, "fire.from.the.future"), null, isOnline: false).Fire);
+        var plan = LanePlan.For(new Worn(null, null, null, "fire.own"), null, isOnline: false);
+        Assert.Equal(new[] { "Fire/Own" }, plan.Effects);
+        Assert.Empty(plan.Pictures);
+        Assert.Equal("fire.own", LookCatalogue.Ready.Where(look => look.Kind == LookKind.Fire).MinBy(look => look.Price)?.Id); // the plain one is the first to buy
+        Assert.All(LookCatalogue.Ready.Where(look => look.Kind == LookKind.Fire), look => Assert.True(look.Price > 0));
+    }
 
     [Fact]
     public void Nothing_is_changed_online() => Assert.True(LanePlan.For(new Worn("lane.garage", null, "power.signal"), "foreman", isOnline: true).IsEmpty);

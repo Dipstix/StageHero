@@ -237,6 +237,26 @@ public sealed class LoaderTests : IDisposable
         Assert.InRange(chart.Beats.Count, 8, 20);
     }
 
+    /// <summary>The game measures Stage Power in bars. This count once doubled with every signature, until the game left the song.</summary>
+    [Fact]
+    public void Every_bar_counts_the_same_however_often_the_signature_changes()
+    {
+        var changes = Enumerable.Range(0, 60).SelectMany(pair => new[] { Signature(pair * 7 * Beat, 4, 2), Signature((pair * 7 + 4) * Beat, 3, 2) });
+        var chart = Read(Midi(Track("", changes.ToArray()), Track("PART GUITAR", Key(7 * 60 * Beat, Expert, 10))), new SongIni(""));
+
+        Assert.Equal(Enumerable.Range(0, 120).Select(bar => bar * 4L * Beat), chart.BarTicks);
+    }
+
+    [Theory]
+    [InlineData(6, 3, 3)] // 6/8 is as long as three quarters
+    [InlineData(7, 2, 7)]
+    [InlineData(1, 3, 1)] // half a quarter, so two bars in this one
+    public void A_bar_of_any_length_is_one_bar(int beats, int unitPower, int quarters)
+    {
+        var chart = Read(Midi(Track("", Signature(0, beats, unitPower), Signature(quarters * Beat, 4, 2)), Track("PART GUITAR", Key(20 * Beat, Expert, 10))), new SongIni(""));
+        Assert.Equal(new[] { 0L, (beats == 1 ? 2 : 1) * 4 * Beat }, chart.BarTicks);
+    }
+
     [Fact]
     public void Both_kinds_of_file_give_the_same_song()
     {
@@ -309,6 +329,27 @@ public sealed class LoaderTests : IDisposable
         Assert.Equal(one, other);
 
         static string Everything(SongChart song) => JsonSerializer.Serialize(song, new JsonSerializerOptions { IncludeFields = true });
+    }
+
+    /// <summary>The games from World Tour on have a file each for the kick, the snare, the toms and the cymbals.</summary>
+    [Theory]
+    [InlineData("drums_1.ogg drums_2.ogg drums_3.ogg drums_4.ogg", "drums_1.ogg drums_2.ogg drums_3.ogg drums_4.ogg")]
+    [InlineData("drums.ogg drums_1.ogg drums_2.ogg", "drums_1.ogg drums_2.ogg")]
+    [InlineData("drums.ogg drums_1.ogg", "drums.ogg")]
+    [InlineData("Drums_1.ogg drums_1.mp3", "drums_1.mp3")]
+    [InlineData("drums_2.ogg drums_1 (1).ogg", "drums_2.ogg")]
+    [InlineData("drums.ogg", "drums.ogg")]
+    public void Drums_can_be_in_more_than_one_file(string files, string expected)
+    {
+        Directory.CreateDirectory(_folder);
+        foreach (var file in files.Split(".ogg ").Select(file => file.Contains('.') ? file : file + ".ogg")) File.WriteAllText(Path.Combine(_folder, file), "");
+        File.WriteAllText(Path.Combine(_folder, "song.ini"), "name = A");
+        File.WriteAllBytes(Path.Combine(_folder, "notes.mid"), Midi(Track("PART GUITAR", Key(0, Expert, 10))));
+
+        var song = new SongFolder("id", _folder);
+
+        Assert.Equal(new[] { Recording.Drums }, song.Recordings.Keys);
+        Assert.Equal(expected.Split(' '), song.Recordings[Recording.Drums].Select(file => Path.GetFileName(file).ToLowerInvariant()));
     }
 
     [Fact]

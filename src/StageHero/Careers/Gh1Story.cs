@@ -8,7 +8,7 @@ public static class Gh1Story
     public static readonly IReadOnlyList<StageStory> Tiers = new[]
     {
         Tier("Opening Licks", "Somebody's basement. Mind the washing machine.", venue: 1),
-        Tier("Axe-Grinders", "A small bar, and a sound engineer who has seen it all.", venue: 3),
+        Tier("Axe-Grinders", "A small bar. The sound engineer has seen it all.", venue: 3),
         Tier("Thrash and Burn", "The first night that people came just for you.", venue: 2),
         Tier("Return of the Shred", "A real theatre. It even has a dressing room.", venue: 5),
         Tier("Fret-Burners", "They have stopped asking who you are.", venue: 6),
@@ -16,7 +16,8 @@ public static class Gh1Story
     };
 
     /// <summary>On the harder levels all five songs, as in the original. It says that the lower ones take three or four.</summary>
-    public static int SongsToGoOn(Level level) => level switch { Level.Easy => 3, Level.Medium => 4, _ => 5 };
+    /// <param name="songs">How many the tier has. The second game can have only four, and then that is all of them.</param>
+    public static int SongsToGoOn(Level level, int songs) => level switch { Level.Easy => 3, Level.Medium => 4, _ => 5 };
 
     private static StageStory Tier(string title, string about, int venue) => new(title, null, about, null, null, "", Venue: venue);
 }

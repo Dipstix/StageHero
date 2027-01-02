@@ -51,13 +51,16 @@ public sealed class Plugin : BasePlugin
 
         try
         {
-            var player = new SongPlayer { Lanes = new LanesOnStage(pulses, simpleLooks) };
+            var player = new SongPlayer { Lanes = new LanesOnStage(pulses, simpleLooks) { Darkness = () => options.LaneDarkness }, WantedCheats = () => options.Cheats };
             GameHooks.Apply(player);
             GameHooks.Keys = new[] { listKey, panelKey };
+            parts.AddReconnect(GameHooks.Reconnect = new Guitar.Reconnect(() => options.KeepsPlaces.Value));
             var list = new SongListPanel(library, player, listKey, guitarTest, notice, saves, () => options.Rules, options.ShowScenes.Value, pulses, simpleLooks, () => options.MovingPictures.Value);
             parts.AddCareers(player, list, () => options.PlayPreviews.Value, () => options.StorySounds.Value, pulses);
+            list.ListsStepBack = () => options.ListsStepBack.Value;
             list.Updates = new UpdatePanel(new UpdateSetting(() => options.UpdateCheck.Value, () => options.UpdateCheck.Value = false), saves, notice);
             var rules = options.Rules.Key;
+            list.LaneDarkness = () => options.LaneDarkness;
             list.Options = new OptionsPanel(options.All, () =>
             {
                 list.OptionsChanged(rules != options.Rules.Key, options.ShowScenes.Value);

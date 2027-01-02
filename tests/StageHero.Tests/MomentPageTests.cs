@@ -28,7 +28,7 @@ public sealed class MomentPageTests : IDisposable
 
         var page = TrophyPage.For(shop.NewTrophies!, canPlay: true, now: 100);
         Assert.Equal(("The Foreman left you", "The shovel", "Play it tonight", true), (page.Label, page.Title, page.Green, page.IsOne));
-        Assert.Equal(new TrophyBox[] { new("Also yours: a lane", "Building site"), new("New character", "Play as The Foreman"), new("In the tip jar", "+$130") }, page.Boxes);
+        Assert.Equal(new TrophyBox[] { new("Also yours: a lane", "Building site"), new("New character", "Play as The Foreman"), new("In the tip jar", "+$17,500") }, page.Boxes);
         Assert.Equal(new[] { 0f, 0f }, new[] { page.Shown(TrophyPage.Light, 100.4), page.Shown(TrophyPage.Name, 101.5) });
         Assert.Equal(new[] { 1f, 0f }, new[] { page.Shown(TrophyPage.Name, 102.2), page.Shown(TrophyPage.FirstBox, 103) });
         Assert.False(page.IsAllThere(105));
@@ -125,7 +125,7 @@ public sealed class MomentPageTests : IDisposable
         var tour = TourNumbers.Of(career, Level.Hard, tips: 2170);
         Assert.Equal((70, 95, 210, 7, 7), (tour.Songs, tour.AllSongs, tour.Stars, tour.Bosses, tour.AllBosses));
         var page = new EndingPage(tour, 0);
-        Assert.Equal(new[] { "70", "210", "7", "$2,170", "8,000,000,041" }, page.Tiles.Select(tile => tile.Text));
+        Assert.Equal(new[] { "70", "210", "7", "$217,000", "8,000,000,041" }, page.Tiles.Select(tile => tile.Text));
         Assert.Equal(new[] { "95", "475", "7", null, null }, page.Tiles.Select(tile => tile.Of));
         Assert.Equal(("They heard you", "One van. Still only turns left."), (page.Headline, page.Van));
         Assert.Equal(new[] { "25 songs have not heard from you yet.", "On Expert it is the same road, with more notes on it.", "The crowd has requests, and the shop takes coins." }, page.Nexts);

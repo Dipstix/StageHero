@@ -71,6 +71,30 @@ public sealed class SongChart
     /// <summary>Those that begin in the song. One that is far behind its end can only be a mistake, and would need very many beats.</summary>
     public IReadOnlyList<(long Tick, int Beats, int UnitPower)> Signatures { get; }
 
+    /// <summary>
+    /// Where each of the signatures is in the game's other unit of time, in which every bar is as long as one of four quarters. It measures
+    /// Stage Power with that, so a position that is too far makes the power wrong, and in the end so large that the game leaves the song.
+    /// </summary>
+    public IReadOnlyList<long> BarTicks
+    {
+        get
+        {
+            var ticks = new List<long>();
+            foreach (var (tick, _, _) in Signatures)
+            {
+                if (ticks.Count == 0) ticks.Add(0);
+                else
+                {
+                    var (start, beats, unitPower) = Signatures[ticks.Count - 1];
+                    var perBar = 4.0 / (1 << unitPower) * (beats * Resolution);
+                    ticks.Add(ticks[^1] + (long)Math.Round((tick - start) / perBar * (Resolution * 4)));
+                }
+            }
+
+            return ticks;
+        }
+    }
+
     public IReadOnlyList<(long Time, string Name)> Sections { get; }
 
     /// <summary>The same, or the parts of a song for the first Guitar Hero, which says less about them. Only the band and the lights use these.</summary>

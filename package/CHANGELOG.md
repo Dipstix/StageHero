@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.13.0
+
+- **Achievements:** 28 of Stage Hero's own. The Own Songs version has 56 more for the Guitar Hero careers, most of them the ones you may remember from Guitar Hero II and III. What you have played already counts where that is possible. A new one pops up on screen when you unlock it. They are only in the mod, not on Steam
+- **Old-school cheats** in Options: Hyperspeed, Precision Mode, Performance Mode, Air Guitar and Easy Expert, and a switch for Stage Tour's own No Fail
+- **Fingers on fire:** the shop sells five fires. Wear one and hit 25 notes in a row in a career song, and your character's hand and the frets you hold start to burn. The colour changes at 60 and at 120, and then both hands burn. There is the classic one in orange, red and blue, an old arcade, ice, ghosts and a firebird
+- **Full combos:** hit every note of a career song, and a golden FULL COMBO lands next to your stars and turns them gold. The song keeps its gold stars and an FC in the list, on that difficulty. Gold is only for full combos now: five stars with a miss are blue. It counts from this version on, because Stage Hero did not keep it before
+- **Random in the shop:** with two or more of a kind, every career song can have another one of yours: lanes, notes, Stage Power, fire and guitars
+- **Darker lanes:** the new option Lane brightness makes the living lanes calmer, and leaves your notes bright. You see what you get while you choose
+- **Lists that stay:** turn off Lists step back in the options, and the lists never make way for the painting
+- **Guitar Hero: Metallica** in the Own Songs version: the whole career, for songs that you own. 49 songs in eight stages, and three more in a ninth if you have those of the bonus stage too. About three quarters of a stage opens the next one, and the last song of each is its encore. The first page shows four careers at a time now, and moves along when you strum on
+- **Bigger money:** a garage still has only hundreds of dollars for you, but the big stages pay many thousands, and the last boss leaves you $40,000. The fourth and fifth star, encores and secret songs pay more, and no two crowds are alike. The first things in the shop cost less. What you had grew with it, and nothing that you own is lost
+- **Encores are optional:** beat the boss and the next stage is open. The encore is there if you want it
+- **Reconnecting:** a guitar that drops out plays on as soon as it is back, without pressing Start, and never becomes a second player
+- **No more jumping band:** in a long shot, such as the introduction of a boss, the others in the band could suddenly be somewhere else when their animation started again. Now they flow into another one
+- **No Fail stays off until you want it:** a few stray strums and a press on the fail menu could switch it on for every song. In the first moment that press does nothing now, and Stage Hero tells you when No Fail is on
+- **Fixed, for your own songs:** drums that come in more than one file were not heard. Most songs from Rock Band and from Guitar Hero World Tour on have that
+- **Fixed, for your own songs:** Stage Power was wrong in songs that change their time signature more than once. In Possum Kingdom, which does that 55 times, the game gave up in the middle and went back to the menu
+- **Fixed:** the last page of a career came again after every song you replayed, green in the shop could buy after a held strum, the looks from the shop could turn simple after one slow moment, a beaten boss got up again during a pause, and a few smaller things
+
 ## 0.12.0
 
 - **Options in the game:** every setting is on a page now, sorted on tabs, from the first page of Stage Hero. No more editing files

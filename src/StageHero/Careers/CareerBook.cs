@@ -73,8 +73,11 @@ public sealed class CareerBook
         .Where(stage => stage.Story.Figure is not null)
         .Select(stage => new StageBoss(stage.Story.Figure!, stage.Story.BossName!, (stage.IsBeaten ? stage.Story.AboutBeaten : null) ?? stage.Story.About, _campaign.Name, stage.IsBeaten));
 
-    /// <summary>The most stars of each passed song on each difficulty, also of songs that the game no longer has.</summary>
-    public IEnumerable<int> Stars => _saved.Values.SelectMany(career => career.Stars.Values);
+    /// <summary>Each passed song on each difficulty with its most stars, also those that the game no longer has.</summary>
+    public IEnumerable<PaidSong> PaidSongs => _saved.Values.SelectMany(career => career.Stars.Select(song => PaidSong.In(career.Stages, song.Key, song.Value)));
+
+    /// <summary>Counted from 1.</summary>
+    public IEnumerable<int> StagesOfBeatenBosses => Enumerable.Range(1, _campaign.Stages.Count).Where(stage => _campaign.Stages[stage - 1].Figure is not null && HasBeatenBoss(stage - 1));
 
     /// <summary>Counts a song that was played to its end.</summary>
     /// <param name="end">How it went, or null if that could not be read.</param>
@@ -86,7 +89,7 @@ public sealed class CareerBook
         var before = _untoldPass is { } untold && untold.Song == song.Id && untold.Level == level ? untold.News : null;
         if (PassCheck.FindProblem(end) is { } problem)
         {
-            if (before is null) _news = new(end is { Failed: true, Practice: false } ? career.WhenFailed(song, career.Slots.Any(slot => slot.Song.Id == song.Id && CanSkip(slot, level))) : problem, Tone: end is null ? Tone.Problem : Tone.Plain);
+            if (before is null) _news = new(end is { Failed: true, Practice: false, HadHelp: false, HadNoFail: false } ? career.WhenFailed(song, career.Slots.Any(slot => slot.Song.Id == song.Id && CanSkip(slot, level))) : problem, Tone: end is null ? Tone.Problem : Tone.Plain);
             return PassCheck.OnlyFailed(end) ? career.MomentAfter(song, passed: false) : null;
         }
 
@@ -94,19 +97,24 @@ public sealed class CareerBook
         var stillToBeat = Bosses.Where(boss => !boss.IsBeaten).ToList();
         var isFirstPass = career.Stars(song) is null;
         var asked = career.Requests.Current;
-        var answer = career.Requests.Answer(song, end!.Value.Stars);
+        var answer = career.Requests.Answer(song, end!.Value.Stars); // counts also if nobody pays, so that it is paid later
+        if (!CrowdPays) answer = RequestAnswer.None;
         var pass = career.Pass(song, end.Value.Stars);
+        if (end.Value.Numbers.IsFullCombo) career.TakeFullCombo(song);
         if (isFirstPass) pass = pass with { Note = TakeNote(career, song) };
         Ask(career, song);
         Save(level);
 
         // The crowd only asks for songs that were passed before, so there is no other news about this one.
-        if (answer != RequestAnswer.None) _news = new(answer == RequestAnswer.Played ? RequestWords.Thanks(career.Requests.Current, _campaign.Word) : RequestWords.Missed(asked!.Stars));
+        if (answer != RequestAnswer.None) _news = new(answer == RequestAnswer.Played ? RequestWords.Thanks(asked!.Pay, career.Requests.Current, _campaign.Word) : RequestWords.Missed(asked!.Stars));
         else _news = before ?? pass with { NewBoss = stillToBeat.FirstOrDefault(boss => Bosses.Any(now => now.Id == boss.Id && now.IsBeaten))?.Name };
         _untoldPass = (song.Id, level, _news);
         var moment = career.MomentAfter(song, passed: true, wasCleared);
-        return answer == RequestAnswer.Played ? moment with { IsRequest = true } : moment;
+        return answer == RequestAnswer.Played ? moment with { RequestPay = asked!.Pay } : moment;
     }
+
+    /// <summary>There is a tip jar. Without one the page does not show what the crowd asks for, so there is nothing to say about it.</summary>
+    public bool CrowdPays { get; set; } = true;
 
     /// <summary>How many requests the player has played, on all difficulties.</summary>
     public int RequestsPlayed => All.Sum(career => career.Requests.Played);
@@ -134,7 +142,7 @@ public sealed class CareerBook
     }
 
     /// <summary>What the boss of this stage says before the next battle, or null for their first dare. It is another line each time, whatever the difficulty.</summary>
-    public string? Rematch(Stage stage) => stage.Story.Lines?.Rematch(All.Sum(career => career.TimesMet(career.Stages[stage.Number - 1])));
+    public string? Rematch(Stage stage) => stage.Story.Lines?.Rematch(TimesMet(stage.Number));
 
     /// <summary>The boss has been introduced to the player. Whoever tries again after that has no introduction, so that does not count.</summary>
     public void BossMet(Song song, Level level)
@@ -145,10 +153,19 @@ public sealed class CareerBook
     }
 
     /// <summary>The careers on the difficulties that the player has played.</summary>
+    public IEnumerable<Career> Played => All;
+
     private IEnumerable<Career> All => _saved.Keys.Select(level => this[level]);
 
     /// <summary>The player has lost a guitar battle, whether they try again or not. This is forgotten when the game closes.</summary>
     public void BattleLost(Song song, Level level) => _losses[(song.Id, level)] = _losses.GetValueOrDefault((song.Id, level)) + 1;
+
+    /// <summary>Since the game was started. A boss who is tried again from the stage is not met again.</summary>
+    public bool HasLostTo(Song song) => _losses.Keys.Any(lost => lost.Item1 == song.Id);
+
+    /// <summary>How many times the player has met the boss of a stage, on all difficulties.</summary>
+    /// <param name="stage">Counted from 1.</param>
+    public int TimesMet(int stage) => All.Sum(career => career.TimesMet(career.Stages[stage - 1]));
 
     public bool CanSkip(Slot slot, Level level) =>
         this[level] is var career && career.RivalOf(slot) is { CanBeSkipped: true } && !career.IsDone(slot) && _losses.GetValueOrDefault((slot.Song.Id, level)) >= LossesToSkip;

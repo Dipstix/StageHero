@@ -43,12 +43,12 @@ public sealed class ShopPage
     public bool IsAsking { get; private set; }
 
     public ItemState StateOf(ShopItem item) =>
-        _book.Owns(item.Id) ? _book.Worn(item.Kind) == item.Id ? ItemState.Worn : ItemState.Owned
+        item.IsRandom || _book.Owns(item.Id) ? _book.Worn(item.Kind) == item.Id ? ItemState.Worn : ItemState.Owned
         : item.Boss is not null ? ItemState.Locked
         : item.Price > _book.Money ? ItemState.TooDear : ItemState.ForSale;
 
     /// <summary>What the player wears of a kind, or null for what the game itself has.</summary>
-    public ShopItem? WornOf(ShopKind kind) => _items.FirstOrDefault(item => item.Kind == kind.Id && StateOf(item) == ItemState.Worn);
+    public ShopItem? WornOf(ShopKind kind) => _items.Prepend(ShopItem.Random(kind)).FirstOrDefault(item => item.Kind == kind.Id && StateOf(item) == ItemState.Worn);
 
     /// <summary>The boss whose trophy this is, or null if it is no trophy or their career is not there.</summary>
     public StageBoss? BossOf(ShopItem item) => item.Boss is { } id ? _bosses.GetValueOrDefault(id) : null;
@@ -69,7 +69,8 @@ public sealed class ShopPage
             case MenuButton.Right or MenuButton.Blue when isPress: Turn(1); break;
         }
 
-        if (isPress && button != MenuButton.Green) IsAsking = false; // whatever they want, it is not to buy this now
+        // Whatever they want, it is not to buy this now. A strum bar that is still held also goes on to another one.
+        if (isPress && button != MenuButton.Green || (_kind, Selected) != (before._kind, before.Selected)) IsAsking = false;
         return before != (_kind, Selected, IsAsking);
     }
 
@@ -91,11 +92,16 @@ public sealed class ShopPage
                 IsAsking = true;
                 return ShopStep.Asked;
             case ItemState.ForSale when _book.Buy(item.Kind, item.Id, item.Price):
+                Lines = InKind(); // with the second one of a kind comes Random
+                _places[_kind] = Lines.ToList().IndexOf(item);
                 return ShopStep.Bought;
             default:
                 return ShopStep.Nothing;
         }
     }
+
+    /// <summary>What the player has of the chosen kind.</summary>
+    public IReadOnlyList<ShopItem> Yours => _items.Where(item => item.Kind == Kind.Id && _book.Owns(item.Id)).ToList();
 
     /// <summary>The player does not want to buy it after all.</summary>
     /// <returns>False if they were not asked, so red leaves the page.</returns>
@@ -112,5 +118,12 @@ public sealed class ShopPage
         Lines = InKind();
     }
 
-    private IReadOnlyList<ShopItem> InKind() => Kinds.Count == 0 ? Array.Empty<ShopItem>() : _items.Where(item => item.Kind == Kind.Id).ToList();
+    /// <summary>Random is the first, for who has something to choose from.</summary>
+    private IReadOnlyList<ShopItem> InKind()
+    {
+        if (Kinds.Count == 0) return Array.Empty<ShopItem>();
+        var random = ShopItem.Random(Kind);
+        var items = _items.Where(item => item.Kind == Kind.Id);
+        return (Yours.Count > 1 || _book.Worn(Kind.Id) == random.Id ? items.Prepend(random) : items).ToList();
+    }
 }

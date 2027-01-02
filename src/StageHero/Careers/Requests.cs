@@ -6,7 +6,8 @@ using StageHero.Songs; // in here because the game has a namespace called Song, 
 /// <param name="Slot">A song that the player has passed.</param>
 /// <param name="Stars">How many stars they ask for, or 0 if any pass will do.</param>
 /// <param name="Wish">Their words, in one line.</param>
-public sealed record Request(Slot Slot, int Stars, string Wish);
+/// <param name="Pay">What they pay for it.</param>
+public sealed record Request(Slot Slot, int Stars, string Wish, int Pay);
 
 /// <summary>What a song did for the request.</summary>
 public enum RequestAnswer { None, Missed, Played }
@@ -35,13 +36,16 @@ public sealed class Requests
     private readonly IReadOnlyList<Slot> _songs;
     private readonly IReadOnlyDictionary<string, int> _best;
     private readonly List<int> _lines;
+    private readonly int _stages;
     private string? _song;
     private int _stars;
 
     /// <param name="slots">All songs of the career. Bosses, encores and secret songs are never asked for.</param>
     /// <param name="best">The most stars of each passed song. This changes while the player goes on.</param>
-    public Requests(IEnumerable<Slot> slots, IReadOnlyDictionary<string, int> best, SavedRequests? saved)
+    /// <param name="stages">How many stages the career has.</param>
+    public Requests(IEnumerable<Slot> slots, IReadOnlyDictionary<string, int> best, SavedRequests? saved, int stages)
     {
+        _stages = stages;
         _songs = slots.Where(slot => slot.Kind == SlotKind.Song).ToList();
         _best = best;
         _lines = (saved?.Lines ?? Array.Empty<int>()).TakeLast(LinesApart).ToList();
@@ -56,7 +60,7 @@ public sealed class Requests
 
     /// <summary>What the crowd wants now, or null for nothing. A wish that is not fair, for example because somebody has changed the file, does not count.</summary>
     public Request? Current => _song is { } id && _lines.Count > 0 && _songs.FirstOrDefault(slot => slot.Song.Id == id) is { } slot && _best.TryGetValue(id, out var best) && _stars <= best + 1
-        ? new Request(slot, _stars, RequestWords.Wish(_lines[^1], _stars, best)) : null;
+        ? new Request(slot, _stars, RequestWords.Wish(_lines[^1], _stars, best), Shop.Tips.ForRequest(slot.Stage, _stages, _stars)) : null;
 
     /// <summary>The player has passed a song. This comes before their best stars change.</summary>
     public RequestAnswer Answer(Song song, int stars)

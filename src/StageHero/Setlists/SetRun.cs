@@ -31,6 +31,9 @@ public sealed class SetRun
     /// <summary>How the last set went, for a set of more than one song that the player did not leave during the first one, or null.</summary>
     public string? Summary => _size < 2 || _played == 0 ? null : SetTexts.Summary(_played, _size, _scores);
 
+    /// <summary>The last set had at least three songs, and the player got to the end of it.</summary>
+    public bool WasWholeShow => _size >= 3 && _played >= _size;
+
     /// <summary>The results are up, and nobody has read yet what is in them.</summary>
     public bool WantsScore => Set is not null && _wasInResults && !_isScored && _played <= _size;
 

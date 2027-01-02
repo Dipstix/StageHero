@@ -158,7 +158,7 @@ Shader "StageHero/Lanes/Horizon" {
           color = UnderNotes(color, o.x) + bright * 0.13; // thin threads may be brighter
           float edge = smoothstep(2.3, 2.51, abs(o.x));
           color = lerp(color, float3(0.01, 0.006, 0.016), edge * 0.7) + lerp(float3(0.55, 0.3, 1), float3(1, 0.5, 0.15), _Streak) * smoothstep(2.4, 2.47, abs(o.x)) * smoothstep(2.51, 2.48, abs(o.x)) * (0.12 + 0.3 * _Pulse * (0.4 + _Streak) + 0.7 * _Power);
-          return float4(color, 1);
+          return Lane(color);
       }
       ENDHLSL }
   }

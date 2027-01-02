@@ -8,11 +8,11 @@ namespace StageHero.Looks;
 internal sealed class StageShow
 {
     private static readonly int Scroll = Id("Scroll"), Clock = Id("Clock"), Pulse = Id("Pulse"), Pulses = Id("Pulses"), Streak = Id("Streak");
-    private static readonly int Power = Id("Power"), Since = Id("Since"), Calm = Id("Calm"), Simple = Id("Simple"), Hits = Id("Hits"), HitScrolls = Id("HitScrolls"), Hole = Id("Hole");
+    private static readonly int Power = Id("Power"), Since = Id("Since"), Calm = Id("Calm"), Simple = Id("Simple"), Hits = Id("Hits"), HitScrolls = Id("HitScrolls"), Hole = Id("Hole"), Heat = Id("Heat"), Fingers = Id("Fingers"), Dark = Id("Dark");
 
     private readonly StageMood _mood;
     private readonly List<EffectThing> _things = new();
-    private readonly Il2CppStructArray<Vector4> _hits = new(EffectShape.Hits), _hitScrolls = new(EffectShape.Hits); // the same for all frames
+    private readonly Il2CppStructArray<Vector4> _hits = new(EffectShape.Hits), _hitScrolls = new(EffectShape.Hits), _fingers = new(5); // the same for all frames
 
     private bool _hasHole; // no light of Stage Power may lie on the black hole of that lane
 
@@ -20,6 +20,9 @@ internal sealed class StageShow
     private readonly List<Renderer> _hidden = new();
 
     public StageShow(StageMood mood) => _mood = mood;
+
+    /// <summary>How much darker the player wants the lanes, from 0 to 1. The shop shows them as they are.</summary>
+    public float Darkness { get; set; }
 
     /// <summary>How many effects there are now.</summary>
     public int Count => _things.Count + _far.Count;
@@ -88,6 +91,10 @@ internal sealed class StageShow
         for (var i = 0; i < EffectShape.Hits; i++) _hitScrolls[i] = new Vector4(_mood.HitScrolls[i], 0, 0, 0);
         Shader.SetGlobalVectorArray(Hits, _hits);
         Shader.SetGlobalVectorArray(HitScrolls, _hitScrolls);
+        Shader.SetGlobalFloat(Heat, (float)_mood.Fire.Heat);
+        for (var i = 0; i < 5; i++) _fingers[i] = new Vector4(_mood.Fire.Fingers[i * 4], _mood.Fire.Fingers[i * 4 + 1], _mood.Fire.Fingers[i * 4 + 2], 0);
+        Shader.SetGlobalVectorArray(Fingers, _fingers);
+        Shader.SetGlobalFloat(Dark, Darkness);
         Shader.SetGlobalFloat(Hole, _hasHole ? 1 : 0);
         for (var i = 0; i < _things.Count; i++) if (_things[i].IsForPower) _things[i].Show(_mood.Power > 0);
         for (var i = 0; i < _far.Count; i++) _far[i].Show(_mood.Power > 0);

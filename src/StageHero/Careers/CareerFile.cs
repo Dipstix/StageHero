@@ -9,24 +9,26 @@ namespace StageHero.Careers;
 /// <param name="Met">How often each boss has come on stage, by the name of their figure. Older files do not have this, and it is left out while there is none.</param>
 /// <param name="Notes">How many notes of each boss the player has got. The same goes for this.</param>
 /// <param name="Requests">What the crowd wants to hear again. And for this.</param>
+/// <param name="FullCombos">The songs that were played without a miss. And for this.</param>
 public sealed record SavedCareer(
     IReadOnlyList<StageSongs> Stages, Dictionary<string, int> Stars, IReadOnlyList<string>? Skipped = null, int? Told = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, int>? Met = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Dictionary<string, int>? Notes = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SavedRequests? Requests = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] SavedRequests? Requests = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? FullCombos = null);
 
 /// <summary>Keeps the player's progress in a campaign, in a <see cref="SaveFile{T}"/>.</summary>
 public sealed class CareerFile
 {
     private const int CurrentVersion = 1;
 
-    private readonly int _stages;
+    private readonly int? _stages;
     private readonly bool _everyStageEnds;
     private readonly SaveFile<Contents> _file;
 
-    /// <param name="stages">How many stages the career has. A file with another number of them is damaged.</param>
+    /// <param name="stages">How many stages the career has. A file with another number of them is damaged. Null if its songs are always the same: then the file only counts for what was passed, and a career that got longer or shorter keeps that.</param>
     /// <param name="everyStageEnds">Each stage with songs has a boss or an encore, so without one the file is damaged.</param>
-    public CareerFile(string path, int stages, bool everyStageEnds = true)
+    public CareerFile(string path, int? stages, bool everyStageEnds = true)
     {
         _stages = stages;
         _everyStageEnds = everyStageEnds;
@@ -43,7 +45,7 @@ public sealed class CareerFile
     public void Save(Dictionary<Level, SavedCareer> careers) => _file.Save(new Contents(CurrentVersion, careers));
 
     private bool IsComplete(SavedCareer? career) =>
-        career is { Stars: not null, Stages: not null } && career.Stages.Count == _stages && career.Stages.All(IsComplete);
+        career is { Stars: not null, Stages: not null } && (_stages is null || career.Stages.Count == _stages) && career.Stages.All(IsComplete);
 
     private bool IsComplete(StageSongs? stage) =>
         stage is { Songs: not null, Secrets: not null } && (!_everyStageEnds || stage.Last is not null || stage.Songs.Count == 0) && !stage.Songs.Concat(stage.Secrets).Contains(null!);

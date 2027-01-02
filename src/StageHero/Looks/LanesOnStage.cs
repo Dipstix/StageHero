@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using RebirthClient.Common;
 using RebirthClient.Common.Players;
 using RebirthClient.Common.Visuals.Highway;
@@ -41,6 +42,10 @@ internal sealed class LanesOnStage
     private double? _notesAskedAt;
     private bool _isChecked;
     private int _timesOn;
+    private int _hottest;
+    private HandFire? _hands;
+    private IntPtr _triedHands; // the performer whose hands burn, or could not
+    private bool _cannotSeeFrets;
     private bool _wasOn;
     private bool _sawTop;
     private bool _byPicture;
@@ -52,6 +57,12 @@ internal sealed class LanesOnStage
 
     /// <summary>What the player wears. It is asked once, when a song starts.</summary>
     public Func<Worn>? Wears { get; set; }
+
+    /// <summary>How much darker the lanes from the shop are, from 0 to 1. It is asked when a song starts.</summary>
+    public Func<float>? Darkness { get; set; }
+
+    /// <summary>The player's performer, whose fingers burn too, or null without one. After a restart another one comes.</summary>
+    public Transform? Performer { get; set; }
 
     /// <summary>Someone on stage has a guitar with effects of its own, which also need to know how the song goes. It is asked once, when a song starts, with the name of the boss who is there.</summary>
     public Func<string?, bool>? HasLivingGuitar { get; set; }
@@ -75,7 +86,7 @@ internal sealed class LanesOnStage
 
         _hasLivingGuitar = !GlobalVariables.Social.IsInRoom && (HasLivingGuitar?.Invoke(boss) ?? false);
         if (_plan.IsEmpty && worn == Worn.Nothing) return;
-        Plugin.Logger.LogInfo($"Looks in this song: {NameOf(_plan.Player)} for the player's lane, {NameOf(_plan.Notes)} for their notes, {NameOf(_plan.Boss)} for the boss, {NameOf(_plan.Power)} for Stage Power.");
+        Plugin.Logger.LogInfo($"Looks in this song: {NameOf(_plan.Player)} for the player's lane, {NameOf(_plan.Notes)} for their notes, {NameOf(_plan.Boss)} for the boss, {NameOf(_plan.Power)} for Stage Power, {(_plan.Fire is { } fire ? $"'{fire.Name}'" : "nothing")} for a long streak.");
         foreach (var kind in Enum.GetValues<LookKind>())
         {
             if (worn[kind] is { } id && LookCatalogue.Find(id, kind) is null) Plugin.Logger.LogWarning($"This version of Stage Hero cannot show '{id}', so that is the game's own.");
@@ -88,7 +99,7 @@ internal sealed class LanesOnStage
         _lanes.Clear();
         _known.Clear();
         (_shownFor, _nextSearch, _notesAskedAt, _isChecked) = (0, 0, null, false);
-        (_timesOn, _wasOn, _sawTop) = (0, false, false);
+        (_timesOn, _hottest, _wasOn, _sawTop) = (0, 0, false, false);
         _pulse.Reset();
         _clock.Reset();
         _mood.Reset();
@@ -119,7 +130,7 @@ internal sealed class LanesOnStage
     public void Clear()
     {
         Forget();
-        (_plan, _hasLivingGuitar) = (LanePlan.Nothing, false);
+        (_plan, _hasLivingGuitar, _cannotSeeFrets, Performer) = (LanePlan.Nothing, false, false, null);
         foreach (var picture in _pictures.Values) picture.Destroy();
         _pictures.Clear();
     }
@@ -170,8 +181,8 @@ internal sealed class LanesOnStage
     {
         EndShow(); // of a highway that was there before
         if (!_plan.Effects.Any() && !_hasLivingGuitar) return;
-        var show = new StageShow(_mood);
-        foreach (var look in new[] { _plan.Player, _plan.Notes, _plan.Power }.OfType<Look>())
+        var show = new StageShow(_mood) { Darkness = Math.Clamp(Darkness?.Invoke() ?? 0f, 0f, 1f) };
+        foreach (var look in new[] { _plan.Player, _plan.Notes, _plan.Power, _plan.Fire }.OfType<Look>())
         {
             var effects = look.Effects.Where(effect => !effect.StartsWith("Notes/")).ToList(); // notes are drawn by the game
             if (effects.Count == 0) continue;
@@ -196,14 +207,77 @@ internal sealed class LanesOnStage
         if (_player == null || _player.Highway is not { } highway || highway == null) return; // the guitar is gone for a moment
         var (beat, speed) = BeatOf(gameplay);
         var (wasSimple, wasOn) = (_mood.IsSimple, _mood.Power > 0);
-        _mood.Update(highway.PowerActive, beat, speed, _player.EngineControl.GetStats().CurrentStreak, highway.VisualTime.ToSeconds() * highway.EffectiveTrackSpeed, Time.unscaledDeltaTime);
+        _mood.Update(highway.PowerActive, beat, speed, _player.EngineControl.GetStats().CurrentStreak, highway.VisualTime.ToSeconds() * highway.EffectiveTrackSpeed, Time.unscaledDeltaTime, isLoading: !gameplay._songStarted, held: HeldOn(highway));
         show.Show();
+        LogFire();
+        BurnHands();
         if (_mood.IsSimple && !wasSimple) Plugin.Logger.LogInfo("This computer is too slow for all of our effects, so they do less from now on.");
         if (_mood.Power > 0 && !wasOn && _powerIsEffect) Plugin.Logger.LogInfo($"Stage Power is on, at {speed:0.00} beats a second.");
     }
 
+    /// <summary>The frets that the player holds. If a game update breaks this, only the hits light a fire at the frets, and everything else goes on.</summary>
+    private int HeldOn(Highway highway)
+    {
+        if (_plan.Fire is null || _cannotSeeFrets) return 0;
+        try { return PressedOn(highway); }
+        catch (Exception error)
+        {
+            _cannotSeeFrets = true;
+            Plugin.Logger.LogWarning($"The fire cannot see which frets you hold, so they only burn when you hit a note. {error}");
+            return 0;
+        }
+    }
+
+    /// <summary>On its own, because a method that asks for something the game no longer has fails as a whole.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int PressedOn(Highway highway) => highway.FretArray._pressedMask;
+
+    /// <summary>Says once for each song and colour that there is one.</summary>
+    private void LogFire()
+    {
+        var color = (int)_mood.Fire.Heat;
+        if (color <= _hottest || _plan.Fire is null) return;
+        _hottest = color;
+        Plugin.Logger.LogInfo($"The streak is on fire, in colour {color} of 3.");
+    }
+
+    /// <summary>The performer comes when the venue is ready, which can be after the highway.</summary>
+    private void BurnHands()
+    {
+        if (_plan.Fire is not { } fire || Performer is not { } performer || performer == null) return;
+        try
+        {
+            if (_triedHands != performer.Pointer)
+            {
+                _triedHands = performer.Pointer;
+                PutOutHands();
+                _hands = new HandFire(fire.Effects[0], performer);
+                Plugin.Logger.LogInfo($"The fire is ready for the hands on stage, with {_hands.Skins} pieces of skin.");
+            }
+
+            _hands?.Show(_mood.Fire, (float)_mood.Clock);
+        }
+        catch (Exception error)
+        {
+            Plugin.Logger.LogWarning($"The hands on stage do not burn in this song, only the frets do. {error}");
+            PutOutHands();
+        }
+    }
+
+    /// <summary>The song is over, and the band takes its applause.</summary>
+    public void LeaveStage() => Try(PutOutHands);
+
+    private void PutOutHands()
+    {
+        var hands = _hands;
+        _hands = null;
+        hands?.Destroy();
+    }
+
     private void EndShow()
     {
+        _triedHands = IntPtr.Zero;
+        PutOutHands();
         var show = _show;
         (_show, _player, _powerIsEffect) = (null, null, false);
         HitWatch.Stop();

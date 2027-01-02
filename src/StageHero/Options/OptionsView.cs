@@ -9,6 +9,7 @@ internal sealed class OptionsView
     private const float TabHeight = 58f;
     private const float ListTop = PageParts.ListTop + TabHeight + 14f;
     private const int Rows = PageParts.ListRows - 1;
+    private const float PictureHeight = 340f;
 
     private readonly Sheet _sheet = new("options", 30000);
     private object? _drawn;
@@ -20,9 +21,10 @@ internal sealed class OptionsView
     }
 
     /// <summary>Shows the page. Like the other pages it is only worked out again if it changed, or once a second.</summary>
-    public void Show(OptionsPage page, Notice notice, bool greenWorks, double now)
+    /// <param name="picture">What the selected option does, or null. It is always the same one, and only what is on it changes.</param>
+    public void Show(OptionsPage page, Texture? picture, Notice notice, bool greenWorks, double now)
     {
-        var wanted = (page.Selected, page.Changes, notice.Read(), greenWorks, PageParts.Seen(now));
+        var wanted = (page.Selected, page.Changes, picture != null, notice.Read(), greenWorks, PageParts.Seen(now));
         if (wanted.Equals(_drawn)) return;
         _drawn = wanted;
 
@@ -37,6 +39,14 @@ internal sealed class OptionsView
         var side = new Rect(left + PageParts.ContentWidth - PageParts.SideWidth, ListTop, PageParts.SideWidth, PageParts.Bottom - ListTop);
         PageParts.Side(_sheet, side, option.Section, option.Title);
         _sheet.Text(new Rect(side.x + 24f, side.y + 120f, side.width - 48f, side.height - 260f), option.More, Typeface.Body, 28, Colors.Text, TextAnchor.UpperLeft, wrap: true);
+        if (picture != null)
+        {
+            var wide = PictureHeight * picture.width / picture.height;
+            var window = new Rect(side.center.x - wide / 2f, side.yMax - 138f - PictureHeight, wide, PictureHeight);
+            _sheet.Picture(window, picture, Color.white);
+            _sheet.Box(window, Color.clear, Colors.Line);
+        }
+
         var state = option.Overruled?.Invoke() ?? (option.IsWaiting ? "Restart the game for this" : option.NeedsRestart ? "Changes count after a restart" : null);
         if (state is not null) _sheet.Text(new Rect(side.x + 24f, side.yMax - 122f, side.width - 48f, 36f), state, Typeface.Body, 26, Colors.Orange);
         _sheet.Text(new Rect(side.x + 24f, side.yMax - 84f, side.width - 48f, 66f), option.Step is null ? "" : option.Shown.ToUpperInvariant(), Typeface.Title, 60, option.IsOff ? Colors.Dim : Color.white);

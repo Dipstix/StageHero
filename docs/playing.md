@@ -30,6 +30,7 @@ Back to [Stage Hero](../README.md)
 - Every boss has a trick, such as cutting the lights. On the career page, the panel at the top right says what it is. The boss's introduction before the song says it too, and so does the pause menu. During the song, the highway glows when something happens, or only the meter that it is about: orange for trouble, blue for good news.
 - Four stages also have a secret song. It opens when you have passed all 12.
 - Stay on a song to hear part of it. Secret songs stay silent until they open. You can turn this off in the options.
+- Hit every note of a song without a strum too many, and **FULL COMBO** lands next to your stars and turns them gold. In the list the song keeps its gold stars and an **FC**, on that difficulty. Five stars with a miss are blue. A boss battle only has one if it went on to the last note. Full combos from before version 0.13 are not in the list, because Stage Hero did not keep them.
 - Locked songs are grey with a padlock. You can look at them, and the line below the list says what opens them. In the strip at the top, a tick marks a stage whose boss you have beaten.
 - Each difficulty is a career of its own, with its own order by the game's rating of the lead guitar part. The page starts on the difficulty set in the game, then keeps the one you choose until you close the game.
 
@@ -80,20 +81,32 @@ Before you start a career for the first time, you pick who plays for you in it: 
 
 The crowd leaves money for a good show. You spend it in the **Shop**, at the bottom of the first page, next to the setlists. Tips are play money: nothing here costs real money.
 
-- Each new star in a career song puts **$10** in the tip jar, on every difficulty. So a song with three stars pays $30, and if you play it again with five, $20 more. The first win against each boss puts in **$100**. After the song you see on stage how much it was, and the page of the career says what is in the jar.
-- **Requests** pay too. Once you have passed three normal songs on a difficulty, the crowd wants to hear one of them again. That song has the word REQUEST next to its stars, and its stage has a white slip at the top of the page. Select it to read the wish, and how many stars they ask for. Play it like that, and the crowd pays **$30** and thinks of another song.
+- Each new star in a career song puts money in the tip jar, on every difficulty: a few hundred dollars for a song in the first stage, and **more than $15,000** in the last. The fourth and fifth star pay the most, some crowds are more generous than others, and encores and secret songs pay extra. The first win against a boss puts in **$2,000** in the first stage and **$40,000** in the last. After the song you see on stage how much it was, and the page of the career says what is in the jar.
+- **Requests** pay too. Once you have passed three normal songs on a difficulty, the crowd wants to hear one of them again. That song has the word REQUEST next to its stars, and its stage has a white slip at the top of the page. Select it to read the wish, and how many stars they ask for. Play it like that, and the crowd pays for it, more in later stages, and thinks of another song.
 - A request never asks for more than one star above your best. If you pass the song with fewer stars than they want, they ask for one star less the next time. It never changes the notes or the difficulty. There is no hurry: a request waits until you play it, and you can leave it alone. Every career has one on each difficulty, but never for a boss, an encore or a secret song.
-- All careers fill the same jar. What you had played before there was a tip jar counts too.
+- All careers fill the same jar. What you had played before there was a tip jar counts too. All amounts got a hundred times larger once, and so did what you already had. The first stages pay less than they once did, but what they paid you stays yours.
 - In the shop, **blue** goes to the next kind of thing, such as notes, and strumming goes through what there is. **Green** buys something: it asks first, and a second green pays. Then you have it on stage in career songs. Press **green** on what you have to put it on or take it off.
+- Do you have two or more of one kind? Then **Random** is at the top of that list. Put it on, and every career song has another one of yours, never the same twice in a row. It works for lanes, notes, Stage Power, fire and guitars, each on its own.
+- Is a lane too busy for you? **Lane brightness** in the [options](#options) makes all of them darker in songs, in steps down to 20%, and a small window there shows what you get. Your notes stay as bright as they are.
 - The window on the right shows the selected look on a piece of highway, together with what you have on already. A guitar turns around in it.
 - A thing with a padlock is a **trophy**. Beat its boss on any difficulty, and it is yours for free. Bosses that you beat before count too.
 - **Guitars** are trophies: every boss leaves you theirs. The one you put on is played in career songs by whoever is on stage for you, in place of the guitar that you picked with the character. Take it off, and that one is back. If you play as a boss, you have the guitar of that boss. You only see any of them with venues on.
 - After the first win over a boss, and the scene that comes then, a page shows you what they left: the guitar in the light, the lane if there is one, and what went into the jar. **Green** shows the rest of it at once, and then puts the guitar on. **Red** leaves, and everything waits in the shop. Did you beat several bosses before there was a shop? Then there is one page about all of them.
 - Everything in the shop is made for Stage Hero and only changes how things look. It never makes a song easier, and has nothing to do with what Stage Tour itself sells or keeps locked.
 - In all three sets of notes you can see how each one is played: a wide note full of its colour is **strummed**, a small one with a glowing white top is a **hammer-on or pull-off**, and a dark plate with a coloured line and a cross is a **tap**. Open notes work the same way. Missed notes and the tails of held notes stay the game's own.
+- **Fire** burns when you hit 25 notes in a row: on the hand of your character that is on the neck, and low at the frets you hold. It changes its colour at 60, and at 120 both hands burn. A miss puts it out. Hot streak, the cheapest one, goes from orange to red to blue. You only see the hands with venues on. Without a fire from the shop nothing burns.
 - Setlists and quickplay pay nothing, and there everything looks as always.
 - What you have is in `%APPDATA%\StageHero\shop.json`, with a backup next to it. If you delete a career, your money and your things stay, and playing it again pays once you get further than you were.
 - To start the shop over, close the game and delete both `shop.json` and `shop.json.bak`. Then you own nothing but your trophies, and all that your careers are worth now is back in the jar.
+
+## Collect achievements
+
+Stage Hero has achievements of its own: 28, and in the version for your own songs [56 more for the Guitar Hero careers](guitar-hero.md#achievements). Open **Stage Hero** and strum to **Achievements** at the bottom of its first page to see them all, and how far you are.
+
+- A new one comes up at the top of the screen, with its name and what it was for: after the song, once your stars and tips are counted, or in the menu. It never comes while you have notes to hit.
+- What you had played before counts too. Some have to happen while you play, such as a song without a miss.
+- They are only in Stage Hero. Nothing goes to Steam, and Stage Tour's own achievements stay as they are.
+- What you have is in `%APPDATA%\StageHero\achievements.json`. It stays yours, also if you begin a career again.
 
 ## Play setlists
 
@@ -118,11 +131,27 @@ Open **Stage Hero**, strum to **Setlists** at the bottom of its first page, and 
 
 Open **Stage Hero**, strum to **Options** at the bottom of its first page, and press **green**. Every setting of the mod is there: what the bosses may do to you, the story, the looks, the keys and more.
 
-- They are on tabs: songs, bosses, story, looks, guitar and game. Strum past the last line for the next tab, or hold **orange** and strum to jump there.
+- They are on tabs: songs, bosses, story, looks, guitar, cheats and game. Strum past the last line for the next tab, or hold **orange** and strum to jump there.
 - **Green** changes the selected one. Where there are more than two choices, **yellow** goes back one.
+- The lists go away when you wait, so that you can see the painting? Turn off **Lists step back**, on the tab for looks, and they are always there.
 - Everything is saved at once. A few only count after a restart, and the page says so.
 - The version for your own songs also has **Your songs** at the top of the first tab. It finds the folders with your Guitar Hero songs for you, see [here](guitar-hero.md#set-up).
 - The same settings are in `BepInEx\config\com.stagehero.mod.cfg` in the game folder. Mod managers show them too.
+
+### Cheats
+
+You may know these from Guitar Hero III. No codes to remember: they are switches in the options. They work in career songs, not in setlists or quickplay.
+
+| Cheat | What it does | Does the song count? |
+|---|---|---|
+| **No Fail** | No song stops when the crowd gives up on you. This is Stage Tour's own switch, for every song in the game | Only if the crowd did not give up |
+| **Hyperspeed** | The notes come faster, in five steps up to twice as fast. They stay in time with the song | Yes |
+| **Precision Mode** | You have half the usual time to hit each note | Yes |
+| **Easy Expert** | You have half as much time again to hit each note, on every difficulty | No |
+| **Performance Mode** | No notes and no scores, only the stage. Songs with a boss keep their notes | Yes |
+| **Air Guitar** | Your character plays on nothing at all | Yes |
+
+**No song stops any more?** Then No Fail is on. The game's fail menu has a switch for it, and it stays on for all songs. Turn it off here, or in the settings of Stage Tour. Stage Hero tells you when it is on.
 
 ## Flashing lights
 
@@ -130,8 +159,8 @@ Stage Hero has lights that flash, blink or go out. Some of that can be turned of
 
 | Turn this off | What changes |
 |---|---|
-| **Pulsing lights** (counts after a restart) | Lanes, notes and Stage Power from the shop no longer pulse with the song, and have no lightning or waves of light when Stage Power starts. What still moves in them is slower, and notes that you hit still light up. With the setting on, the looks are made to flash at most twice a second |
-| **Moving pictures** | The pictures behind the pages and in the story stand still |
+| **Pulsing lights** (counts after a restart) | Lanes, notes and Stage Power from the shop no longer pulse with the song, and have no lightning or waves of light when Stage Power starts. The fire of a streak burns on, but does not flare up when you hit a note. What still moves in them is slower, and notes that you hit still light up. With the setting on, the looks are made to flash at most twice a second. Only the small flames at a fret flare up with every note you hit, as Stage Tour's own do |
+| **Moving pictures** | The pictures behind the pages and in the story stand still, and the lists do not step back |
 | **Attack: amp overload** | Bosses never make your notes flicker |
 
 **The first two do not change the boss battles.** There, the stage can go dark, lightning goes from one highway to the other, and the edges of your highway beat red when you are close to losing. The lights of Stage Tour itself stay as they are too: its own settings are the place for those.
@@ -159,6 +188,7 @@ To switch it on or off yourself, use **Look for a newer version** in the [option
 
 These work in every song, also outside the careers. You can turn each of them off in the [options](#options).
 
+- **Reconnect by itself**: a guitar that drops out gets its player back as soon as it is there again, without pressing Start, and never becomes a second player.
 - **Skip the intro videos**: the game goes straight to its title screen.
 - **Steady frets**: a fret that you hold stays down and lit until you let it go. Without it the game moves it at every hit and strum, and its glow blinks.
 

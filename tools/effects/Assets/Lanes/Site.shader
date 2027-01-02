@@ -340,7 +340,7 @@ Shader "StageHero/Lanes/Site" {
           float2 bolt = float2(abs(i.place.x) - 2.42, frac(g * 1.4) / 1.4 - 0.36); girder += 0.05 * smoothstep(0.045, 0.03, length(bolt)) - 0.02 * smoothstep(0.03, 0.0, abs(length(bolt) - 0.05));
           girder += White * smoothstep(0.02, 0.0, abs(abs(i.place.x) - 2.345)) * (0.10 + 0.20 * _Pulse * (0.4 + _Streak) + 0.45 * _Power);
           c = lerp(c, girder, edge);
-          return float4(c, 1);
+          return Lane(c);
       }
       ENDHLSL }
   }

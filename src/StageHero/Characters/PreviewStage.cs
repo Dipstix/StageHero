@@ -24,7 +24,8 @@ internal sealed class PreviewStage : IPreviewStage
     /// <summary>How big the window is on the page.</summary>
     public const int Width = 520, Height = 788;
 
-    private const float Wide = (float)Width / Height;
+    private const string Hand = "MiddleFinger2_L"; // the one on the neck
+    private const float HandAngle = 27f, HandAway = 1.5f;
     private const double Measuring = 0.5; // seconds from one measurement to the next, because each takes some milliseconds
     private const int Told = 24; // how many of them are in the log, which is 12 seconds
     private const float BackdropDistance = 20f;
@@ -45,7 +46,10 @@ internal sealed class PreviewStage : IPreviewStage
 
     private readonly List<Renderer> _parts = new();
     private readonly List<Object> _made = new();
-    private readonly PreviewCamera _filming = new(Wide);
+    private readonly PreviewCamera _filming = new((float)Width / Height);
+    private readonly bool _isForHand;
+    private Transform? _hand;
+    private Vector3 _aim;
     private RenderTexture? _picture;
     private GameObject? _root;
     private Transform? _people;
@@ -55,7 +59,7 @@ internal sealed class PreviewStage : IPreviewStage
     private Mesh? _pose;
     private string? _noPose; // why the pose cannot be measured
     private GameObject? _template;
-    private PreviewAssetsUnloader? _unloader;
+    private static PreviewAssetsUnloader? _unloader; // one for all, or it could take away what another one has just loaded
 
     private GameObject? _performer;
     private string _name = "";
@@ -74,8 +78,17 @@ internal sealed class PreviewStage : IPreviewStage
     private double _measureAt;
     private int _measured; // how often
 
+    /// <param name="isForHand">For the window of the shop instead: it has the shape of that one, and the camera looks from near at the hand on the neck.</param>
+    public PreviewStage(bool isForHand = false) => _isForHand = isForHand;
+
     /// <summary>What the camera sees. It is always the same one, and empty while the page is closed.</summary>
-    public Texture Picture => _picture ??= new RenderTexture(2 * Width, 2 * Height, 24, RenderTextureFormat.ARGB32) { name = "Stage Hero preview", hideFlags = HideFlags.HideAndDontSave }; // twice as big, for smooth edges
+    public Texture Picture => _picture ??= _isForHand ? Shop.LookStage.NewPicture() : new RenderTexture(2 * Width, 2 * Height, 24, RenderTextureFormat.ARGB32) { name = "Stage Hero preview", hideFlags = HideFlags.HideAndDontSave }; // twice as big, for smooth edges
+
+    /// <summary>Not in the same place as on the character page, because the one there may not be gone yet.</summary>
+    private Vector3 Stand => _isForHand ? Place + 300f * Vector3.left : Place;
+
+    /// <summary>Who is in the window, or null until they are ready.</summary>
+    public Transform? Performer { get; private set; }
 
     public int Count => _people == null ? 0 : _people.childCount;
 
@@ -100,7 +113,7 @@ internal sealed class PreviewStage : IPreviewStage
         _filmedSince = null;
         _parts.Clear();
         (_unloader ??= new PreviewAssetsUnloader("StageHero")).Cancel();
-        _performer = Object.Instantiate(_template, Place, Quaternion.identity, _people);
+        _performer = Object.Instantiate(_template, Stand, Quaternion.identity, _people);
         foreach (var effect in _performer.GetComponentsInChildren<ParticleSystem>(true)) effect.gameObject.SetActive(false); // the game's flash for a new character
         _stop = new CancellationTokenSource();
         var template = _performer.GetComponent<GuitaristPersonaTemplate>();
@@ -151,7 +164,9 @@ internal sealed class PreviewStage : IPreviewStage
             if (skin is not null) skin.updateWhenOffscreen = true; // works out by itself how much room it takes
         }
 
-        FindGuides();
+        if (_isForHand) _hand = _performer.GetComponentsInChildren<Transform>(true).FirstOrDefault(bone => bone.name == Hand) ?? throw new InvalidOperationException($"They have no '{Hand}'.");
+        else FindGuides();
+        Performer = _performer.transform;
         return PreviewLoad.Ready;
     }
 
@@ -176,6 +191,12 @@ internal sealed class PreviewStage : IPreviewStage
 
     public void Film(double now)
     {
+        if (_isForHand)
+        {
+            FilmHand(now);
+            return;
+        }
+
         if (_filmedSince is null)
         {
             (_filmedSince, _measureAt, _measured) = (now, now, 0);
@@ -202,6 +223,7 @@ internal sealed class PreviewStage : IPreviewStage
     public void Clear()
     {
         _parts.Clear();
+        (Performer, _hand) = (null, null);
         (_bones, _instrument) = (Array.Empty<Transform>(), null);
         _loading = null;
         _stop = null;
@@ -232,7 +254,7 @@ internal sealed class PreviewStage : IPreviewStage
     {
         _root = Keep(new GameObject("Stage Hero preview"));
         Object.DontDestroyOnLoad(_root);
-        _root.transform.position = Place;
+        _root.transform.position = Stand;
         _people = Add("People", _root.transform).transform;
         _around = Add("Around", _root.transform).transform;
         _around.localRotation = Quaternion.Euler(0f, -PreviewCamera.Turned, 0f); // the camera goes to their side, because the game may not expect them to be turned
@@ -250,7 +272,8 @@ internal sealed class PreviewStage : IPreviewStage
         _camera.clearFlags = CameraClearFlags.SolidColor;
         _camera.backgroundColor = new Color(0.012f, 0.016f, 0.034f);
         _camera.cullingMask = ~(1 << ShadowLayer);
-        _camera.fieldOfView = PreviewLens.Angle;
+        var angle = _camera.fieldOfView = _isForHand ? HandAngle : PreviewLens.Angle;
+        var wide = (float)Picture.width / Picture.height;
         _camera.nearClipPlane = 0.5f;
         _camera.farClipPlane = 30f;
         _camera.allowHDR = false;
@@ -261,8 +284,8 @@ internal sealed class PreviewStage : IPreviewStage
         if (renderer >= 0) settings.SetRenderer(renderer);
 
         // Behind the performer a soft blue light, so that dark clothes stand out, and on the floor a pool of light with their shadow in it.
-        var height = 2f * BackdropDistance * (float)Math.Tan(PreviewLens.Angle / 2f * Mathf.Deg2Rad);
-        Paint(holder.transform, Shape.Glow, new Vector3(0f, 0f, BackdropDistance), Quaternion.identity, new Vector2(1.6f * height * Wide, 1.3f * height), new Color(0.16f, 0.27f, 0.46f, 0.8f), 0);
+        var height = 2f * BackdropDistance * (float)Math.Tan(angle / 2f * Mathf.Deg2Rad);
+        Paint(holder.transform, Shape.Glow, new Vector3(0f, 0f, BackdropDistance), Quaternion.identity, new Vector2(1.6f * height * wide, 1.3f * height), _isForHand ? new Color(0.06f, 0.09f, 0.17f, 0.8f) : new Color(0.16f, 0.27f, 0.46f, 0.8f), 0);
         var flat = Quaternion.Euler(90f, 0f, 0f);
         Paint(_around, Shape.Pool, Vector3.zero, flat, new Vector2(1.7f, 1.7f), new Color(0.35f, 0.56f, 0.9f, 0.5f), 1);
         Paint(_around, Shape.Pool, Vector3.zero, flat, new Vector2(1.05f, 0.75f), new Color(0f, 0f, 0f, 0.8f), 2);
@@ -274,7 +297,7 @@ internal sealed class PreviewStage : IPreviewStage
             light.transform.localPosition = from;
             light.range = 9f;
             light.color = color;
-            light.intensity = strength;
+            light.intensity = _isForHand ? 0.6f * strength : strength; // a fire is brighter in the dark
             light.gameObject.AddComponent<UniversalAdditionalLightData>().renderingLayers = uint.MaxValue; // the game's people are not all in the same ones
         }
 
@@ -403,6 +426,16 @@ internal sealed class PreviewStage : IPreviewStage
     {
         var (least, most) = (room.min, room.max);
         return Enumerable.Range(0, 8).Select(i => new Vector3((i & 1) == 0 ? least.x : most.x, (i & 2) == 0 ? least.y : most.y, (i & 4) == 0 ? least.z : most.z)).ToArray();
+    }
+
+    /// <summary>Goes after the hand, but slower, so that the player sees it move, and a little around it.</summary>
+    private void FilmHand(double now)
+    {
+        var goal = _hand!.position + new Vector3(-0.04f, 0.10f, 0f);
+        _aim = _filmedSince is null ? goal : Vector3.Lerp(_aim, goal, 1f - Mathf.Exp(-5f * Time.unscaledDeltaTime));
+        _filmedSince ??= now;
+        var way = Quaternion.Euler(-4f, 12f + 9f * (float)Math.Sin((now - _filmedSince.Value) * 0.6), 0f) * Vector3.forward;
+        _camera!.transform.SetPositionAndRotation(_aim + way * HandAway, Quaternion.LookRotation(-way));
     }
 
     private void Aim()

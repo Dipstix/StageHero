@@ -32,6 +32,16 @@ internal static class PageParts
     /// <summary>What a page looks like also depends on this, so it is drawn again when any of it changes.</summary>
     public static (int, int, long, (float, float), Painting?) Seen(double now) => (Screen.width, Screen.height, (long)now, Motion, Painting);
 
+    /// <summary>The golden sign for a song without a miss.</summary>
+    public static void FullCombo(Sheet sheet, Rect sign, string words, float strength = 1f)
+    {
+        var size = sign.height * 0.86f;
+        size *= Math.Min(1f, sign.width * 0.88f / sheet.Measure(words, Typeface.Title, (int)size).x);
+        sheet.Fill(sign, Faded(Colors.Gold, strength));
+        sheet.Fill(new Rect(sign.x, sign.yMax - sign.height * 0.08f, sign.width, sign.height * 0.08f), Faded(new Color(0.80f, 0.45f, 0.07f), strength));
+        sheet.Text(new Rect(sign.x, sign.y + sign.height * 0.03f, sign.width, sign.height), words, Typeface.Title, (int)size, Faded(new Color(0.10f, 0.05f, 0.01f), strength), TextAnchor.MiddleCenter);
+    }
+
     /// <summary>Begins a page. All of them come and step back in the same way.</summary>
     public static void Begin(Sheet sheet) => sheet.Begin(Motion.Strength, Motion.Away * GlideWay);
 
@@ -77,6 +87,21 @@ internal static class PageParts
     }
 
     public static Color Faded(Color color, float strength) => new(color.r, color.g, color.b, color.a * strength);
+
+    /// <summary>They fly off a star that has just landed.</summary>
+    /// <param name="part">How much of their time is over, from 0 to 1.</param>
+    /// <param name="turn">So that two stars next to each other do not look the same.</param>
+    public static void Sparks(Sheet sheet, Vector2 center, float size, float part, int turn)
+    {
+        if (part is < 0f or >= 1f) return;
+        for (var i = 0; i < 8; i++)
+        {
+            var angle = (i + 0.35f * turn) * Mathf.PI / 4f;
+            var way = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            var far = size * (0.5f + 0.55f * (1f - (1f - part) * (1f - part)));
+            sheet.SoftLine(center + way * (far - size * 0.22f * (1f - part)), center + way * far, 7f, Faded(Colors.Yellow, 0.9f * (1f - part)));
+        }
+    }
 
     /// <summary>The first row to draw. The selected one stays in the middle where that is possible.</summary>
     public static int FirstRow(int selected, int count, int rows) => Math.Clamp(selected - rows / 2, 0, Math.Max(0, count - rows));

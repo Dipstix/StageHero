@@ -245,7 +245,7 @@ Shader "StageHero/Lanes/Dead" {
           float edge = smoothstep(2.05, 2.51, abs(lane.x));
           c *= 1 - 0.75 * edge * edge;
           c += float3(0.35, 0.75, 0.9) * smoothstep(2.39, 2.45, abs(lane.x)) * smoothstep(2.51, 2.47, abs(lane.x)) * (0.10 + 0.16 * _Pulse * (0.4 + _Streak) + 0.35 * _Power) * (0.6 + 0.4 * grain);
-          return float4(c, 1);
+          return Lane(c);
       }
       ENDHLSL }
   }

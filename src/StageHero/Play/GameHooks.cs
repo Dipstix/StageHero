@@ -34,6 +34,9 @@ internal static class GameHooks
     /// <summary>The game could not load or set up a song, and goes back to the menu by itself.</summary>
     public static Action? SongFailed { get; set; }
 
+    /// <summary>Keeps the place of a player whose guitar drops out.</summary>
+    public static Guitar.Reconnect? Reconnect { get; set; }
+
     /// <summary>The keys the mod uses itself.</summary>
     public static IReadOnlyList<Hotkey> Keys { get; set; } = Array.Empty<Hotkey>();
 
@@ -65,10 +68,16 @@ internal static class GameHooks
         catch (Exception error) { Plugin.Logger.LogError($"You cannot pick a character for a campaign, because that does not fit this version of the game. {error}"); }
         try { HookBossAsPlayer(player); }
         catch (Exception error) { Plugin.Logger.LogError($"You cannot pick a boss that you have beaten, because that does not fit this version of the game. {error}"); }
+        try { HookMoves(player); }
+        catch (Exception error) { Plugin.Logger.LogWarning($"The band can be seen jumping in a long shot, because our moves do not fit this version of the game. {error}"); }
+        try { Hooking.HookAll($"{Plugin.Id}.fails", typeof(GameHooks), hook => hook(typeof(FailMenu), "OnEnable", null, nameof(AfterFailMenu))); }
+        catch (Exception error) { Plugin.Logger.LogWarning($"The achievements do not notice a failed song, because that does not fit this version of the game. {error}"); }
         try { HookHits(); }
         catch (Exception error) { Plugin.Logger.LogError($"Our lanes do not notice the notes that you hit, because that does not fit this version of the game. {error}"); }
         try { HookGuitar(player); }
         catch (Exception error) { Plugin.Logger.LogError($"You cannot play the guitar of a boss, because that does not fit this version of the game. {error}"); }
+        try { HookHands(player); }
+        catch (Exception error) { Plugin.Logger.LogWarning($"The hands on stage do not burn during a long streak, because that does not fit this version of the game. {error}"); }
     }
 
     /// <summary>On its own, so that a part of the game that it needs is only looked for in here.</summary>
@@ -85,11 +94,19 @@ internal static class GameHooks
 
     /// <inheritdoc cref="HookFigures"/>
     [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void HookMoves(SongPlayer player) => BandMoves.Apply(() => player.Active);
+
+    /// <inheritdoc cref="HookFigures"/>
+    [MethodImpl(MethodImplOptions.NoInlining)]
     private static void HookHits() => Looks.HitWatch.Apply();
 
     /// <inheritdoc cref="HookFigures"/>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void HookGuitar(SongPlayer player) => Characters.GuitarOnStage.Apply(player);
+
+    /// <inheritdoc cref="HookFigures"/>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void HookHands(SongPlayer player) => Characters.HandsOnStage.Apply(player);
 
     private static void HookBattles(SongPlayer player)
     {
@@ -124,7 +141,7 @@ internal static class GameHooks
     /// <summary>On the title screen any key joins its keyboard as the player, in place of the guitar. The mod's own keys must not. And in a battle, the boss must not get it.</summary>
     private static bool BeforeJoinPlayer(InputManager __instance, InputDevice device)
     {
-        try { return (device.TryCast<Keyboard>() is null || !Keys.Any(key => key.IsDown)) && _player?.Guitars.LetsJoin(__instance, device) != false; }
+        try { return (device.TryCast<Keyboard>() is null || !Keys.Any(key => key.IsDown)) && _player?.Guitars.LetsJoin(__instance, device) != false && Reconnect?.MayJoin(__instance, device) != false; }
         catch (Exception error)
         {
             Plugin.Logger.LogError($"Stage Hero could not check who is joining. {error}");
@@ -157,6 +174,8 @@ internal static class GameHooks
     {
         if (_player?.Guitars is { Battle: not null } stage) stage.InBattle(battle => battle.AfterNotes(__instance), always: true);
     }
+
+    private static void AfterFailMenu() => Run(player => player.CrowdGaveUp());
 
     private static void BeforeQuit() => Run(player => player.Guitars.GiveUp());
 

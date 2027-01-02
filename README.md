@@ -85,6 +85,7 @@ Stars, requests and boss wins fill your tip jar, and the [shop](docs/playing.md#
 - **Eight highways.** Main street wakes up under your notes. In the Dive bar every hit lights a bottle. On the Dead channel nobody is watching, and something watches you. The tower of the Building site grows with your streak
 - **Three sets of notes**: worn picks, spinning vinyl, and lightning in a bottle
 - **Three Stage Powers**: amps that rise and howl, a radio tower that answers, and fire that burns blue
+- **Five fires** for your fingers, for when you hit note after note: flames that turn from orange to red to blue, pixels that pay out coins, frost with needles of ice, mist full of small skulls, and the burning wings of a phoenix
 - **Boss guitars** that no real shop would sell you: a shovel, a skateboard, a golden harp. Seven in The Last Signal, and three more in Guitar Hero III
 
 ![The deep in a real song, with Stage Power on: a huge eye opens under the notes, lightning breaks out of them, and a radio tower glows at the end of the lane, in front of the band](docs/images/looks.jpg)
@@ -109,13 +110,13 @@ It is all play money. Nothing costs real money, and nothing makes a song easier.
 
 ## The Guitar Hero careers
 
-Remember working your way up? Do you have the songs of **Guitar Hero I, II or III**, from your own discs or as your own Clone Hero charts? Then play those careers from start to finish in Stage Tour, next to The Last Signal.
+Remember working your way up? Do you have the songs of **Guitar Hero I, II or III**, or of **Guitar Hero: Metallica**, from your own discs or as your own Clone Hero charts? Then play those careers from start to finish in Stage Tour, next to The Last Signal.
 
 ![The first page of Stage Hero: The Last Signal, Guitar Hero, Guitar Hero II and Guitar Hero III side by side, each with its stages or tiers and how many songs are passed. Setlists and the shop are below them](docs/images/gh-careers.jpg)
 
 | | The Last Signal | The Guitar Hero careers |
 |---|---|---|
-| **Songs** | 95, all from Stage Tour itself | 30, 48 and 42, **from your own copies** |
+| **Songs** | 95, all from Stage Tour itself | 30, 48, 42 and 52, **from your own copies** |
 | **Bosses** | Seven, each with a trick | Three guitar battles in Guitar Hero III |
 | **You need** | Only the game | Your own songs, in the Clone Hero format |
 | **Download** | The normal zip | The zip that ends with `-own-songs`. It has The Last Signal too |
