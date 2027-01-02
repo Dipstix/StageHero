@@ -3,6 +3,7 @@
 ## 0.14.0
 
 - **Three more careers** in the Own Songs version, for songs that you own: **Guitar Hero World Tour** with its 18 gigs, **Guitar Hero 5** with its 14 venues, and **Guitar Hero: Warriors of Rock** with its 11 chapters, 264 songs in all. About three quarters of a stage opens the next one, and the last song of each is its encore
+- **The first Rock Band** too: the nine cities of its solo tour for guitar, and the 13 bonus songs after them, 58 songs in all
 - **Fixed, for your own songs:** one empty sound file, such as the crowd in some copies of Ramblin' Man, kept the whole song from starting. Now the song plays without it
 
 ## 0.13.0
