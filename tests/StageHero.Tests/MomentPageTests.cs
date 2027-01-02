@@ -28,7 +28,7 @@ public sealed class MomentPageTests : IDisposable
 
         var page = TrophyPage.For(shop.NewTrophies!, canPlay: true, now: 100);
         Assert.Equal(("The Foreman left you", "The shovel", "Play it tonight", true), (page.Label, page.Title, page.Green, page.IsOne));
-        Assert.Equal(new TrophyBox[] { new("Also yours: a lane", "Building site"), new("New character", "Play as The Foreman"), new("In the tip jar", "+$18,800") }, page.Boxes);
+        Assert.Equal(new TrophyBox[] { new("Also yours: a lane", "Building site"), new("New character", "Play as The Foreman"), new("In the tip jar", "+$17,500") }, page.Boxes);
         Assert.Equal(new[] { 0f, 0f }, new[] { page.Shown(TrophyPage.Light, 100.4), page.Shown(TrophyPage.Name, 101.5) });
         Assert.Equal(new[] { 1f, 0f }, new[] { page.Shown(TrophyPage.Name, 102.2), page.Shown(TrophyPage.FirstBox, 103) });
         Assert.False(page.IsAllThere(105));

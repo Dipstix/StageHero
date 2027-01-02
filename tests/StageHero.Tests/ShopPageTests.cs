@@ -273,7 +273,7 @@ public sealed class ShopKeeperTests : IDisposable
 {
     private static readonly IReadOnlyList<ShopKind> Kinds = ShopCatalogue.Kinds;
 
-    private static readonly IReadOnlyList<ShopItem> Items = new[] { new ShopItem("garage", "lane", "Garage", "Old", 30), new ShopItem("bell", "lane", "Bell", "Loud", 0, Campaign.TheLastSignal.Stages[0].Figure) };
+    private static readonly IReadOnlyList<ShopItem> Items = new[] { new ShopItem("garage", "lane", "Garage", "Old", 3), new ShopItem("bell", "lane", "Bell", "Loud", 0, Campaign.TheLastSignal.Stages[0].Figure) };
 
     private readonly string _folder = Path.Combine(Path.GetTempPath(), $"StageHero tests {Guid.NewGuid()}");
     private readonly Messages _messages = new();
@@ -297,13 +297,13 @@ public sealed class ShopKeeperTests : IDisposable
     {
         Play(_career, 0, 4);
         _shop.Open(new[] { _career });
-        Assert.Equal((46, "Tip jar: $4,600"), (_shop.Money, _shop.TipJar));
-        Assert.Contains("have put $4,600 in it", _messages.Text);
+        Assert.Equal((7, "Tip jar: $700"), (_shop.Money, _shop.TipJar));
+        Assert.Contains("have put $700 in it", _messages.Text);
 
         _messages.Clear();
         _shop = Shop();
         _shop.Open(new[] { Career() });
-        Assert.Equal((46, ""), (_shop.Money, _messages.Text));
+        Assert.Equal((7, ""), (_shop.Money, _messages.Text));
     }
 
     /// <summary>The songs that were played since then are counted at once, and that is saved. It must not hide the message.</summary>
@@ -317,7 +317,7 @@ public sealed class ShopKeeperTests : IDisposable
         _shop = Shop();
         _shop.Open(new[] { _career });
         Assert.Contains("backup is used", _messages.Text);
-        Assert.Equal(67, _shop.Money);
+        Assert.Equal(10, _shop.Money);
     }
 
     [Fact]
@@ -326,7 +326,7 @@ public sealed class ShopKeeperTests : IDisposable
         Play(_career, 0, 3);
         _shop = Shop(Array.Empty<ShopItem>());
         _shop.Open(new[] { _career });
-        Assert.Equal((33, ""), (_shop.Money, _messages.Text));
+        Assert.Equal((5, ""), (_shop.Money, _messages.Text));
     }
 
     [Fact]
@@ -341,16 +341,16 @@ public sealed class ShopKeeperTests : IDisposable
     {
         _shop.Open(new[] { _career });
         var first = _shop.SongEnded(Play(_career, 0, 3), _career)!;
-        Assert.Equal(("+$3,300 in the tip jar", 33), (first.Extra, first.Tips));
+        Assert.Equal(("+$500 in the tip jar", 5), (first.Extra, first.Tips));
         Assert.Null(_shop.SongEnded(Play(_career, 0, 3), _career)!.Extra);
-        Assert.Equal("+$2,900 in the tip jar", _shop.SongEnded(Play(_career, 0, 5), _career)!.Extra);
-        Assert.Equal("Tip jar: $6,200 (+$6,200)", _shop.TipJar);
+        Assert.Equal("+$400 in the tip jar", _shop.SongEnded(Play(_career, 0, 5), _career)!.Extra);
+        Assert.Equal("Tip jar: $900 (+$900)", _shop.TipJar);
         Assert.True(_shop.Enter(new[] { _career }));
-        Assert.Equal("Tip jar: $6,200", _shop.TipJar); // it is not news in the shop, or after that
-        Assert.Equal("+$3,400 in the tip jar", _shop.SongEnded(Play(_career, 1, 3), _career)!.Extra);
-        Assert.Equal("Tip jar: $9,600 (+$3,400)", _shop.TipJar);
+        Assert.Equal("Tip jar: $900", _shop.TipJar); // it is not news in the shop, or after that
+        Assert.Equal("+$500 in the tip jar", _shop.SongEnded(Play(_career, 1, 3), _career)!.Extra);
+        Assert.Equal("Tip jar: $1,400 (+$500)", _shop.TipJar);
         _shop.SongStarts();
-        Assert.Equal("Tip jar: $9,600", _shop.TipJar);
+        Assert.Equal("Tip jar: $1,400", _shop.TipJar);
         Assert.Null(_shop.SongEnded(null, _career));
 
         var failed = _career.SongEnded(_career[Level.Hard].Slots.First().Song, Level.Hard, End(3) with { Failed = true });
@@ -362,7 +362,7 @@ public sealed class ShopKeeperTests : IDisposable
     {
         _shop.Open(new[] { _career });
         var boss = _career[Level.Hard].Slots.First(slot => slot.Kind == SlotKind.Boss).Song;
-        Assert.Equal("+$13,300 in the tip jar  |  New trophy: Bell", _shop.SongEnded(_career.SongEnded(boss, Level.Hard, End(3)), _career)!.Extra);
+        Assert.Equal("+$2,500 in the tip jar  |  New trophy: Bell", _shop.SongEnded(_career.SongEnded(boss, Level.Hard, End(3)), _career)!.Extra);
 
         Assert.True(_shop.Enter(new[] { _career }));
         _shop.Press(MenuButton.Down, MenuPhase.Press);
@@ -409,7 +409,7 @@ public sealed class ShopKeeperTests : IDisposable
         Assert.True(_shop.Refuse());
         Assert.False(_shop.Refuse());
         _shop.Take();
-        Assert.Equal((ShopStep.Bought, 32), (_shop.Take(), _shop.Money));
+        Assert.Equal((ShopStep.Bought, 6), (_shop.Take(), _shop.Money));
         Assert.Equal("Garage is yours.", _messages.Text);
         _shop.Take();
         Assert.Equal("Back to Stage Tour's own lane.", _messages.Text);
@@ -423,7 +423,7 @@ public sealed class ShopKeeperTests : IDisposable
     [Fact]
     public void The_player_hears_once_that_there_is_enough_for_something()
     {
-        var items = new[] { new ShopItem("a", "lane", "Cheap", "", 20), new ShopItem("b", "lane", "Dear", "", 30), new ShopItem("c", "lane", "Dearest", "", 50), Items[1] };
+        var items = new[] { new ShopItem("a", "lane", "Cheap", "", 3), new ShopItem("b", "lane", "Dear", "", 5), new ShopItem("c", "lane", "Dearest", "", 8), Items[1] };
         _shop = Shop(items);
         _shop.Open(new[] { _career });
         Assert.Null(_shop.TakeWithinReach());
@@ -487,7 +487,7 @@ public sealed class ShopKeeperTests : IDisposable
 
         _shop = Shop(); // after a restart that song is counted
         _shop.Open(new[] { Career() });
-        Assert.Equal(33, _shop.Money);
+        Assert.Equal(5, _shop.Money);
     }
 
     [Fact]
