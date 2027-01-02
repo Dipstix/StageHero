@@ -90,7 +90,7 @@ Stage Tour has the songs. Stage Hero turns them into [b]a whole career[/b]: a pa
 [*][b]4 secret songs[/b], if you clear every song around them
 [*][b]A crowd with wishes.[/b] Play what it asks for, and it pays extra
 [*][b]Easy to Expert[/b], each with its own career
-[*][b]28 achievements[/b] of its own, golden stars for a [b]full combo[/b], and [b]old-school cheats[/b] such as Hyperspeed and Air Guitar
+[*][b]28 achievements[/b] of its own, a golden FC for every [b]full combo[/b], and [b]old-school cheats[/b] such as Hyperspeed and Air Guitar
 [*][b]No risk to your saves.[/b] Careers leave your scores, XP, achievements and leaderboards as they are
 [/list]
 

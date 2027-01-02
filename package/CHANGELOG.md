@@ -2,7 +2,8 @@
 
 ## 0.13.1
 
-- **Fixed:** songs with gold stars had blue ones in the list since 0.13.0, unless they were a full combo. Now it is as in Stage Tour itself: five blue stars, five golden ones for a very high score, and golden ones with an FC for a full combo. The gold stars you had are back, also those from before
+- **Fixed:** songs with gold stars had blue ones in the list since 0.13.0, unless they were a full combo. Now it is as in Stage Tour's own lists: five stars are blue, and golden for a very high score. A full combo has its FC next to them. The gold stars you had come back by themselves
+- **Full combos count as in Stage Tour:** a stray strum before the first note no longer costs you one
 
 ## 0.13.0
 

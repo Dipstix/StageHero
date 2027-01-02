@@ -534,7 +534,7 @@ internal sealed class SongPlayer
         try
         {
             if (PlayerPart(gameplay) is not { EngineControl: { } part } player || part.GetStats() is not { } stats) return default;
-            return new(stats.Score, stats.MaxStreak, stats.NotesHit, stats.NotesMissed, stats.Overstrums, stats.PowerActivations, player.Player.Profile.LeftyFlip) { HasNotesLeft = part.NoteIndex < part.NoteCount };
+            return new(stats.Score, stats.MaxStreak, stats.NotesHit, stats.NotesMissed, stats.Overstrums, stats.PowerActivations, player.Player.Profile.LeftyFlip) { HasNotesLeft = part.NoteIndex < part.NoteCount, IsOneStreak = stats.FullCombo };
         }
         catch (Exception error)
         {

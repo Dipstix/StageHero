@@ -694,17 +694,17 @@ public sealed class CareerBookTests : IDisposable
         Assert.Equal(Song("s9").Title, book.SongEnded(Song("s9"), Level.Hard, Passed)!.Detail); // the boss is already beaten
     }
 
-    /// <summary>The game has three kinds of five stars: blue, gold for its sixth star, and gold with a full combo.</summary>
+    /// <summary>As in the game: its sixth star makes them gold, with or without a full combo.</summary>
     [Theory]
     [InlineData(4, false, false)]
     [InlineData(5, false, false)]
     [InlineData(6, false, true)]
-    [InlineData(5, true, true)]
+    [InlineData(5, true, false)]
     [InlineData(6, true, true)]
-    public void Five_stars_are_gold_for_a_very_high_score_or_a_full_combo(int stars, bool isFullCombo, bool isGold)
+    public void Five_stars_are_gold_for_a_very_high_score_and_a_full_combo_has_its_own_sign(int stars, bool isFullCombo, bool isGold)
     {
         var book = Open();
-        var end = Passed with { Stars = stars, Numbers = new(9000, 100, 100, isFullCombo ? 0 : 1, 0, 1, false) };
+        var end = Passed with { Stars = stars, Numbers = new(9000, 100, 100, isFullCombo ? 0 : 1, 0, 1, false) { IsOneStreak = isFullCombo } };
         var moment = SongVerdict.For(book, Song("s0"), Level.Hard, end)!;
         Assert.Equal((Math.Min(stars, 5), isFullCombo, isGold), (moment.Stars, moment.IsFullCombo, EndSteps.GoldAt(moment) is not null));
         if (EndSteps.GoldAt(moment) is { } at) Assert.InRange(at, EndSteps.StarAt(moment.Size, 4), EndSteps.TipsAt(moment));
@@ -717,7 +717,7 @@ public sealed class CareerBookTests : IDisposable
     [Fact]
     public void A_full_combo_stays_with_the_song_on_that_difficulty()
     {
-        var flawless = Passed with { Numbers = new(9000, 100, 100, 0, 0, 1, false) };
+        var flawless = Passed with { Numbers = new(9000, 100, 100, 0, 0, 1, false) { IsOneStreak = true } };
         var book = Open();
         Assert.DoesNotContain("FullCombos", Saved("s1")); // nothing about it until there is one
         Assert.False(SongVerdict.For(book, Song("s0"), Level.Hard, flawless with { Failed = true })!.IsFullCombo);

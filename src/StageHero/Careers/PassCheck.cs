@@ -11,8 +11,11 @@ public readonly record struct SongNumbers(int Score, int LongestStreak, int Note
     /// <summary>A battle can be won before the last note has come.</summary>
     public bool HasNotesLeft { get; init; } = false;
 
-    /// <summary>The same, up to the last note of the song.</summary>
-    public bool IsFullCombo => IsFlawless && !HasNotesLeft;
+    /// <summary>The game says that all notes so far were one streak. A strum before the first note breaks none.</summary>
+    public bool IsOneStreak { get; init; } = false;
+
+    /// <summary>The full combo of the game's own lists, up to the last note of the song.</summary>
+    public bool IsFullCombo => IsOneStreak && NotesHit > 0 && !HasNotesLeft;
 }
 
 /// <summary>How a song went that was played to its end.</summary>
