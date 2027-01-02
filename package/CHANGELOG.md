@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.1
+
+- **Fixed:** songs with gold stars had blue ones in the list since 0.13.0, unless they were a full combo. Now it is as in Stage Tour's own lists: five stars are blue, and golden for a very high score. A full combo has its FC next to them. The gold stars you had come back by themselves
+- **Full combos count as in Stage Tour:** a stray strum before the first note no longer costs you one
+
 ## 0.13.0
 
 - **Achievements:** 28 of Stage Hero's own. The Own Songs version has 56 more for the Guitar Hero careers, most of them the ones you may remember from Guitar Hero II and III. What you have played already counts where that is possible. A new one pops up on screen when you unlock it. They are only in the mod, not on Steam

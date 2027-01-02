@@ -17,6 +17,9 @@ public sealed record EndMoment(bool Passed, string Title, string Detail, MomentS
     /// <summary>How many of the five stars the game gave for this song, or null if they do not matter.</summary>
     public int? Stars { get; init; }
 
+    /// <summary>The score was high enough for the game to make them gold.</summary>
+    public bool HasGoldStars { get; init; }
+
     /// <summary>Every note was hit, and there was no strum too many.</summary>
     public bool IsFullCombo { get; init; }
 

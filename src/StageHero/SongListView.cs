@@ -187,20 +187,19 @@ internal sealed class SongListView
 
         if (locked) _sheet.Icon(row.x + 826f, row.y + 22f, 32f, Icon.Lock, Colors.Dim);
         else if (career.IsSkipped(slot)) _sheet.Text(new Rect(row.x + 736f, row.y, 168f, row.height), "Skipped", Typeface.Body, 26, Colors.Dim, TextAnchor.MiddleCenter);
-        else if (career.Stars(slot.Song) is { } stars) DrawStars(row.x + 736f, row.y + 22f, 32f, stars, isFullCombo);
+        else if (career.Stars(slot.Song) is { } stars) DrawStars(row.x + 736f, row.y + 22f, 32f, stars, career.IsGold(slot.Song));
     }
 
     private static string Rating(Song song, Level level) => song.Rating(level)!.Value.ToString("0.0", CultureInfo.InvariantCulture);
 
     /// <summary>A song can be passed without any stars, and then has a tick.</summary>
-    private void DrawStars(float x, float y, float size, int stars, bool isFullCombo)
+    private void DrawStars(float x, float y, float size, int stars, bool isGold)
     {
         if (stars == 0) _sheet.Icon(x + 2f * (size + 2f), y, size, Icon.Tick);
-        else for (var i = 0; i < 5; i++) _sheet.Icon(x + i * (size + 2f), y, size, StarAt(i, stars, isFullCombo));
+        else for (var i = 0; i < 5; i++) _sheet.Icon(x + i * (size + 2f), y, size, StarAt(i, stars, isGold));
     }
 
-    /// <summary>Gold is only for a full combo. All five stars without one are blue.</summary>
-    private static Icon StarAt(int place, int stars, bool isFullCombo) => place >= stars ? Icon.StarMissing : isFullCombo ? Icon.StarFull : Icon.Star;
+    private static Icon StarAt(int place, int stars, bool isGold) => place >= stars ? Icon.StarMissing : isGold ? Icon.StarFull : Icon.Star;
 
     private Rect SidePanel(float y, float height)
     {
@@ -280,7 +279,7 @@ internal sealed class SongListView
         else for (var i = 0; i < 5; i++)
         {
             var stars = career.Stars(slot.Song) ?? 0;
-            _sheet.Icon(box.x + 24f + i * 42f, box.y + line + 5f, 40f, StarAt(i, stars, career.IsFullCombo(slot.Song)));
+            _sheet.Icon(box.x + 24f + i * 42f, box.y + line + 5f, 40f, StarAt(i, stars, career.IsGold(slot.Song)));
         }
 
         var isFullCombo = career.IsFullCombo(slot.Song);
