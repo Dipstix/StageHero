@@ -58,11 +58,10 @@ internal static unsafe class SongSound
     /// <param name="files">If there is more than one for a recording, they are played as one.</param>
     public static SongAudio? Load(string title, IReadOnlyDictionary<Recording, IReadOnlyList<string>> files, float speed, Il2CppSystem.Threading.CancellationToken cancellation)
     {
-        if (files.Count == 0) throw new InvalidOperationException("There is nothing to play.");
-
         var studio = RuntimeManager.StudioSystem;
         Check(FMOD_Studio_System_GetCoreSystem(studio.handle, out var system));
-        var length = files.Values.SelectMany(parts => parts).Max(file => LengthOf(system, file));
+        (files, var length, var leftOut) = OpenFiles.Of(files, file => LengthOf(system, file));
+        foreach (var (file, why) in leftOut) Plugin.Logger.LogWarning($"'{title}' plays without {Path.GetFileName(file)}, because that file cannot be opened. {why}");
         var mixes = MixesOf(system, title, files);
 
         var instance = RuntimeManager.CreateInstance(SongAudio._songEvent);
