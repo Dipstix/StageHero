@@ -27,6 +27,57 @@ public sealed class GhCareerFileTests : IDisposable
         Assert.Equal("The Ice Cave", Metallica.Tiers[7].Title);
     }
 
+    [Fact]
+    public void World_Tour_has_its_eighteen_gigs_and_the_duels_as_an_extra()
+    {
+        var career = Of("guitar-hero-world-tour");
+        Assert.Equal(new[] { 3, 3, 3, 4, 4, 3, 5, 5, 5, 5, 5, 5, 5, 6, 5, 6, 7, 5, 2 }, career.Versions[0].Tiers.Select(tier => tier.Titles.All.Count()));
+        Assert.Equal((18, "Sunna's Chariot"), (career.Versions[1].Tiers.Count, career.Tiers[17].Title));
+    }
+
+    [Theory]
+    [InlineData("guitar-hero-5", 7, 7, 7, 7, 8, 6, 6, 6, 5, 6, 6, 6, 7, 1)]
+    [InlineData("guitar-hero-warriors-of-rock", 8, 10, 10, 10, 7, 9, 10, 9, 9, 3, 8)]
+    public void The_later_games_have_the_stages_of_the_original(string key, params int[] songs)
+    {
+        var career = Of(key);
+        Assert.Equal(songs, Assert.Single(career.Versions).Tiers.Select(tier => tier.Titles.All.Count()));
+    }
+
+    /// <summary>A stage can have two digits too, and then a song of another stage must not take its place.</summary>
+    [Theory]
+    [InlineData("ghwt_17.6", "B.Y.O.B.", true)]
+    [InlineData("ghwt_17enc", "Hot for Teacher", true)]
+    [InlineData("ghwt_17.6", "Overkill", false)]
+    public void A_stage_after_the_ninth_can_have_a_place(string place, string title, bool isIt)
+    {
+        var list = Of("guitar-hero-world-tour").Versions[0];
+        var songs = All(list).Where(song => song.Title != title && song.Title != "B.Y.O.B.").Append(new("mine", title, place)).ToList();
+        var ids = list.Find(songs, out var missing);
+        Assert.Equal(isIt && title == "B.Y.O.B.", ids?[16].Songs[5] == "mine");
+        Assert.Equal(!isIt, missing.Contains(title));
+    }
+
+    [Theory]
+    [InlineData("guitar-hero-world-tour", "Demolition Man (Live)", "Demolition Man", "Sting")]
+    [InlineData("guitar-hero-world-tour", "Demolition Man (Live)", "Demolition Man (Live)", "The Police")]
+    [InlineData("guitar-hero-world-tour", "Zakk Wylde Guitar Duel", "Zakk Wylde Guitar Battle (Career)", "Zakk Wylde")]
+    [InlineData("guitar-hero-world-tour", "The Kill", "The Kill", "30 Seconds to Mars")]
+    [InlineData("guitar-hero-5", "Saturday Night's Alright for Fighting", "Saturday Night's Alright (For Fighting)", "Elton John")]
+    [InlineData("guitar-hero-5", "You and Me", "You & Me", "Attack! Attack!")]
+    [InlineData("guitar-hero-5", "Demon(s)", "Demon", "Darkest Hour")]
+    [InlineData("guitar-hero-warriors-of-rock", "Paranoid (Live)", "Paranoid", "Metallica ft. Ozzy Osbourne")]
+    public void Their_songs_may_be_written_in_another_way(string key, string known, string title, string artist)
+    {
+        var list = Of(key).Versions[0];
+        var songs = All(list).Where(song => song.Title != known).Append(new("mine", title, "", Artist: artist));
+        Assert.Contains("mine", list.Find(songs, out var missing)?.SelectMany(tier => tier.All) ?? missing);
+    }
+
+    private static GhCareer Of(string key) => GhCareer.All.Single(career => career.FileName == key + ".json");
+
+    private static List<AddedSong> All(GhSetlist list) => list.Tiers.SelectMany(tier => tier.Encore is { } encore ? tier.Songs.Append(encore) : tier.Songs).Select((song, i) => new AddedSong($"song {i}", song.Title, "", Artist: song.Artist)).ToList();
+
     [Theory]
     [InlineData(1, 1)]
     [InlineData(2, 3)]
@@ -145,6 +196,16 @@ public sealed class GhCareerFileTests : IDisposable
         Assert.Equal(new[] { 0, 0, 0, 0, 1, 2, 2, 2, 2, 2 }, first);
         Assert.Equal((0, 0), (menu.Selected, menu.First)); // round to the start again
     }
+
+    /// <summary>A card has room for nine lines. A longer career shows those around the player, and a line that says how many more there are.</summary>
+    [Theory]
+    [InlineData(1, 7, 0, 7)]
+    [InlineData(9, 9, 0, 9)]
+    [InlineData(1, 19, 0, 8)]
+    [InlineData(4, 19, 0, 8)]
+    [InlineData(10, 19, 6, 8)]
+    [InlineData(19, 19, 11, 8)]
+    public void A_card_shows_the_stages_around_the_player(int current, int stages, int first, int shown) => Assert.Equal((first, shown), CampaignMenu.StagesOn(current, stages));
 
     private Career Career(int version = 0, Level level = Level.Hard) => new(CampaignOf(version), SongsOf(version), level);
 

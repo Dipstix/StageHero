@@ -1,8 +1,8 @@
 {
   "name": "Stage_Hero_Own_Songs",
-  "version_number": "0.13.0",
+  "version_number": "0.14.0",
   "website_url": "https://github.com/Dipstix/StageHero",
-  "description": "Stage Hero plus the full careers of Guitar Hero I, II, III and Metallica, for songs you already own. No songs included. Install this instead of Stage Hero.",
+  "description": "Stage Hero plus the full careers of seven Guitar Hero games, for songs you already own. No songs included. Install this instead of Stage Hero.",
   "dependencies": [
     "BepInEx-BepInExPack_IL2CPP-6.0.788"
   ]

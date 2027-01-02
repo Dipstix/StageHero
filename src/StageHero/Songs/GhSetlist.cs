@@ -23,7 +23,7 @@ public sealed record AddedSong(string Id, string Title, string Place, bool IsCar
     }
 }
 
-/// <summary>The titles and artists of a tier.</summary>
+/// <summary>The titles and artists of a tier. Where people name different artists for a song, all of them are there, with " / " between them.</summary>
 /// <param name="Boss">The titles that the boss's song can have, the first choice first.</param>
 public sealed record GhTier((string Title, string Artist)[] Songs, (string Title, string Artist)? Encore = null, string[]? Boss = null)
 {
@@ -45,6 +45,7 @@ public sealed record GhSetlist(string Name, string Code, string Game, IReadOnlyL
     private static readonly IReadOnlyDictionary<string, string> OtherTitles = new Dictionary<string, string>
     {
         ["miserlou"] = "misirlou", ["killininnameof"] = "killininname", ["carryonmywaywardson"] = "carryonwaywardson",
+        ["saturdaynightsalrightforfightin"] = "saturdaynightsalright", ["zakkwyldeguitarbattle"] = "zakkwyldeguitarduel", ["tednugentguitarbattle"] = "tednugentguitarduel",
     };
 
     public int SongCount => Tiers.Sum(tier => tier.Songs.Length + (tier.Encore is null ? 0 : 1) + (tier.Boss is null ? 0 : 1));
@@ -73,7 +74,7 @@ public sealed record GhSetlist(string Name, string Code, string Game, IReadOnlyL
         return notThere.Count == 0 ? tiers : null;
 
         string? At(string place, (string Title, string Artist) known) => Take(
-            solo.Where(song => Same(song.Place, place) || Same(song.Place, PlaceOf(known.Title)!)).Concat(byTitle[Plain(known.Title)].Where(song => Plain(song.Artist).Contains(Plain(known.Artist), StringComparison.Ordinal))),
+            solo.Where(song => Same(song.Place, place) || Same(song.Place, PlaceOf(known.Title)!)).Concat(byTitle[Plain(known.Title)].Where(song => known.Artist.Split(" / ").Any(artist => Plain(song.Artist).Contains(Plain(artist), StringComparison.Ordinal)))),
             known.Title);
 
         string? Boss(string[] titles) => Take(titles.SelectMany(title => solo.Where(song => !IsTierPlace(song.Place) && Same(song.Title, title))).OrderByDescending(song => song.IsCareerBoss), titles[0]);
@@ -120,7 +121,7 @@ public sealed record GhSetlist(string Name, string Code, string Game, IReadOnlyL
     /// <summary>The place of a song or an encore of this career, not of a boss.</summary>
     private bool IsTierPlace(string place)
     {
-        var match = Regex.Match(place, $@"^{Code}_([1-9])(?:\.([1-9][0-9]?)|enc)$", RegexOptions.IgnoreCase);
+        var match = Regex.Match(place, $@"^{Code}_([1-9][0-9]?)(?:\.([1-9][0-9]?)|enc)$", RegexOptions.IgnoreCase);
         if (!match.Success || int.Parse(match.Groups[1].Value) is var number && number > Tiers.Count) return false;
         var tier = Tiers[number - 1];
         return match.Groups[2].Success ? int.Parse(match.Groups[2].Value) <= tier.Songs.Length : tier.Encore is not null;

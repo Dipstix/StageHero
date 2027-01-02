@@ -15,6 +15,18 @@ public sealed class CampaignMenu
     /// <summary>How many cards are next to each other. With more careers the others come into view when the player goes there.</summary>
     public const int MostCards = 4;
 
+    /// <summary>How many lines a card has for the stages of its career.</summary>
+    public const int MostRows = 9;
+
+    /// <summary>Which stages a card shows: all of them, or those around the player and a line that says how many more there are.</summary>
+    /// <param name="current">The number of the stage that the player is at, from 1.</param>
+    /// <returns>How many it leaves out before the first one, and how many it shows.</returns>
+    public static (int First, int Count) StagesOn(int current, int stages)
+    {
+        const int before = 3;
+        return stages <= MostRows ? (0, stages) : (Math.Clamp(current - 1 - before, 0, stages - (MostRows - 1)), MostRows - 1);
+    }
+
     /// <summary>The first career that is in view.</summary>
     public int First { get; private set; }
 

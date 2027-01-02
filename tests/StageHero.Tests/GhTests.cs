@@ -99,7 +99,7 @@ public class OtherGhSetlistTests
     [Fact]
     public void Each_career_has_the_right_number_of_songs_and_a_story_for_each_tier()
     {
-        Assert.Equal(new[] { 30, 48, 40, 42, 52, 49 }, GhCareer.All.SelectMany(career => career.Versions).Select(version => version.SongCount));
+        Assert.Equal(new[] { 30, 48, 40, 42, 86, 84, 52, 49, 85, 93 }, GhCareer.All.SelectMany(career => career.Versions).Select(version => version.SongCount));
         Assert.All(GhCareer.All, career => Assert.All(career.Versions, version => Assert.Equal(version.Tiers.Count, career.With(version.Tiers.Select((tier, i) => version.IdsOf(tier.Titles, i)).ToList()).Stages.Count)));
         Assert.All(GhCareer.All.SelectMany(career => career.Tiers), tier => Assert.InRange(tier.Venue!.Value, 1, 7));
     }
@@ -108,7 +108,7 @@ public class OtherGhSetlistTests
     public void No_two_songs_have_the_same_name_in_the_game()
     {
         var ids = GhCareer.All.SelectMany(career => career.Versions).SelectMany(version => version.Find(SongsOf(version), out _)!.Select(version.IdsOf)).SelectMany(tier => tier.All).ToList();
-        Assert.Equal(30 + 48 + 42 + 52, ids.Distinct().Count()); // two versions of a game share theirs
+        Assert.Equal(30 + 48 + 42 + 86 + 52 + 85 + 93, ids.Distinct().Count()); // two versions of a game share theirs
         Assert.Contains("stagehero_gh1_6.5", ids);
         Assert.Contains("stagehero_gh2x_8enc", ids);
         Assert.Contains("stagehero_ghm_4.9", ids);

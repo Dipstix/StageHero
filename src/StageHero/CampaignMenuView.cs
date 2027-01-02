@@ -126,7 +126,7 @@ internal sealed class CampaignMenuView
     private void DrawCard(Career career, Rect card, bool selected)
     {
         const float firstRow = 170f;
-        var rowPitch = Math.Min(46f, (card.height - firstRow - 104f) / career.Stages.Count);
+        var rowPitch = Math.Min(46f, (card.height - firstRow - 104f) / Math.Min(career.Stages.Count, CampaignMenu.MostRows));
         var isNarrow = card.width < 600f; // with more than two careers
         var margin = isNarrow ? 22f : 36f;
         var small = isNarrow ? 0.72f : 1f;
@@ -144,9 +144,10 @@ internal sealed class CampaignMenuView
         _sheet.Text(new Rect(card.x + margin, card.y + 98f, inner, isNarrow ? 72f : 44f), career.Campaign.About, Typeface.Body, isNarrow ? 23 : 26, selected ? Colors.Text : Colors.Dim, isNarrow ? TextAnchor.UpperLeft : TextAnchor.MiddleLeft, wrap: isNarrow);
 
         var (titleSize, numberWidth) = isNarrow ? (30, 32f) : (38, 52f);
-        foreach (var stage in career.Stages)
+        var (first, shown) = CampaignMenu.StagesOn(career.Current.Number, career.Stages.Count);
+        foreach (var stage in career.Stages.Skip(first).Take(shown))
         {
-            var row = new Rect(card.x + margin, card.y + firstRow + (stage.Number - 1) * rowPitch, inner, rowPitch);
+            var row = new Rect(card.x + margin, card.y + firstRow + (stage.Number - 1 - first) * rowPitch, inner, rowPitch);
             var open = career.IsOpen(stage);
             var cleared = career.IsCleared(stage);
             if (stage == career.Current && !cleared) _sheet.Fill(new Rect(row.x - 16f, row.y + 7f, 6f, row.height - 14f), Colors.Orange);
@@ -156,6 +157,9 @@ internal sealed class CampaignMenuView
             else if (cleared) _sheet.Icon(row.xMax - 32f, row.y + 8f, 30f, Icon.Tick);
             else if (!isNarrow) _sheet.Text(new Rect(row.xMax - 240f, row.y, 240f, row.height), $"{career.Passed(stage)} of {stage.Slots.Count}", Typeface.Body, 26, Colors.Text, TextAnchor.MiddleRight);
         }
+
+        if (shown < career.Stages.Count)
+            _sheet.Text(new Rect(card.x + margin + numberWidth, card.y + firstRow + shown * rowPitch + 2f, inner - numberWidth, rowPitch), $"{career.Stages.Count - shown} more", Typeface.Body, 24, Colors.Dim);
 
         // How much of the career is done.
         var passed = career.Stages.Sum(career.Passed);

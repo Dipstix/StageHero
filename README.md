@@ -110,7 +110,7 @@ It is all play money. Nothing costs real money, and nothing makes a song easier.
 
 ## The Guitar Hero careers
 
-Remember working your way up? Do you have the songs of **Guitar Hero I, II or III**, or of **Guitar Hero: Metallica**, from your own discs or as your own Clone Hero charts? Then play those careers from start to finish in Stage Tour, next to The Last Signal.
+Remember working your way up? Do you have the songs of **Guitar Hero I, II, III, World Tour, Metallica, 5 or Warriors of Rock**, from your own discs or as your own Clone Hero charts? Then play those careers from start to finish in Stage Tour, next to The Last Signal.
 
 ![The first page of Stage Hero: The Last Signal, Guitar Hero, Guitar Hero II and Guitar Hero III side by side, each with its stages or tiers and how many songs are passed. Setlists and the shop are below them](docs/images/gh-careers.jpg)
 
