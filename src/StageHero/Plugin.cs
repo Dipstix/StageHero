@@ -60,6 +60,7 @@ public sealed class Plugin : BasePlugin
             list.ListsStepBack = () => options.ListsStepBack.Value;
             list.Updates = new UpdatePanel(new UpdateSetting(() => options.UpdateCheck.Value, () => options.UpdateCheck.Value = false), saves, notice);
             var rules = options.Rules.Key;
+            list.LaneDarkness = () => options.LaneDarkness;
             list.Options = new OptionsPanel(options.All, () =>
             {
                 list.OptionsChanged(rules != options.Rules.Key, options.ShowScenes.Value);

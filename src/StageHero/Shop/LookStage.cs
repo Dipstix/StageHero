@@ -81,6 +81,9 @@ internal sealed class LookStage
     /// <summary>How the song in it goes.</summary>
     public StageMood Mood => _song.Mood;
 
+    /// <summary>How much darker the lane is than in the shop, from 0 to 1. For the options.</summary>
+    public float Darkness { get; set; }
+
     /// <summary>What the camera sees, or null while there is nothing to see.</summary>
     public Texture? Picture => _shown is null ? null : _picture;
 
@@ -101,7 +104,8 @@ internal sealed class LookStage
             if (_root == null) Build(_picture ??= NewPicture());
             if (scene != _shown || isBought) Dress(scene, isBought);
             _song.Move(passed);
-            _show!.Show();
+            _show!.Darkness = Darkness;
+            _show.Show();
             Place(_song.Coming);
             return true;
         }

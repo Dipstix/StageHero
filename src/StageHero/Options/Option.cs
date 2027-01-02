@@ -18,6 +18,9 @@ public sealed record Option(string Section, string Title, string About, string M
     /// <summary>What it comes down to now.</summary>
     public string Shown => Overruled?.Invoke() is null ? Value() : Off;
 
+    /// <summary>The page shows what it does, in a small window.</summary>
+    public bool HasPicture { get; init; }
+
     /// <summary>Why it is off now whatever it is set to, or null. Until that is over it cannot be changed.</summary>
     public Func<string?>? Overruled { get; init; }
 

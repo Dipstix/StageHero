@@ -136,6 +136,9 @@ internal sealed class SongListPanel
     /// <summary>The page with the settings.</summary>
     public OptionsPanel? Options { get; set; }
 
+    /// <summary>How much darker the player wants the lanes, from 0 to 1, for the window in the options.</summary>
+    public Func<float> LaneDarkness { get; set; } = () => 0f;
+
     /// <summary>The page with the folders of the player's own songs, or null if this version has no careers for them.</summary>
     public IExtraPage? YourSongs { get; set; }
 
@@ -238,7 +241,7 @@ internal sealed class SongListPanel
         else if (Updates?.Show(greenWorks, now) != true) GoTo(ModPage.Start, now);
         ShowAchievements(now);
         if (!_state.IsOpen || _page != ModPage.Options) Options?.Hide();
-        else if (Options?.Show(greenWorks, now) != true) GoTo(ModPage.Start, now);
+        else if (Options?.Show(_lookStage.Picture, greenWorks, now) != true) GoTo(ModPage.Start, now);
         if (!_state.IsOpen || _page != ModPage.YourSongs) YourSongs?.Hide();
         else if (YourSongs?.Show(greenWorks, now) != true) GoTo(ModPage.Options, now);
         _preview.Update(_state.IsOpen && _page == ModPage.Characters ? _characters.Page : null, now);
@@ -249,7 +252,9 @@ internal sealed class SongListPanel
         }
 
         if (!_state.IsOpen || _page != ModPage.Characters) _characterView.Hide();
-        var scene = _state.IsOpen && _page == ModPage.Shop ? _shop.Scene : IsInSongs ? _moments.Scene : null;
+        var isForOptions = _state.IsOpen && _page == ModPage.Options && Options is { WantsPicture: true };
+        var scene = _state.IsOpen && _page == ModPage.Shop ? _shop.Scene : isForOptions ? _shop.LaneToShow : IsInSongs ? _moments.Scene : null;
+        _lookStage.Darkness = isForOptions ? LaneDarkness() : 0f;
         _lookStills.Update(_state.IsOpen && _page == ModPage.Shop ? _shop.Page : null);
         var window = _lookStage.Update(scene, Time.unscaledDeltaTime, _isBought) ? _lookStage.Picture : null;
         _isBought = false;
@@ -259,7 +264,7 @@ internal sealed class SongListPanel
         _handStage.Update(isInShop ? scene : null, isInShop ? _characters.LookFor(Careers.Campaign) : null, _lookStage.Mood, now); // there are no careers yet while the game starts
         Texture? corner = null;
         if (_handStage.Picture is { } hand) (corner, window) = (window, hand);
-        _lookWindow.Update(isReal ? null : scene, now);
+        _lookWindow.Update(isReal || isForOptions ? null : scene, now); // a painted lane cannot get darker
         if (!_state.IsOpen || _page != ModPage.Shop) _shopView.Hide();
         else if (!_shop.Show((page, money) => _shopView.Show(page, money, _sale, !isReal ? _lookWindow.State : window != null ? LookWindowState.Shown : LookWindowState.Loading, isReal ? window : _lookPicture.Picture, corner, _lookStills, _venuesAreOff, _notice, greenWorks, now)))
         {

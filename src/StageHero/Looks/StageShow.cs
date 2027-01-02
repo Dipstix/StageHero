@@ -22,7 +22,7 @@ internal sealed class StageShow
     public StageShow(StageMood mood) => _mood = mood;
 
     /// <summary>How much darker the player wants the lanes, from 0 to 1. The shop shows them as they are.</summary>
-    public float Darkness { get; init; }
+    public float Darkness { get; set; }
 
     /// <summary>How many effects there are now.</summary>
     public int Count => _things.Count + _far.Count;

@@ -1,5 +1,6 @@
 using StageHero.Careers;
 using StageHero.Play;
+using UnityEngine;
 
 namespace StageHero.Options;
 
@@ -25,8 +26,12 @@ internal sealed class OptionsPanel
     /// <returns>Whether something changed.</returns>
     public bool Press(MenuButton button, MenuPhase phase) => Change(() => _page.Press(button, phase));
 
+    /// <summary>The selected line has a window with a picture of what it does.</summary>
+    public bool WantsPicture => !_hasFailed && _page.Option.HasPicture;
+
+    /// <param name="picture">For that window, or null while there is none.</param>
     /// <returns>False if the page cannot be shown.</returns>
-    public bool Show(bool greenWorks, double now) => Try(() => _view.Show(_page, _notice, greenWorks, now));
+    public bool Show(Texture? picture, bool greenWorks, double now) => Try(() => _view.Show(_page, WantsPicture ? picture : null, _notice, greenWorks, now));
 
     public void Hide() => _view.Hide();
 

@@ -61,8 +61,8 @@ internal sealed class OptionList
             "When a page opens, and when you do not touch the guitar for a while, the lists go away so that you can see the painting behind them. Any button brings them back. Off keeps the lists there all the time.");
         LaneBrightness = config.Bind(Looks, "LaneBrightness", 100, new ConfigDescription("How bright the living lanes from the shop are in a song, in percent. Notes, hits and fire stay as they are.", new AcceptableValueList<int>(Brightness)));
         _all.Add(Option.Choice(Shine, "Lane brightness", "Make the living lanes darker and calmer",
-            "For the living lanes from the shop. A darker one keeps your eyes on the notes, which stay as bright as they are, and so do hits and fire. The shop always shows the lanes at their brightest. It counts from the next song.",
-            Brightness, () => LaneBrightness.Value, value => LaneBrightness.Value = value, value => $"{value}%"));
+            "Your notes, hits and fire stay as bright as they are. It counts from the next song.",
+            Brightness, () => LaneBrightness.Value, value => LaneBrightness.Value = value, value => $"{value}%") with { HasPicture = true });
         PulsingLane = Bind(Shine, config, Looks, "PulsingLane", "Pulsing lights", "Looks from the shop beat with the song",
             "Some looks from the shop pulse with the song, and have lightning and waves of light when Stage Power starts, but never more than two flashes a second. The fire of a streak flares up at the frets when you hit a note. Set this to false to keep all of that calm and slow. Then the clock and the crowd at the end of a boss battle do not beat either.",
             "Some looks from the shop pulse with the song, and have lightning when Stage Power starts, but never more than two flashes a second. The fire of a streak flares up at your hits. Off keeps all of that calm, and also the clock and the crowd at the end of a boss battle.", needsRestart: true);
